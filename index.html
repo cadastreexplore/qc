@@ -212,6 +212,16 @@
   rev203     2026-12-04  Menu des couches : Terrains contaminés, Émetteurs et Lots du cadastre restent dans la rubrique « Couches »; « Territoires et plein air » vient après.
   rev204     2026-12-04  Terres publiques et privées : adresse du serveur corrigée (arcgiswa; l'autre adresse refusait les images et la légende); légende officielle (publique, privée, mixte…) et mention « visible en zoomant ». Toutes les couches du menu vérifiées une à une (image et légende).
   rev205     2026-12-04  Légende des glissements de terrain corrigée : la case unique « Zone potentiellement exposée » (couleur qui ne correspondait pas à la carte) est remplacée par la légende officielle du MTMD (tous les codes, dans une boîte qui défile) et une lecture des principaux codes (NA, NS, NH, RA1, talus). Aires protégées : les 35 catégories de la légende officielle sont toutes affichées (auparavant coupées à 12), dans une boîte qui défile.
+  rev206     2026-12-04  Feux de forêt : risque général calculé par une grille gravité × probabilité. Gravité = potentiel officiel échantillonné en 17 points (le point et 8 directions à 30 m et 100 m autour du lot). Probabilité = part du territoire brûlé depuis 1972 dans un carré de 100 km × 100 km (< 0,75 % faible, 0,75 à 5 % moyenne, 5 % et plus élevée), relevée à moyenne si 8 départs de feu ou plus par 100 km² par décennie à moins de 10 km. Un feu cartographié à moins de 500 m monte d'un cran. La valeur officielle du potentiel au point reste affichée telle quelle.
+  rev207     2026-12-04  Feux de forêt : la phrase « Risque général : … » est placée en tête de la carte, juste sous le titre (et ne répète plus « Risque » : « Risque général : faible »).
+  rev208     2026-12-04  Feux de forêt : valeurs en gras colorées selon le niveau (vert faible, orange moyen ou considérable, rouge élevé ou extrême) pour le risque général, le potentiel, la gravité et la probabilité.
+  rev209     2026-12-04  Feux de forêt : tout est calculé à partir du lot entier, donc même résultat où que l'on clique dans le lot (potentiel officiel au centre du lot; historique, densité et région centrés sur le lot; feux cartographiés à moins de 500 m de la limite du lot). Rayon d'analyse agrandi : potentiel lu dans le lot (jusqu'à 9 points) et dans 8 directions à 150, 300 et 500 m du centre (plus 200 m au-delà de la limite des grands lots), pour que deux terrains voisins aient un résultat semblable.
+  rev210     2026-12-04  Feux de forêt : code de couleur de la légende officielle du MRNF (gris absence, vert faible, jaune modéré, orange considérable, rouge élevé, noir extrême) en pastilles; gravité, probabilité et risque général prennent le vert, l'orange ou le rouge de cette légende.
+  rev211     2026-12-04  Feux de forêt : couleurs appliquées au texte seulement (pas de surlignage); le noir « Extrême » garde un léger contour blanc pour être lisible.
+  rev212     2026-12-04  Feux de forêt : termes de la légende officielle partout (faible, modéré, considérable, élevé, extrême). Gravité = classe atteinte par au moins 25 % des points lus. Probabilité selon la part du territoire brûlé depuis 1972 : < 0,75 % faible, 0,75-2 % modéré, 2-5 % considérable, 5-15 % élevé, 15 % et plus extrême (au moins modéré si 8 départs de feu ou plus par 100 km² par décennie à moins de 10 km). Risque général = moyenne des deux, arrondie vers le haut; +1 cran si un feu est cartographié à moins de 500 m. Couleur de la carte : faible ou modéré vert, considérable orange, élevé ou extrême rouge.
+  rev213     2026-12-04  Feux de forêt : titre de la carte avec le vocabulaire et les couleurs du site (Aucun signalement en vert pour faible ou modéré, À surveiller en orange pour considérable, Signalé en rouge pour élevé ou extrême); les termes officiels restent dans le texte.
+  rev214     2026-12-04  Feux de forêt : la carte passe à « À surveiller » (orange) dès qu'un élément atteint Considérable : potentiel au centre du lot, gravité, probabilité ou risque général.
+  rev215     2026-12-04  Feux de forêt : même code de couleur (gris, vert, jaune, orange, rouge, noir) mais dans les tons du site (vert, orange et rouge du site, jaune doux, halo plus discret pour le noir).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -3176,36 +3186,89 @@ async function analyse(lat, lng, ctx) {
       + (slope >= 15 ? `<p>${LG("Une pente forte peut compliquer la construction, l'accès et l'installation septique, et la municipalité peut l'encadrer.", "A steep slope can complicate construction, access and septic systems, and the municipality may regulate it.")}</p>` : "")
       + `<p style="font-size:12px;color:var(--muted)">${lot ? LG(`Calculé sur l'ensemble du lot (${pts.length} points répartis dans le lot) : le résultat ne dépend pas de l'endroit cliqué.`, `Calculated over the whole lot (${pts.length} points spread across it): the result does not depend on where you clicked.`) : LG("Aucun lot trouvé : calculé autour du point cliqué (rayon de 40 m).", "No lot found: calculated around the clicked point (40 m radius).")} ${LG("Modèle d'élévation d'environ 20 m de résolution : estimation qui ne remplace pas un relevé d'arpenteur.", "Elevation model with about 20 m resolution: an estimate that does not replace a land survey.")}</p>` + srcLine("cdem") + (waterOn ? srcLine("grhq") : "")));
   })().catch(() => done("c-relief", "grey", card("grey", "Non vérifié", LG("Relief et drainage", "Terrain and drainage"), `<p>Le service n'a pas répondu.</p>` + srcLine("cdem"))));
-  // Feux de forêt : potentiel d'intensité et de propagation (MRNF, 25 m) et feux répertoriés autour (archives du MRNF)
+  // Feux de forêt : risque général = probabilité régionale (archives du MRNF depuis 1972) × gravité près du terrain (potentiel d'intensité autour du lot)
+  // La valeur officielle du potentiel (au centre du lot) reste affichée telle quelle, avec sa note sur 5.
   (async () => {
     const TT = LG("Feux de forêt", "Forest fires");
     const CL = [["Absence de combustible forestier", "No forest fuel"], ["Faible", "Low"], ["Modéré", "Moderate"], ["Considérable", "Considerable"], ["Élevé", "High"], ["Extrême", "Extreme"]];
-    const pt = JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } });
-    const potP = arcgis(`${SVC.pifp}/identify`, { geometry: pt, geometryType: "esriGeometryPoint", sr: 4326, layers: "all:0", tolerance: 0, mapExtent: `${lng - 0.01},${lat - 0.01},${lng + 0.01},${lat + 0.01}`, imageDisplay: "400,400,96", returnGeometry: "false" })
+    const Y0 = 1972, YRS = new Date().getFullYear() - Y0 + 1;
+    const potAt = (la, ln) => arcgis(`${SVC.pifp}/identify`, { geometry: JSON.stringify({ x: ln, y: la, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryPoint", sr: 4326, layers: "all:0", tolerance: 0, mapExtent: `${ln - 0.01},${la - 0.01},${ln + 0.01},${la + 0.01}`, imageDisplay: "400,400,96", returnGeometry: "false" })
       .then(d => { const r = (d.results || [])[0]; const v = r && r.attributes ? parseInt(Object.values(r.attributes)[0], 10) : NaN; return v >= 0 && v <= 5 ? v : null; });
-    const D = 5000, dla = D / 111000, dln = D / (111000 * Math.cos(lat * Math.PI / 180));
-    // (la requête spatiale de cette couche est peu fiable : on filtre par latitude et longitude, puis à la distance réelle)
-    const histP = arcgis(`${SVC.feux}/2/query`, { where: `LAT >= ${(lat - dla).toFixed(5)} AND LAT <= ${(lat + dla).toFixed(5)} AND LON >= ${(lng - dln).toFixed(5)} AND LON <= ${(lng + dln).toFixed(5)}`, outFields: "ANNEE,SUP_HA,CAUSE,LAT,LON", returnGeometry: "false" })
-      .then(d => (d.features || []).map(f => f.attributes).map(a => ({ ...a, d: haversine([lat, lng], [+a.LAT, +a.LON]) })).filter(a => isFinite(a.d) && a.d <= D));
-    const burnP = arcgis(`${SVC.feux}/3/query`, { geometry: pt, geometryType: "esriGeometryPoint", inSR: 4326, spatialRel: "esriSpatialRelIntersects", distance: 500, units: "esriSRUnit_Meter", outFields: "ANNEE,SUP_HA,DESIGNATION", returnGeometry: "false" }).then(d => d.features || []);
-    const [pot, hist, burn] = await Promise.allSettled([potP, histP, burnP]);
+    // Tout est calculé à partir du lot entier (centre du lot), pour que le résultat soit le même où que l'on clique dans le lot
+    const lot = await Promise.race([lotP, new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null);
+    let c0 = [lat, lng], Rl = 0, ring = null;
+    if (lot && lot.geometry && lot.geometry.rings) { try { ring = lotGeom(lot.geometry).rings[0]; const n = ring.length - 1 || 1; c0 = [ring.slice(0, n).reduce((s, p) => s + p[1], 0) / n, ring.slice(0, n).reduce((s, p) => s + p[0], 0) / n]; Rl = Math.max(...ring.map(p => haversine(c0, [p[1], p[0]]))); } catch (e) { ring = null; } }
+    const [cLa, cLn] = c0;
+    const bbox = (D, y0) => { const dla = D / 111000, dln = D / (111000 * Math.cos(cLa * Math.PI / 180)); return `${y0 ? `ANNEE >= ${y0} AND ` : ""}LAT >= ${(cLa - dla).toFixed(5)} AND LAT <= ${(cLa + dla).toFixed(5)} AND LON >= ${(cLn - dln).toFixed(5)} AND LON <= ${(cLn + dln).toFixed(5)}`; };
+    const geo = ring ? JSON.stringify({ rings: [ring], spatialReference: { wkid: 4326 } }) : JSON.stringify({ x: cLn, y: cLa, spatialReference: { wkid: 4326 } });
+    const geoType = ring ? "esriGeometryPolygon" : "esriGeometryPoint";
+    // 1) valeur officielle du potentiel au centre du lot (au point cliqué s'il n'y a pas de lot)
+    const potP = potAt(cLa, cLn);
+    // 2) gravité : potentiel officiel lu dans le lot (jusqu'à 9 points) et autour, dans 8 directions à 150, 300 et 500 m du centre
+    //    (et à 200 m au-delà de la limite pour les grands lots) : deux terrains voisins partagent ainsi le même voisinage
+    const kx = 111320 * Math.cos(cLa * Math.PI / 180), ky = 110540;
+    const off = (d, ang) => [cLa + d * Math.cos(ang) / ky, cLn + d * Math.sin(ang) / kx];
+    const inPolyLL = (la, ln) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > la) !== (yj > la) && ln < (xj - xi) * (la - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const inside = [];
+    if (ring) { const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      for (let i = 1; i <= 4 && inside.length < 9; i++) for (let j = 1; j <= 4 && inside.length < 9; j++) { const la = y0 + (y1 - y0) * i / 5, ln = x0 + (x1 - x0) * j / 5; if (inPolyLL(la, ln)) inside.push([la, ln]); } }
+    const dists = [150, 300, 500, ...(Rl + 200 > 500 ? [Rl + 200] : [])];
+    const ringPts = [...inside, ...dists.flatMap(dd => [...Array(8)].map((_, i) => off(dd, i * Math.PI / 4)))];
+    const ringP = Promise.all(ringPts.map(([a, b2]) => potAt(a, b2).catch(() => null)));
+    // 3) probabilité : part du territoire brûlé dans un carré de 100 km × 100 km depuis 1972, et départs de feu à moins de 10 km
+    const regP = arcgis(`${SVC.feux}/2/query`, { where: bbox(50000, Y0), outStatistics: JSON.stringify([{ statisticType: "count", onStatisticField: "OBJECTID", outStatisticFieldName: "n" }, { statisticType: "sum", onStatisticField: "SUP_HA", outStatisticFieldName: "ha" }]) })
+      .then(d => { const a = ((d.features || [])[0] || {}).attributes || {}; const n = a.N ?? a.n, h = a.HA ?? a.ha; if (n == null) throw new Error("statistiques"); return { n: +n, ha: +(h || 0) }; });
+    const locP = arcgis(`${SVC.feux}/2/query`, { where: bbox(10000, Y0), returnCountOnly: "true" }).then(d => +d.count);
+    // 4) historique à moins de 5 km du centre du lot et contours de feux à moins de 500 m du lot (affichage)
+    const D = 5000;
+    const histP = arcgis(`${SVC.feux}/2/query`, { where: bbox(D), outFields: "ANNEE,SUP_HA,CAUSE,LAT,LON", returnGeometry: "false" })
+      .then(d => (d.features || []).map(f => f.attributes).map(a => ({ ...a, d: haversine([cLa, cLn], [+a.LAT, +a.LON]) })).filter(a => isFinite(a.d) && a.d <= D));
+    const burnP = arcgis(`${SVC.feux}/3/query`, { geometry: geo, geometryType: geoType, inSR: 4326, spatialRel: "esriSpatialRelIntersects", distance: 500, units: "esriSRUnit_Meter", outFields: "ANNEE,SUP_HA,DESIGNATION", returnGeometry: "false" }).then(d => d.features || []);
+    const [pot, ringR, reg, loc, hist, burn] = await Promise.allSettled([potP, ringP, regP, locP, histP, burnP]);
     if (my !== runId) return;
-    if (pot.status === "rejected" && hist.status === "rejected") throw new Error("injoignable");
+    if (pot.status === "rejected" && reg.status === "rejected" && hist.status === "rejected") throw new Error("injoignable");
     const v = pot.status === "fulfilled" ? pot.value : null;
     const ha = x => { const n = parseFloat(String(x ?? "").trim().replace(",", ".")); return isFinite(n) ? n : null; };
     const fHa = n => n == null ? "" : n < 1 ? LG("moins de 1 ha", "less than 1 ha") : `${Math.round(n).toLocaleString(LOC())} ha`;
+    const pct = x => (x < 10 ? x.toLocaleString(LOC(), { maximumFractionDigits: x < 1 ? 2 : 1 }) : Math.round(x).toString()) + " %";
     const burns = burn.status === "fulfilled" ? burn.value.map(f => f.attributes) : [];
-    let st = v == null ? "info" : v >= 5 ? "red" : v >= 3 ? "orange" : "green";
-    if (burns.length && st !== "red") st = "orange";
-    const label = v != null ? LG(CL[v][0], CL[v][1]) : burns.length ? LG("Feu récent", "Recent fire") : LG("Historique", "History");
-    let body = "";
-    if (v != null) {
-      body += `<ul><li>${LG("Potentiel d'intensité et de propagation d'un feu autour du terrain", "Potential fire intensity and spread around the property")} : <b>${LG(CL[v][0], CL[v][1])}</b>${v > 0 ? ` (${v} ${LG("sur", "of")} 5)` : ""}</li></ul>`;
-      body += `<p>${v === 0 ? LG("Peu ou pas de forêt autour (milieu agricole, urbain ou plan d'eau) : un feu de forêt ne trouverait pas de quoi se propager.", "Little or no forest around (farmland, urban area or water): a forest fire would have little to spread through.")
-        : v >= 4 ? LG("La végétation autour permettrait à un feu de devenir intense et de se propager rapidement. Dégager la végétation près des bâtiments et choisir des matériaux résistants (principes Intelli-feu) réduit nettement le risque; vérifiez aussi votre assurance.", "The surrounding vegetation would let a fire become intense and spread quickly. Clearing vegetation near buildings and using fire-resistant materials (FireSmart principles) greatly reduces the risk; also check your insurance.")
-        : v === 3 ? LG("Un feu pourrait prendre de l'ampleur dans la végétation autour. Garder une zone dégagée près des bâtiments (principes Intelli-feu) est recommandé.", "A fire could grow in the surrounding vegetation. Keeping a cleared area near buildings (FireSmart principles) is recommended.")
-        : LG("La végétation autour limiterait l'intensité et la propagation d'un feu.", "The surrounding vegetation would limit the intensity and spread of a fire.")}</p>`;
-    } else if (pot.status === "rejected") body += `<p>${LG("Le potentiel d'intensité et de propagation n'a pas pu être lu (service injoignable).", "The intensity and spread potential could not be read (service unreachable).")}</p>`;
+    // gravité
+    const samp = [...(ringR.status === "fulfilled" ? ringR.value : []), v].filter(x => x != null);
+    const hiSh = samp.length ? samp.filter(x => x >= 4).length / samp.length : null, coSh = samp.length ? samp.filter(x => x >= 3).length / samp.length : null;
+    // échelle de la légende officielle : 0 faible, 1 modéré, 2 considérable, 3 élevé, 4 extrême (classe atteinte par au moins 25 % des points)
+    const shAt = k => samp.filter(x => x >= k).length / samp.length;
+    const grav = !samp.length ? null : shAt(5) >= 0.25 ? 4 : shAt(4) >= 0.25 ? 3 : shAt(3) >= 0.25 ? 2 : shAt(2) >= 0.25 ? 1 : 0;
+    // probabilité (seuils calibrés sur des secteurs connus : sud du Québec < 0,75 %; régions boréales touchées 5 % et plus)
+    const R = reg.status === "fulfilled" ? reg.value : null, burnedPct = R ? R.ha / 1e6 * 100 : null;
+    const locDens = loc.status === "fulfilled" && isFinite(loc.value) ? loc.value / 400 * 100 / (YRS / 10) : null;   // départs / 100 km² / décennie
+    let prob = burnedPct == null ? null : burnedPct >= 15 ? 4 : burnedPct >= 5 ? 3 : burnedPct >= 2 ? 2 : burnedPct >= 0.75 ? 1 : 0;
+    if (prob != null && locDens != null && locDens >= 8) prob = Math.max(prob, 1);
+    // risque général : moyenne de la gravité et de la probabilité (arrondie vers le haut); il faut les deux pour atteindre élevé ou extrême.
+    // Un feu cartographié à moins de 500 m fait monter d'un cran.
+    let risk = grav != null && prob != null ? Math.round((grav + prob) / 2 + 0.01) : grav != null ? Math.min(grav, 2) : prob != null ? Math.min(prob, 2) : null;
+    if (risk != null && burns.length) risk = Math.min(4, risk + 1);
+    const TERM = [LG("Faible", "Low"), LG("Modéré", "Moderate"), LG("Considérable", "Considerable"), LG("Élevé", "High"), LG("Extrême", "Extreme")];
+    // dès qu'un élément atteint Considérable (potentiel au centre du lot, gravité, probabilité ou risque général), la carte est au moins « À surveiller »
+    const anyCons = [risk, grav, prob, v != null ? v - 1 : null].some(x => x != null && x >= 2);
+    const tier = risk == null ? null : risk >= 3 ? 2 : (risk === 2 || anyCons) ? 1 : 0;
+    const st = tier == null ? "grey" : ["green", "orange", "red"][tier];
+    const label = tier == null ? "Non vérifié" : ["Aucun signalement", "À surveiller", "Signalé"][tier];   // titre de la carte : vocabulaire et couleurs du site
+    const GR = TERM;   // termes de la légende, tels quels (classe)
+    // Code de couleur de la légende officielle du MRNF (absence, faible, modéré, considérable, élevé, extrême), appliqué au texte
+    // même ordre que la légende officielle, dans les tons du site (gris, vert, jaune doux, orange, rouge, noir)
+    const PC = [["var(--grey)"], ["var(--green)"], ["#f2df7a"], ["var(--orange)"], ["var(--red)"], ["#141a17"]];
+    const chip = (i, t) => `<b style="color:${PC[i][0]};${i === 5 ? "text-shadow:0 0 3px rgba(255,255,255,.75);" : ""}">${t}</b>`;   // texte seulement (le noir « extrême » reçoit un léger contour blanc pour rester lisible)
+    const cb = (lv, t) => chip(lv + 1, t);   // faible, modéré, considérable, élevé, extrême : couleurs de la même légende
+    let body = "<ul>";
+    if (v != null) body += `<li>${LG("Potentiel d'intensité et de propagation d'un feu", "Potential fire intensity and spread")} ${ring ? LG("au centre du lot", "at the centre of the lot") : LG("au point", "at the point")} : ${chip(v, LG(CL[v][0], CL[v][1]))}${v > 0 ? ` (${v} ${LG("sur", "of")} 5)` : ""}</li>`;
+    else if (pot.status === "rejected") body += `<li>${LG("Potentiel d'intensité et de propagation : non lu (service injoignable)", "Intensity and spread potential: not read (service unreachable)")}</li>`;
+    if (grav != null) body += `<li>${LG(`Végétation ${ring ? "dans le lot et " : ""}jusqu'à ${Math.round(Math.max(500, Rl + 200))} m autour (${samp.length} points)`, `Vegetation ${ring ? "in the lot and " : ""}up to ${Math.round(Math.max(500, Rl + 200))} m around (${samp.length} points)`)} : ${pct(hiSh * 100)} ${LG("en potentiel élevé ou extrême", "high or extreme potential")}, ${pct(coSh * 100)} ${LG("considérable ou plus", "considerable or more")} → ${LG("gravité", "severity")} : ${cb(grav, GR[grav])}</li>`;
+    if (R) body += `<li>${LG(`Feux de forêt dans la région (carré de 100 km × 100 km) depuis ${Y0}`, `Forest fires in the region (100 km × 100 km square) since ${Y0}`)} : ${R.n.toLocaleString(LOC())}, ${fHa(R.ha) || "0 ha"} ${LG("brûlés", "burned")} (${pct(burnedPct)} ${LG("du territoire", "of the area")})${locDens != null ? `; ${LG("à moins de 10 km", "within 10 km")} : ${locDens.toLocaleString(LOC(), { maximumFractionDigits: 1 })} ${LG("départs de feu par 100 km² par décennie", "fire starts per 100 km² per decade")}` : ""} → ${LG("probabilité", "likelihood")} : ${cb(prob, GR[prob])}</li>`;
+    body += "</ul>";
+    if (risk != null) body = `<p><b>${LG("Risque général", "Overall risk")} :</b> ${cb(risk, GR[risk] + ".")} ${[
+      LG("Les feux sont rares dans la région ou la végétation autour du terrain les alimenterait peu.", "Fires are rare in the region or the vegetation around the property would feed them little."),
+      LG("L'un des deux facteurs est présent : feux assez fréquents dans la région, ou végétation inflammable autour du terrain. Garder une zone dégagée près des bâtiments (principes Intelli-feu) est recommandé.", "One of the two factors is present: fairly frequent fires in the region, or flammable vegetation around the property. Keeping a cleared area near buildings (FireSmart principles) is recommended."),
+      LG("Les feux sont fréquents dans la région et la végétation autour du terrain les rendrait intenses. Dégager la végétation près des bâtiments, choisir des matériaux résistants (principes Intelli-feu) et vérifier l'assurance sont fortement recommandés.", "Fires are frequent in the region and the vegetation around the property would make them intense. Clearing vegetation near buildings, using fire-resistant materials (FireSmart principles) and checking your insurance are strongly recommended.")][risk <= 1 ? 0 : risk === 2 ? 1 : 2]}${burns.length ? " " + LG("Un feu a été cartographié à moins de 500 m : le niveau monte d'un cran.", "A fire was mapped within 500 m: the level goes up one notch.") : ""}</p>` + body;
     if (burns.length) { const b = burns.sort((a, c) => (c.ANNEE || 0) - (a.ANNEE || 0))[0]; body += `<p><b>${LG(`Un feu de forêt de ${b.ANNEE}${b.DESIGNATION ? ` (${esc(String(b.DESIGNATION).trim())})` : ""} a été cartographié à moins de 500 m`, `A ${b.ANNEE} forest fire${b.DESIGNATION ? ` (${esc(String(b.DESIGNATION).trim())})` : ""} was mapped within 500 m`)}${ha(b.SUP_HA) != null ? ` (${fHa(ha(b.SUP_HA))})` : ""}.</b></p>`; }
     if (hist.status === "fulfilled") {
       const H = hist.value;
@@ -3219,7 +3282,7 @@ async function analyse(lat, lng, ctx) {
           + (big !== rec && (ha(big.SUP_HA) || 0) >= 1 ? `<li>${LG("Le plus étendu", "Largest")} : ${big.ANNEE}, ${fHa(ha(big.SUP_HA))}, ${LG("à", "at")} ${fmtM(big.d)}</li>` : "") + `</ul>`;
       }
     }
-    body += `<p style="font-size:12px;color:var(--muted)">${LG("Le potentiel indique à quel point un feu serait intense et se propagerait s'il éclatait, selon le combustible forestier des environs (carte de 25 m mise à jour chaque année); il ne donne pas la probabilité qu'un feu se déclare, qui dépend surtout de la météo et des activités humaines.", "The potential shows how intense a fire would be and how it would spread if one started, based on nearby forest fuel (25 m map updated yearly); it does not give the probability that a fire starts, which mostly depends on weather and human activity.")}</p>`;
+    body += `<p style="font-size:12px;color:var(--muted)">${LG("Le potentiel (carte officielle de 25 m) indique à quel point un feu serait intense s'il éclatait, selon le combustible forestier des environs; il ne donne pas la probabilité qu'un feu se déclare. Le risque général combine ce potentiel autour du lot avec la fréquence des feux dans la région depuis 1972 (archives du ministère) selon une grille établie par Cadastre explore : ce n'est pas une cote officielle.", "The potential (official 25 m map) shows how intense a fire would be if one started, based on nearby forest fuel; it does not give the probability that a fire starts. The overall risk combines this potential around the lot with how often fires occurred in the region since 1972 (ministry records) using a grid set by Cadastre explore: it is not an official rating.")}</p>`;
     done("c-feu", st, card(st, label, TT, body + srcLine("pifp") + srcLine("feux")));
   })().catch(() => done("c-feu", "grey", card("grey", "Non vérifié", LG("Feux de forêt", "Forest fires"), `<p>Le service n'a pas répondu.</p>` + srcLine("pifp"))));
   // Eau potable et égouts : puits répertoriés autour (nombre seulement; aucun renseignement personnel affiché)
