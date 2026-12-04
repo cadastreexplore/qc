@@ -210,6 +210,7 @@
   rev201     2026-12-04  Bilan des risques : Relief et drainage et Feux de forêt sont maintenant comptés (13 cartes au lieu de 11); ex. Milieux humides + Feux de forêt orange = « 2 à surveiller ». Relief et drainage : avec un seul indice, la conclusion le nomme (« Un seul indice (…), sans autre confirmation : risque faible ») au lieu de « Aucun indice notable ».
   rev202     2026-12-04  Bilan : les pastilles « N signalés » et « N à surveiller » sont cliquables; un clic ouvre la catégorie (Risques naturels ou Nuisances humaines) et amène la carte concernée, encadrée un instant; les clics suivants passent à la carte suivante. Le panneau se rouvre au besoin (tablette, mobile).
   rev203     2026-12-04  Menu des couches : Terrains contaminés, Émetteurs et Lots du cadastre restent dans la rubrique « Couches »; « Territoires et plein air » vient après.
+  rev204     2026-12-04  Terres publiques et privées : adresse du serveur corrigée (arcgiswa; l'autre adresse refusait les images et la légende); légende officielle (publique, privée, mixte…) et mention « visible en zoomant ». Toutes les couches du menu vérifiées une à une (image et légende).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1772,9 +1773,9 @@ let ziLayer = null, glLayer = null, fpOverlay = null, fxOverlay = null;
 // Territoires et plein air : couches officielles (MRNF, MELCCFP), dessinées par les serveurs du gouvernement
 const XTRA_TRQ = "https://servicescarto.mern.gouv.qc.ca/pes/rest/services/Territoire/TRQ_WMS/MapServer",
   XTRA_AP = "https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer",
-  XTRA_DOM = "https://peche.faune.gouv.qc.ca/arcgis_webadaptor_prodc_10_9_1/rest/services/PRODC-E/DOMANIALITE/MapServer";
+  XTRA_DOM = "https://peche.faune.gouv.qc.ca/arcgiswa/rest/services/PRODC-E/DOMANIALITE/MapServer";   // (l'autre adresse du même serveur refuse les images)
 const XTRA = [
-  { id: "xdom", label: "Terres publiques et privées (domanialité)", base: XTRA_DOM, layers: [0], op: 0.45 },
+  { id: "xdom", label: "Terres publiques et privées (domanialité)", base: XTRA_DOM, layers: [0], op: 0.45, note: "Visible en zoomant (carte d'environ 50 km de large ou moins). Jaune : privée; vert : publique." },
   { id: "xzec", label: "ZEC (zones d'exploitation contrôlée)", base: XTRA_TRQ, layers: [16] },
   { id: "xrf", label: "Réserves fauniques", base: XTRA_TRQ, layers: [11] },
   { id: "xpourv", label: "Pourvoiries à droits exclusifs", base: XTRA_TRQ, layers: [8] },
@@ -1973,7 +1974,7 @@ function renderLegend() {
   if ($("fxchk").checked) h += `<div class="lg">Feux de forêt répertoriés (MRNF)</div><div class="li" style="color:var(--muted)">Points de départ des feux depuis 1924 et contours des feux récents.</div>` + lgList(fxLegend, [2, 3]);
   XTRA.forEach(x => {
     const c = $(x.id); if (!c || !c.checked) return;
-    h += `<div class="lg">${esc(x.label)}</div>`;
+    h += `<div class="lg">${esc(x.label)}</div>` + (x.note ? `<div class="li" style="color:var(--muted)">${esc(x.note)}</div>` : "");
     const lg = XTRA_LG[x.base];
     if (lg === undefined) { XTRA_LG[x.base] = null; arcgis(`${x.base}/legend`, {}).then(d => { XTRA_LG[x.base] = d.layers || []; renderLegend(); }).catch(() => { XTRA_LG[x.base] = []; renderLegend(); }); }
     const ents = (XTRA_LG[x.base] || []).filter(l => x.layers.includes(l.layerId)).flatMap(l => (l.legend || []).filter(e => !x.only || x.only.test(e.label || "")).map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`)).slice(0, 12);
