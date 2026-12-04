@@ -223,6 +223,8 @@
   rev214     2026-12-04  Feux de forêt : la carte passe à « À surveiller » (orange) dès qu'un élément atteint Considérable : potentiel au centre du lot, gravité, probabilité ou risque général.
   rev215     2026-12-04  Feux de forêt : même code de couleur (gris, vert, jaune, orange, rouge, noir) mais dans les tons du site (vert, orange et rouge du site, jaune doux, halo plus discret pour le noir).
   rev216     2026-12-04  Feux de forêt refait selon la méthode en trois volets distincts, sans score combiné : 1) contexte régional = zone officielle de régime de feux (13 zones, cycle de feu, rang) par la nouvelle fonction Supabase « feux »; 2) potentiel d'intensité dans un rayon de 500 m autour du lot = lecture de tous les pixels de la carte officielle (classe dominante, répartition, moyenne indicative) + valeur au centre du lot; 3) historique dans un rayon de 500 m = feux cartographiés depuis 1976 touchant la zone et superficie brûlée sans double compte (fonction « feux »), + points de départ. Titre : Signalé si classe dominante Élevé ou Extrême; À surveiller dès qu'un élément atteint Considérable (ou zone de feux fréquents, ou feu cartographié dans les 500 m).
+  rev217     2026-12-04  Feux de forêt : répartition des classes du potentiel en lignes à puces, comme les autres lignes (même écriture, nom de la classe dans sa couleur).
+  rev218     2026-12-04  Feux de forêt : la carte n'attend plus que 15 s la fonction « feux » (au lieu de 30 s) avant d'afficher les volets disponibles.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -3253,7 +3255,7 @@ async function analyse(lat, lng, ctx) {
     // Volets 1 et 3 : fonction Supabase « feux » (régime de feux et contours des feux cartographiés)
     const relay = async () => {
       for (const name of ["feux", "Feux"]) {
-        const r = await fetch(`${SB_URL}/functions/v1/${name}`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ lat: cLa, lng: cLn, ring }), signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
+        const r = await fetch(`${SB_URL}/functions/v1/${name}`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ lat: cLa, lng: cLn, ring }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
         if (r.status === 404) continue;
         const j = await r.json(); if (!j.ok) throw new Error(j.error || "erreur"); return j;
       }
@@ -3294,7 +3296,7 @@ async function analyse(lat, lng, ctx) {
     if (P) {
       const pc = i => 100 * P.cnt[i] / tot;
       potHtml += `<li>${LG("Classe dominante dans la zone de 500 m", "Dominant class within 500 m")} : ${chip(dom, LG(CL[dom][0], CL[dom][1]))} (${n1(pc(dom))} %)</li>`
-        + `<li>${LG("Répartition", "Breakdown")} : ${[5, 4, 3, 2, 1, 0].filter(i => pc(i) >= 0.5).map(i => `${chip(i, LG(CL[i][0], CL[i][1]))} ${n1(pc(i))} %`).join(", ")}</li>`
+        + `<li>${LG("Répartition", "Breakdown")} :</li>` + [5, 4, 3, 2, 1, 0].filter(i => pc(i) >= 0.5).map(i => `<li><span style="color:${PC[i]};${i === 5 ? "text-shadow:0 0 3px rgba(255,255,255,.75);" : ""}">${LG(CL[i][0], CL[i][1])}</span> : ${n1(pc(i))} %</li>`).join("")
         + `<li>${LG("Potentiel moyen (indicatif)", "Average potential (indicative)")} : ${n1(mean)} ${LG("sur 5", "of 5")}</li>`;
     } else potHtml += `<li>${LG("Répartition dans la zone de 500 m : non disponible (carte officielle injoignable).", "Breakdown within 500 m: not available (official map unreachable).")}</li>`;
 
