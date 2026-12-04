@@ -207,6 +207,8 @@
   rev198     2026-12-04  Nouvelle carte « Feux de forêt » dans Risques naturels : potentiel d'intensité et de propagation du MRNF (6 classes, 25 m) au point; feux répertoriés à moins de 5 km (nombre, plus récent, plus étendu); contour d'un feu cartographié à moins de 500 m. Extrême = rouge; Élevé ou Considérable, ou feu cartographié à proximité = orange; Modéré, Faible ou absence de combustible = vert. Ajoutée à Evalu+.
   rev199     2026-12-04  Menu des couches : « Potentiel d'intensité des feux de forêt (MRNF) » (6 classes, de l'absence de combustible à extrême) et « Feux de forêt répertoriés (MRNF) » (points de départ depuis 1924 et contours des feux récents), avec leur légende officielle.
   rev200     2026-12-04  Menu des couches, nouvelle rubrique « Territoires et plein air » (sources officielles) : terres publiques et privées (domanialité, MRNF), ZEC, réserves fauniques, pourvoiries à droits exclusifs, parcs nationaux et régionaux (territoires récréatifs du Québec, MRNF), aires protégées (registre du MELCCFP) et ravages de cerfs (aires de confinement du cerf de Virginie). Légendes officielles chargées à la demande.
+  rev201     2026-12-04  Bilan des risques : Relief et drainage et Feux de forêt sont maintenant comptés (13 cartes au lieu de 11); ex. Milieux humides + Feux de forêt orange = « 2 à surveiller ». Relief et drainage : avec un seul indice, la conclusion le nomme (« Un seul indice (…), sans autre confirmation : risque faible ») au lieu de « Aucun indice notable ».
+  rev202     2026-12-04  Bilan : les pastilles « N signalés » et « N à surveiller » sont cliquables; un clic ouvre la catégorie (Risques naturels ou Nuisances humaines) et amène la carte concernée, encadrée un instant; les clics suivants passent à la carte suivante. Le panneau se rouvre au besoin (tablette, mobile).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -349,6 +351,10 @@
   .id b{font-size:15px}
   .summary{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px}
+  .pill.go{cursor:pointer;border:0;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
+  .pill.go:hover{filter:brightness(1.15)}
+  .cardflash>.card{animation:cardflash 1.6s ease-out}
+  @keyframes cardflash{0%,30%{box-shadow:0 0 0 3px var(--accent,#9fd3b0)}100%{box-shadow:0 0 0 0 transparent}}
   .card{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:11px 13px;margin-bottom:10px;background:var(--card)}
   .card h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
   .card .st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
@@ -2616,7 +2622,7 @@ async function analyse(lat, lng, ctx) {
   const NUIS_TITLES = { "c-airport": "Aéroports", "c-road": "Bruit routier", "c-ht": "Lignes haute tension", "c-quarry": "Carrières et sablières", "c-pipe": "Pipelines et puits", "c-air": "Industries émettrices" };
   const NLOCK = (!runPro && !dimsOk) ? new Set(Object.keys(NUIS_TITLES)) : new Set();
   NLOCK.forEach(k => { $(k).innerHTML = card("lock", "Pro", NUIS_TITLES[k], `<p class="lockfake">Élément le plus proche à environ — m du terrain, selon la source officielle.</p><p>Disponible dans la version Pro. ${proLink()}</p>`); });
-  const done = (key, st, html) => { if (my !== runId || NLOCK.has(key)) return; status[key] = st; $(key).innerHTML = html; renderSummary(status, 11 - NLOCK.size); };
+  const done = (key, st, html) => { if (my !== runId || NLOCK.has(key)) return; status[key] = st; $(key).innerHTML = html; renderSummary(status, RISK_N - NLOCK.size); };
 
   // Lot (sa forme sert aussi aux zones inondables et aux milieux humides)
   const lotReq = ctx.lot ? Promise.resolve([ctx.lot]) : pointQuery(SVC.cadastre, 0, lat, lng, 0, true);
@@ -2724,7 +2730,7 @@ async function analyse(lat, lng, ctx) {
       if (up && rank[up] > (rank[status["c-inond"]] || 0)) {
         c0.className = c0.className.replace(/s-\w+/, "s-" + up);
         c0.querySelector(".st").textContent = up === "red" ? "Signalé" : "À proximité";
-        status["c-inond"] = up; renderSummary(status, 11 - NLOCK.size);
+        status["c-inond"] = up; renderSummary(status, RISK_N - NLOCK.size);
       }
     }
     const c = $("c-inond").querySelector(".card");
@@ -3099,9 +3105,10 @@ async function analyse(lat, lng, ctx) {
             : nInd === 2 ? LG("Deux indices concordent : à vérifier sur place (drainage, pente du terrain vers la maison, sous-sol).", "Two signs agree: check on site (drainage, grading toward the house, basement).")
             : isLow ? LG("Le lot est plus bas que ses environs, mais aucun autre indice ne le confirme : à vérifier sur place.", "The lot is lower than its surroundings, but no other sign confirms it: check on site.")
             : hw.on ? LG("Le relief du lot ne montre pas d'accumulation générale, mais l'eau présente sur le lot demande une vérification sur place.", "The lot's terrain shows no general accumulation, but the water on the lot calls for an on-site check.")
+            : nInd === 1 ? LG(`Un seul indice (${ind.find(x => x[0])[1].toLowerCase()}), sans autre confirmation : le risque d'accumulation d'eau reste faible.`, `Only one sign (${ind.find(x => x[0])[1].toLowerCase()}), with no other confirmation: the risk of water accumulation remains low.`)
             : LG("Aucun indice notable d'accumulation d'eau.", "No notable sign of water accumulation.");
           const slope = t.slopePlane, cls = slope < 5 ? LG("faible", "gentle") : slope < 15 ? LG("modérée", "moderate") : slope < 30 ? LG("forte", "steep") : LG("très forte", "very steep");
-          doneA("c-relief", lvl[0], card(lvl[0], lvl[1], LG("Relief et drainage", "Terrain and drainage"),
+          done("c-relief", lvl[0], card(lvl[0], lvl[1], LG("Relief et drainage", "Terrain and drainage"),
             `<ul><li>${LG("Altitude moyenne du lot", "Average lot elevation")} : ${m1(t.mean)} m (${LG("de", "from")} ${m1(t.min)} ${LG("à", "to")} ${m1(t.max)} m)</li>`
             + `<li>${LG("Pente générale", "Overall slope")} : ${Math.round(slope)} % (${cls})${slope >= 1 ? `, ${LG("descend vers", "slopes down toward the")} ${d8(t.aspect, DIR8)}` : ""}${t.lowDist > 3 ? ` · ${LG("point le plus bas : côté", "lowest point: on the")} ${d8(t.lowDir, SIDE8)}${LG(" du lot", " side of the lot")}` : ""}</li>`
             + (nbs.length ? `<li>${LG(`Comparé aux ${nbs.length} lots voisins : plus haut que ${lower}, plus bas que ${higher}`, `Compared with ${nbs.length} neighbouring lots: higher than ${lower}, lower than ${higher}`)} (${LG("écart médian", "median difference")} ${sg(-med)})</li>` : "")
@@ -3152,13 +3159,13 @@ async function analyse(lat, lng, ctx) {
       : LG(`${S3} est à peu près au niveau de ses environs.`, `${S3} is roughly level with its surroundings.`);
     const waterOn = lot && lot.geometry && lot.geometry.rings ? await Promise.allSettled([polyQuery(SVC.themes, 101, lotGeom(lot.geometry), 0), polyQuery(SVC.themes, 104, lotGeom(lot.geometry), 0)]).then(r => r.some(x => x.status === "fulfilled" && x.value.length > 0)) : false;
     const st = slope >= 15 || rel <= -3 || waterOn ? "orange" : "green";
-    doneA("c-relief", st, card(st, st === "orange" ? "À vérifier" : LG("Favorable", "Favourable"), LG("Relief et drainage", "Terrain and drainage"),
+    done("c-relief", st, card(st, st === "orange" ? "À vérifier" : LG("Favorable", "Favourable"), LG("Relief et drainage", "Terrain and drainage"),
       `<ul><li>${LG("Altitude moyenne", "Average elevation")} : ${Math.round(zmean)} m${zmax - zmin >= 1 ? ` (${LG("de", "from")} ${Math.round(zmin)} ${LG("à", "to")} ${Math.round(zmax)} m, ${LG("dénivelé", "drop")} ${Math.round(zmax - zmin)} m)` : ""}</li>`
       + `<li>${LG("Pente générale", "Overall slope")} : ${Math.round(slope)} % (${cls})${slope >= 2 ? `, ${LG("le terrain descend vers", "the land slopes down toward the")} ${dir}` : ""}</li></ul><p>${pos}</p>`
       + (waterOn ? `<p>${LG("Un cours d'eau ou un plan d'eau se trouve sur le lot : la partie du terrain qui le borde reçoit l'eau de ruissellement et peut rester humide. Une bande riveraine protégée (habituellement de 10 à 15 m) y limite les constructions, le remblai et les travaux : à vérifier auprès de la municipalité.", "A watercourse or water body lies on the lot: the land next to it receives runoff and may stay wet. A protected shoreline strip (usually 10 to 15 m) restricts construction, fill and work there: check with the municipality.")}</p>` : "")
       + (slope >= 15 ? `<p>${LG("Une pente forte peut compliquer la construction, l'accès et l'installation septique, et la municipalité peut l'encadrer.", "A steep slope can complicate construction, access and septic systems, and the municipality may regulate it.")}</p>` : "")
       + `<p style="font-size:12px;color:var(--muted)">${lot ? LG(`Calculé sur l'ensemble du lot (${pts.length} points répartis dans le lot) : le résultat ne dépend pas de l'endroit cliqué.`, `Calculated over the whole lot (${pts.length} points spread across it): the result does not depend on where you clicked.`) : LG("Aucun lot trouvé : calculé autour du point cliqué (rayon de 40 m).", "No lot found: calculated around the clicked point (40 m radius).")} ${LG("Modèle d'élévation d'environ 20 m de résolution : estimation qui ne remplace pas un relevé d'arpenteur.", "Elevation model with about 20 m resolution: an estimate that does not replace a land survey.")}</p>` + srcLine("cdem") + (waterOn ? srcLine("grhq") : "")));
-  })().catch(() => doneA("c-relief", "grey", card("grey", "Non vérifié", LG("Relief et drainage", "Terrain and drainage"), `<p>Le service n'a pas répondu.</p>` + srcLine("cdem"))));
+  })().catch(() => done("c-relief", "grey", card("grey", "Non vérifié", LG("Relief et drainage", "Terrain and drainage"), `<p>Le service n'a pas répondu.</p>` + srcLine("cdem"))));
   // Feux de forêt : potentiel d'intensité et de propagation (MRNF, 25 m) et feux répertoriés autour (archives du MRNF)
   (async () => {
     const TT = LG("Feux de forêt", "Forest fires");
@@ -3203,8 +3210,8 @@ async function analyse(lat, lng, ctx) {
       }
     }
     body += `<p style="font-size:12px;color:var(--muted)">${LG("Le potentiel indique à quel point un feu serait intense et se propagerait s'il éclatait, selon le combustible forestier des environs (carte de 25 m mise à jour chaque année); il ne donne pas la probabilité qu'un feu se déclare, qui dépend surtout de la météo et des activités humaines.", "The potential shows how intense a fire would be and how it would spread if one started, based on nearby forest fuel (25 m map updated yearly); it does not give the probability that a fire starts, which mostly depends on weather and human activity.")}</p>`;
-    doneA("c-feu", st, card(st, label, TT, body + srcLine("pifp") + srcLine("feux")));
-  })().catch(() => doneA("c-feu", "grey", card("grey", "Non vérifié", LG("Feux de forêt", "Forest fires"), `<p>Le service n'a pas répondu.</p>` + srcLine("pifp"))));
+    done("c-feu", st, card(st, label, TT, body + srcLine("pifp") + srcLine("feux")));
+  })().catch(() => done("c-feu", "grey", card("grey", "Non vérifié", LG("Feux de forêt", "Forest fires"), `<p>Le service n'a pas répondu.</p>` + srcLine("pifp"))));
   // Eau potable et égouts : puits répertoriés autour (nombre seulement; aucun renseignement personnel affiché)
   (async () => {
     const q = r => arcgis(`${SVC.themes}/78/query`, { geometry: JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryPoint", inSR: 4326, distance: r, units: "esriSRUnit_Meter", spatialRel: "esriSpatialRelIntersects", returnCountOnly: "true" }).then(d => +d.count || 0);
@@ -3359,15 +3366,31 @@ function retryAnalyse(btn) {
   else analyse(last.lat, last.lng, { origin: last.origin || "Point choisi sur la carte", reverse: last.reverse, geocoder: last.geocoder || undefined, free: true });
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".retry"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.disabled) return; retryAnalyse(b); }, true);
-function renderSummary(status, total = 11) {
+const RISK_N = 13;
+// Bilan : un clic sur « signalé » ou « à surveiller » ouvre la catégorie et amène la carte concernée (clics suivants : carte suivante)
+let SUM_STATUS = {}; const SUM_IDX = {};
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".pill.go"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const st = b.dataset.st, R = $("result"); if (!R) return;
+  const els = [...R.querySelectorAll("[id^='c-']")].filter(el => SUM_STATUS[el.id] === st);
+  if (!els.length) return;
+  const i = (SUM_IDX[st] = ((SUM_IDX[st] ?? -1) + 1) % els.length), el = els[i];
+  let h = el.previousElementSibling; while (h && !(h.matches && h.matches("h2.sect"))) h = h.previousElementSibling;
+  if (h && h.dataset.sec && !SEC_OPEN.has(h.dataset.sec)) { SEC_OPEN.add(h.dataset.sec); applySections(R); }
+  { const a = document.querySelector("aside"), pt = $("ptoggle"); if (a && pt && a.classList.contains("hidden")) pt.click(); if (isMobile() && a && !/half|full/.test(a.dataset.sheet || "")) setSheet("full"); }
+  setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.remove("cardflash"); void el.offsetWidth; el.classList.add("cardflash"); }, 60);
+}, true);   // cartes de risque comptées au bilan (dont Relief et drainage, Feux de forêt)
+function renderSummary(status, total = RISK_N) {
   const v = Object.values(status);
   const n = k => v.filter(x => x === k).length;
   const parts = [];
-  if (n("red")) parts.push(`<span class="pill" style="background:var(--red-bg);color:var(--red)">${n("red")} signalé${n("red") > 1 ? "s" : ""}</span>`);
-  if (n("orange")) parts.push(`<span class="pill" style="background:var(--orange-bg);color:var(--orange)">${n("orange")} à surveiller</span>`);
+  SUM_STATUS = status;
+  if (n("red")) parts.push(`<button type="button" class="pill go" data-st="red" title="Voir les risques signalés" style="background:var(--red-bg);color:var(--red)">${n("red")} signalé${n("red") > 1 ? "s" : ""}</button>`);
+  if (n("orange")) parts.push(`<button type="button" class="pill go" data-st="orange" title="Voir les risques à surveiller" style="background:var(--orange-bg);color:var(--orange)">${n("orange")} à surveiller</button>`);
   if (n("green")) parts.push(`<span class="pill" style="background:var(--green-bg);color:var(--green)">${n("green")} sans signalement</span>`);
   if (n("grey")) parts.push(`<span class="pill" style="background:var(--grey-bg);color:var(--grey)">${n("grey")} non vérifié${n("grey") > 1 ? "s" : ""}</span>`);
-  if (total < 11) parts.push(`<span class="pill" style="background:var(--grey-bg);color:var(--muted)">${11 - total} version Pro</span>`);
+  if (total < RISK_N) parts.push(`<span class="pill" style="background:var(--grey-bg);color:var(--muted)">${RISK_N - total} version Pro</span>`);
   if (v.length < total) parts.push(`<span class="pill" style="background:var(--grey-bg);color:var(--muted)">${total - v.length} en cours…<span class="spin sm" aria-hidden="true"></span></span>`);
   $("sum").innerHTML = parts.join("");
 }
