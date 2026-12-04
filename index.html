@@ -226,6 +226,7 @@
   rev217     2026-12-04  Feux de forêt : répartition des classes du potentiel en lignes à puces, comme les autres lignes (même écriture, nom de la classe dans sa couleur).
   rev218     2026-12-04  Feux de forêt : la carte n'attend plus que 15 s la fonction « feux » (au lieu de 30 s) avant d'afficher les volets disponibles.
   rev219     2026-12-04  Feux de forêt : la note précise que les feux anciens (avant 1976) sont comptés là où le ministère les a cartographiés (ex. feu de 1903 près de La Tuque), la couverture étant partielle. Fonction « feux » v2 vérifiée en ligne (grand lot de La Tuque : zone H, feu de 1903 couvrant 372 ha de la zone de 500 m).
+  rev220     2026-12-04  Feux de forêt, volet 2 mieux organisé : valeur au centre, classe dominante, potentiel moyen, puis « Répartition dans la zone » avec les classes en sous-liste en retrait.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -3297,8 +3298,9 @@ async function analyse(lat, lng, ctx) {
     if (P) {
       const pc = i => 100 * P.cnt[i] / tot;
       potHtml += `<li>${LG("Classe dominante dans la zone de 500 m", "Dominant class within 500 m")} : ${chip(dom, LG(CL[dom][0], CL[dom][1]))} (${n1(pc(dom))} %)</li>`
-        + `<li>${LG("Répartition", "Breakdown")} :</li>` + [5, 4, 3, 2, 1, 0].filter(i => pc(i) >= 0.5).map(i => `<li><span style="color:${PC[i]};${i === 5 ? "text-shadow:0 0 3px rgba(255,255,255,.75);" : ""}">${LG(CL[i][0], CL[i][1])}</span> : ${n1(pc(i))} %</li>`).join("")
-        + `<li>${LG("Potentiel moyen (indicatif)", "Average potential (indicative)")} : ${n1(mean)} ${LG("sur 5", "of 5")}</li>`;
+        + `<li>${LG("Potentiel moyen (indicatif)", "Average potential (indicative)")} : ${n1(mean)} ${LG("sur 5", "of 5")}</li>`
+        + `<li>${LG("Répartition dans la zone", "Breakdown within the zone")} :<ul style="margin:2px 0 0;padding-left:18px;list-style:circle">`
+        + [5, 4, 3, 2, 1, 0].filter(i => pc(i) >= 0.5).map(i => `<li><span style="color:${PC[i]};${i === 5 ? "text-shadow:0 0 3px rgba(255,255,255,.75);" : ""}">${LG(CL[i][0], CL[i][1])}</span> : ${n1(pc(i))} %</li>`).join("") + `</ul></li>`;
     } else potHtml += `<li>${LG("Répartition dans la zone de 500 m : non disponible (carte officielle injoignable).", "Breakdown within 500 m: not available (official map unreachable).")}</li>`;
 
     // Volet 3
