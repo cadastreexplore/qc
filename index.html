@@ -211,6 +211,7 @@
   rev202     2026-12-04  Bilan : les pastilles « N signalés » et « N à surveiller » sont cliquables; un clic ouvre la catégorie (Risques naturels ou Nuisances humaines) et amène la carte concernée, encadrée un instant; les clics suivants passent à la carte suivante. Le panneau se rouvre au besoin (tablette, mobile).
   rev203     2026-12-04  Menu des couches : Terrains contaminés, Émetteurs et Lots du cadastre restent dans la rubrique « Couches »; « Territoires et plein air » vient après.
   rev204     2026-12-04  Terres publiques et privées : adresse du serveur corrigée (arcgiswa; l'autre adresse refusait les images et la légende); légende officielle (publique, privée, mixte…) et mention « visible en zoomant ». Toutes les couches du menu vérifiées une à une (image et légende).
+  rev205     2026-12-04  Légende des glissements de terrain corrigée : la case unique « Zone potentiellement exposée » (couleur qui ne correspondait pas à la carte) est remplacée par la légende officielle du MTMD (tous les codes, dans une boîte qui défile) et une lecture des principaux codes (NA, NS, NH, RA1, talus). Aires protégées : les 35 catégories de la légende officielle sont toutes affichées (auparavant coupées à 12), dans une boîte qui défile.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -353,6 +354,9 @@
   .id b{font-size:15px}
   .summary{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
   .pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px}
+  .glleg{max-height:210px;overflow:auto;background:#fff;border-radius:6px;padding:4px;margin:4px 0 6px}
+  .glleg img{display:block;max-width:100%}
+  .lgscroll{max-height:200px;overflow:auto;padding-right:4px}
   .pill.go{cursor:pointer;border:0;font-family:inherit;text-decoration:underline;text-underline-offset:2px}
   .pill.go:hover{filter:brightness(1.15)}
   .cardflash>.card{animation:cardflash 1.6s ease-out}
@@ -1967,7 +1971,11 @@ function renderLegend() {
     h += `<div class="lg">Zones inondables (MRNF)</div><div class="li"><img src="${SVC.ziWms}?SERVICE=WMS&amp;REQUEST=GetLegendGraphic&amp;VERSION=1.0.0&amp;FORMAT=image/png&amp;LAYER=GrilleInfoZI" alt="" onerror="this.outerHTML='<span class=&quot;ic&quot; style=&quot;background:#f4a6a6;border:1px solid #d77&quot;></span>'"><span>Présence possible de zone inondable</span></div>`;
   }
   if ($("glchk").checked) {
-    h += `<div class="lg">Glissements de terrain (MTMD)</div><div class="li"><span class="ic" style="background:#c9a227;opacity:.7"></span><span>Zone potentiellement exposée</span></div>`;
+    // Légende officielle du serveur (tous les codes du cadre normatif), dans une boîte qui défile, et lecture des principaux codes
+    const GL = l => `${SVC.swtq}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;SLD_VERSION=1.1.0`;
+    h += `<div class="lg">Glissements de terrain (MTMD)</div>`
+      + `<div class="li" style="display:block;color:var(--muted);line-height:1.35">NA1 / NA2 : sols argileux, avec / sans érosion · NS1 / NS2 : sols sableux, avec / sans érosion · NH : sols hétérogènes · RA1 : glissements fortement rétrogressifs (sommet, base où s'étalent les débris) · « talus » : la pente elle-même; sans mention : bande de protection au sommet ou à la base.</div>`
+      + `<div class="glleg"><img src="${GL("zpegt_cgt_s")}" alt="Légende des zones"><img src="${GL("zpegt_cgt_l")}" alt="Légende des lignes"></div>`;
   }
   const lgList = (arr, ids) => { const ok = (arr || []).filter(l => ids.includes(l.layerId) && l.legend && l.legend.length); return ok.length ? ok.map(l => l.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`).join("")).join("") : `<div class="li" style="color:var(--muted)">${arr === null ? "Chargement…" : "Symbole non disponible"}</div>`; };
   if ($("fpchk").checked) h += `<div class="lg">Potentiel d'intensité et de propagation des feux (MRNF)</div>` + lgList(fpLegend, [0]);
@@ -1977,8 +1985,8 @@ function renderLegend() {
     h += `<div class="lg">${esc(x.label)}</div>` + (x.note ? `<div class="li" style="color:var(--muted)">${esc(x.note)}</div>` : "");
     const lg = XTRA_LG[x.base];
     if (lg === undefined) { XTRA_LG[x.base] = null; arcgis(`${x.base}/legend`, {}).then(d => { XTRA_LG[x.base] = d.layers || []; renderLegend(); }).catch(() => { XTRA_LG[x.base] = []; renderLegend(); }); }
-    const ents = (XTRA_LG[x.base] || []).filter(l => x.layers.includes(l.layerId)).flatMap(l => (l.legend || []).filter(e => !x.only || x.only.test(e.label || "")).map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`)).slice(0, 12);
-    h += ents.length ? ents.join("") : `<div class="li" style="color:var(--muted)">${XTRA_LG[x.base] === null ? "Chargement…" : "Symbole non disponible"}</div>`;
+    const ents = (XTRA_LG[x.base] || []).filter(l => x.layers.includes(l.layerId)).flatMap(l => (l.legend || []).filter(e => !x.only || x.only.test(e.label || "")).map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`));
+    h += ents.length ? (ents.length > 10 ? `<div class="lgscroll">${ents.join("")}</div>` : ents.join("")) : `<div class="li" style="color:var(--muted)">${XTRA_LG[x.base] === null ? "Chargement…" : "Symbole non disponible"}</div>`;
   });
   if (!active.length && !$("cad").checked && !$("mhchk").checked && !$("zichk").checked && !$("glchk").checked && !$("fpchk").checked && !$("fxchk").checked && !XTRA.some(x => $(x.id) && $(x.id).checked)) h += `<div class="li" style="color:var(--muted)">Aucune couche affichée.</div>`;
   active.forEach(id => {
