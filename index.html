@@ -196,6 +196,12 @@
   rev187     2026-12-04  Bulle « Analyser ce lieu ? » seulement quand la position est bonne. Ma position : suivi de la position jusqu'à 15 s, en attendant une précision de 30 m ou mieux (cercle de précision affiché); si elle reste imprécise, pas de bulle et message « Touchez votre terrain ». Recherche d'adresse et Ma position : la bulle attend que la carte ait fini de se déplacer et que le point et le lot soient tracés.
   rev188     2026-12-04  Relief et drainage : crochet ✓ des indices d'accumulation d'eau en rouge (un indice présent est un signal de risque).
   rev189     2026-12-04  Ma position : la carte reste zoomée (niveau 18, ou plus si on l'était déjà) pendant et après la recherche de position, même si la position est imprécise; plus de recul du zoom.
+  rev190     2026-12-04  Ma position : cercle autour du point limité à 40 m de rayon (la précision réelle reste indiquée dans le message).
+  rev191     2026-12-04  Ma position : cercle limité à 70 m de rayon (au lieu de 40 m).
+  rev192     2026-12-04  Ma position : cercle limité à 110 m de rayon (au lieu de 70 m).
+  rev193     2026-12-04  Ma position : pendant la recherche de position, un clic ou un toucher sur la carte ne fait rien (pas d'aperçu ni de bulle); curseur d'attente sur la carte.
+  rev194     2026-12-04  Messages de Ma position : « Sélectionnez l'emplacement désiré sur la carte pour l'analyser » au lieu de « Touchez votre terrain… ».
+  rev195     2026-12-04  Rayons de recherche agrandis. Écoles : 10 km (au lieu de 5), élargi à 25 km (au lieu de 15) s'il manque le primaire ou le secondaire; 6 autres écoles au plus dans la liste. Garderies : 10 km (au lieu de 5), en cherchant dans le code postal et dans toutes les municipalités du rayon (et non plus une seule); élargi à 20 km si aucune; 8 au plus.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -357,6 +363,7 @@
   .s-wait{border-left-color:var(--line)} .s-wait .st{color:var(--muted)}
   .s-lock{border-left-color:var(--accent)} .s-lock .st{color:var(--accent)}
   .retrywrap{margin-top:8px}
+  #map.geobusy,#map.geobusy .leaflet-interactive,#map.geobusy .leaflet-grab{cursor:progress!important}
   .sug .sugpos{display:flex;align-items:center;gap:6px;font-weight:600}
   .evpdf{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
   .acctbtn{position:absolute;top:14px;right:14px;z-index:1000;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(16,26,22,.55);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);transition:background-color .3s,transform .3s}
@@ -1597,15 +1604,16 @@ const photo = L.tileLayer("https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/
 });
 L.control.zoom({ position: "bottomright" }).addTo(map);
 // Ma position : centre la carte sur l'appareil, sans lancer d'analyse
-let posMark = null;
+let posMark = null, GEO_BUSY = false;
 document.getElementById("locBtn").addEventListener("click", e => { e.stopPropagation(); goMyPosition(); });
 function goMyPosition() {
   const b = document.getElementById("locBtn");
   if (!navigator.geolocation) return setMsg("Ce navigateur ne donne pas accès à la position.", true);
   if (b.classList.contains("busy")) return;   // recherche de position déjà en cours
   b.classList.add("busy"); b.setAttribute("aria-busy", "true"); busy("geo", true);
+  GEO_BUSY = true; document.getElementById("map").classList.add("geobusy");   // carte non cliquable pendant la recherche de position
   setMsg("Recherche de votre position…");
-  const done = () => { b.classList.remove("busy"); b.removeAttribute("aria-busy"); busy("geo", false); };
+  const done = () => { b.classList.remove("busy"); b.removeAttribute("aria-busy"); busy("geo", false); GEO_BUSY = false; document.getElementById("map").classList.remove("geobusy"); };
   // On attend une position vraiment précise (GPS) : les premières réponses viennent souvent du Wi-Fi ou de l'antenne et sont décalées
   const GOOD = 30, WAIT = 15000;
   let best = null, wid = null, fin = false, first = true, tm = null;
@@ -1613,7 +1621,7 @@ function goMyPosition() {
   const Z = () => Math.max(map.getZoom ? map.getZoom() || 0 : 0, 18);   // on reste zoomé : jamais de recul
   const show = p => {
     if (posMark) map.removeLayer(posMark);
-    posMark = L.layerGroup([L.circle(ll(p), { radius: Math.min(acc(p), 2000), color: "#2b7de9", weight: 1, fillColor: "#2b7de9", fillOpacity: 0.12, interactive: false }),
+    posMark = L.layerGroup([L.circle(ll(p), { radius: Math.min(acc(p), 110), color: "#2b7de9", weight: 1, fillColor: "#2b7de9", fillOpacity: 0.12, interactive: false }),
       L.circleMarker(ll(p), { radius: 8, color: "#fff", weight: 3, fillColor: "#2b7de9", fillOpacity: 1, interactive: false })]).addTo(map);
   };
   const finish = () => {
@@ -1625,11 +1633,11 @@ function goMyPosition() {
     show(best);
     if (a <= GOOD) {
       map.setView(c, Z());
-      setMsg(LG(`Position trouvée (précision d'environ ${a} m). Si le point n'est pas sur votre terrain, touchez le bon terrain sur la carte.`, `Position found (accurate to about ${a} m). If the point is not on your property, tap the right property on the map.`));
+      setMsg(LG(`Position trouvée (précision d'environ ${a} m). Si le point n'est pas au bon endroit, sélectionnez l'emplacement désiré sur la carte pour l'analyser.`, `Position found (accurate to about ${a} m). If the point is not in the right place, select the desired location on the map to analyze it.`));
       previewAt(c[0], c[1], { origin: "Point choisi sur la carte", reverse: true }, true);
     } else {
       map.setView(c, Z());
-      setMsg(LG(`Position imprécise (environ ${a} m). Touchez votre terrain sur la carte pour l'analyser.`, `Imprecise position (about ${a} m). Tap your property on the map to analyze it.`));
+      setMsg(LG(`Position imprécise (environ ${a} m). Sélectionnez l'emplacement désiré sur la carte pour l'analyser.`, `Imprecise position (about ${a} m). Select the desired location on the map to analyze it.`));
     }
   };
   wid = navigator.geolocation.watchPosition(p => {
@@ -2010,6 +2018,7 @@ document.addEventListener("pointerdown", e => {
   if (menusOpen() || document.activeElement === $("q")) MENU_TAP = Date.now();
 }, true);
 map.on("click", e => {
+  if (GEO_BUSY) return;   // recherche de position en cours : la carte ne réagit pas aux clics
   if (Date.now() - MENU_TAP < 1000) { MENU_TAP = 0; closeMenus(); return; }   // le toucher sert à fermer le menu
   if (amenMark) { hideAmen(); return; }   // un lieu d'intérêt est affiché : le clic le retire seulement, l'adresse analysée reste
   const { lat, lng } = e.latlng;
@@ -2813,11 +2822,11 @@ async function analyse(lat, lng, ctx) {
       return ok.flatMap(x => x.value).sort((x, y) => x.d - y.d).filter(x => { const k = x.nom + x.extra; if (seen.has(k)) return false; seen.add(k); return true; });
     });
     const isPrim = x => /primaire/i.test(x.extra), isSec = x => /secondaire/i.test(x.extra);
-    let rad = 5000, all = await getSchools(rad);
-    const widened = !all.some(isPrim) && !all.some(isSec) ? LG("Aucune école à moins de 5 km : recherche élargie à 15 km (secteur rural).", "No school within 5 km: search widened to 15 km (rural area).")
-      : !all.some(isSec) ? LG("Aucune école secondaire à moins de 5 km : recherche élargie à 15 km.", "No high school within 5 km: search widened to 15 km.")
-      : LG("Aucune école primaire à moins de 5 km : recherche élargie à 15 km.", "No elementary school within 5 km: search widened to 15 km.");
-    if (!all.some(isPrim) || !all.some(isSec)) { const wide = await getSchools(15000).catch(() => null); if (wide && wide.length > all.length) { all = wide; rad = 15000; } }
+    let rad = 10000, all = await getSchools(rad);
+    const widened = !all.some(isPrim) && !all.some(isSec) ? LG("Aucune école à moins de 10 km : recherche élargie à 25 km (secteur rural).", "No school within 10 km: search widened to 25 km (rural area).")
+      : !all.some(isSec) ? LG("Aucune école secondaire à moins de 10 km : recherche élargie à 25 km.", "No high school within 10 km: search widened to 25 km.")
+      : LG("Aucune école primaire à moins de 10 km : recherche élargie à 25 km.", "No elementary school within 10 km: search widened to 25 km.");
+    if (!all.some(isPrim) || !all.some(isSec)) { const wide = await getSchools(25000).catch(() => null); if (wide && wide.length > all.length) { all = wide; rad = 25000; } }
     if (!all.length) return amenCard("c-ecole", "École", all, rad, "meq");
     const prim = all.find(isPrim), sec = all.find(isSec);
     const pick = [prim, sec, ...all.filter(x => x !== prim && x !== sec)].filter(Boolean);
@@ -2828,7 +2837,7 @@ async function analyse(lat, lng, ctx) {
     const near = Math.min(...L2.map(x => x.d));
     doneA("c-ecole", "info", card("info", "À " + fmtM(near), "École",
       "<ul>" + line(LG("Primaire la plus proche :", "Nearest elementary school:"), P) + line(LG("Secondaire la plus proche :", "Nearest high school:"), Sd)
-      + (rest.length ? placeItems(rest) : "") + "</ul>" + (rad > 5000 ? `<p style="font-size:12px;color:var(--muted)">${widened}</p>` : "") + (road && road.length ? ROAD_NOTE : AIR_NOTE) + srcLine("meq") + (road && road.length ? srcLine("osrm") : "")));
+      + (rest.length ? placeItems(rest.slice(0, 6)) : "") + "</ul>" + (rad > 10000 ? `<p style="font-size:12px;color:var(--muted)">${widened}</p>` : "") + (road && road.length ? ROAD_NOTE : AIR_NOTE) + srcLine("meq") + (road && road.length ? srcLine("osrm") : "")));
   })().catch(() => amenFail("c-ecole", "École", "meq"));
   // ---------- Plein air et produits locaux (répertoire Esri; sentiers et commerces OpenStreetMap si le service répond) ----------
   const osmLoisirs = (!LOCKED.has("c-plein") || !LOCKED.has("c-local")) ? (() => {
@@ -3137,18 +3146,27 @@ async function analyse(lat, lng, ctx) {
   if (!LOCKED.has("c-garderie")) (async () => {
     const rev = await arcgis(`${SVC.esri}/reverseGeocode`, { location: `${lng},${lat}` }).catch(() => null);
     const fsa = rev && rev.address && /^[A-Z]\d[A-Z]/.test(rev.address.Postal || "") ? rev.address.Postal.slice(0, 3) : null;
-    let where;
-    if (fsa) where = `"CODE_POSTAL_COMPO" LIKE '${fsa}%'`;
-    else { const m = await muniP; if (!m) throw new Error("secteur inconnu"); where = `"NOM_MUN_COMPO" = '${String(m.MUS_NM_MUN).replace(/'/g, "''")}'`; }
-    const sql = `SELECT "NOM","ADRESSE","NOM_MUN_COMPO","CODE_POSTAL_COMPO","TYPE","SUBV" FROM "${FAMILLE_RES}" WHERE ${where} LIMIT 40`;
-    const r = await fetch("https://www.donneesquebec.ca/recherche/api/3/action/datastore_search_sql?" + new URLSearchParams({ sql }), { signal: AbortSignal.timeout ? AbortSignal.timeout(REQ_MS) : undefined });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const recs = (await r.json()).result.records;
-    const pts = await Promise.all(recs.map(g => arcgis(`${SVC.esri}/findAddressCandidates`, { SingleLine: `${g.ADRESSE}, ${g.NOM_MUN_COMPO}, QC ${g.CODE_POSTAL_COMPO}`, maxLocations: 1, outSR: 4326 })
-      .then(d => { const c = (d.candidates || [])[0]; return c && c.score >= 85 ? { nom: titleCase(g.NOM), extra: g.TYPE === "CPE" ? "CPE" : (g.SUBV === "CR" ? "garderie subventionnée" : "garderie"), lat: c.location.y, lng: c.location.x, d: haversine([lat, lng], [c.location.y, c.location.x]) } : null; })
-      .catch(() => null)));
-    const list = pts.filter(Boolean).filter(x => x.d <= 5000).sort((a, b) => a.d - b.d);
-    amenCard("c-garderie", "Garderie", list, 5000, "famille", `<p style="font-size:12px;color:var(--muted)">CPE et garderies en installation. La garde en milieu familial n'est pas publiée par adresse.</p>`);
+    const q = s => `'${String(s).replace(/'/g, "''")}'`;
+    // garderies du code postal et des municipalités situées dans le rayon, puis tri à la distance réelle
+    const find = async R => {
+      const munis = await pointQuery(SVC.sda, 2, lat, lng, R).then(fs => [...new Set(fs.map(f => f.attributes && f.attributes.MUS_NM_MUN).filter(Boolean))].slice(0, 15)).catch(() => []);
+      if (!munis.length) { const m = await muniP; if (m) munis.push(m.MUS_NM_MUN); }
+      const conds = [...(fsa ? [`"CODE_POSTAL_COMPO" LIKE '${fsa}%'`] : []), ...(munis.length ? [`"NOM_MUN_COMPO" IN (${munis.map(q).join(",")})`] : [])];
+      if (!conds.length) throw new Error("secteur inconnu");
+      const sql = `SELECT "NOM","ADRESSE","NOM_MUN_COMPO","CODE_POSTAL_COMPO","TYPE","SUBV" FROM "${FAMILLE_RES}" WHERE ${conds.join(" OR ")} LIMIT 80`;
+      const r = await fetch("https://www.donneesquebec.ca/recherche/api/3/action/datastore_search_sql?" + new URLSearchParams({ sql }), { signal: AbortSignal.timeout ? AbortSignal.timeout(REQ_MS) : undefined });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const recs = (await r.json()).result.records;
+      const pts = await Promise.all(recs.map(g => arcgis(`${SVC.esri}/findAddressCandidates`, { SingleLine: `${g.ADRESSE}, ${g.NOM_MUN_COMPO}, QC ${g.CODE_POSTAL_COMPO}`, maxLocations: 1, outSR: 4326 })
+        .then(d => { const c = (d.candidates || [])[0]; return c && c.score >= 85 ? { nom: titleCase(g.NOM), extra: g.TYPE === "CPE" ? "CPE" : (g.SUBV === "CR" ? "garderie subventionnée" : "garderie"), lat: c.location.y, lng: c.location.x, d: haversine([lat, lng], [c.location.y, c.location.x]) } : null; })
+        .catch(() => null)));
+      const seen = new Set();
+      return pts.filter(Boolean).filter(x => x.d <= R).sort((a, b) => a.d - b.d).filter(x => { const k = x.nom + "|" + Math.round(x.lat * 5000); if (seen.has(k)) return false; seen.add(k); return true; });
+    };
+    let rad = 10000, list = await find(rad);
+    if (!list.length) { const wide = await find(20000).catch(() => []); if (wide.length) { list = wide; rad = 20000; } }
+    const note = `<p style="font-size:12px;color:var(--muted)">${rad > 10000 ? LG("Aucune garderie à moins de 10 km : recherche élargie à 20 km (secteur rural). ", "No daycare within 10 km: search widened to 20 km (rural area). ") : ""}CPE et garderies en installation. La garde en milieu familial n'est pas publiée par adresse.</p>`;
+    amenCard("c-garderie", "Garderie", list.slice(0, 8), rad, "famille", note);
   })().catch(() => amenFail("c-garderie", "Garderie", "famille"));
   // Transport en commun : arrêts (OpenStreetMap) et stations (répertoire Esri)
   if (!LOCKED.has("c-transit")) (async () => {
