@@ -242,6 +242,11 @@
   rev233     2026-12-05  Carte : à l'ordinateur, quand la souris s'arrête sur un lot (zoom rapproché), une petite étiquette affiche son adresse civique et son numéro de lot (géocodeur d'Adresses Québec, mémorisé par lot); rien sur téléphone ni tablette.
   rev234     2026-12-05  Bulle « Analyser ce lieu ? » : l'adresse du lieu s'affiche en haut de la bulle (« Recherche de l'adresse… » le temps de la trouver; « Lot … – aucune adresse civique » s'il n'y en a pas).
   rev235     2026-12-05  Étiquette de survol d'un lot : même style que la bulle « Analyser ce lieu ? » (verre dépoli vert foncé, bordure blanche, coins arrondis), un peu plus pâle.
+  rev236     2026-12-05  Bulle « Analyser ce lieu ? » : correction, l'adresse s'affiche vraiment en haut (le recalcul de la taille de la bulle effaçait le texte); bulle plus large pour que l'adresse tienne sur une ou deux lignes.
+  rev237     2026-12-05  Bulle « Analyser ce lieu ? » plus petite et plus fine : marges réduites, adresse en 12,5 px, question en 12 px, bouton plus compact, coins de 14 px, bouton de fermeture plus petit.
+  rev238     2026-12-05  Étiquette de survol d'un lot : masquée tant que la bulle « Analyser ce lieu ? » est ouverte.
+  rev239     2026-12-05  Étiquette de survol : de retour sur les autres lots même quand la bulle « Analyser ce lieu ? » est ouverte; jamais sur le lot sélectionné.
+  rev240     2026-12-05  Étiquette de survol : le lot sélectionné est ignoré seulement pendant que la bulle « Analyser ce lieu ? » est ouverte; une fois la bulle fermée, il a de nouveau son étiquette.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -566,8 +571,8 @@
   .tappop .leaflet-popup-content-wrapper{background:rgba(16,26,22,.55);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
   .tappop .leaflet-popup-tip{background:rgba(16,26,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   .tappop .leaflet-popup-content-wrapper{position:relative}
-  .tappop .tapaddr{font-weight:700;font-size:13.5px;line-height:1.3;margin:0 24px 6px;max-width:250px;white-space:normal}
-  .tappop .tapaddr.wait{font-weight:400;opacity:.75;font-size:12.5px}
+  .tappop .tapaddr{font-weight:650;font-size:12.5px;line-height:1.25;margin:0 12px 3px;white-space:normal;text-wrap:balance}
+  .tappop .tapaddr.wait{font-weight:400;opacity:.75;font-size:11.5px}
   .tappop .tapx{position:absolute;top:6px;right:6px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer}
   .tappop .tapx:hover{background:rgba(255,255,255,.28)}
   .tappop .leaflet-popup-content{margin:12px 30px 12px 30px;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
@@ -575,6 +580,10 @@
   .tappop .tapgo{animation:goGlow 2.8s ease-in-out infinite}
   @keyframes goGlow{0%,100%{box-shadow:0 0 0 0 rgba(127,211,155,0)}50%{box-shadow:0 0 9px 2px rgba(127,211,155,.5)}}
   @media (prefers-reduced-motion:reduce){.tappop .tapgo{animation:none}}
+  .tappop .leaflet-popup-content-wrapper{border-radius:14px}
+  .tappop .leaflet-popup-content{margin:9px 16px 10px;font-size:12px;line-height:1.3}
+  .tappop .tapx{top:5px;right:5px;width:18px;height:18px}
+  .tappop .tapgo{margin-top:6px;padding:5px 15px;font-size:12.5px;border-radius:16px}
   .s-lock .lockfake{filter:blur(5px);user-select:none;pointer-events:none;opacity:.8}
   .s-lock a.gopro{font-weight:600}
   .msg a.acctgo{color:#bfe6cc;font-weight:700;white-space:nowrap}
@@ -2188,6 +2197,8 @@ map.on("click", e => {
     if (my !== seq) return;
     const f = fs[0]; if (!f || !f.attributes || !f.geometry || !f.geometry.rings) return;
     const key = String(f.attributes.NO_LOT);
+    // bulle « Analyser ce lieu ? » ouverte : pas d'étiquette sur le lot sélectionné (son adresse est déjà dans la bulle)
+    if (document.querySelector(".tappop") && PREV && PREV.lot && PREV.lot.attributes && String(PREV.lot.attributes.NO_LOT) === key) return;
     if (cache.has(key)) return show(ll, cache.get(key));
     show(ll, `<b>${esc(fmtLot(key))}</b><br><span style="opacity:.75">${LG("Recherche de l'adresse…", "Looking up the address…")}</span>`);
     const g = f.geometry, ok = c => c && (inR(c.x, c.y, g.rings) || distToGeom(c.y, c.x, g) <= 15);
@@ -2203,7 +2214,7 @@ map.on("click", e => {
     if (my === seq) show(ll, html);
   }
   map.on("mousemove", e => { hide(); const my = seq; tmr = setTimeout(() => lookup(e.latlng, my), 450); });
-  map.on("mouseout zoomstart movestart click", hide);
+  map.on("mouseout zoomstart movestart click popupopen", hide);   // popupopen : l'étiquette disparaît à l'ouverture de la bulle
 })();
 // Aperçu du lieu (point, lot, adresse) et bulle « Analyser ce lieu ? » : clic sur la carte, recherche d'adresse, « Ma position »
 let TAP_CTX = null;
@@ -2214,8 +2225,9 @@ function previewAt(lat, lng, ctx, wait = false) {
   const open = () => {
     if (TAP_CTX !== tok) return;   // autre lieu choisi entre-temps, ou sélection effacée
     if (tapPop) map.closePopup(tapPop);
-    tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90] }).setLatLng([lat, lng])
-      .setContent(`<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr"></div>${tr("Analyser ce lieu ?")}<br><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>`).openOn(map);
+    tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90], minWidth: 140, maxWidth: 230 }).setLatLng([lat, lng])
+      .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div>${tr("Analyser ce lieu ?")}<br><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
+    // contenu passé comme élément : pop.update() garde l'adresse inscrite (une chaîne serait réécrite à chaque mise à jour)
     // adresse du lieu dans la bulle : celle de l'en-tête de la fiche, mise à jour dès que l'adresse officielle est trouvée
     const pop = tapPop, t0 = Date.now();
     (function sync() {
