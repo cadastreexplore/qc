@@ -252,6 +252,7 @@
   rev243     2026-12-06  Phrase d'accroche « Une solution rapide pour un environnement à votre image » remplacée par « Trouvez l'information dont vous avez besoin en quelques clics » (titre de l'onglet, panneau de gauche, PDF, version anglaise).
   rev244     2026-12-06  Fenêtre Favoris : bouton X en haut à droite pour la fermer (comme les autres fenêtres).
   rev245     2026-12-06  Fenêtre Favoris : favoris classés par projet (projets actifs du compte ou de l'application; « Sans projet » pour les autres), puis par région administrative dans chaque projet. Un favori qui est dans deux projets apparaît sous les deux. La région est trouvée une fois par favori (découpage municipal officiel) et gardée avec lui; sans projet, seulement le classement par région. Liste défilante si elle est longue.
+  rev246     2026-12-06  Favoris : région administrative trouvée d'abord par la ville de l'adresse (codes géographiques officiels, API publique de la SOPFEU), sinon par le découpage municipal au point; nouvel essai après une minute si les services ne répondent pas (le découpage municipal du MRNF était hors service).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -4818,16 +4819,45 @@ document.addEventListener("click", e => {
 // Favoris classés par projet (projets du compte ou de l'application), puis par région administrative
 // La région est trouvée une fois par favori (découpage municipal officiel) et gardée avec lui
 const FAV_REG_BUSY = new Set();
+// Codes géographiques officiels (municipalités, MRC, régions administratives), servis par l'API publique de la SOPFEU
+let GEO_CODES = null;
+function geoCodes() {
+  if (GEO_CODES) return GEO_CODES;
+  GEO_CODES = fetch("https://geofeux.sopfeu.qc.ca/sopfeu-api/public/codes-geographiques", { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }).then(r => r.json()).then(j => {
+    const nrm = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const reg = new Map(), mun = new Map(), byName = new Map();
+    j.forEach(x => {
+      if (x.Type === 1) reg.set(String(+x.CodeGeo), String(x.Nom).replace(/\s+-\s+/g, "–"));
+      if (x.Type === 3) { mun.set(String(x.CodeGeo).padStart(5, "0"), x); const k = nrm(x.Nom); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(x); }
+    });
+    return { nrm, reg, mun, byName };
+  }).catch(e => { GEO_CODES = null; throw e; });
+  return GEO_CODES;
+}
+async function favRegionOf(f) {
+  const G = await geoCodes();
+  const rOf = x => x && x.RegionAdministrativeId != null ? G.reg.get(String(x.RegionAdministrativeId)) || null : null;
+  // 1) la ville inscrite dans l'adresse du favori (« …, Shefford J2M1T6 »), si le nom est sans ambiguïté
+  const m = String(f.label || "").match(/,\s*([^,]+?)(?:\s+[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d)?\s*$/);
+  if (m) {
+    const c = G.byName.get(G.nrm(m[1])) || [], rs = [...new Set(c.map(rOf).filter(Boolean))];
+    if (rs.length === 1) return rs[0];
+  }
+  // 2) le découpage municipal au point du favori
+  const a = await muniInfoAt(f.lat, f.lng);
+  if (!a) return null;
+  if (a.MUS_NM_REG) return a.MUS_NM_REG;
+  return rOf(G.mun.get(String(a.MUS_CO_GEO || "").padStart(5, "0"))) || "Région non déterminée";
+}
 function favFillRegions() {
   const todo = favAll().filter(f => !f.reg && !FAV_REG_BUSY.has(f.lat + "," + f.lng)).slice(0, 12);
   if (!todo.length) return;
   todo.forEach(f => FAV_REG_BUSY.add(f.lat + "," + f.lng));
-  Promise.all(todo.map(f => muniInfoAt(f.lat, f.lng).then(a => [f, a], () => [f, null]))).then(res => {
+  Promise.all(todo.map(f => favRegionOf(f).then(r => [f, r], () => [f, null]))).then(res => {
     const cur = favAll(); let ch = false;
-    res.forEach(([f, a]) => {
-      if (!a) { FAV_REG_BUSY.delete(f.lat + "," + f.lng); return; }   // service muet : on réessaiera plus tard
-      const r = a.MUS_NM_REG || a.RES_NM_REG || a.REG_NM || a.NOM_REG || (a.MUS_NM_MRC ? "MRC " + a.MUS_NM_MRC : "");
-      const c = cur.find(x => favSame(x, f)); if (c && !c.reg) { c.reg = r || "Région non déterminée"; ch = true; }
+    res.forEach(([f, r]) => {
+      if (!r) { setTimeout(() => FAV_REG_BUSY.delete(f.lat + "," + f.lng), 60000); return; }   // services muets : nouvel essai dans une minute
+      const c = cur.find(x => favSame(x, f)); if (c && !c.reg) { c.reg = r; ch = true; }
     });
     if (ch) { favSave(cur); if ($("favPop").classList.contains("show")) renderFav(); }
   });
