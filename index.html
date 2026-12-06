@@ -253,6 +253,7 @@
   rev244     2026-12-06  Fenêtre Favoris : bouton X en haut à droite pour la fermer (comme les autres fenêtres).
   rev245     2026-12-06  Fenêtre Favoris : favoris classés par projet (projets actifs du compte ou de l'application; « Sans projet » pour les autres), puis par région administrative dans chaque projet. Un favori qui est dans deux projets apparaît sous les deux. La région est trouvée une fois par favori (découpage municipal officiel) et gardée avec lui; sans projet, seulement le classement par région. Liste défilante si elle est longue.
   rev246     2026-12-06  Favoris : région administrative trouvée d'abord par la ville de l'adresse (codes géographiques officiels, API publique de la SOPFEU), sinon par le découpage municipal au point; nouvel essai après une minute si les services ne répondent pas (le découpage municipal du MRNF était hors service).
+  rev247     2026-12-06  Favoris : les régions sont mémorisées à part dans le navigateur (par position du favori), car la synchronisation du compte remplaçait la liste et effaçait la région trouvée.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -4849,17 +4850,23 @@ async function favRegionOf(f) {
   if (a.MUS_NM_REG) return a.MUS_NM_REG;
   return rOf(G.mun.get(String(a.MUS_CO_GEO || "").padStart(5, "0"))) || "Région non déterminée";
 }
+// Régions mémorisées à part (clé : position du favori), pour ne pas être effacées par la synchronisation du compte
+const FAV_REG_KEY = "cadastreExplore.favRegions";
+const favRegKey = f => (+f.lat).toFixed(5) + "," + (+f.lng).toFixed(5);
+function favRegMap() { try { return JSON.parse(localStorage.getItem(FAV_REG_KEY) || "{}") || {}; } catch (e) { return {}; } }
+const favReg = f => f.reg || favRegMap()[favRegKey(f)] || "";
 function favFillRegions() {
-  const todo = favAll().filter(f => !f.reg && !FAV_REG_BUSY.has(f.lat + "," + f.lng)).slice(0, 12);
+  const todo = favAll().filter(f => !favReg(f) && !FAV_REG_BUSY.has(favRegKey(f))).slice(0, 12);
   if (!todo.length) return;
-  todo.forEach(f => FAV_REG_BUSY.add(f.lat + "," + f.lng));
+  todo.forEach(f => FAV_REG_BUSY.add(favRegKey(f)));
   Promise.all(todo.map(f => favRegionOf(f).then(r => [f, r], () => [f, null]))).then(res => {
-    const cur = favAll(); let ch = false;
+    const M = favRegMap(); let ch = false;
     res.forEach(([f, r]) => {
-      if (!r) { setTimeout(() => FAV_REG_BUSY.delete(f.lat + "," + f.lng), 60000); return; }   // services muets : nouvel essai dans une minute
-      const c = cur.find(x => favSame(x, f)); if (c && !c.reg) { c.reg = r; ch = true; }
+      const k = favRegKey(f);
+      if (!r) { setTimeout(() => FAV_REG_BUSY.delete(k), 60000); return; }   // services muets : nouvel essai dans une minute
+      M[k] = r; FAV_REG_BUSY.delete(k); ch = true;
     });
-    if (ch) { favSave(cur); if ($("favPop").classList.contains("show")) renderFav(); }
+    if (ch) { try { localStorage.setItem(FAV_REG_KEY, JSON.stringify(M)); } catch (e) { /* stockage indisponible */ } if ($("favPop").classList.contains("show")) renderFav(); }
   });
 }
 let FAV_AP_UID;
@@ -4881,7 +4888,7 @@ function favListHTML() {
   const item = i => { const f = l[i]; return `<li><a href="#" class="fgo" data-i="${i}" title="${esc(f.label)}">${esc(f.label)}</a><button type="button" class="fdel" data-i="${i}" aria-label="Retirer ${esc(f.label)} des favoris" title="Retirer">×</button></li>`; };
   const byReg = ii => {
     const g = new Map();
-    ii.forEach(i => { const r = l[i].reg || LG("Région à déterminer…", "Region pending…"); if (!g.has(r)) g.set(r, []); g.get(r).push(i); });
+    ii.forEach(i => { const r = favReg(l[i]) || LG("Région à déterminer…", "Region pending…"); if (!g.has(r)) g.set(r, []); g.get(r).push(i); });
     return [...g.entries()].sort((x, y) => x[0].localeCompare(y[0], "fr")).map(([r, jj]) => `<div class="freg">${esc(r)}</div><ul>${jj.map(item).join("")}</ul>`).join("");
   };
   const idx = l.map((f, i) => i), used = new Set();
