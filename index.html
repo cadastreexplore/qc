@@ -300,6 +300,10 @@
   rev291     2026-12-06  Mon compte (ordinateur et téléphone) : seule la section Profil est ouverte au départ; en défilant vers le bas (molette, pavé tactile ou doigt), les sections s'ouvrent une à une, et la section atteinte s'ouvre si elle était repliée.
   rev292     2026-12-06  Gestion des projets sur ordinateur : affichage d'origine garanti; le bouton « ‹ Projets » (téléphone seulement) est placé hors de la grille des colonnes et n'est jamais actif sur ordinateur.
   rev293     2026-12-06  Mon compte : en défilant vers le bas, les sections s'ouvrent dans l'ordre (Projets, puis Favoris, Abonnement, Avis); avant, un grand coup de molette sautait directement à Avis.
+  rev294     2026-12-06  Mon compte : en défilant, la section dont le titre arrive en haut s'ouvre (ex. Projets) en plus de l'ouverture de la section suivante au bas de la page.
+  rev295     2026-12-06  Mon compte : en défilant, une seule section reste ouverte; la section atteinte (ou la suivante, au bas de la page) s'ouvre et les autres se referment automatiquement, son titre placé en haut; en remontant, la section précédente s'ouvre de la même façon.
+  rev296     2026-12-06  Mon compte : retour au comportement de la rev294 à la demande; en défilant, les sections s'ouvrent une à une et ne se referment plus d'elles-mêmes.
+  rev297     2026-12-06  Mon compte, onglets du haut : l'onglet touché reste allumé (avant, Avis s'allumait quand la section choisie ne pouvait pas monter tout en haut), et rien ne s'ouvre tout seul pendant le défilement vers la section choisie.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -4510,7 +4514,10 @@ function acctSpy() {
   const line = box.scrollTop + 40;
   let cur = secs[0].dataset.sec;
   for (const s of secs) if (s.offsetTop <= line) cur = s.dataset.sec;
+  // section dont le titre arrive en haut en défilant : elle s'ouvre si elle était repliée (pas de saut au bas de la page)
+  if (ACCT_SCROLLED && Date.now() - ACCT_LOCK > 500) { const sec = $("acs-" + cur); if (sec && sec.classList.contains("plie") && sec.querySelector(".acctfold")) acctOnly(cur); }
   if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = secs[secs.length - 1].dataset.sec;
+  if (ACCT_PICK) { if (Date.now() < ACCT_LOCK + 300) cur = ACCT_PICK; else ACCT_PICK = null; }
   const v = cur === "auth" ? (ACCT_VIEW === "signup" ? "signup" : "login") : cur;
   tabs.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
   // l'onglet actif reste visible dans la barre (téléphone)
@@ -4543,6 +4550,8 @@ function acctFoldDecorate() {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest && e.target.closest("#acctTabs .accttabs button[data-v]"); if (!t) return;
+  ACCT_LOCK = Date.now() + 1200;   // pendant le défilement vers la section choisie, rien ne s'ouvre tout seul en passant
+  ACCT_PICK = ACCT_SEC_OF(t.dataset.v);   // et l'onglet touché reste allumé (même si la section ne peut pas monter tout en haut)
   // la section choisie s'ouvre; sur ordinateur, les autres se replient (sur téléphone, on garde tout ouvert pour défiler)
   const k = ACCT_SEC_OF(t.dataset.v), all = [], tel = window.matchMedia("(max-width:760px)").matches;
   document.querySelectorAll("#acctBody .acctsec").forEach(sec => {
@@ -4566,11 +4575,19 @@ document.addEventListener("click", e => {
 })();
 // Mon compte : défiler vers le bas ouvre les sections une à une (molette, pavé tactile ou doigt)
 let ACCT_SCROLLED = false, ACCT_NEXT_T = 0;
-function acctOpenNext() {
-  if (Date.now() - ACCT_NEXT_T < 450) return; ACCT_NEXT_T = Date.now();
-  const sec = [...document.querySelectorAll("#acctBody .acctsec.plie")][0]; if (!sec) return;
+// en défilant, les sections s'ouvrent une à une; celles déjà ouvertes restent ouvertes
+let ACCT_LOCK = 0, ACCT_PICK = null;
+function acctOnly(k) {   // ouvre la section k (les autres restent comme elles sont)
+  const sec = $("acs-" + k); if (!sec || !sec.classList.contains("plie")) return;
   sec.classList.remove("plie"); const b = sec.querySelector(".acctfold"); if (b) b.setAttribute("aria-expanded", "true");
-  try { localStorage.setItem(ACCT_PLI, JSON.stringify(acctPlis().filter(x => x !== sec.dataset.sec))); } catch (e) { /* rien */ }
+  try { localStorage.setItem(ACCT_PLI, JSON.stringify(acctPlis().filter(x => x !== k))); } catch (e) { /* rien */ }
+  ACCT_LOCK = Date.now();
+}
+function acctOpenNext() {
+  if (Date.now() - ACCT_NEXT_T < 450 || Date.now() - ACCT_LOCK < 500) return; ACCT_NEXT_T = Date.now();
+  const all = [...document.querySelectorAll("#acctBody .acctsec")].filter(x => x.querySelector(".acctfold"));
+  const next = all.find(x => x.classList.contains("plie")); if (!next) return;
+  acctOnly(next.dataset.sec);
 }
 (function () {
   const B = $("acctBody"); if (!B) return;
