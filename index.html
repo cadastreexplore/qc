@@ -294,6 +294,9 @@
   rev285     2026-12-06  Gestion des projets et des favoris sur téléphone : fenêtre plein écran; « Gestion des projets / Gestion des favoris » en pilules sur une seule ligne; la liste (Projets et Mes favoris) prend tout l'écran, et toucher un projet l'ouvre en plein écran avec un bouton « ‹ Projets » pour revenir; boutons et textes plus compacts; plus de défilements imbriqués.
   rev286     2026-12-06  Mon compte sur téléphone : toutes les sections sont ouvertes à l'ouverture, pour les voir en faisant défiler; un onglet mène à sa section sans replier les autres (les flèches permettent encore de replier). Sur ordinateur : inchangé (Profil ouvert, les autres repliées).
   rev287     2026-12-06  Gestion des projets : le + du bouton « Nouveau projet » est dessiné (deux traits) pour être parfaitement centré, aussi sur iPhone (devient un − quand le formulaire est ouvert); sur téléphone, son halo n'est plus coupé à droite et en haut.
+  rev288     2026-12-06  Gestion des projets sur ordinateur : correction, le bouton « ‹ Projets » (prévu pour le téléphone) prenait la place de la colonne de gauche et déformait toute la fenêtre; il est maintenant caché sur ordinateur, l'affichage redevient comme avant.
+  rev289     2026-12-06  Mon compte sur téléphone : en défilant, la section atteinte s'ouvre si elle était repliée, et l'onglet actif reste visible dans la barre d'onglets (défilement de côté automatique).
+  rev290     2026-12-06  Ronds de chargement : toujours parfaitement ronds (ils étaient écrasés en ovale sur iPhone); « Préparation de la fiche… » sur une seule ligne, bulle plus compacte sur téléphone.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -341,7 +344,7 @@
   .layers label{display:flex;align-items:center;gap:7px;margin:6px 0}
   .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
   /* Cercle de chargement, dans le thème (trait clair translucide) */
-  .spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite;vertical-align:middle}
+  .spin{display:inline-block;flex:none;box-sizing:border-box;aspect-ratio:1/1;min-width:16px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite;vertical-align:middle}
   .spin.sm{width:10px;height:10px;border-width:1.5px;margin-left:6px;border-color:rgba(255,255,255,.25);border-top-color:currentColor}
   @keyframes spin{to{transform:rotate(360deg)}}
   #termsModal{z-index:3100;background:rgba(8,14,11,.5)}
@@ -479,7 +482,9 @@
   #pdfModal{z-index:3200}
   .ficheload{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3300;display:flex;align-items:center;gap:12px;padding:14px 20px;border:1px solid rgba(255,255,255,.45);border-radius:18px;background:rgba(16,26,22,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.35);color:#fff;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .ficheload[hidden]{display:none}
-  .ficheload .fspin{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);border-top-color:#9fd3b0;animation:fspin .8s linear infinite}
+  .ficheload .fspin{flex:none;box-sizing:border-box;width:22px;height:22px;min-width:22px;aspect-ratio:1/1;border-radius:50%;border:2.5px solid rgba(255,255,255,.22);border-top-color:#9fd3b0;animation:fspin .8s linear infinite}
+  .ficheload{white-space:nowrap;max-width:calc(100vw - 40px)}
+  @media (max-width:760px){.ficheload{padding:12px 18px;gap:10px;font-size:13.5px;border-radius:16px}.ficheload .fspin{width:20px;height:20px;min-width:20px}}
   @keyframes fspin{to{transform:rotate(360deg)}}
   .infobox.pdfbox{width:min(900px,100%);height:min(900px,calc(100% - 40px));max-height:none;display:flex;flex-direction:column;overflow:hidden;padding:22px 24px 18px}
   .pdfbox h2{font-size:24px!important;margin:0 40px 12px 0!important}
@@ -921,6 +926,7 @@
   .apvsplit:hover span,.apvsplit.actif span{width:3px;border-radius:2px;background:rgba(159,211,176,.8);box-shadow:0 0 8px 2px rgba(127,211,155,.45)}
   html.apresize,html.apresize *{cursor:col-resize!important;user-select:none!important}
   .apgrid[hidden]{display:none}
+  .apback{display:none}   /* bouton « ‹ Projets » : téléphone seulement (voir plus bas) */
   #apList .apitem,#apList .apmf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #apList .apmf{cursor:grab}
   #apFav .afreg,#apFav li[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -4504,6 +4510,13 @@ function acctSpy() {
   if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = secs[secs.length - 1].dataset.sec;
   const v = cur === "auth" ? (ACCT_VIEW === "signup" ? "signup" : "login") : cur;
   tabs.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+  // téléphone : l'onglet actif reste visible dans la barre, et la section atteinte en défilant s'ouvre si elle était repliée
+  if (window.matchMedia("(max-width:760px)").matches) {
+    const on = tabs.querySelector('[aria-selected="true"]');
+    if (on && tabs.scrollWidth > tabs.clientWidth) { const l = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; if (Math.abs(tabs.scrollLeft - l) > 4) tabs.scrollTo({ left: l, behavior: "smooth" }); }
+    const sec = $("acs-" + cur);
+    if (sec && sec.classList.contains("plie")) { sec.classList.remove("plie"); const b = sec.querySelector(".acctfold"); if (b) b.setAttribute("aria-expanded", "true"); try { localStorage.setItem(ACCT_PLI, JSON.stringify(acctPlis().filter(x => x !== cur))); } catch (e) { /* rien */ } }
+  }
 }
 function secFav() {
   const n = favList().length;
