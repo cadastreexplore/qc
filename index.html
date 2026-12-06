@@ -292,6 +292,8 @@
   rev283     2026-12-06  Fenêtre Favoris : bouton « Ouvrir la gestion des favoris » dans le bas (ouvre l'onglet Gestion des favoris).
   rev284     2026-12-06  Mon compte sur téléphone : onglets sur une seule ligne (plus compacts; défilement de côté s'ils ne tiennent pas); toute la ligne du titre d'une section (pas seulement la flèche) l'ouvre ou la replie, plus facile au doigt.
   rev285     2026-12-06  Gestion des projets et des favoris sur téléphone : fenêtre plein écran; « Gestion des projets / Gestion des favoris » en pilules sur une seule ligne; la liste (Projets et Mes favoris) prend tout l'écran, et toucher un projet l'ouvre en plein écran avec un bouton « ‹ Projets » pour revenir; boutons et textes plus compacts; plus de défilements imbriqués.
+  rev286     2026-12-06  Mon compte sur téléphone : toutes les sections sont ouvertes à l'ouverture, pour les voir en faisant défiler; un onglet mène à sa section sans replier les autres (les flèches permettent encore de replier). Sur ordinateur : inchangé (Profil ouvert, les autres repliées).
+  rev287     2026-12-06  Gestion des projets : le + du bouton « Nouveau projet » est dessiné (deux traits) pour être parfaitement centré, aussi sur iPhone (devient un − quand le formulaire est ouvert); sur téléphone, son halo n'est plus coupé à droite et en haut.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1013,7 +1015,7 @@
     #apModal.apdetail .apmain{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0}
     .apback{display:none}
     #apModal.apdetail .apgrid:not([hidden]) .apback{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px 6px 8px;border:1px solid rgba(255,255,255,.4);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
-    #apModal #apList>.aphead{padding:2px 4px 8px 0}
+    #apModal #apList>.aphead{padding:10px 16px 8px 0}   /* place pour le halo du + */
     #apModal #apList>.apsplit{height:26px}
     #apModal #apList>.apsplit span{height:2px;background:rgba(255,255,255,.28)}
     #apModal #apList>.approjs{max-height:50%}
@@ -4528,11 +4530,11 @@ function acctFoldDecorate() {
 }
 document.addEventListener("click", e => {
   const t = e.target.closest && e.target.closest("#acctTabs .accttabs button[data-v]"); if (!t) return;
-  // la section choisie s'ouvre, les autres se replient
-  const k = ACCT_SEC_OF(t.dataset.v), all = [];
+  // la section choisie s'ouvre; sur ordinateur, les autres se replient (sur téléphone, on garde tout ouvert pour défiler)
+  const k = ACCT_SEC_OF(t.dataset.v), all = [], tel = window.matchMedia("(max-width:760px)").matches;
   document.querySelectorAll("#acctBody .acctsec").forEach(sec => {
     const b = sec.querySelector(".acctfold"); if (!b) return;
-    const off = sec.dataset.sec !== k; sec.classList.toggle("plie", off); b.setAttribute("aria-expanded", String(!off)); if (off) all.push(sec.dataset.sec);
+    const off = tel ? sec.classList.contains("plie") && sec.dataset.sec !== k : sec.dataset.sec !== k; sec.classList.toggle("plie", off); b.setAttribute("aria-expanded", String(!off)); if (off) all.push(sec.dataset.sec);
   });
   try { localStorage.setItem(ACCT_PLI, JSON.stringify(all)); } catch (x) { /* rien */ }
 }, true);
@@ -4774,7 +4776,8 @@ function openAccount(view) {
   ACCT_JUMP = true;
   // à l'ouverture : seule la section demandée (Profil par défaut) est ouverte, les autres sont repliées
   { const open = view && ["projets", "favoris", "abonnement", "avis"].includes(view) ? view : "profil";
-    try { localStorage.setItem(ACCT_PLI, JSON.stringify(["profil", "projets", "favoris", "abonnement", "avis"].filter(k => k !== open))); } catch (e) { /* rien */ } }
+    const tel = window.matchMedia("(max-width:760px)").matches;
+    try { localStorage.setItem(ACCT_PLI, JSON.stringify(tel ? [] : ["profil", "projets", "favoris", "abonnement", "avis"].filter(k => k !== open))); } catch (e) { /* rien */ } }
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show"));
   renderAccount();
   setTimeout(() => { try { $("acctClose").focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
@@ -6074,6 +6077,10 @@ let AP_NOTE_T = 0;
     #apList>.aphead b{font-size:1.15em}
     .applus{width:34px;height:34px;border-radius:50%;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(159,211,176,.75);box-shadow:0 0 0 2px rgba(159,211,176,.5),0 0 10px 3px rgba(127,211,155,.55);transition:transform .3s}
     .applus:hover{transform:scale(1.08)}
+    .applus{position:relative;font-size:0!important}
+    .applus::before,.applus::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;border-radius:1px;background:currentColor;transform:translate(-50%,-50%)}
+    .applus::after{transform:translate(-50%,-50%) rotate(90deg)}
+    .applus[aria-expanded="true"]::after{display:none}
     .applus[aria-expanded="true"]{background:rgba(255,255,255,.14)}
     .applus.vide{animation:apPlusGlow 1.6s ease-in-out infinite}
     @keyframes apPlusGlow{0%,100%{box-shadow:0 0 0 2px rgba(159,211,176,.35),0 0 4px 1px rgba(127,211,155,.25)}50%{box-shadow:0 0 0 2px rgba(159,211,176,.85),0 0 12px 5px rgba(127,211,155,.85)}}
