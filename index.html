@@ -272,6 +272,7 @@
   rev263     2026-12-06  Gestion des projets : le titre « Projets » (et son bouton +) est à la même hauteur que le nom du projet à droite.
   rev264     2026-12-06  Gestion des projets : le halo du bouton + n'est plus coupé en haut (10 px d'espace au-dessus des deux colonnes, qui restent alignées).
   rev265     2026-12-06  Cases à cocher et boutons radio : vert du thème partout une fois cochés (dont « Afficher les projets archivés »), au lieu du bleu du navigateur.
+  rev266     2026-12-06  Gestion des projets : un favori de « Mes favoris » glissé sur la partie droite (le projet ouvert) est joint à ce projet; la zone s'encadre en pointillé vert pendant le glissement (souris, téléphone et tablette).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -895,6 +896,7 @@
   #apList .dropb{box-shadow:inset 0 3px 0 #9fd3b0}
   #apList .dropa{box-shadow:inset 0 -3px 0 #9fd3b0}
   #apList .apitem.dropin{outline:2px solid #9fd3b0;outline-offset:-2px;background:rgba(159,211,176,.18)}
+  #apMain.dropmain{outline:2px dashed #9fd3b0;outline-offset:-4px;border-radius:14px;background:rgba(159,211,176,.08)}
   html.apdragging,html.apdragging *{cursor:grabbing!important}
   .apname .apdate,.apitem .apdate{font-weight:400;color:rgba(255,255,255,.6)}
   #apModal #apList>.aphead{padding-top:10px;min-height:32px}   /* « Projets » à la hauteur du nom du projet; 10 px pour le halo du + */
@@ -5489,7 +5491,7 @@ function apFavRender() {
 (function () {
   let D = null, swallow = false;
   const pick = t => t && t.closest && t.closest("#apList .apitem, #apList .apmf");
-  const clear = () => document.querySelectorAll("#apList .dropb, #apList .dropa, #apList .dropin").forEach(x => x.classList.remove("dropb", "dropa", "dropin"));
+  const clear = () => document.querySelectorAll("#apList .dropb, #apList .dropa, #apList .dropin, #apMain.dropmain").forEach(x => x.classList.remove("dropb", "dropa", "dropin", "dropmain"));
   function start() {
     if (!D || D.on) return;
     D.on = true; clearTimeout(D.t);
@@ -5500,8 +5502,11 @@ function apFavRender() {
     try { if (D.touch && navigator.vibrate) navigator.vibrate(12); } catch (e) { /* rien */ }
   }
   function target(x, y) {
-    const t = pick(document.elementFromPoint(x, y)); if (!t || t === D.el) return null;
-    const fav = D.el.classList.contains("apmf");
+    const pt = document.elementFromPoint(x, y), fav = D.el.classList.contains("apmf");
+    // un favori lâché sur la partie droite (le projet ouvert) : joint à ce projet
+    const main = pt && pt.closest && pt.closest("#apMain");
+    if (fav && main && apGet(AP.sel)) return { el: main, how: "main" };
+    const t = pick(pt); if (!t || t === D.el) return null;
     if (t.classList.contains("apitem")) return { el: t, how: fav ? "in" : null };
     if (t.classList.contains("apmf") && fav) return { el: t, how: null };
     return null;
@@ -5524,7 +5529,7 @@ function apFavRender() {
       }
       if (d.el.classList.contains("apmf")) {
         const i = +d.el.dataset.fi, f = favList()[i]; if (!f) return;
-        if (tg.how === "in") { const pj = apGet(tg.el.dataset.p); if (pj) apAddPt(pj, { lat: f.lat, lng: f.lng, lot: f.lot }, f.label).then(() => apRender(), x => setMsg(String(x && x.message || x), true)); return; }
+        if (tg.how === "in" || tg.how === "main") { const pj = apGet(tg.how === "main" ? AP.sel : tg.el.dataset.p); if (pj) apAddPt(pj, { lat: f.lat, lng: f.lng, lot: f.lot }, f.label).then(() => apRender(), x => setMsg(String(x && x.message || x), true)); return; }
         if (tg.el.classList.contains("apmf")) {
           const l = favAll(), j = +tg.el.dataset.fi, [mv] = l.splice(i, 1);
           let at = j - (i < j ? 1 : 0) + (tg.after ? 1 : 0); l.splice(at, 0, mv); favSave(l);
@@ -5546,7 +5551,7 @@ function apFavRender() {
     e.preventDefault();
     D.g.style.left = (e.clientX - D.dx) + "px"; D.g.style.top = (e.clientY - D.dy) + "px";
     clear(); const tg = target(e.clientX, e.clientY); D.tg = tg;
-    if (tg) { if (tg.how === "in") tg.el.classList.add("dropin"); else { const r = tg.el.getBoundingClientRect(); tg.after = e.clientY > r.top + r.height / 2; tg.el.classList.add(tg.after ? "dropa" : "dropb"); } }
+    if (tg) { if (tg.how === "main") tg.el.classList.add("dropmain"); else if (tg.how === "in") tg.el.classList.add("dropin"); else { const r = tg.el.getBoundingClientRect(); tg.after = e.clientY > r.top + r.height / 2; tg.el.classList.add(tg.after ? "dropa" : "dropb"); } }
     // défilement automatique près du haut ou du bas de la liste
     const sc = (pick(document.elementFromPoint(e.clientX, e.clientY)) || {}).closest ? pick(document.elementFromPoint(e.clientX, e.clientY)).closest(".approjs, .apfavscroll") : null;
     if (sc) { const r = sc.getBoundingClientRect(); if (e.clientY < r.top + 30) sc.scrollTop -= 10; else if (e.clientY > r.bottom - 30) sc.scrollTop += 10; }
