@@ -299,6 +299,7 @@
   rev290     2026-12-06  Ronds de chargement : toujours parfaitement ronds (ils étaient écrasés en ovale sur iPhone); « Préparation de la fiche… » sur une seule ligne, bulle plus compacte sur téléphone.
   rev291     2026-12-06  Mon compte (ordinateur et téléphone) : seule la section Profil est ouverte au départ; en défilant vers le bas (molette, pavé tactile ou doigt), les sections s'ouvrent une à une, et la section atteinte s'ouvre si elle était repliée.
   rev292     2026-12-06  Gestion des projets sur ordinateur : affichage d'origine garanti; le bouton « ‹ Projets » (téléphone seulement) est placé hors de la grille des colonnes et n'est jamais actif sur ordinateur.
+  rev293     2026-12-06  Mon compte : en défilant vers le bas, les sections s'ouvrent dans l'ordre (Projets, puis Favoris, Abonnement, Avis); avant, un grand coup de molette sautait directement à Avis.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -4512,11 +4513,9 @@ function acctSpy() {
   if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) cur = secs[secs.length - 1].dataset.sec;
   const v = cur === "auth" ? (ACCT_VIEW === "signup" ? "signup" : "login") : cur;
   tabs.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
-  // l'onglet actif reste visible dans la barre (téléphone), et la section atteinte en défilant s'ouvre si elle était repliée
+  // l'onglet actif reste visible dans la barre (téléphone)
   { const on = tabs.querySelector('[aria-selected="true"]');
     if (on && tabs.scrollWidth > tabs.clientWidth) { const l = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; if (Math.abs(tabs.scrollLeft - l) > 4) tabs.scrollTo({ left: l, behavior: "smooth" }); }
-    const sec = ACCT_SCROLLED ? $("acs-" + cur) : null;
-    if (sec && sec.classList.contains("plie")) { sec.classList.remove("plie"); const b = sec.querySelector(".acctfold"); if (b) b.setAttribute("aria-expanded", "true"); try { localStorage.setItem(ACCT_PLI, JSON.stringify(acctPlis().filter(x => x !== cur))); } catch (e) { /* rien */ } }
   }
 }
 function secFav() {
@@ -4576,7 +4575,8 @@ function acctOpenNext() {
 (function () {
   const B = $("acctBody"); if (!B) return;
   const auBas = () => B.scrollTop + B.clientHeight >= B.scrollHeight - 3;
-  B.addEventListener("scroll", () => { if (B.scrollTop > 4) ACCT_SCROLLED = true; }, { passive: true });
+  let last = 0;
+  B.addEventListener("scroll", () => { const down = B.scrollTop > last; last = B.scrollTop; if (B.scrollTop > 4) ACCT_SCROLLED = true; if (down && auBas()) acctOpenNext(); }, { passive: true });
   B.addEventListener("wheel", e => { if (e.deltaY > 0) { ACCT_SCROLLED = true; if (auBas()) acctOpenNext(); } }, { passive: true });
   let y0 = null;
   B.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
