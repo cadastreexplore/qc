@@ -304,6 +304,13 @@
   rev295     2026-12-06  Mon compte : en défilant, une seule section reste ouverte; la section atteinte (ou la suivante, au bas de la page) s'ouvre et les autres se referment automatiquement, son titre placé en haut; en remontant, la section précédente s'ouvre de la même façon.
   rev296     2026-12-06  Mon compte : retour au comportement de la rev294 à la demande; en défilant, les sections s'ouvrent une à une et ne se referment plus d'elles-mêmes.
   rev297     2026-12-06  Mon compte, onglets du haut : l'onglet touché reste allumé (avant, Avis s'allumait quand la section choisie ne pouvait pas monter tout en haut), et rien ne s'ouvre tout seul pendant le défilement vers la section choisie.
+  rev298     2026-12-07  Ronds de chargement : le petit rond du bilan (« N en cours… ») était écrasé en ovale (largeur minimale de 16 px sur un rond de 10 px); il fait maintenant 12 × 12 px. Tous les ronds tournent sur une couche dédiée (plus nets sur iPhone), celui des cartes garde 16 × 16 px.
+  rev299     2026-12-07  Gestion des projets sur téléphone et tablette : un seul toucher sur un projet l'ouvre (avant, il fallait toucher deux fois : le premier toucher ne faisait que le sélectionner).
+  rev300     2026-12-07  Gestion des projets : l'onglet « Emplacements (N) » d'un projet s'appelle maintenant « Lieux enregistrés (N) ».
+  rev301     2026-12-07  Gestion des projets : onglet « Fiche contact » entre « Lieux enregistrés » et « Notes » (nom, entreprise, téléphone, courriel, adresse, autres renseignements; enregistrement automatique; boutons Appeler et Écrire un courriel). Compte : nouvelle colonne « contact » (script cadastre_explore_comptes_v5.sql); sans elle, le reste du projet s'enregistre et un message l'indique.
+  rev302     2026-12-07  PDF : la fiche attend que toutes les cartes aient répondu avant d'être produite (plus de « Analyse en cours » dans le PDF); rapport Evalu+ : liseré de couleur (signet) à gauche de chaque résultat, comme dans la fiche (rouge signalé, orange à surveiller, vert sans signalement, gris non vérifié, bleu information).
+  rev303     2026-12-07  Espaces d'écriture des fenêtres (nouveau projet, notes, fiche contact, etc.) : même thème que Mon compte; plus de gros contour blanc du navigateur, seulement la bordure fine qui devient blanche quand on écrit; texte d'exemple gris pâle uniforme.
+  rev304     2026-12-07  Gestion des projets : onglet « Description » (premier onglet) pour décrire le projet; enregistrement automatique. Compte : colonne « description » ajoutée au script cadastre_explore_comptes_v5.sql.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -352,8 +359,10 @@
   .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
   /* Cercle de chargement, dans le thème (trait clair translucide) */
   .spin{display:inline-block;flex:none;box-sizing:border-box;aspect-ratio:1/1;min-width:16px;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite;vertical-align:middle}
-  .spin.sm{width:10px;height:10px;border-width:1.5px;margin-left:6px;border-color:rgba(255,255,255,.25);border-top-color:currentColor}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin.sm{width:12px;height:12px;min-width:12px;border-width:1.5px;margin-left:6px;border-color:rgba(255,255,255,.25);border-top-color:currentColor}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .spin,.ficheload .fspin{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .card h3 .st .spin{width:16px;height:16px;min-width:16px;min-height:16px;flex:none}
   #termsModal{z-index:3100;background:rgba(8,14,11,.5)}
   .infobox.termsbox{width:min(560px,100%);max-height:min(470px,calc(100% - 40px));overflow-y:auto;padding:24px 26px 22px;font-size:13px}
   .termsbox h2{font-size:22px!important;line-height:1.2;margin:0 0 10px!important}
@@ -979,7 +988,19 @@
   .aplist,.apmain{overflow-y:auto;min-height:0;padding-right:4px}
   .apnew{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
   .apnew input,.apnote,.apnotes{padding:9px 14px;border:1px solid rgba(255,255,255,.45);border-radius:20px;background:rgba(255,255,255,.08);color:#fff;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  /* espaces d'écriture des fenêtres : même thème que Mon compte (pas de contour du navigateur; bordure blanche quand on écrit) */
+  .infobox input:not([type=checkbox]):not([type=radio]):not([type=range]),.infobox textarea{outline:none;-webkit-appearance:none;appearance:none}
+  .apnew input:focus,.apnote:focus,.apnotes:focus,.apctf:focus,.infobox input:not([type=checkbox]):not([type=radio]):focus,.infobox textarea:focus{border-color:#fff;outline:none;box-shadow:none}
+  .infobox input::placeholder,.infobox textarea::placeholder{color:rgba(255,255,255,.5);opacity:1}
   .apnotes{width:100%;box-sizing:border-box;border-radius:14px;resize:vertical;line-height:1.5}
+  .apct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;max-width:720px}
+  .apct label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:rgba(255,255,255,.7)}
+  .apct label:nth-last-child(-n+2){grid-column:1/-1}
+  .apctf{padding:9px 14px;border:1px solid rgba(255,255,255,.45);border-radius:20px;background:rgba(255,255,255,.08);color:#fff;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-sizing:border-box;width:100%}
+  textarea.apctf{border-radius:14px;resize:vertical;line-height:1.5}
+  .apctgo{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .apctgo a{text-decoration:none;display:inline-block}
+  @media (max-width:760px){.apct{grid-template-columns:1fr}}
   .apnote{width:100%;box-sizing:border-box;margin-top:6px}
   .apnew .evgo{align-self:flex-end}
   .apitem{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font:inherit}
@@ -4005,6 +4026,14 @@ async function getJsPDF() {
 }
 async function exportPDF(btn) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = "Préparation du PDF…";
+  {
+    const R = $("result"), t0 = Date.now();
+    if (R && R.querySelector(".card.s-wait")) {
+      btn.textContent = LG("Analyse en cours…", "Analysis in progress…");
+      while (R.isConnected && R.querySelector(".card.s-wait") && Date.now() - t0 < 90000) await new Promise(r => setTimeout(r, 400));
+      btn.textContent = "Préparation du PDF…";
+    }
+  }
   try {
     const jsPDF = await getJsPDF();
     const doc = new jsPDF({ unit: "pt", format: "letter" });
@@ -5323,6 +5352,7 @@ async function exportEvaluPDF(btn) {
       doc.setDrawColor(...LINE); doc.setLineWidth(0.5); doc.line(M, y, PW - M, y);
       doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...INK); la.forEach((ln, i) => doc.text(ln, M, y + 12 + i * 11));
       [[A, ca, M + LW], [B, cb, M + LW + CW]].forEach(([c, L, x]) => {
+        if (c && c.st && COL[c.st]) { doc.setDrawColor(...COL[c.st]); doc.setLineWidth(2.5); doc.line(x - 7, y + 4, x - 7, y + h - 4); doc.setLineWidth(0.5); }   // signet, comme dans la fiche
         let yy = y + 12;
         if (c && c.label != null) { doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...(COL[c.st] || COL.grey)); L[0].forEach(ln => { doc.text(ln, x, yy); yy += 11; }); }
         doc.setFont("helvetica", c && c.label == null && o.bold ? "bold" : "normal"); doc.setFontSize(c && c.label != null ? 8.5 : 9); doc.setTextColor(...INK); L[1].forEach(ln => { doc.text(ln, x, yy); yy += 11; });
@@ -5432,7 +5462,7 @@ const AP = { data: null, root: null, cfg: null, broken: false, err: "", active: 
 async function apRoot() { if (!AP.root) { const p = TAU().path; AP.root = await p.join(await p.documentDir(), "Cadastre explore"); } return AP.root; }
 const apJoin = (...a) => TAU().path.join(...a);
 async function apEnsure(dir) { const fs = TAU().fs; if (!(await fs.exists(dir))) await fs.mkdir(dir, { recursive: true }); }
-const apRow = p => JSON.stringify([p.nom, p.client || "", p.statut, p.notes || "", p.favoris]);
+const apRow = p => JSON.stringify([p.nom, p.client || "", p.statut, p.notes || "", p.favoris, p.contact || {}, p.description || ""]);
 async function apLoad() {
   if (AP_LOCAL()) {
     if (AP.data) return AP.data;
@@ -5455,9 +5485,10 @@ async function apLoad() {
   if (!uid || !SB) return AP.data;
   const D0 = AP.data;
   AP.loadP = (async () => {
-    const { data, error } = await SB.from("projets").select("id,nom,client,statut,notes,favoris,cree_le").order("maj", { ascending: false });
+    const { data, error } = await SB.from("projets").select("*").order("maj", { ascending: false });
     if (error) { AP.broken = true; AP.err = String(error.message || error); return D0; }
-    D0.projets = data.map(r => ({ id: r.id, nom: r.nom, client: r.client || "", statut: r.statut, notes: r.notes || "", cree: r.cree_le, favoris: Array.isArray(r.favoris) ? r.favoris : [] }));
+    if (data.length) AP.noContact = !("contact" in data[0] && "description" in data[0]);
+    D0.projets = data.map(r => ({ id: r.id, nom: r.nom, client: r.client || "", statut: r.statut, notes: r.notes || "", description: r.description || "", cree: r.cree_le, favoris: Array.isArray(r.favoris) ? r.favoris : [], contact: r.contact && typeof r.contact === "object" && !Array.isArray(r.contact) ? r.contact : {} }));
     D0.projets.forEach(p => AP.snap.set(p.id, apRow(p)));
     return D0;
   })().finally(() => { AP.loadP = null; });
@@ -5477,7 +5508,10 @@ async function apSave() {
   const up = AP.data.projets.filter(p => AP.snap.get(p.id) !== apRow(p));
   const del = [...AP.snap.keys()].filter(id => !ids.has(id));
   if (up.length) {
-    const { error } = await SB.from("projets").upsert(up.map(p => ({ id: p.id, nom: String(p.nom).slice(0, 80), client: String(p.client || "").slice(0, 80), statut: p.statut, notes: String(p.notes || "").slice(0, 20000), favoris: p.favoris, maj })));
+    const row = p => { const o = { id: p.id, nom: String(p.nom).slice(0, 80), client: String(p.client || "").slice(0, 80), statut: p.statut, notes: String(p.notes || "").slice(0, 20000), favoris: p.favoris, maj }; if (!AP.noContact) { o.contact = p.contact || {}; o.description = String(p.description || "").slice(0, 5000); } return o; };
+    let { error } = await SB.from("projets").upsert(up.map(row));
+    // base pas encore mise à jour (colonne « contact » absente) : on enregistre le reste et on le signale
+    if (error && !AP.noContact && /contact|description/i.test(error.message || "")) { AP.noContact = true; ({ error } = await SB.from("projets").upsert(up.map(row))); }
     if (error) throw new Error(error.message || error);
     up.forEach(p => AP.snap.set(p.id, apRow(p)));
   }
@@ -5505,7 +5539,7 @@ async function apUnique(dir, name) {
 async function apNew(nom, client) {
   if (!SB_USER) throw new Error(LG("connectez-vous à votre compte pour créer un projet", "sign in to your account to create a project"));
   await apLoad();
-  const p = { id: AP_LOCAL() ? "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) : apUuid(), nom: String(nom).trim().slice(0, 80) || "Projet", client: String(client || "").trim().slice(0, 80), statut: "actif", notes: "", cree: new Date().toISOString(), favoris: [] };
+  const p = { id: AP_LOCAL() ? "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) : apUuid(), nom: String(nom).trim().slice(0, 80) || "Projet", client: String(client || "").trim().slice(0, 80), statut: "actif", notes: "", description: "", cree: new Date().toISOString(), favoris: [], contact: {} };
   if (AP_LOCAL()) {
     const fs = TAU().fs, base = apSafe(nom); let dossier = base, k = 2;
     while (AP.data.projets.some(x => x.dossier.toLowerCase() === dossier.toLowerCase()) || await fs.exists(await apJoin(await apRoot(), "Projets", dossier))) dossier = `${base} (${k++})`;
@@ -5729,7 +5763,14 @@ function apFavRender() {
     const d = D; D = null; clearTimeout(d.t);
     if (d.g) d.g.remove(); d.el.classList.remove("dragsrc"); document.documentElement.classList.remove("apdragging");
     const tg = d.tg; clear();
-    if (!d.on) return;
+    if (!d.on) {
+      // téléphone et tablette : un seul toucher sur un projet l'ouvre (sans attendre un 2e toucher)
+      if (ok && d.touch && d.el.classList.contains("apitem") && !d.moved) {
+        swallow = true; setTimeout(() => { swallow = false; }, 400);
+        AP.sel = d.el.dataset.p; AP.active = AP.sel; AP.mview = "detail"; apRender();
+      }
+      return;
+    }
     swallow = true; setTimeout(() => { swallow = false; }, 400);   // le relâchement ne doit pas compter comme un clic
     if (!ok || !tg) return;
     try {
@@ -5760,7 +5801,7 @@ function apFavRender() {
   document.addEventListener("pointermove", e => {
     if (!D) return;
     const dist = Math.hypot(e.clientX - D.x0, e.clientY - D.y0);
-    if (!D.on) { if (D.touch) { if (dist > 10) { clearTimeout(D.t); D = null; } return; } if (dist < 6) return; start(); }
+    if (!D.on) { if (D.touch) { if (dist > 10) { clearTimeout(D.t); D.moved = true; D = null; } return; } if (dist < 6) return; start(); }
     e.preventDefault();
     D.g.style.left = (e.clientX - D.dx) + "px"; D.g.style.top = (e.clientY - D.dy) + "px";
     clear(); const tg = target(e.clientX, e.clientY); D.tg = tg;
@@ -6068,7 +6109,7 @@ function apRender() {
   const tab = (k, t) => `<button type="button" class="aptab${AP.tab === k ? " on" : ""}" data-tab="${k}">${t}</button>`;
   M.innerHTML = `<div class="aphead2"><div><h3 class="apname">${esc(p.nom)}${apDay(p.cree) ? `<span class="apdate"> - ${apDay(p.cree)}</span>` : ""}</h3><span class="apcli">${esc(p.client || "")}</span></div>
       <div class="apacts"><button type="button" class="acctbtn2" data-act="rename">${LG("Renommer", "Rename")}</button>${web ? "" : `<button type="button" class="acctbtn2" data-act="folder">${LG("Ouvrir le dossier", "Open folder")}</button>`}<button type="button" class="acctbtn2" data-act="arch">${p.statut === "archivé" ? LG("Réactiver", "Reactivate") : LG("Archiver", "Archive")}</button><button type="button" class="acctbtn2" data-act="del">${LG("Supprimer", "Delete")}</button></div></div>
-    <div class="aptabs">${tab("favoris", LG("Emplacements", "Locations") + ` (${p.favoris.length})`)}${web ? "" : tab("docs", LG("Documents et fiches", "Documents and reports"))}${tab("notes", LG("Notes", "Notes"))}</div>
+    <div class="aptabs">${tab("desc", LG("Description", "Description"))}${tab("favoris", LG("Lieux enregistrés", "Saved places") + ` (${p.favoris.length})`)}${tab("contact", LG("Fiche contact", "Contact card"))}${web ? "" : tab("docs", LG("Documents et fiches", "Documents and reports"))}${tab("notes", LG("Notes", "Notes"))}</div>
     <div id="apTabBody"></div>`;
   const B = $("apTabBody");
   if (AP.tab === "favoris") {
@@ -6082,6 +6123,14 @@ function apRender() {
         p.favoris.forEach(f => { const r = favReg(f) || LG("Région à déterminer…", "Region pending…"); if (!g.has(r)) g.set(r, []); g.get(r).push(f); });
         return regSort([...g.entries()]).map(([r, ff]) => `<div class="apfreg pfreg" data-reg="${esc(r)}">${esc(r)}</div><ul class="apfavs">${ff.map(f => item(f).replace("<li data-f=", `<li data-reg="${esc(r)}" data-f=`)).join("")}</ul>`).join("");
       })() : "");
+  } else if (AP.tab === "desc") {
+    B.innerHTML = `<textarea class="apnotes" id="apDesc" rows="10" maxlength="5000" placeholder="${LG("Description du projet : objectif, type de propriété recherchée, secteur visé, échéancier…", "Project description: goal, type of property sought, target area, timeline…")}">${esc(p.description || "")}</textarea><p class="apsaved" id="apSaved">${AP.noContact && !AP_LOCAL() ? LG("La fiche contact et la description ne peuvent pas encore être enregistrées dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "The contact card and description cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql).") : ""}</p>`;
+  } else if (AP.tab === "contact") {
+    const c = p.contact || {}, F = [["nom", LG("Nom", "Name"), "text", "name"], ["entreprise", LG("Entreprise", "Company"), "text", "organization"], ["tel", LG("Téléphone", "Phone"), "tel", "tel"], ["courriel", LG("Courriel", "Email"), "email", "email"], ["adresse", LG("Adresse", "Address"), "text", "street-address"], ["autre", LG("Autres renseignements", "Other details"), "area", "off"]];
+    const tel = String(c.tel || "").replace(/[^\d+]/g, ""), mail = String(c.courriel || "").trim();
+    B.innerHTML = `<div class="apct">${F.map(([k, t, ty, ac]) => `<label><span>${t}</span>${ty === "area" ? `<textarea class="apctf" data-k="${k}" rows="4" maxlength="2000">${esc(c[k] || "")}</textarea>` : `<input class="apctf" data-k="${k}" type="${ty}" autocomplete="${ac}" maxlength="${k === "adresse" ? 200 : 120}" value="${esc(c[k] || "")}">`}</label>`).join("")}</div>
+      <p class="apctgo">${tel ? `<a class="acctbtn2" href="tel:${esc(tel)}">${LG("Appeler", "Call")}</a>` : ""}${mail && /@/.test(mail) ? `<a class="acctbtn2" href="mailto:${esc(mail)}">${LG("Écrire un courriel", "Send an email")}</a>` : ""}</p>
+      <p class="apsaved" id="apSaved">${AP.noContact && !AP_LOCAL() ? LG("La fiche contact et la description ne peuvent pas encore être enregistrées dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "The contact card and description cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql).") : ""}</p>`;
   } else if (AP.tab === "notes") {
     B.innerHTML = `<textarea class="apnotes" id="apNotes" rows="14" placeholder="${LG("Notes du projet : besoins du client, budget, critères, suivi…", "Project notes: client needs, budget, criteria, follow-up…")}">${esc(p.notes || "")}</textarea><p class="apsaved" id="apSaved"></p>`;
   } else {
@@ -6252,6 +6301,8 @@ let AP_NOTE_T = 0;
   }, true);
   document.addEventListener("input", e => {
     const t = e.target, p = apGet(AP.sel); if (!p || !t.closest || !t.closest("#apModal")) return;
+    if (t.classList && t.classList.contains("apctf")) { p.contact = { ...(p.contact || {}), [t.dataset.k]: t.value }; clearTimeout(AP_NOTE_T); AP_NOTE_T = setTimeout(() => apSave().then(() => { const s = $("apSaved"); if (s && !(AP.noContact && !AP_LOCAL())) s.textContent = LG("✓ Enregistré", "✓ Saved"); else if (s) s.textContent = LG("La fiche contact et la description ne peuvent pas encore être enregistrées dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "The contact card and description cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql)."); }).catch(x => setMsg(String(x.message || x), true)), 700); return; }
+    if (t.id === "apDesc") { p.description = t.value; clearTimeout(AP_NOTE_T); AP_NOTE_T = setTimeout(() => apSave().then(() => { const s = $("apSaved"); if (s && !(AP.noContact && !AP_LOCAL())) s.textContent = LG("✓ Enregistré", "✓ Saved"); }).catch(x => setMsg(String(x.message || x), true)), 700); return; }
     if (t.id === "apNotes") { p.notes = t.value; clearTimeout(AP_NOTE_T); AP_NOTE_T = setTimeout(() => apSave().then(() => { const s = $("apSaved"); if (s) s.textContent = LG("✓ Enregistré", "✓ Saved"); }).catch(x => setMsg(String(x.message || x), true)), 700); }
     if (t.classList.contains("apnote")) { const f = p.favoris.find(x => x.id === t.closest("[data-f]").dataset.f); if (f) { f.note = t.value; clearTimeout(AP_NOTE_T); AP_NOTE_T = setTimeout(() => apSave().catch(x => setMsg(String(x.message || x), true)), 700); } }
   }, true);
