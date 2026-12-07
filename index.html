@@ -336,6 +336,10 @@
   rev327     2026-12-07  Lieux enregistrés : bouton « Vérifier les critères du client » sous le texte d'aide, avec le même léger scintillement verdâtre que le bouton Analyser.
   rev328     2026-12-07  Critères du client : distances jusqu'à 100 km (50, 75, 100 km ajoutés); si la fiche ne cherche pas aussi loin (ex. aucune épicerie à moins de 15 km), le critère reste non vérifié plutôt que non conforme.
   rev329     2026-12-07  Lieux enregistrés : « Critères : à vérifier » devient « Critères : Non vérifié ».
+  rev330     2026-12-07  Gestion des projets (ordinateur) : quand on glisse la barre verticale, le contenu de droite garde sa mise en page et se cache simplement dans la marge (plus d'adresse écrite une lettre par ligne).
+  rev331     2026-12-07  Critères du client : plus de « ✗ » devant « Non conforme » et devant les critères non respectés (la couleur rouge suffit).
+  rev332     2026-12-07  Gestion des projets : boutons Renommer / Archiver / Supprimer sur la même ligne que le nom du projet et la date (un peu plus petits sur téléphone).
+  rev333     2026-12-07  Critères du client (téléphone) : bouton + Ajouter sur la même ligne que la liste, à droite.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1038,7 +1042,7 @@
   .apcritadd{display:flex;gap:8px;max-width:720px;margin:8px 0 4px;align-items:center}
   .apcritadd .apctf{flex:1;min-width:0}
   .apcritsel{flex:1;min-width:0;max-width:420px}
-  @media (max-width:760px){.apcritadd{flex-wrap:wrap}.apcritsel{flex:1 1 100%}}
+  @media (max-width:760px){.apcritadd{flex-wrap:nowrap}.apcritsel{flex:1 1 auto;max-width:none}}
   .apconf{display:inline-block;margin:6px 0 0;padding:3px 10px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:transparent;color:rgba(255,255,255,.75);font:12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .apconf.c-oui{color:#9fd3b0;border-color:#9fd3b0}
   .apconf.c-non{color:#ff8f80;border-color:#ff8f80}
@@ -1252,6 +1256,13 @@ html.oncarte #intro { display: none !important; }
   #apModal .apgrid input:not([type=checkbox]):not([type=radio]):not([type=range]),#apModal .apgrid .apctf:not(textarea){padding:0 var(--bp)}
   #apModal .apgrid textarea{border-radius:16px;font-size:var(--bf);border:1px solid rgba(255,255,255,.45)}
   #apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:32px;--bf:12.5px;--bp:12px}
+  /* ordinateur : quand on rétrécit la colonne de droite avec la barre, le contenu garde sa mise en page et se cache dans la marge */
+  /* en-tête du projet : boutons sur la même ligne que le titre et la date */
+  #apModal .aphead2{flex-wrap:nowrap;align-items:center}
+  #apModal .aphead2>div:first-child{flex:1;min-width:0}
+  #apModal .aphead2 .apacts{flex:none;flex-wrap:nowrap}
+  @media (max-width:760px){#apModal .apgrid .aphead2 .apacts{--bh:30px;--bf:11.5px;--bp:10px;gap:5px}#apModal .aphead2{gap:8px}}
+  @media (min-width:761px){#apModal .apmain{overflow-x:hidden}#apModal .apmain>*{min-width:540px}}
   @media (max-width:760px){#apModal .apgrid{--bh:34px;--bf:12.5px;--bp:12px}#apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:30px;--bf:12px;--bp:10px}}
 </style>
 <script>
@@ -6226,9 +6237,9 @@ function apRender() {
       + (p.favoris.length ? (() => {
         favFillRegions(p.favoris);
         const ncr = critList(p).length;
-        const conf = f => !ncr ? "" : `<button type="button" class="apconf${f.conf ? " c-" + f.conf : ""}" data-act="conf" title="${esc((f.crit ? f.crit.det.map(d => (d[0] === "oui" ? "✓ " : d[0] === "non" ? "✗ " : d[0] === "orange" ? "" : "") + d[1]).join("\n") + "\n" : "") + LG("Cliquer pour changer", "Click to change"))}">${f.conf === "oui" ? "&#10003; " + LG("Conforme aux critères", "Meets the criteria")  : f.conf === "orange" ? LG("À surveiller selon les critères", "To watch against the criteria") : f.conf === "non" ? "&#10007; " + LG("Non conforme aux critères", "Does not meet the criteria") : LG("Critères : Non vérifié", "Criteria: Not verified")}</button>`;
+        const conf = f => !ncr ? "" : `<button type="button" class="apconf${f.conf ? " c-" + f.conf : ""}" data-act="conf" title="${esc((f.crit ? f.crit.det.map(d => (d[0] === "oui" ? "✓ " : d[0] === "non" ? "" : d[0] === "orange" ? "" : "") + d[1]).join("\n") + "\n" : "") + LG("Cliquer pour changer", "Click to change"))}">${f.conf === "oui" ? "&#10003; " + LG("Conforme aux critères", "Meets the criteria")  : f.conf === "orange" ? LG("À surveiller selon les critères", "To watch against the criteria") : f.conf === "non" ? LG("Non conforme aux critères", "Does not meet the criteria") : LG("Critères : Non vérifié", "Criteria: Not verified")}</button>`;
         const item = f => `<li data-f="${esc(f.id)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="go">${esc(f.label)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="pdf">${LG("Aperçu de la fiche", "Report preview")}</button><button type="button" class="acctbtn2" data-act="go">${LG("Analyser", "Analyze")}</button><button type="button" class="acctbtn2" data-act="unfav">${LG("Retirer", "Remove")}</button></span></div>
-          <small>${f.lot ? lotTxt(f.lot) + " · " : ""}${LG("ajouté le", "added")} ${esc(String(f.ajoute || "").slice(0, 10))}</small>${ncr ? `<div class="apfconf">${conf(f)}${f.crit && f.crit.det.some(d => d[0] !== "oui") ? `<small class="apcritres">${f.crit.det.filter(d => d[0] !== "oui").sort((a, b) => ["non", "orange", "?"].indexOf(a[0]) - ["non", "orange", "?"].indexOf(b[0])).map(d => `<span class="${d[0] === "non" ? "c-non" : d[0] === "orange" ? "c-orange" : ""}">${d[0] === "non" ? "&#10007; " : ""}${esc(d[1])}</span>`).join(" · ")}</small>` : ""}</div>` : ""}
+          <small>${f.lot ? lotTxt(f.lot) + " · " : ""}${LG("ajouté le", "added")} ${esc(String(f.ajoute || "").slice(0, 10))}</small>${ncr ? `<div class="apfconf">${conf(f)}${f.crit && f.crit.det.some(d => d[0] !== "oui") ? `<small class="apcritres">${f.crit.det.filter(d => d[0] !== "oui").sort((a, b) => ["non", "orange", "?"].indexOf(a[0]) - ["non", "orange", "?"].indexOf(b[0])).map(d => `<span class="${d[0] === "non" ? "c-non" : d[0] === "orange" ? "c-orange" : ""}">${esc(d[1])}</span>`).join(" · ")}</small>` : ""}</div>` : ""}
           <input type="text" class="apnote" data-act="note" maxlength="300" value="${esc(f.note || "")}" placeholder="${LG("Note (visite, prix demandé, impression…)", "Note (visit, asking price, impressions…)")}"></li>`;
         const g = new Map();
         p.favoris.forEach(f => { const r = favReg(f) || LG("Région à déterminer…", "Region pending…"); if (!g.has(r)) g.set(r, []); g.get(r).push(f); });
