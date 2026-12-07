@@ -340,6 +340,11 @@
   rev331     2026-12-07  Critères du client : plus de « ✗ » devant « Non conforme » et devant les critères non respectés (la couleur rouge suffit).
   rev332     2026-12-07  Gestion des projets : boutons Renommer / Archiver / Supprimer sur la même ligne que le nom du projet et la date (un peu plus petits sur téléphone).
   rev333     2026-12-07  Critères du client (téléphone) : bouton + Ajouter sur la même ligne que la liste, à droite.
+  rev334     2026-12-07  Gestion des projets (téléphone) : boutons Renommer / Archiver / Supprimer sur la même ligne que la bulle « ‹ Projets », même hauteur.
+  rev335     2026-12-07  Gestion des projets (téléphone) : un premier toucher sélectionne le projet, un deuxième toucher sur le projet sélectionné l'ouvre.
+  rev336     2026-12-07  Gestion des projets (téléphone) : le projet sélectionné affiche une bulle « Ouvrir » à droite (toucher la bulle ou le projet une 2e fois l'ouvre).
+  rev337     2026-12-07  Critères du client : texte d'aide « Sélectionnez un critère… » en gris pâle.
+  rev338     2026-12-07  Lieux enregistrés : texte d'aide « Glissez un favori ici… » en gris pâle.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -974,6 +979,7 @@
   html.apresize,html.apresize *{cursor:col-resize!important;user-select:none!important}
   .apgrid[hidden]{display:none}
   .apback{display:none}   /* bouton « ‹ Projets » : téléphone seulement (voir plus bas) */
+  .apbackrow{display:none}
   #apList .apitem,#apList .apmf{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #apList .apmf{cursor:grab}
   #apFav .afreg,#apFav li[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1053,6 +1059,7 @@
   .apcrnm{flex:1;min-width:0}
   .apkmw{flex:0 0 220px}
   .apckman{color:rgba(255,255,255,.55);font-size:12px}
+  .apcrithint{color:rgba(255,255,255,.5)!important}
   .apcritadd .acctbtn2{flex:0 0 auto;align-self:center;text-align:center;line-height:1}
   @media (max-width:760px){.apcrit li{flex-wrap:wrap}.apkmw{flex:1 1 160px}}
   .apfaddr{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
@@ -1067,6 +1074,11 @@
   @media (max-width:760px){.apct{grid-template-columns:1fr}}
   .apnote{width:100%;box-sizing:border-box;margin-top:6px}
   .apnew .evgo{align-self:flex-end}
+  .apopen{display:none}
+  @media (max-width:760px){
+    .apitem.on{position:relative;padding-right:92px}
+    .apitem.on .apopen{display:inline-flex;align-items:center;position:absolute;right:10px;top:50%;transform:translateY(-50%);height:30px;padding:0 14px;border-radius:15px;background:linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4);color:#10201a;font:700 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  }
   .apitem{display:block;width:100%;text-align:left;margin:4px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;cursor:pointer;font:inherit}
   .apitem b{display:block;font-size:14px} .apitem small{color:rgba(255,255,255,.65)} .apitem.on{border-color:#9fd3b0;background:rgba(159,211,176,.18)} .apitem.arch{opacity:.6}
   .aparch{margin-top:10px;font-size:12px}
@@ -1112,7 +1124,11 @@
     #apModal.apdetail .aplist{display:none}
     #apModal.apdetail .apmain{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0}
     .apback{display:none}
-    #apModal.apdetail .apback{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px 6px 8px;border:1px solid rgba(255,255,255,.4);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+    #apModal.apdetail .apbackrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+    #apModal.apdetail .aphead2 .apacts{display:none}
+    #apModal .apbackacts{flex-wrap:nowrap;gap:5px}
+    #apModal .apbackacts .acctbtn2{box-sizing:border-box;height:32px;display:inline-flex;align-items:center;padding:0 10px;font-size:12px;border-radius:16px;white-space:nowrap}
+    #apModal.apdetail .apback{height:32px;box-sizing:border-box;flex:none;display:inline-flex;align-self:center;align-items:center;gap:6px;margin:0;padding:6px 12px 6px 8px;border:1px solid rgba(255,255,255,.4);border-radius:18px;background:rgba(255,255,255,.06);color:#fff;font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
     #apModal #apList>.aphead{padding:10px 16px 8px 0}   /* place pour le halo du + */
     #apModal #apList>.apsplit{height:26px}
     #apModal #apList>.apsplit span{height:2px;background:rgba(255,255,255,.28)}
@@ -5789,7 +5805,7 @@ function apModal() {
   host.insertAdjacentHTML("beforeend", `<div class="infomodal" id="apModal" role="dialog" aria-modal="true" aria-labelledby="apTitle" hidden><div class="infobox apbox">
     <button type="button" class="infoclose" id="apClose" aria-label="Fermer">&times;</button>
     <h2 id="apTitle" class="aptitle" role="tablist"><button type="button" class="aptop on" data-top="projets" role="tab">${LG("Gestion des projets", "Project management")}</button><button type="button" class="aptop" data-top="favoris" role="tab">${LG("Gestion des favoris", "Favourites management")}</button></h2>
-    <button type="button" class="apback" id="apBack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${LG("Projets", "Projects")}</button><div class="apgrid"><div class="aplist" id="apList"></div><div class="apvsplit" role="separator" aria-orientation="vertical" title="${LG("Glisser pour élargir ou rétrécir; double-clic : largeur d'origine", "Drag to widen or narrow; double-click: original width")}"><span></span></div><div class="apmain" id="apMain"></div></div><div class="apfav" id="apFav" hidden></div></div></div>`);
+    <div class="apbackrow"><button type="button" class="apback" id="apBack"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${LG("Projets", "Projects")}</button><div class="apbackacts apacts" id="apBackActs"></div></div><div class="apgrid"><div class="aplist" id="apList"></div><div class="apvsplit" role="separator" aria-orientation="vertical" title="${LG("Glisser pour élargir ou rétrécir; double-clic : largeur d'origine", "Drag to widen or narrow; double-click: original width")}"><span></span></div><div class="apmain" id="apMain"></div></div><div class="apfav" id="apFav" hidden></div></div></div>`);
   m = $("apModal");
   ["mousedown", "dblclick", "wheel", "touchstart"].forEach(ev => m.addEventListener(ev, e => e.stopPropagation()));
   try { const w = parseFloat(localStorage.getItem(AP_VW)); if (w > 0) m.querySelector(".apgrid").style.setProperty("--apw", w + "px"); } catch (e) { /* rien */ }
@@ -5882,10 +5898,11 @@ function apFavRender() {
     if (d.g) d.g.remove(); d.el.classList.remove("dragsrc"); document.documentElement.classList.remove("apdragging");
     const tg = d.tg; clear();
     if (!d.on) {
-      // téléphone et tablette : un seul toucher sur un projet l'ouvre (sans attendre un 2e toucher)
+      // toucher sur un projet : téléphone = 1er toucher sélectionne, 2e toucher (projet déjà sélectionné) ouvre; tablette = ouvre
       if (ok && d.touch && d.el.classList.contains("apitem") && !d.moved) {
         swallow = true; setTimeout(() => { swallow = false; }, 400);
-        AP.sel = d.el.dataset.p; AP.active = AP.sel; AP.mview = "detail"; apRender();
+        const ph = window.matchMedia("(max-width:760px)").matches, deja = AP.sel === d.el.dataset.p;
+        AP.sel = d.el.dataset.p; AP.active = AP.sel; AP.mview = !ph || deja ? "detail" : "list"; apRender();
       }
       return;
     }
@@ -6207,7 +6224,7 @@ function apRender() {
     + (AP.form ? `<div class="apnew"><input type="text" id="apNewNom" maxlength="80" placeholder="${LG("Nom du nouveau projet", "New project name")}"><input type="text" id="apNewCli" maxlength="80" placeholder="${LG("Client (facultatif)", "Client (optional)")}"><button type="button" class="evgo" id="apNewGo">${LG("Créer", "Create")}</button></div>` : "")
     + (AP.broken ? `<p class="acctmsg err">${web ? LG("Les projets du compte n'ont pas pu être lus. Vérifiez la connexion Internet, puis rouvrez cette fenêtre.", "The account's projects could not be read. Check the Internet connection, then reopen this window.") : LG("Le fichier projets.json est illisible. Rien ne sera enregistré tant qu'il n'est pas réparé.", "projets.json is unreadable. Nothing will be saved until it is repaired.")}</p>` : "")
     + `<div class="approjs">` + (web && !on ? loginBox(LG("Vos projets sont gardés dans votre compte Cadastre explore. Connectez-vous pour les voir et en créer.", "Your projects are kept in your Cadastre explore account. Sign in to see and create them."))
-      : list.length ? list.map(p => `<button type="button" class="apitem${p.id === AP.sel ? " on" : ""}${p.statut === "archivé" ? " arch" : ""}" data-p="${esc(p.id)}"><b>${esc(p.nom)}${apDay(p.cree) ? `<span class="apdate"> - ${apDay(p.cree)}</span>` : ""}</b><small>${esc(p.client || "")}${p.client ? " · " : ""}${p.favoris.length} ${LG(p.favoris.length > 1 ? "emplacements" : "emplacement", p.favoris.length > 1 ? "locations" : "location")}${p.statut === "archivé" ? " · " + LG("archivé", "archived") : ""}</small></button>`).join("")
+      : list.length ? list.map(p => `<button type="button" class="apitem${p.id === AP.sel ? " on" : ""}${p.statut === "archivé" ? " arch" : ""}" data-p="${esc(p.id)}"><b>${esc(p.nom)}${apDay(p.cree) ? `<span class="apdate"> - ${apDay(p.cree)}</span>` : ""}</b><small>${esc(p.client || "")}${p.client ? " · " : ""}${p.favoris.length} ${LG(p.favoris.length > 1 ? "emplacements" : "emplacement", p.favoris.length > 1 ? "locations" : "location")}${p.statut === "archivé" ? " · " + LG("archivé", "archived") : ""}</small>${p.id === AP.sel ? `<span class="apopen" aria-hidden="true">${LG("Ouvrir", "Open")}</span>` : ""}</button>`).join("")
       : `<p class="apempty">${LG("Aucun projet pour l'instant. Cliquez sur + pour créer votre premier projet : vous pourrez ensuite y joindre des emplacements" + (web ? " et des notes." : ", des fiches et des documents."), "No projects yet. Click + to create your first project; you can then attach locations" + (web ? " and notes to it." : ", reports and documents to it."))}${on ? "" : LG(" Il faut d'abord être connecté à votre compte.", " You must be signed in to your account first.")}</p>`) + `</div>`
     + (web && !on ? "" : `<label class="acctchk aparch"><input type="checkbox" id="apArch"${AP_ARCH ? " checked" : ""}> <span>${LG("Afficher les projets archivés", "Show archived projects")}</span></label>`)
     + `<div class="apsplit" title="${LG("Glisser pour agrandir les projets ou les favoris (double-clic : taille automatique)", "Drag to resize projects and favourites (double-click: automatic size)")}"><span></span></div>`
@@ -6230,10 +6247,11 @@ function apRender() {
     <div class="aptabs">${tab("contact", LG("Fiche contact", "Contact card"))}${tab("desc", LG("Détails", "Details"))}${tab("favoris", LG("Lieux enregistrés", "Saved places") + ` (${p.favoris.length})`)}${web ? "" : tab("docs", LG("Documents et fiches", "Documents and reports"))}${tab("notes", LG("Notes", "Notes"))}</div>
     <div id="apTabBody"></div>`;
   const B = $("apTabBody");
+  { const BA = $("apBackActs"), ph = window.matchMedia("(max-width:760px)").matches, src = M.querySelector(".aphead2 .apacts"); if (BA) BA.innerHTML = ph && src ? src.innerHTML : ""; }   // téléphone : boutons du projet sur la ligne de « ‹ Projets »
   if (AP.tab === "favoris") {
     const nAuto = critList(p).filter(c => c.k).length;
     const RUN = (nAuto && p.favoris.length ? `<p class="apcritrun"><button type="button" class="acctbtn2" data-act="critrun"${AP.critBusy ? " disabled" : ""}>${AP.critBusy ? `<span class="spin sm"></span> ${esc(AP.critProg || "")}` : LG("Vérifier les critères du client", "Check the client's criteria")}</button></p>` : "");
-    B.innerHTML = `<p class="apempty">${LG("Glissez un favori ici, ou joignez-le avec son bouton + à gauche. Vous pouvez aussi ajouter un emplacement analysé avec le bouton dossier de sa fiche.", "Drag a favourite here, or add it with its + button on the left. You can also add an analyzed location with the folder button on its report.")}</p>` + RUN
+    B.innerHTML = `<p class="apempty apcrithint">${LG("Glissez un favori ici, ou joignez-le avec son bouton + à gauche. Vous pouvez aussi ajouter un emplacement analysé avec le bouton dossier de sa fiche.", "Drag a favourite here, or add it with its + button on the left. You can also add an analyzed location with the folder button on its report.")}</p>` + RUN
       + (p.favoris.length ? (() => {
         favFillRegions(p.favoris);
         const ncr = critList(p).length;
@@ -6252,7 +6270,7 @@ function apRender() {
       <div class="apdet"><label>${LG("Étape", "Stage")}<select id="apEtape">${ET.map(([v, t]) => `<option value="${v}"${(K.etape || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       <label><span>${LG("Date limite (ex. fin du délai d'inspection)", "Deadline (e.g. end of inspection period)")}</span><input type="date" class="apctf apdate2" id="apEch" value="${esc(K.echeance || "")}"></label></div>
       <h4 class="apsub">${LG("Critères du client", "Client criteria")}</h4>
-      <p class="apempty">${LG("Sélectionnez un critère puis cliquez sur + Ajouter. Les lieux enregistrés sont ensuite vérifiés automatiquement (onglet Lieux enregistrés).", "Select a criterion, then click + Add. Saved places are then checked automatically (Saved places tab).")}</p>
+      <p class="apempty apcrithint">${LG("Sélectionnez un critère puis cliquez sur + Ajouter. Les lieux enregistrés sont ensuite vérifiés automatiquement (onglet Lieux enregistrés).", "Select a criterion, then click + Add. Saved places are then checked automatically (Saved places tab).")}</p>
       ${cr.length < 20 ? `<div class="apcritadd"><div class="apcritsel"><select id="apCritCard"><option value="">${LG("Sélectionner un critère…", "Select a criterion…")}</option>${EV_ROWS.slice(2).map(([sec, rows]) => `<optgroup label="${esc(LG(sec, { "Risques naturels": "Natural hazards", "Nuisances humaines": "Human nuisances", "Avantages du secteur": "Area amenities" }[sec] || sec))}">${rows.map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div><button type="button" class="acctbtn2" data-act="critadd">+ ${LG("Ajouter", "Add")}</button></div>` : ""}
       ${cr.length ? `<ul class="apcrit">${cr.map((c, i) => { const info = CC.find(x => x[0] === c.k), adv = info && info[2] === "Avantages du secteur", kmT = v => v < 1 ? Math.round(v * 1000) + " m" : String(v).replace(".", ",") + " km";
         const dist = !info ? `<small class="apckman">${LG("vérification manuelle", "manual check")}</small>` : !adv ? "" : `<div class="apkmw"><select id="apKm${i}" class="apkmsel"><option value="">${adv ? LG("Peu importe la distance", "Any distance") : LG("Aucun signalement", "Nothing reported")}</option>${[0.5, 1, 2, 5, 10, 25, 50, 75, 100].map(v => `<option value="${v}"${+c.km === v ? " selected" : ""}>${adv ? LG("À moins de ", "Within ") : LG("À plus de ", "More than ")}${kmT(v)}</option>`).join("")}</select></div>`;
@@ -6385,7 +6403,11 @@ let AP_NOTE_T = 0;
       }
       if (t.closest("#apNewGo")) { const n = $("apNewNom").value.trim(); if (!n) { $("apNewNom").focus(); return; } const p = await apNew(n, $("apNewCli").value); AP.sel = p.id; AP.tab = "contact"; AP.form = false; return apRender(); }
       if (t.closest("#apArch")) { AP_ARCH = $("apArch").checked; return apRender(); }
-      const it = t.closest(".apitem"); if (it) { AP.sel = it.dataset.p; AP.active = AP.sel; AP.mview = "detail"; return apRender(); }
+      const it = t.closest(".apitem"); if (it) {
+        // téléphone : 1er toucher = sélection, 2e toucher sur le projet sélectionné = ouverture
+        const ph = window.matchMedia("(max-width:760px)").matches, deja = AP.sel === it.dataset.p;
+        AP.sel = it.dataset.p; AP.active = AP.sel; AP.mview = !ph || deja ? "detail" : "list"; return apRender();
+      }
       const tb = t.closest(".aptab"); if (tb) { AP.tab = tb.dataset.tab; return apRender(); }
       const p = apGet(AP.sel); if (!p) return;
       const act = act0;
