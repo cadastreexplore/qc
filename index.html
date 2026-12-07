@@ -356,6 +356,7 @@
   rev347     2026-12-07  Gestion des projets (ordinateur) : boutons Renommer / Archiver / Supprimer plus petits (30 px).
   rev348     2026-12-07  Gestion des projets : plus d'espace entre la ligne du titre et la ligne des onglets.
   rev349     2026-12-07  Gestion des projets : encore un peu plus d'espace entre le titre et les onglets (30 px; 22 px sur téléphone).
+  rev350     2026-12-07  Gestion des projets sur iPad : quand on glisse la barre verticale, le contenu de droite garde sa mise en page d'origine et se cache dans la marge (plus de contenu qui se tasse ou se décale).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1315,6 +1316,7 @@ html.oncarte #intro { display: none !important; }
   /* tablette (iPad) et petits écrans : même format, tout s'ajuste à la largeur */
   @media (min-width:761px) and (max-width:1180px){
     #apModal .apgrid{grid-template-columns:var(--apw,230px) 18px minmax(0,1fr)}
+    #apModal .apmain>*{min-width:var(--apmw,0px)}   /* barre glissée : le contenu garde sa largeur d'origine et se cache dans la marge */
     #apModal .apgrid .aphead2 .apacts{--bh:30px;--bf:12px;--bp:11px;gap:5px}
     #apModal .aphead2{gap:8px}
   }
@@ -6263,8 +6265,16 @@ function apOrder() { try { const o = JSON.parse(localStorage.getItem(AP_ORD) || 
 function apSorted(list) { const o = apOrder(), k = id => { const i = o.indexOf(id); return i < 0 ? -1 : i; }; return list.map((p, n) => [p, n]).sort((a, b) => (k(a[0].id) - k(b[0].id)) || (a[1] - b[1])).map(x => x[0]); }
 // date de création du projet, en date locale AAAA-MM-JJ
 const apDay = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") : ""; };
+// Largeur d'origine de la colonne de droite (colonne de gauche à sa largeur par défaut) : sert de largeur minimale du contenu
+function apMw() {
+  const G = document.querySelector("#apModal .apgrid"); if (!G || !G.clientWidth) return;
+  const def = window.matchMedia("(max-width:1180px)").matches ? 230 : 270;
+  G.style.setProperty("--apmw", Math.max(0, G.clientWidth - def - 18 - 16) + "px");
+}
+addEventListener("resize", () => apMw());
 function apRender() {
   const L1 = $("apList"), M = $("apMain"); if (!L1 || !AP.data) return;
+  apMw();
   {
     const top = AP.top === "favoris" ? "favoris" : "projets", G = document.querySelector("#apModal .apgrid"), F = $("apFav");
     { const am = $("apModal"); if (am) am.classList.toggle("apdetail", top === "projets" && AP.mview === "detail" && !!apGet(AP.sel) && window.matchMedia("(max-width:760px)").matches); }   // téléphone : projet ouvert en plein écran
