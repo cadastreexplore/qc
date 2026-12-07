@@ -328,6 +328,14 @@
   rev319     2026-12-07  Lieux enregistrés : la marque de conformité s'affiche sous l'adresse et la ligne lot + date.
   rev320     2026-12-07  Critères du client : même logique de couleurs que l'analyse; carte rouge = « Non conforme » (rouge), carte orange = « À surveiller » (orange), carte verte = « Conforme » (vert), service sans réponse = à vérifier (gris).
   rev321     2026-12-07  Critères du client : sous la marque, seulement les critères non respectés ou à surveiller (plus de « ? non vérifié »); la distance maximale choisie est indiquée dans le résultat (ex. « Épicerie à 6,1 km (max. 25,0 km) »).
+  rev322     2026-12-07  Critères du client : la marque se met à jour même si un service ne répond pas (jugée sur les critères vérifiés; ex. « ✓ Conforme aux critères (2 non vérifiés) »); « à vérifier » seulement si aucun critère n'a pu être vérifié.
+  rev323     2026-12-07  Critères du client : plus de « ! » devant « À surveiller » (la couleur orange suffit).
+  rev324     2026-12-07  Critères du client : un critère non vérifié affiche le même message que la fiche (ex. « Zones inondables : Non vérifié »), en gris, après les critères rouges et orange; plus de compte « (2 non vérifiés) ».
+  rev325     2026-12-07  Lieux enregistrés : boutons Aperçu de la fiche / Analyser / Retirer un peu plus petits (32 px au lieu de 38 px).
+  rev326     2026-12-07  Lieux enregistrés : champ « Note » moins haut (32 px), comme les boutons du lieu.
+  rev327     2026-12-07  Lieux enregistrés : bouton « Vérifier les critères du client » sous le texte d'aide, avec le même léger scintillement verdâtre que le bouton Analyser.
+  rev328     2026-12-07  Critères du client : distances jusqu'à 100 km (50, 75, 100 km ajoutés); si la fiche ne cherche pas aussi loin (ex. aucune épicerie à moins de 15 km), le critère reste non vérifié plutôt que non conforme.
+  rev329     2026-12-07  Lieux enregistrés : « Critères : à vérifier » devient « Critères : Non vérifié ».
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1047,7 +1055,9 @@
   .apfconf{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px}
   .apfconf .apconf{margin:0}
   .apcritres{display:block;margin-top:0;color:rgba(255,255,255,.65)} .apcritres .c-non{color:#ff8f80} .apcritres .c-orange{color:#ffb766}
-  .apcritrun{margin:0 0 10px} .apcritrun button{display:inline-flex;align-items:center;gap:8px}
+  .apcritrun{margin:4px 0 12px}
+  .apcritrun button:not(:disabled){animation:goGlow 2.8s ease-in-out infinite}
+  @media (prefers-reduced-motion:reduce){.apcritrun button{animation:none!important}} .apcritrun button{display:inline-flex;align-items:center;gap:8px}
   @media (max-width:760px){.apdet{grid-template-columns:1fr}}
   .apctgo a{text-decoration:none;display:inline-block}
   @media (max-width:760px){.apct{grid-template-columns:1fr}}
@@ -1241,7 +1251,8 @@ html.oncarte #intro { display: none !important; }
   #apModal .apgrid .tsel .evselbtn{padding:0 14px 0 var(--bp)}
   #apModal .apgrid input:not([type=checkbox]):not([type=radio]):not([type=range]),#apModal .apgrid .apctf:not(textarea){padding:0 var(--bp)}
   #apModal .apgrid textarea{border-radius:16px;font-size:var(--bf);border:1px solid rgba(255,255,255,.45)}
-  @media (max-width:760px){#apModal .apgrid{--bh:34px;--bf:12.5px;--bp:12px}}
+  #apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:32px;--bf:12.5px;--bp:12px}
+  @media (max-width:760px){#apModal .apgrid{--bh:34px;--bf:12.5px;--bp:12px}#apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:30px;--bf:12px;--bp:10px}}
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
@@ -5546,10 +5557,10 @@ const critDist = s => { const m = String(s || "").match(/(\d+(?:[.,]\d+)?)\s*(km
 function critEval(c, cards) {
   if (!c.k) return ["?", c.t + LG(" : vérification manuelle", ": manual check")];
   const info = CRIT_CARDS().find(x => x[0] === c.k), title = info ? info[1] : c.k, adv = info && info[2] === "Avantages du secteur", x = cards[c.k];
-  if (!x || x.st === "grey" || x.st === "lock") return ["?", title + LG(" : non vérifié", ": not verified")];
+  if (!x || x.st === "grey" || x.st === "lock") return ["?", title + " : " + (x && x.label ? x.label : LG("Non vérifié", "Not verified"))];
   const d = critDist(x.label);
   if (adv) {
-    if (x.st === "none") return ["non", title + LG(" : aucun à proximité", ": none nearby")];
+    if (x.st === "none") { const rr = critDist(x.d); if (c.km && rr != null && c.km * 1000 > rr) return ["?", title + LG(` : aucun à moins de ${fmtM(rr)} (recherche limitée à ce rayon)`, `: none within ${fmtM(rr)} (search limited to this radius)`)]; return ["non", title + LG(" : aucun à proximité", ": none nearby")]; }
     if (c.km) return d == null ? ["?", title + " : " + x.label] : [d <= c.km * 1000 ? "oui" : "non", title + LG(" à ", " at ") + fmtM(d) + LG(` (max. ${fmtM(c.km * 1000)})`, ` (max. ${fmtM(c.km * 1000)})`)];
     return [x.st === "red" ? "non" : x.st === "orange" ? "orange" : "oui", title + " : " + x.label];
   }
@@ -6210,13 +6221,14 @@ function apRender() {
   const B = $("apTabBody");
   if (AP.tab === "favoris") {
     const nAuto = critList(p).filter(c => c.k).length;
-    B.innerHTML = (nAuto && p.favoris.length ? `<p class="apcritrun"><button type="button" class="acctbtn2" data-act="critrun"${AP.critBusy ? " disabled" : ""}>${AP.critBusy ? `<span class="spin sm"></span> ${esc(AP.critProg || "")}` : LG("Vérifier les critères du client", "Check the client's criteria")}</button></p>` : "") + `<p class="apempty">${LG("Glissez un favori ici, ou joignez-le avec son bouton + à gauche. Vous pouvez aussi ajouter un emplacement analysé avec le bouton dossier de sa fiche.", "Drag a favourite here, or add it with its + button on the left. You can also add an analyzed location with the folder button on its report.")}</p>`
+    const RUN = (nAuto && p.favoris.length ? `<p class="apcritrun"><button type="button" class="acctbtn2" data-act="critrun"${AP.critBusy ? " disabled" : ""}>${AP.critBusy ? `<span class="spin sm"></span> ${esc(AP.critProg || "")}` : LG("Vérifier les critères du client", "Check the client's criteria")}</button></p>` : "");
+    B.innerHTML = `<p class="apempty">${LG("Glissez un favori ici, ou joignez-le avec son bouton + à gauche. Vous pouvez aussi ajouter un emplacement analysé avec le bouton dossier de sa fiche.", "Drag a favourite here, or add it with its + button on the left. You can also add an analyzed location with the folder button on its report.")}</p>` + RUN
       + (p.favoris.length ? (() => {
         favFillRegions(p.favoris);
         const ncr = critList(p).length;
-        const conf = f => !ncr ? "" : `<button type="button" class="apconf${f.conf ? " c-" + f.conf : ""}" data-act="conf" title="${esc((f.crit ? f.crit.det.map(d => (d[0] === "oui" ? "✓ " : d[0] === "non" ? "✗ " : d[0] === "orange" ? "! " : "? ") + d[1]).join("\n") + "\n" : "") + LG("Cliquer pour changer", "Click to change"))}">${f.conf === "oui" ? "&#10003; " + LG("Conforme aux critères", "Meets the criteria") : f.conf === "orange" ? "! " + LG("À surveiller selon les critères", "To watch against the criteria") : f.conf === "non" ? "&#10007; " + LG("Non conforme aux critères", "Does not meet the criteria") : LG("Critères : à vérifier", "Criteria: to check")}</button>`;
+        const conf = f => !ncr ? "" : `<button type="button" class="apconf${f.conf ? " c-" + f.conf : ""}" data-act="conf" title="${esc((f.crit ? f.crit.det.map(d => (d[0] === "oui" ? "✓ " : d[0] === "non" ? "✗ " : d[0] === "orange" ? "" : "") + d[1]).join("\n") + "\n" : "") + LG("Cliquer pour changer", "Click to change"))}">${f.conf === "oui" ? "&#10003; " + LG("Conforme aux critères", "Meets the criteria")  : f.conf === "orange" ? LG("À surveiller selon les critères", "To watch against the criteria") : f.conf === "non" ? "&#10007; " + LG("Non conforme aux critères", "Does not meet the criteria") : LG("Critères : Non vérifié", "Criteria: Not verified")}</button>`;
         const item = f => `<li data-f="${esc(f.id)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="go">${esc(f.label)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="pdf">${LG("Aperçu de la fiche", "Report preview")}</button><button type="button" class="acctbtn2" data-act="go">${LG("Analyser", "Analyze")}</button><button type="button" class="acctbtn2" data-act="unfav">${LG("Retirer", "Remove")}</button></span></div>
-          <small>${f.lot ? lotTxt(f.lot) + " · " : ""}${LG("ajouté le", "added")} ${esc(String(f.ajoute || "").slice(0, 10))}</small>${ncr ? `<div class="apfconf">${conf(f)}${f.crit && f.crit.det.some(d => d[0] === "non" || d[0] === "orange") ? `<small class="apcritres">${f.crit.det.filter(d => d[0] === "non" || d[0] === "orange").map(d => `<span class="${d[0] === "non" ? "c-non" : d[0] === "orange" ? "c-orange" : ""}">${d[0] === "non" ? "&#10007;" : d[0] === "orange" ? "!" : "?"} ${esc(d[1])}</span>`).join(" · ")}</small>` : ""}</div>` : ""}
+          <small>${f.lot ? lotTxt(f.lot) + " · " : ""}${LG("ajouté le", "added")} ${esc(String(f.ajoute || "").slice(0, 10))}</small>${ncr ? `<div class="apfconf">${conf(f)}${f.crit && f.crit.det.some(d => d[0] !== "oui") ? `<small class="apcritres">${f.crit.det.filter(d => d[0] !== "oui").sort((a, b) => ["non", "orange", "?"].indexOf(a[0]) - ["non", "orange", "?"].indexOf(b[0])).map(d => `<span class="${d[0] === "non" ? "c-non" : d[0] === "orange" ? "c-orange" : ""}">${d[0] === "non" ? "&#10007; " : ""}${esc(d[1])}</span>`).join(" · ")}</small>` : ""}</div>` : ""}
           <input type="text" class="apnote" data-act="note" maxlength="300" value="${esc(f.note || "")}" placeholder="${LG("Note (visite, prix demandé, impression…)", "Note (visit, asking price, impressions…)")}"></li>`;
         const g = new Map();
         p.favoris.forEach(f => { const r = favReg(f) || LG("Région à déterminer…", "Region pending…"); if (!g.has(r)) g.set(r, []); g.get(r).push(f); });
@@ -6232,7 +6244,7 @@ function apRender() {
       <p class="apempty">${LG("Sélectionnez un critère puis cliquez sur + Ajouter. Les lieux enregistrés sont ensuite vérifiés automatiquement (onglet Lieux enregistrés).", "Select a criterion, then click + Add. Saved places are then checked automatically (Saved places tab).")}</p>
       ${cr.length < 20 ? `<div class="apcritadd"><div class="apcritsel"><select id="apCritCard"><option value="">${LG("Sélectionner un critère…", "Select a criterion…")}</option>${EV_ROWS.slice(2).map(([sec, rows]) => `<optgroup label="${esc(LG(sec, { "Risques naturels": "Natural hazards", "Nuisances humaines": "Human nuisances", "Avantages du secteur": "Area amenities" }[sec] || sec))}">${rows.map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join("")}</optgroup>`).join("")}</select></div><button type="button" class="acctbtn2" data-act="critadd">+ ${LG("Ajouter", "Add")}</button></div>` : ""}
       ${cr.length ? `<ul class="apcrit">${cr.map((c, i) => { const info = CC.find(x => x[0] === c.k), adv = info && info[2] === "Avantages du secteur", kmT = v => v < 1 ? Math.round(v * 1000) + " m" : String(v).replace(".", ",") + " km";
-        const dist = !info ? `<small class="apckman">${LG("vérification manuelle", "manual check")}</small>` : !adv ? "" : `<div class="apkmw"><select id="apKm${i}" class="apkmsel"><option value="">${adv ? LG("Peu importe la distance", "Any distance") : LG("Aucun signalement", "Nothing reported")}</option>${[0.5, 1, 2, 5, 10, 25].map(v => `<option value="${v}"${+c.km === v ? " selected" : ""}>${adv ? LG("À moins de ", "Within ") : LG("À plus de ", "More than ")}${kmT(v)}</option>`).join("")}</select></div>`;
+        const dist = !info ? `<small class="apckman">${LG("vérification manuelle", "manual check")}</small>` : !adv ? "" : `<div class="apkmw"><select id="apKm${i}" class="apkmsel"><option value="">${adv ? LG("Peu importe la distance", "Any distance") : LG("Aucun signalement", "Nothing reported")}</option>${[0.5, 1, 2, 5, 10, 25, 50, 75, 100].map(v => `<option value="${v}"${+c.km === v ? " selected" : ""}>${adv ? LG("À moins de ", "Within ") : LG("À plus de ", "More than ")}${kmT(v)}</option>`).join("")}</select></div>`;
         return `<li data-ci="${i}"><span class="apcrnm">${esc(info ? info[1] : c.t)}</span>${dist}<button type="button" class="acctbtn2" data-act="critdel">${LG("Retirer", "Remove")}</button></li>`; }).join("")}</ul>` : ""}
       <h4 class="apsub">${LG("Description", "Description")}</h4>
       <textarea class="apnotes" id="apDesc" rows="8" maxlength="5000" placeholder="${LG("Description du projet : objectif, type de propriété recherchée, secteur visé, échéancier…", "Project description: goal, type of property sought, target area, timeline…")}">${esc(p.description || "")}</textarea><p class="apsaved" id="apSaved">${AP.noContact && !AP_LOCAL() ? LG("La fiche contact et la description ne peuvent pas encore être enregistrées dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "The contact card and description cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql).") : ""}</p>`;
@@ -6378,7 +6390,7 @@ let AP_NOTE_T = 0;
             if (!out) continue;
             const det = C.map(c => critEval(c, out.cards));
             f.crit = { det, d: new Date().toISOString().slice(0, 10) };
-            f.conf = det.some(d => d[0] === "non") ? "non" : det.some(d => d[0] === "orange") ? "orange" : det.every(d => d[0] === "oui") ? "oui" : undefined; if (!f.conf) delete f.conf;
+            f.conf = det.some(d => d[0] === "non") ? "non" : det.some(d => d[0] === "orange") ? "orange" : det.some(d => d[0] === "oui") ? "oui" : undefined; if (!f.conf) delete f.conf;
             await apSave().catch(x => setMsg(String(x.message || x), true));
           }
         } finally { AP.critBusy = false; AP.critProg = ""; }
