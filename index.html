@@ -419,6 +419,9 @@
   rev410     2026-12-08  Changement de langue (FR / EN) : la page se recharge automatiquement pour tout afficher dans la langue choisie (la carte et la fiche en cours sont rétablies).
   rev411     2026-12-08  Traduction anglaise vérifiée et complétée (couches de la carte, Information, distances « À … km », garderie subventionnée, milieux humides, BDZI, menu Adresses, noms des cartes dans les exigences). Listes déroulantes : s'ouvrent toujours vers le bas.
   rev412     2026-12-08  Gestion des dossiers : sur iPad, les barres de redimensionnement ne restent plus illuminées après le glisser; leur couleur suit le thème choisi.
+  rev413     2026-12-08  Coordonnées des PDF (nom, organisation, téléphone, courriel, logo, signature), ordre des dossiers et ordre des régions : gardés avec le compte et retrouvés sur tous les appareils (colonne profiles.prefs, script cadastre_explore_comptes_v6.sql); sans le script, ils restent sur l'appareil comme avant.
+  rev414     2026-12-08  Page d'accueil : garde toujours le thème officiel (Forêt), même si un autre thème est choisi.
+  rev415     2026-12-08  Mon compte : l'onglet Personnalisation est aussi visible quand on est déconnecté, mais grisé et non modifiable (« Connectez-vous pour choisir votre thème et votre profil »).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1399,6 +1402,8 @@ html.oncarte #intro { display: none !important; }
   html[data-theme="ardoise"]{--glass:17,26,37;--glass2:9,15,23;--accr:156,200,238;--accr2:198,222,243;--accr3:120,165,210;--acc:#9cc8ee;--acc2:#c6def3;--acct:#0c2438;--accg:linear-gradient(135deg,#c6def3,#9cc8ee 55%,#8fb8e0);--accgh:linear-gradient(135deg,#d6e8f7,#aed3f1 55%,#a0c6e8)}
   html[data-theme="sable"]{--glass:221,212,196;--glass2:208,197,178;--fg:42,38,32;--fgc:#2a2620;--accr:46,93,69;--accr2:46,93,69;--accr3:46,93,69;--acc:#2e5d45;--acc2:#3d7558;--acct:#f5f0e6;--accg:linear-gradient(135deg,#3d7558,#2e5d45 55%,#2a5a50);--accgh:linear-gradient(135deg,#4a8566,#356a4f 55%,#30665b)}
   html[data-theme="sable"] aside{background-image:none!important}
+  /* page d'accueil : toujours le thème officiel (Forêt), quel que soit le thème choisi */
+  html[data-theme] #intro{--glass:16,26,22;--glass2:8,14,11;--fg:255,255,255;--fgc:#fff;--accr:159,211,176;--accr2:191,230,204;--accr3:106,169,131;--acc:#9fd3b0;--acc2:#bfe6cc;--acct:#10201a;--accg:linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4);--accgh:linear-gradient(135deg,#d2efdb,#aedcbd 55%,#9fd3cf)}
   html[data-theme="graphite"]{--glass:30,30,33;--glass2:18,18,20;--accr:240,194,122;--accr2:246,215,163;--accr3:214,165,90;--acc:#f0c27a;--acc2:#f6d7a3;--acct:#2a1d08;--accg:linear-gradient(135deg,#f6d7a3,#f0c27a 55%,#e5ad60);--accgh:linear-gradient(135deg,#f9e2b9,#f4cd8f 55%,#ebba75)}
   html[data-theme="brume"]{--glass:207,216,226;--glass2:193,204,216;--fg:27,38,52;--fgc:#1b2634;--accr:31,77,122;--accr2:31,77,122;--accr3:31,77,122;--acc:#1f4d7a;--acc2:#2c6299;--acct:#eef3f8;--accg:linear-gradient(135deg,#2c6299,#1f4d7a 55%,#1b456f);--accgh:linear-gradient(135deg,#3772ad,#255a8e 55%,#215280)}
   html[data-theme="brume"] aside{background-image:none!important}
@@ -1406,6 +1411,7 @@ html.oncarte #intro { display: none !important; }
   html[data-theme="sable"] .pdflogo img{box-shadow:0 0 0 1px rgba(42,38,32,.25)}
   .pchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
   .pchip.on{background:var(--accg,linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4))!important;color:var(--acct,#10201a)!important;border-color:transparent!important}
+  .pchip[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
   .pchip .psw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:2px;flex:none}
   /* Mon compte : bulles à la même taille que la Gestion des dossiers (32 px, texte 13,5 px) */
   #acctModal{--bh:32px;--bf:13.5px;--bp:14px}
@@ -1552,7 +1558,7 @@ Object.assign(I18N_EXACT, {
   "Sites des licences de spectre (antennes cellulaires), ISDE Canada, diffusés par Esri Canada": "Spectrum licence sites (cell sites), ISED Canada, distributed by Esri Canada",
   "Zone agricole": "Agricultural zone", "Internet et cellulaire": "Internet and cellular",
   "Fiche PDF à votre image": "Your own branded PDF",
-  "Vos coordonnées et votre logo apparaissent en haut des fiches PDF et des rapports Evalu+. Ils sont gardés sur cet appareil seulement.": "Your contact details and logo appear at the top of PDF reports and Evalu+ reports. They are kept on this device only.",
+  "Vos coordonnées, votre logo et votre signature apparaissent sur les fiches PDF et les rapports Evalu+. Ils sont gardés avec votre compte.": "Your contact details, logo and signature appear on PDF reports and Evalu+ reports. They are kept with your account.", "Vos coordonnées et votre logo apparaissent en haut des fiches PDF et des rapports Evalu+. Ils sont gardés sur cet appareil seulement.": "Your contact details and logo appear at the top of PDF reports and Evalu+ reports. They are kept on this device only.",
   "Afficher mes coordonnées et mon logo sur les PDF": "Show my contact details and logo on PDFs",
   "Nom affiché": "Display name", "Téléphone": "Phone", "Aucun logo": "No logo", "Changer le logo": "Change logo", "Ajouter un logo": "Add a logo",
   "✓ Enregistré. Vos prochains PDF porteront ces coordonnées.": "✓ Saved. Your next PDFs will carry these details.",
@@ -4748,6 +4754,36 @@ async function persoSet(chg) {
   persoApply();
 }
 try { const o = JSON.parse(localStorage.getItem(PERSO_KEY) || "{}"); if (o && o.theme && o.theme !== "foret") document.documentElement.dataset.theme = o.theme; } catch (e) { /* rien */ }
+// Préférences gardées avec le compte (profiles.prefs, script v6) : coordonnées des PDF (logo et signature compris), ordre des dossiers et des régions
+const PREFS_KEYS = ["cadastreExplore.pdfPerso", "ce.apOrdre", "ce.regOrdre"];
+let PREFS_OFF = false, PREFS_SILENT = false, PREFS_T = 0;
+function prefsLocal() { const o = {}; PREFS_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) o[k] = JSON.parse(v); } catch (e) { /* rien */ } }); return o; }
+function prefsPush() {
+  clearTimeout(PREFS_T);
+  PREFS_T = setTimeout(async () => {
+    if (PREFS_OFF || !SB || !SB_USER) return;
+    const { error } = await SB.from("profiles").update({ prefs: prefsLocal() }).eq("id", SB_USER.id);
+    if (error && /prefs/i.test(error.message || "")) PREFS_OFF = true;   // base pas encore mise à jour (script v6)
+  }, 1200);
+}
+async function prefsPull() {
+  if (PREFS_OFF || !SB || !SB_USER) return;
+  const { data, error } = await SB.from("profiles").select("prefs").eq("id", SB_USER.id).maybeSingle();
+  if (error) { if (/prefs/i.test(error.message || "")) PREFS_OFF = true; return; }
+  const p = data && data.prefs && typeof data.prefs === "object" ? data.prefs : {};
+  let uid0 = null; try { uid0 = localStorage.getItem("cadastreExplore.prefsUid"); localStorage.setItem("cadastreExplore.prefsUid", SB_USER.id); } catch (e) { /* rien */ }
+  // rien dans le compte : on y met ce qui est sur l'appareil, seulement si l'appareil n'appartenait pas à un autre compte
+  if (!PREFS_KEYS.some(k => k in p)) { if ((!uid0 || uid0 === SB_USER.id) && Object.keys(prefsLocal()).length) prefsPush(); return; }
+  PREFS_SILENT = true;
+  try { PREFS_KEYS.forEach(k => { if (k in p) localStorage.setItem(k, JSON.stringify(p[k])); }); } catch (e) { /* stockage plein */ } finally { PREFS_SILENT = false; }
+  try { if ($("acctModal") && !$("acctModal").hidden) renderAccount(); } catch (e) { /* rien */ }
+  try { if ($("apModal") && !$("apModal").hidden) apRender(); } catch (e) { /* rien */ }
+}
+(function () {
+  const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === window.localStorage && !PREFS_SILENT && PREFS_KEYS.includes(k)) prefsPush(); };
+  Storage.prototype.removeItem = function (k) { del.call(this, k); if (this === window.localStorage && !PREFS_SILENT && PREFS_KEYS.includes(k)) prefsPush(); };
+})();
 const sbReady = (async () => {
   for (const u of SB_LIBS) { try { await loadScript(u); if (window.supabase && window.supabase.createClient) break; } catch (e) { /* source suivante */ } }
   if (!(window.supabase && window.supabase.createClient)) { SB_FAIL = true; return null; }
@@ -4757,13 +4793,13 @@ const sbReady = (async () => {
     paintAcctBtn(); persoApply();
     // rien d'asynchrone directement ici (recommandation de Supabase) : on reporte d'un tour
     if (evt === "PASSWORD_RECOVERY") { ACCT_VIEW = "reset"; setTimeout(openAccount, 0); return; }
-    if (evt === "SIGNED_IN") setTimeout(syncFavsOnLogin, 0);
+    if (evt === "SIGNED_IN") { setTimeout(syncFavsOnLogin, 0); setTimeout(prefsPull, 0); }
     if (!$("acctModal").hidden && evt !== "TOKEN_REFRESHED") setTimeout(renderAccount, 0);
   });
   const { data } = await SB.auth.getSession();
   SB_USER = data.session ? data.session.user : null;
   paintAcctBtn(); persoApply();
-  if (SB_USER) syncFavsOnLogin();
+  if (SB_USER) { syncFavsOnLogin(); prefsPull(); }
   if (/(access_token|error_description|[?&]code)=/.test(URL_AUTH)) {
     if (/error_description=/.test(URL_AUTH)) { ACCT_NOTE = "Le lien n'est plus valide (il a peut-être déjà servi ou il est expiré). Demandez-en un nouveau."; openAccount(); }
     else if (SB_USER && /type=signup/.test(URL_AUTH)) { ACCT_NOTE = "Votre courriel est confirmé : bienvenue!"; openAccount(); }
@@ -4807,11 +4843,11 @@ const SITE_REV = "rev113";
 const DOMAINES = ["Achat ou vente d'une propriété (particulier)", "Courtage immobilier", "Évaluation foncière", "Notariat ou droit", "Arpentage ou géomatique", "Urbanisme ou municipalité", "Ingénierie ou environnement", "Construction ou promotion immobilière", "Institution financière ou assurance", "Enseignement ou recherche", "Autre"];
 const SUJETS = [["general", "Commentaire général"], ["suggestion", "Suggestion d'amélioration"], ["probleme", "Signaler un problème"], ["donnees", "Données ou résultats d'une fiche"], ["autre", "Autre"]];
 let PROF_EDIT = false;   // le profil s'affiche en lecture; « Modifier vos renseignements » ouvre le formulaire
-const ACCT_IN = ["profil", "projets", "favoris", "perso", "abonnement", "avis"], ACCT_OUT = ["login", "signup", "forgot", "projets", "favoris", "abonnement", "avis"];
+const ACCT_IN = ["profil", "projets", "favoris", "perso", "abonnement", "avis"], ACCT_OUT = ["login", "signup", "forgot", "projets", "favoris", "perso", "abonnement", "avis"];
 const spinRow = t => `<p class="evstate"><span class="spin" role="status" aria-label="Chargement"></span> ${t}</p>`;
 function acctTabs() {
   const cur = ACCT_VIEW === "forgot" ? "login" : ACCT_VIEW;
-  const tabs = SB_USER ? [["profil", "Profil"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
+  const tabs = SB_USER ? [["profil", "Profil"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
   return `<div class="accttabsbar"><div class="accttabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-v="${v}" aria-selected="${cur === v}">${t}</button>`).join("")}</div></div>`;
 }
 /* Mon compte : toutes les sections se suivent dans une seule page qu'on fait défiler (molette ou doigt);
@@ -4919,15 +4955,16 @@ function acctOpenNext() {
 const PERSO_THEMES = [["foret", "Forêt", "#1d2a24", "#9fd3b0"], ["ardoise", "Ardoise", "#17212d", "#9cc8ee"], ["sable", "Sable", "#f5f0e6", "#2e5d45"], ["graphite", "Graphite", "#1e1e21", "#f0c27a"], ["brume", "Brume", "#ecf1f6", "#1f4d7a"]];
 const PERSO_PROFILS = [["", LG("Aucun", "None")], ["courtier", LG("Courtier", "Broker")], ["municipalite", LG("Municipalité", "Municipality")], ["assurance", LG("Assurance", "Insurance")], ["notaire", LG("Notaire", "Notary")], ["arpenteur", LG("Arpenteur", "Surveyor")], ["particulier", LG("Particulier", "Individual")]];
 function secPerso() {
-  const P = persoGet();
-  return `<h3 class="acctsech">${LG("Personnalisation", "Personalization")}</h3><p class="acctsub">${LG("Le thème et le profil sont gardés avec votre compte.", "Theme and profile are kept with your account.")}</p>
-    <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
-    <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}">${t}</button>`).join("")}</div>
+  const off = !SB_USER, P = off ? { theme: "foret", profil: "" } : persoGet(), dis = off ? ' aria-disabled="true" tabindex="-1"' : "";
+  return `<h3 class="acctsech">${LG("Personnalisation", "Personalization")}</h3><p class="acctsub">${off ? LG("Connectez-vous pour choisir votre thème et votre profil.", "Sign in to choose your theme and profile.") : LG("Le thème et le profil sont gardés avec votre compte.", "Theme and profile are kept with your account.")}</p>
+    <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"${dis}><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
+    <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}"${dis}>${t}</button>`).join("")}</div>
     <p class="acctsub">${LG("Le profil place en premier vos choix dans les listes de la Gestion des dossiers (type de demande, rôle). Les autres choix restent disponibles plus bas.", "The profile puts your choices first in the Case management lists (request type, role). The other choices stay available further down.")}</p>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("#acctModal [data-ptheme], #acctModal [data-pprof]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
+  if (!SB_USER) return;   // déconnecté : on ne peut rien modifier
   await persoSet(b.dataset.ptheme != null ? { theme: b.dataset.ptheme } : { profil: b.dataset.pprof });
   const el = $("acs-perso"); if (el) { const pl = el.classList.contains("plie"); el.innerHTML = secPerso(); if (pl) el.classList.add("plie"); } else renderAccount();
 }, true);
@@ -4995,7 +5032,7 @@ const pdfBrand = () => { const p = pdfPerso(); return ACCT_ON && SB_USER && p.on
 function secPdfPerso() {
   const p = pdfPerso();
   return `<h3>Fiche PDF à votre image</h3>
-    <p class="acctsub">Vos coordonnées et votre logo apparaissent en haut des fiches PDF et des rapports Evalu+. Ils sont gardés sur cet appareil seulement.</p>
+    <p class="acctsub">Vos coordonnées, votre logo et votre signature apparaissent sur les fiches PDF et les rapports Evalu+. Ils sont gardés avec votre compte.</p>
     <div class="acctform" id="pdfF">
       <label class="acctchk"><input type="checkbox" id="pdfOn"${p.on ? " checked" : ""}> <span>Afficher mes coordonnées et mon logo sur les PDF</span></label>
       <div class="acctduo"><label>Nom affiché<input type="text" id="pdfNom" maxlength="80" value="${esc(p.nom || "")}"></label>
@@ -5170,7 +5207,7 @@ async function renderAccount() {
   const PROF_H = `<h3 class="acctsech">${LG("Profil", "Profile")}</h3>`;
   const first = SB_USER ? sec("profil", PROF_H + spinRow("Chargement du profil…")) : sec("auth", secAuth());
   $("acctTabs").innerHTML = acctTabs();
-  B.innerHTML = note + first + sec("projets", secProj()) + sec("favoris", secFav()) + (SB_USER ? sec("perso", secPerso()) : "") + sec("abonnement", secAbo()) + sec("avis", secAvis());
+  B.innerHTML = note + first + sec("projets", secProj()) + sec("favoris", secFav()) + sec("perso", secPerso()) + sec("abonnement", secAbo()) + sec("avis", secAvis());
   const place = () => { if (jump) acctGo(ACCT_SEC_OF(ACCT_VIEW)); else if (box) box.scrollTop = keep; acctSpy(); };
   if (!SB_USER) return place();
   if (jump && ACCT_SEC_OF(ACCT_VIEW) !== "profil") place();
