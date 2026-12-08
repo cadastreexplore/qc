@@ -423,6 +423,9 @@
   rev414     2026-12-08  Page d'accueil : garde toujours le thème officiel (Forêt), même si un autre thème est choisi.
   rev415     2026-12-08  Mon compte : l'onglet Personnalisation est aussi visible quand on est déconnecté, mais grisé et non modifiable (« Connectez-vous pour choisir votre thème et votre profil »).
   rev416     2026-12-08  Lueur des boutons qui scintillent (vérification des exigences, Analyser) : couleur selon le thème choisi.
+  rev417     2026-12-08  Fiche, bloc « Emplacement sélectionné » : liseré de gauche en bleu information, comme les autres cartes d'information (avant : gris pâle).
+  rev418     2026-12-08  Version Base (aussi quand la limite de recherches Pro est atteinte) : la carte « Évaluation foncière » reste affichée.
+  rev419     2026-12-08  Version Base : les cartes brouillées (réservées à la version Pro) gardent leur bouton « Détails et sources », avec la source officielle de la carte.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -934,7 +937,7 @@
   aside::-webkit-scrollbar{width:8px} aside::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),.25);border-radius:8px}
   aside .badge{background:rgba(var(--fg,255,255,255),.15);color:var(--fgc,#fff)}
   aside .card{background:var(--card);border-color:var(--line)}
-  aside .id{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--grey);border-radius:8px;padding:11px 13px;margin-bottom:10px}
+  aside .id{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue,#8ec9ff);border-radius:8px;padding:11px 13px;margin-bottom:10px}
   aside .card a,aside .todo a,aside .disclaimer a,aside .id a{color:var(--acc2,#bfe6cc)}
   aside .card .src a{color:var(--muted)}
   aside .actions button{background:rgba(var(--fg,255,255,255),.12);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.4);border-radius:20px;padding:8px 14px}
@@ -2161,6 +2164,10 @@ function gtcText(a) {
   if (a.NB_FICHES) parts.push(`${a.NB_FICHES} fiche${a.NB_FICHES > 1 ? "s" : ""} GTC`);
   return parts.join(" · ");
 }
+// Sources des cartes masquées en version Base (le bouton « Détails et sources » reste offert)
+const LOCK_SRC = { "c-airport": ["airport"], "c-road": ["roads", "sentiers"], "c-ht": ["canvec"], "c-quarry": ["canvec"], "c-pipe": ["cer", "hc"], "c-air": ["recaa"], "c-mines": ["gestim"],
+  "c-sentiers": ["sentiers"], "c-gas": ["esri", "osrm"], "c-garderie": ["famille", "osrm"], "c-ecole": ["meq", "osrm"], "c-transit": ["osm", "esri"], "c-mall": ["esri", "osrm"], "c-park": ["esri", "osmp"], "c-dogpark": ["esri"], "c-plein": ["esri", "osmp"], "c-local": ["esri", "osmp"] };
+const lockSrc = k => (LOCK_SRC[k] || []).filter(x => SRC[x]).map(x => srcLine(x)).join("");
 const srcLine = key => `<div class="src">Source : <a href="${SRC[key][1]}" target="_blank" rel="noopener">${esc(SRC[key][0])}</a>${key === "esri" ? ` · Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>` : ""}</div>`;
 
 /* ---------- Carte ---------- */
@@ -3242,7 +3249,7 @@ async function analyse(lat, lng, ctx) {
   // Version Base, limite de 5 recherches atteinte : 2 nuisances visibles (terrains contaminés, voie ferrée), les 6 autres brouillées et non interrogées
   const NUIS_TITLES = { "c-airport": "Aéroports", "c-road": "Bruit routier et sentiers", "c-ht": "Lignes haute tension", "c-quarry": "Carrières et sablières", "c-pipe": "Pipelines et puits", "c-air": "Industries émettrices", "c-mines": "Titres miniers et exploration" };
   const NLOCK = (!runPro && !dimsOk) ? new Set(Object.keys(NUIS_TITLES)) : new Set();
-  NLOCK.forEach(k => { $(k).innerHTML = card("lock", "Pro", NUIS_TITLES[k], `<p class="lockfake">Élément le plus proche à environ — m du terrain, selon la source officielle.</p><p>Disponible dans la version Pro. ${proLink()}</p>`); });
+  NLOCK.forEach(k => { $(k).innerHTML = card("lock", "Pro", NUIS_TITLES[k], `<p class="lockfake">Élément le plus proche à environ — m du terrain, selon la source officielle.</p><p>Disponible dans la version Pro. ${proLink()}</p>` + lockSrc(k)); });
   const done = (key, st, html) => { if (my !== runId || NLOCK.has(key)) return; status[key] = st; $(key).innerHTML = html; renderSummary(status, RISK_N - NLOCK.size); };
 
   // Lot (sa forme sert aussi aux zones inondables et aux milieux humides)
@@ -3496,7 +3503,7 @@ async function analyse(lat, lng, ctx) {
   // ---------- Avantages du secteur (services à proximité) ----------
   const LOCKED = !runPro ? new Set(AMEN_LOCKED) : new Set();
   const doneA = (key, st, html) => { if (my === runId && !LOCKED.has(key)) $(key).innerHTML = html; };
-  LOCKED.forEach(k => { const t = AMEN_TITLES[k]; $(k).innerHTML = card("lock", "Pro", t, `<p class="lockfake">Le plus proche : établissement du secteur, à environ — km en voiture (— min).</p><p>Disponible dans la version Pro. ${proLink()}</p>`); });
+  LOCKED.forEach(k => { const t = AMEN_TITLES[k]; $(k).innerHTML = card("lock", "Pro", t, `<p class="lockfake">Le plus proche : établissement du secteur, à environ — km en voiture (— min).</p><p>Disponible dans la version Pro. ${proLink()}</p>` + lockSrc(k)); });
   const AMEN_SEEN = new Set();
   const fmtMin = s => s == null ? "" : ` (${Math.max(1, Math.round(s / 60))} min)`;
   const nm = x => x && x.lat != null && x.lng != null ? `<span class="amenlink" role="button" tabindex="0" data-lat="${(+x.lat).toFixed(6)}" data-lng="${(+x.lng).toFixed(6)}" data-nom="${esc(x.nom)}" title="Voir sur la carte">${esc(x.nom)}</span>` : esc(x && x.nom);
@@ -4196,7 +4203,7 @@ const DS_KEEP = new Set();   // cartes gardées telles quelles (aucune pour le m
 function card(st, label, title, body) {
   const retry = st === "grey" && label === "Non vérifié" ? `<div class="retrywrap"><button type="button" class="retry">Réessayer</button></div>` : "";
   let main = body, ds = "";
-  if (st !== "wait" && st !== "lock" && !DS_KEEP.has(title)) {
+  if (st !== "wait" && !DS_KEEP.has(title)) {
     const t = document.createElement("template"); t.innerHTML = body;
     const moved = [...t.content.children].filter(e => e.classList.contains("src") || (e.tagName === "P" && /font-size:\s*1[12](\.5)?px/.test(e.getAttribute("style") || "")));
     if (moved.length) {
@@ -5461,7 +5468,7 @@ function closeInfo() {
 // Base : Evalu+ indisponible, dimensions du lot pour 5 recherches par jour, 2 favoris, 2 avantages du secteur visibles (les autres brouillés)
 const VER_KEY = "cadastreExplore.version", QUOTA_KEY = "cadastreExplore.recherches", QUOTA_MAX = 5;
 const AMEN_TITLES = { "c-sentiers": "Sentiers de quad et motoneige", "c-gas": "Station-service", "c-garderie": "Garderie", "c-ecole": "École", "c-transit": "Transport en commun", "c-mall": "Centre d'achats", "c-park": "Parc", "c-dogpark": "Parc à chiens", "c-plein": "Plein air", "c-local": "Produits locaux", "c-role": "Évaluation foncière" };
-const AMEN_LOCKED = Object.keys(AMEN_TITLES);           // visibles en Base : épicerie et garage automobile
+const AMEN_LOCKED = Object.keys(AMEN_TITLES).filter(k => k !== "c-role");   // visibles en Base : évaluation foncière, épicerie et garage automobile
 let RESTORING = false, RESTORE_DIMS = true;
 // Fiches complètes déjà calculées dans cet onglet (30 min) : un favori ou Evalu+ sur le même terrain les réutilise
 const FICHES = new Map(), FICHE_TTL = 30 * 60000;
