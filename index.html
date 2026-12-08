@@ -369,6 +369,11 @@
   rev360     2026-12-07  « Critère(s) » devient « exigence(s) » partout (liste « Sélectionner une exigence… », texte d'aide, bouton de vérification, marques Conforme / Non conforme / À surveiller / Non vérifié).
   rev361     2026-12-07  Fiche contact, section Dossier : champs Matricule, Numéro de lot et No d'inscription retirés (restent : no de dossier ou de permis, type de demande).
   rev362     2026-12-07  « Favori(s) » devient « lieu(x) enregistré(s) » partout (Mes lieux enregistrés, onglet « Lieux enregistrés », « Enregistrer ce lieu » sur l'étoile, menu, Mon compte, messages, conditions); en anglais « saved place(s) ». Noms internes inchangés.
+  rev363     2026-12-07  Mes lieux enregistrés : texte d'aide « Glissez l'adresse directement dans un dossier. »
+  rev364     2026-12-07  Gestion des dossiers : plus d'espace entre les sections (Statut et échéance, Exigences, Description; Dossier, Contacts).
+  rev365     2026-12-07  Gestion des dossiers : plus d'espace entre les onglets et le premier titre (Dossier, Statut et échéance).
+  rev366     2026-12-07  Lieux enregistrés : plus d'espace au-dessus et au-dessous du bouton de vérification des exigences.
+  rev367     2026-12-07  Lieux enregistrés : encore plus d'espace autour du bouton de vérification (30 px au-dessus, 38 px au-dessous).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1105,7 +1110,7 @@
   .apfconf{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px}
   .apfconf .apconf{margin:0}
   .apcritres{display:block;margin-top:0;color:rgba(255,255,255,.65)} .apcritres .c-non{color:#ff8f80} .apcritres .c-orange{color:#ffb766}
-  .apcritrun{margin:4px 0 12px}
+  .apcritrun{margin:30px 0 38px}
   #apModal .apgrid .apmain,#apModal.apdetail .apgrid .apmain{padding-left:12px}   /* place pour la lueur des boutons (sinon coupée au bord) */
   .apcritrun button:not(:disabled){animation:goGlow 2.8s ease-in-out infinite}
   @media (prefers-reduced-motion:reduce){.apcritrun button{animation:none!important}} .apcritrun button{display:inline-flex;align-items:center;gap:8px}
@@ -1141,6 +1146,7 @@
   .aplink{cursor:pointer;text-decoration:underline dotted rgba(191,230,204,.85);text-decoration-thickness:1.5px;text-underline-offset:3px;word-break:break-word}
   .aplink:hover{color:#d6f2df}
   .apsub{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.7)}
+  #apTabBody .apsub{margin:32px 0 8px} #apTabBody>.apsub:first-child{margin-top:22px}
   .apdrop{padding:16px;border:1.5px dashed rgba(159,211,176,.6);border-radius:14px;text-align:center;color:rgba(255,255,255,.85)}
   .apdrop.over{background:rgba(159,211,176,.18)} .apdrop small{color:rgba(255,255,255,.6)}
   .apempty{color:rgba(255,255,255,.65);font-size:13px} .apsaved{font-size:12px;color:#bfe6cc;min-height:16px}
@@ -6314,7 +6320,7 @@ function apRender() {
     + `<div class="apsplit" title="${LG("Glisser pour agrandir les dossiers ou les lieux enregistrés (double-clic : taille automatique)", "Drag to resize cases and saved places (double-click: automatic size)")}"><span></span></div>`
     + `<div class="apmesfavs"><b class="apmftitle">${LG("Mes lieux enregistrés", "My saved places")}</b>`
     + (!favs.length ? `<p class="apempty">${LG("Aucun lieu enregistré pour l'instant : ajoutez-en avec l'étoile de la fiche d'un emplacement.", "No saved places yet: add some with the star on a location's report.")}</p>`
-      : `<small class="apmfhint">${sel ? LG(`+ joint le lieu au dossier « ${esc(sel.nom)} ».`, `+ adds the saved place to “${esc(sel.nom)}”.`) : on ? LG("Créez ou sélectionnez un dossier pour y joindre un lieu enregistré.", "Create or select a case to add a saved place to it.") : LG("Connectez-vous pour joindre vos lieux enregistrés à un dossier.", "Sign in to add your saved places to a case.")}</small>`
+      : `<small class="apmfhint">${sel ? LG("Glissez l'adresse directement dans un dossier.", "Drag the address straight into a case.") : on ? LG("Créez ou sélectionnez un dossier pour y joindre un lieu enregistré.", "Create or select a case to add a saved place to it.") : LG("Connectez-vous pour joindre vos lieux enregistrés à un dossier.", "Sign in to add your saved places to a case.")}</small>`
         + `<div class="apfavscroll">` + favs.map((f, i) => `<div class="apmf" data-fi="${i}"><span class="apmftxt"><span>${esc(f.label || (f.lat.toFixed(5) + ", " + f.lng.toFixed(5)))}</span><small>${lotTxt(f.lot)}</small></span>`
           + (!sel ? "" : apHas(sel, f) ? `<span class="apmfbtn ok" title="${LG("Déjà dans le dossier", "Already in the case")}">&#10003;</span>` : `<button type="button" class="apmfbtn" data-act="addfav" data-i="${i}" title="${LG("Joindre au dossier", "Add to the case")}" aria-label="${LG("Joindre au dossier", "Add to the case")}">+</button>`) + `</div>`).join("") + `</div>`)
     + `</div>`;
