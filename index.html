@@ -418,6 +418,7 @@
   rev409     2026-12-08  Thèmes Sable et Brume : arrière-plan encore un peu plus foncé.
   rev410     2026-12-08  Changement de langue (FR / EN) : la page se recharge automatiquement pour tout afficher dans la langue choisie (la carte et la fiche en cours sont rétablies).
   rev411     2026-12-08  Traduction anglaise vérifiée et complétée (couches de la carte, Information, distances « À … km », garderie subventionnée, milieux humides, BDZI, menu Adresses, noms des cartes dans les exigences). Listes déroulantes : s'ouvrent toujours vers le bas.
+  rev412     2026-12-08  Gestion des dossiers : sur iPad, les barres de redimensionnement ne restent plus illuminées après le glisser; leur couleur suit le thème choisi.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1053,7 +1054,8 @@
   .apgrid{display:grid;grid-template-columns:var(--apw,270px) 18px minmax(0,1fr);gap:0;flex:1;min-height:0}
   .apvsplit{display:flex;justify-content:center;cursor:col-resize;touch-action:none;user-select:none}
   .apvsplit span{width:1px;height:100%;background:rgba(var(--fg,255,255,255),.18);transition:background .2s,box-shadow .2s,width .2s}
-  .apvsplit:hover span,.apvsplit.actif span{width:3px;border-radius:2px;background:#6aa983;box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}
+  .apvsplit.actif span{width:3px;border-radius:2px;background:rgb(var(--accr3,106,169,131));box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}
+  @media (hover:hover){.apvsplit:hover span{width:3px;border-radius:2px;background:rgb(var(--accr3,106,169,131));box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}}
   html.apresize,html.apresize *{cursor:col-resize!important;user-select:none!important}
   .apgrid[hidden]{display:none}
   .apback{display:none}   /* bouton « ‹ Dossiers » : téléphone seulement (voir plus bas) */
@@ -6695,7 +6697,8 @@ let AP_NOTE_T = 0;
     #apList>.approjs.redim{max-height:none;min-height:40px}
     #apList>.apsplit{height:22px;margin:8px 0 2px;display:flex;align-items:center;cursor:row-resize;touch-action:none;user-select:none}
     #apList>.apsplit span{flex:1;height:1px;background:rgba(var(--fg,255,255,255),.18);transition:background .2s,box-shadow .2s,height .2s}
-    #apList>.apsplit:hover span,#apList>.apsplit.actif span{height:3px;border-radius:2px;background:#6aa983;box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}
+    #apList>.apsplit.actif span{height:3px;border-radius:2px;background:rgb(var(--accr3,106,169,131));box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}
+    @media (hover:hover){#apList>.apsplit:hover span{height:3px;border-radius:2px;background:rgb(var(--accr3,106,169,131));box-shadow:0 0 8px 2px rgba(var(--accr3,106,169,131),.4)}}
     #apList>.apmesfavs{flex:1 1 auto;min-height:70px;display:flex;flex-direction:column;padding-top:6px}
     .apmftitle{display:block;font-size:1.15em;margin:0 0 4px}
     .apmfhint{display:block;opacity:.75;margin:0 0 8px}
