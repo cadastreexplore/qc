@@ -422,6 +422,7 @@
   rev413     2026-12-08  Coordonnées des PDF (nom, organisation, téléphone, courriel, logo, signature), ordre des dossiers et ordre des régions : gardés avec le compte et retrouvés sur tous les appareils (colonne profiles.prefs, script cadastre_explore_comptes_v6.sql); sans le script, ils restent sur l'appareil comme avant.
   rev414     2026-12-08  Page d'accueil : garde toujours le thème officiel (Forêt), même si un autre thème est choisi.
   rev415     2026-12-08  Mon compte : l'onglet Personnalisation est aussi visible quand on est déconnecté, mais grisé et non modifiable (« Connectez-vous pour choisir votre thème et votre profil »).
+  rev416     2026-12-08  Lueur des boutons qui scintillent (vérification des exigences, Analyser) : couleur selon le thème choisi.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -785,7 +786,7 @@
   .tappop .leaflet-popup-content{margin:12px 30px 12px 30px;font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
   .tappop .tapgo{margin-top:8px;border:0;border-radius:20px;padding:8px 18px;background:var(--accg,linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4));color:var(--acct,#10201a);font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .tappop .tapgo{animation:goGlow 2.8s ease-in-out infinite}
-  @keyframes goGlow{0%,100%{box-shadow:0 0 0 0 rgba(127,211,155,0)}50%{box-shadow:0 0 9px 2px rgba(127,211,155,.5)}}
+  @keyframes goGlow{0%,100%{box-shadow:0 0 0 0 rgba(var(--glow,127,211,155),0)}50%{box-shadow:0 0 9px 2px rgba(var(--glow,127,211,155),.5)}}
   @media (prefers-reduced-motion:reduce){.tappop .tapgo{animation:none}}
   .tappop .leaflet-popup-content-wrapper{border-radius:14px}
   .tappop .leaflet-popup-content{margin:9px 16px 10px;font-size:12px;line-height:1.3}
@@ -1399,13 +1400,13 @@ html.oncarte #intro { display: none !important; }
     .topmenu .vswitch button{flex:1 1 0;height:30px!important;padding:0 12px!important;font-size:14px!important}
   }
   /* Thèmes (Mon compte > Personnalisation) : Forêt = valeurs par défaut */
-  html[data-theme="ardoise"]{--glass:17,26,37;--glass2:9,15,23;--accr:156,200,238;--accr2:198,222,243;--accr3:120,165,210;--acc:#9cc8ee;--acc2:#c6def3;--acct:#0c2438;--accg:linear-gradient(135deg,#c6def3,#9cc8ee 55%,#8fb8e0);--accgh:linear-gradient(135deg,#d6e8f7,#aed3f1 55%,#a0c6e8)}
-  html[data-theme="sable"]{--glass:221,212,196;--glass2:208,197,178;--fg:42,38,32;--fgc:#2a2620;--accr:46,93,69;--accr2:46,93,69;--accr3:46,93,69;--acc:#2e5d45;--acc2:#3d7558;--acct:#f5f0e6;--accg:linear-gradient(135deg,#3d7558,#2e5d45 55%,#2a5a50);--accgh:linear-gradient(135deg,#4a8566,#356a4f 55%,#30665b)}
+  html[data-theme="ardoise"]{--glow:156,200,238;--glass:17,26,37;--glass2:9,15,23;--accr:156,200,238;--accr2:198,222,243;--accr3:120,165,210;--acc:#9cc8ee;--acc2:#c6def3;--acct:#0c2438;--accg:linear-gradient(135deg,#c6def3,#9cc8ee 55%,#8fb8e0);--accgh:linear-gradient(135deg,#d6e8f7,#aed3f1 55%,#a0c6e8)}
+  html[data-theme="sable"]{--glow:46,93,69;--glass:221,212,196;--glass2:208,197,178;--fg:42,38,32;--fgc:#2a2620;--accr:46,93,69;--accr2:46,93,69;--accr3:46,93,69;--acc:#2e5d45;--acc2:#3d7558;--acct:#f5f0e6;--accg:linear-gradient(135deg,#3d7558,#2e5d45 55%,#2a5a50);--accgh:linear-gradient(135deg,#4a8566,#356a4f 55%,#30665b)}
   html[data-theme="sable"] aside{background-image:none!important}
   /* page d'accueil : toujours le thème officiel (Forêt), quel que soit le thème choisi */
-  html[data-theme] #intro{--glass:16,26,22;--glass2:8,14,11;--fg:255,255,255;--fgc:#fff;--accr:159,211,176;--accr2:191,230,204;--accr3:106,169,131;--acc:#9fd3b0;--acc2:#bfe6cc;--acct:#10201a;--accg:linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4);--accgh:linear-gradient(135deg,#d2efdb,#aedcbd 55%,#9fd3cf)}
-  html[data-theme="graphite"]{--glass:30,30,33;--glass2:18,18,20;--accr:240,194,122;--accr2:246,215,163;--accr3:214,165,90;--acc:#f0c27a;--acc2:#f6d7a3;--acct:#2a1d08;--accg:linear-gradient(135deg,#f6d7a3,#f0c27a 55%,#e5ad60);--accgh:linear-gradient(135deg,#f9e2b9,#f4cd8f 55%,#ebba75)}
-  html[data-theme="brume"]{--glass:207,216,226;--glass2:193,204,216;--fg:27,38,52;--fgc:#1b2634;--accr:31,77,122;--accr2:31,77,122;--accr3:31,77,122;--acc:#1f4d7a;--acc2:#2c6299;--acct:#eef3f8;--accg:linear-gradient(135deg,#2c6299,#1f4d7a 55%,#1b456f);--accgh:linear-gradient(135deg,#3772ad,#255a8e 55%,#215280)}
+  html[data-theme] #intro{--glow:127,211,155;--glass:16,26,22;--glass2:8,14,11;--fg:255,255,255;--fgc:#fff;--accr:159,211,176;--accr2:191,230,204;--accr3:106,169,131;--acc:#9fd3b0;--acc2:#bfe6cc;--acct:#10201a;--accg:linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4);--accgh:linear-gradient(135deg,#d2efdb,#aedcbd 55%,#9fd3cf)}
+  html[data-theme="graphite"]{--glow:240,194,122;--glass:30,30,33;--glass2:18,18,20;--accr:240,194,122;--accr2:246,215,163;--accr3:214,165,90;--acc:#f0c27a;--acc2:#f6d7a3;--acct:#2a1d08;--accg:linear-gradient(135deg,#f6d7a3,#f0c27a 55%,#e5ad60);--accgh:linear-gradient(135deg,#f9e2b9,#f4cd8f 55%,#ebba75)}
+  html[data-theme="brume"]{--glow:31,77,122;--glass:207,216,226;--glass2:193,204,216;--fg:27,38,52;--fgc:#1b2634;--accr:31,77,122;--accr2:31,77,122;--accr3:31,77,122;--acc:#1f4d7a;--acc2:#2c6299;--acct:#eef3f8;--accg:linear-gradient(135deg,#2c6299,#1f4d7a 55%,#1b456f);--accgh:linear-gradient(135deg,#3772ad,#255a8e 55%,#215280)}
   html[data-theme="brume"] aside{background-image:none!important}
   html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
   html[data-theme="sable"] .pdflogo img{box-shadow:0 0 0 1px rgba(42,38,32,.25)}
