@@ -402,6 +402,8 @@
   rev393     2026-12-07  Gestion des dossiers : vert forêt plus pâle (#6aa983) pour le bouton + et les barres de redimensionnement.
   rev394     2026-12-07  Une même adresse ne peut plus être ajoutée deux fois, ni au carnet d'adresses ni dans un dossier (même lot, même adresse écrite ou à moins de 15 m); les doublons déjà présents sont retirés.
   rev395     2026-12-07  Menu « Adresses » (au lieu de « Carnet d'adresses ») : fenêtre « Adresses (n) » qui montre simplement les adresses classées par région (plus de regroupement par dossier); on y déplace les régions et les adresses en glissant.
+  rev396     2026-12-07  Téléphone, menu : bouton Evalu+ et choix Base / Pro plus petits, en pilules de la largeur de leur texte sous les liens.
+  rev397     2026-12-07  Sélecteur Base / Pro : même apparence sur téléphone que sur ordinateur (bulle sombre à contour blanc), centré dans le menu avec Evalu+; texte bien centré dans les pilules.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -934,6 +936,7 @@
   @media (min-width:761px){.topmenu .vswitch{position:absolute;left:calc(100% + 10px);top:-1px;bottom:-1px;margin:0;padding:0 7px;gap:2px;border:1px solid rgba(255,255,255,.4);border-radius:40px;background:rgba(16,26,22,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}}
   .vswitch button{border:0;border-radius:24px;padding:6px 12px;background:none;color:rgba(255,255,255,.75);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1;cursor:pointer;transition:background-color .3s,color .3s}
   .vswitch button:hover{color:#fff}
+  .vswitch button{display:inline-flex;align-items:center;justify-content:center;height:26px;box-sizing:border-box}
   /* Sélecteur de langue (menu et accueil) */
   .lswitch{display:flex;align-items:center;gap:2px;margin-left:6px;padding:3px 3px 3px 9px;border-radius:30px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
   .lswitch svg{flex:none;margin-right:3px}
@@ -1368,6 +1371,12 @@ html.oncarte #intro { display: none !important; }
   #apModal .apgrid .aphead2+.aptabs{margin-top:30px}
   @media (max-width:760px){#apModal .apgrid .aphead2+.aptabs{margin-top:22px}}
   @media (max-width:760px){#apModal .apgrid .aphead2 .apacts{--bh:28px;--bf:11.5px;--bp:10px;gap:5px}#apModal .aphead2{gap:8px}}
+  /* Téléphone, menu : Evalu+ et le choix Base / Pro en petites pilules (largeur de leur texte) */
+  @media (max-width:760px){
+    .topmenu a.evalu{align-self:center;margin:8px 4px 2px!important;padding:8px 18px!important;font-size:14px!important;line-height:1!important}
+    .topmenu .vswitch{align-self:center;margin:8px 4px 4px!important;padding:3px 4px!important;gap:2px;border:1px solid rgba(255,255,255,.4)!important;border-radius:40px;background:rgba(16,26,22,.55)!important;box-shadow:0 4px 18px rgba(0,0,0,.18)!important}
+    .topmenu .vswitch button{padding:0 12px!important;font-size:13px!important}
+  }
   /* Mon compte : bulles à la même taille que la Gestion des dossiers (32 px, texte 13,5 px) */
   #acctModal{--bh:32px;--bf:13.5px;--bp:14px}
   #acctModal .acctbtn2,#acctModal .evgo,#acctModal .acctdanger,#acctModal .tsel .evselbtn,
