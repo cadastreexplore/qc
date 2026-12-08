@@ -404,6 +404,9 @@
   rev395     2026-12-07  Menu « Adresses » (au lieu de « Carnet d'adresses ») : fenêtre « Adresses (n) » qui montre simplement les adresses classées par région (plus de regroupement par dossier); on y déplace les régions et les adresses en glissant.
   rev396     2026-12-07  Téléphone, menu : bouton Evalu+ et choix Base / Pro plus petits, en pilules de la largeur de leur texte sous les liens.
   rev397     2026-12-07  Sélecteur Base / Pro : même apparence sur téléphone que sur ordinateur (bulle sombre à contour blanc), centré dans le menu avec Evalu+; texte bien centré dans les pilules.
+  rev398     2026-12-08  Champs Téléphone (Mon compte et Fiche contact) : mise en forme automatique pendant la saisie, ex. 4502042155 devient (450) 204-2155 (1 (450)… accepté; numéros commençant par + laissés tels quels).
+  rev399     2026-12-08  Téléphone, menu : Evalu+ et Base / Pro alignés avec les autres liens (même largeur que le menu, texte d'Evalu+ aligné sur Accueil, Information…, Base et Pro à parts égales).
+  rev400     2026-12-08  Fiches PDF et rapports Evalu+ : vos coordonnées présentées en bloc « Préparé par » en haut à droite, sous votre logo (nom en gras, organisation, téléphone mis en forme, courriel cliquable), au lieu d'une seule ligne sous le titre.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1373,9 +1376,9 @@ html.oncarte #intro { display: none !important; }
   @media (max-width:760px){#apModal .apgrid .aphead2 .apacts{--bh:28px;--bf:11.5px;--bp:10px;gap:5px}#apModal .aphead2{gap:8px}}
   /* Téléphone, menu : Evalu+ et le choix Base / Pro en petites pilules (largeur de leur texte) */
   @media (max-width:760px){
-    .topmenu a.evalu{align-self:center;margin:8px 4px 2px!important;padding:8px 18px!important;font-size:14px!important;line-height:1!important}
-    .topmenu .vswitch{align-self:center;margin:8px 4px 4px!important;padding:3px 4px!important;gap:2px;border:1px solid rgba(255,255,255,.4)!important;border-radius:40px;background:rgba(16,26,22,.55)!important;box-shadow:0 4px 18px rgba(0,0,0,.18)!important}
-    .topmenu .vswitch button{padding:0 12px!important;font-size:13px!important}
+    .topmenu a.evalu{align-self:stretch;box-sizing:border-box;margin:8px 0 0!important;padding:10px 18px!important;font-size:15px!important;line-height:1!important}
+    .topmenu .vswitch{align-self:stretch;box-sizing:border-box;margin:8px 0 0!important;padding:3px!important;gap:2px;border:1px solid rgba(255,255,255,.4)!important;border-radius:40px;background:rgba(16,26,22,.55)!important;box-shadow:none!important}
+    .topmenu .vswitch button{flex:1 1 0;height:30px!important;padding:0 12px!important;font-size:14px!important}
   }
   /* Mon compte : bulles à la même taille que la Gestion des dossiers (32 px, texte 13,5 px) */
   #acctModal{--bh:32px;--bf:13.5px;--bp:14px}
@@ -1416,6 +1419,23 @@ const I18N_PAT = [["^Version\\ Base\\ :\\ la\\ limite\\ de\\ (.*?)\\ recherches\
 const LANG_KEY = "cadastreExplore.langue";
 let LANG = (() => { try { return localStorage.getItem(LANG_KEY) === "en" ? "en" : "fr"; } catch (e) { return "fr"; } })();
 const LG = (fr, en) => LANG === "en" ? en : fr;
+// Numéros de téléphone : mise en forme automatique « (450) 204-2155 » pendant la saisie (le clavier téléphone n'a ni tiret ni parenthèse)
+function telFmt(v) {
+  const t = String(v || ""), plus = /^\s*\+/.test(t); let d = t.replace(/\D/g, "");
+  if (plus || d.length > 11 || (d.length === 11 && d[0] !== "1")) return t;   // numéro étranger : laissé tel quel
+  const un = d.length === 11 ? "1 " : ""; if (un) d = d.slice(1);
+  const x = d.slice(10), m = d.slice(0, 10);
+  const f = m.length <= 3 ? (m ? "(" + m : "") : m.length <= 6 ? `(${m.slice(0, 3)}) ${m.slice(3)}` : `(${m.slice(0, 3)}) ${m.slice(3, 6)}-${m.slice(6)}`;
+  return un + f + (x ? " " + x : "");
+}
+document.addEventListener("input", e => {
+  const t = e.target; if (!t || t.type !== "tel" || !e.inputType || !/^insert/.test(e.inputType)) return;
+  const f = telFmt(t.value); if (f !== t.value) { t.value = f; try { t.setSelectionRange(f.length, f.length); } catch (x) { /* rien */ } }
+}, true);
+document.addEventListener("blur", e => {
+  const t = e.target; if (!t || t.type !== "tel") return;
+  const f = telFmt(t.value); if (f !== t.value) { t.value = f; t.dispatchEvent(new Event("input", { bubbles: true })); }
+}, true);
 const LOC = () => LANG === "en" ? "en-CA" : "fr-CA";
 Object.assign(I18N_EXACT, {
   "Conditions d'utilisation": "Terms of use",
@@ -4287,8 +4307,8 @@ async function exportPDF(btn) {
     // En-tête
     const brand = pdfBrandDraw(doc, PW, M, y, clean);
     try { doc.addImage(LOGO_PDF, "PNG", M, y, 190, 190 * 167 / 900); y += 190 * 167 / 900 + 16; } catch (e) { /* logo facultatif */ }
-    write("Fiche cadastre", { size: 18, bold: true, gap: brand ? 2 : 8 });
-    if (brand) write(brand, { size: 10, bold: true, color: ACC, gap: 8 });
+    if (brand) y = Math.max(y, brand.bottom + 10);
+    write("Fiche cadastre", { size: 18, bold: true, gap: 8 });
     document.getElementById("result").classList.add("pdfall");
     const id = document.querySelector("#result .id");
     if (!id) throw new Error("aucune fiche à exporter : lancez d'abord une analyse");
@@ -4952,11 +4972,26 @@ document.addEventListener("change", e => {
   rd.readAsDataURL(f);
 }, true);
 // En-tête des PDF : logo de l'utilisateur à droite et ligne « Préparé par »
+// Bloc « Préparé par » en haut à droite : logo, puis nom, organisation, téléphone et courriel, alignés à droite
 function pdfBrandDraw(doc, PW, M, yTop, clean) {
   const p = pdfBrand(); if (!p) return null;
-  if (p.logo && p.logoW && p.logoH) { const k = Math.min(150 / p.logoW, 56 / p.logoH); try { doc.addImage(p.logo, "PNG", PW - M - p.logoW * k, yTop, p.logoW * k, p.logoH * k); } catch (e) { /* logo facultatif */ } }
-  const who = [p.nom, p.org].filter(Boolean).join(", "), how = [p.tel, p.mail].filter(Boolean).join(" · ");
-  return clean(LG("Préparé par : ", "Prepared by: ") + [who, how].filter(Boolean).join(" · "));
+  const R = PW - M, INK = [29, 35, 39], MUTED = [95, 107, 114], ACC = [31, 95, 139];
+  let y = yTop;
+  if (p.logo && p.logoW && p.logoH) { const k = Math.min(140 / p.logoW, 44 / p.logoH); try { doc.addImage(p.logo, "PNG", R - p.logoW * k, y, p.logoW * k, p.logoH * k); y += p.logoH * k + 8; } catch (e) { /* logo facultatif */ } }
+  const line = (t, size, bold, color, url) => {
+    t = clean(t); if (!t) return;
+    doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); doc.setTextColor(...color);
+    const w = doc.getTextWidth(t);
+    if (url) doc.textWithLink(t, R - w, y + size, { url }); else doc.text(t, R - w, y + size);
+    y += size + 3;
+  };
+  line(LG("PRÉPARÉ PAR", "PREPARED BY"), 6.5, true, MUTED);
+  y += 1;
+  line(p.nom, 10, true, INK);
+  line(p.org, 8.5, false, MUTED);
+  if (p.tel) line(typeof telFmt === "function" ? telFmt(p.tel) : p.tel, 8.5, false, MUTED);
+  if (p.mail) line(p.mail, 8.5, false, ACC, "mailto:" + String(p.mail).trim());
+  return { bottom: y };
 }
 async function secProfil() {
   let r = await SB.from("profiles").select("nom,prenom,organisation,domaine,forfait").maybeSingle(), old = false;
@@ -5565,11 +5600,11 @@ async function exportEvaluPDF(btn) {
     // En-tête
     const brand = pdfBrandDraw(doc, PW, M, y, clean);
     try { doc.addImage(LOGO_PDF, "PNG", M, y, 170, 170 * 167 / 900); y += 170 * 167 / 900 + 14; } catch (e) { /* logo facultatif */ }
+    if (brand) y = Math.max(y, brand.bottom + 10);
     doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(...INK); doc.text(tr("Rapport Evalu+"), M, y + 16); y += 26;
     const date = new Date().toLocaleDateString(LOC(), { year: "numeric", month: "long", day: "numeric" });
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
     doc.text(clean(`Comparaison de deux adresses, générée le ${date}`), M, y + 10); y += 22;
-    if (brand) { doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(31, 95, 139); doc.text(brand, M, y + 4); y += 18; }
     // Une ligne du tableau : libellé + deux cellules (pastille colorée + texte)
     function row(label, A, B, o = {}) {
       const cellLines = c => c && c.label != null ? [text(c.label, 0, CW - 12, { bold: true, size: 8.5 }), text(c.d || "", 0, CW - 12, { size: 8.5 })] : [[], text(c && c.t != null ? c.t : "—", 0, CW - 12, { size: 9, bold: !!o.bold })];
