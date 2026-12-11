@@ -455,6 +455,10 @@
   rev446     2026-12-10  Crédits et licences, et conditions (section Propriété intellectuelle) : lien vers la photo de feuille séchée de trek_jason sur Pixabay (licence de contenu Pixabay); traduction anglaise ajustée.
   rev447     2026-12-10  Légende, glissements de terrain et érosion côtière : les grandes images blanches du serveur sont remplacées par une liste fondue dans le thème (pastille officielle de chaque classe, libellé au texte du thème, liste qui défile); lecture des codes ajoutée pour l'érosion côtière.
   rev448     2026-12-10  Ordinateur seulement : bouton rond « Plein écran » sous « Ma position » (tout le site, carte comprise); même bouton ou Échap pour en sortir; icône qui change selon l'état; caché si le navigateur ne permet pas le plein écran.
+  rev449     2026-12-11  Couches : plusieurs fonds de carte peuvent être cochés en même temps (le plus haut dans la liste passe dessus); une barre d'opacité apparaît sous chaque fond et chaque couche activés; « Superposer » retiré.
+  rev450     2026-12-11  Outil de mesure (bouton règle sous « Ma position ») : distance avec profil d'altitude, dénivelé +/−, écart et pentes (moyenne, max. sur 30 m); superficie avec périmètre, relief de la zone et vue 3D (three.js, exagération réglable). Altitudes : MNEC de RNCan. « Plein écran » descend d'un cran.
+  rev451     2026-12-11  Outil de mesure : Distance et Superficie ne s'allument plus en même temps (les boutons Base/Pro ne pilotent plus que leur propre bulle).
+  rev452     2026-12-11  Relief 3D : grille et échelles (plancher quadrillé, murs du fond qui suivent la rotation, distances en m/km le long des bords, altitudes réelles sur l'arête, repère N); taille du carreau indiquée sous la vue.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -792,7 +796,41 @@
   .acctbox .acctact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .acctbox .acctact button{padding:10px 18px;border-radius:24px;border:1px solid rgba(var(--fg,255,255,255),.4);background:rgba(var(--fg,255,255,255),.08);color:rgba(var(--fg,255,255,255),.6);font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:not-allowed}
   .locbtn{position:absolute;top:166px;right:14px;z-index:999;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);transition:background-color .3s,transform .3s}
-  .fsbtn{top:242px;display:none}
+  .fsbtn{top:318px;display:none}
+  .measbtn{top:242px}
+  .measbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
+  @media (max-width:760px){.measbtn{top:186px;right:12px;width:50px;height:50px}.measbtn svg{width:22px;height:22px}}
+  .measbox{position:absolute;left:calc(50% + 177px);bottom:30px;transform:translateX(-50%);z-index:1002;width:min(620px,calc(100% - 470px));min-width:340px;padding:12px 14px 12px;border-radius:18px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .measbox[hidden]{display:none}
+  @media (max-width:1100px){.measbox{left:14px;right:90px;width:auto;min-width:0;transform:none}}
+  @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
+  .meashead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .meashead .measmodes{margin:0}
+  .meassp{flex:1}
+  .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+  .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
+  .measx{border:0;background:none;color:var(--fgc,#fff);font-size:22px;line-height:1;width:28px;height:28px;cursor:pointer;opacity:.8}
+  .measx:hover{opacity:1}
+  .meashint{margin:8px 2px 0;font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
+  .measres:empty{display:none}
+  .measres{margin-top:8px}
+  .measmain{font-size:15px;font-weight:600;margin:2px 2px 6px}
+  .measmain small{font-size:12px;font-weight:400;color:rgba(var(--fg,255,255,255),.65);margin-left:6px}
+  .measstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px;margin:6px 0}
+  .measstats div{background:rgba(var(--fg,255,255,255),.08);border-radius:10px;padding:5px 8px}
+  .measstats b{display:block;font-size:14px}
+  .measstats span{font-size:11px;color:rgba(var(--fg,255,255,255),.6)}
+  .measchart{position:relative;margin-top:6px}
+  .measchart canvas{display:block;width:100%;height:130px;border-radius:10px;background:rgba(var(--fg,255,255,255),.05);cursor:crosshair}
+  .measchart .mtip{position:absolute;top:4px;pointer-events:none;font-size:11.5px;padding:2px 7px;border-radius:8px;background:rgba(var(--glass,16,26,22),.85);border:1px solid rgba(var(--fg,255,255,255),.3);white-space:nowrap;transform:translateX(-50%)}
+  .measnote{font-size:11px;color:rgba(var(--fg,255,255,255),.5);margin-top:6px}
+  .measrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .measpt{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--acc,#9fd3b0);box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
+  .meashov{width:14px;height:14px;border-radius:50%;background:var(--acc,#9fd3b0);border:2px solid #fff;box-shadow:0 0 0 4px rgba(var(--glow,127,211,155),.35);box-sizing:border-box}
+  .m3d{position:relative;width:100%;height:min(62vh,520px);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);touch-action:none;cursor:grab}
+  .m3d canvas{display:block;width:100%;height:100%}
+  .m3dbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:rgba(var(--fg,255,255,255),.75)}
+  .m3dbar input{flex:1;accent-color:var(--acc,#9fd3b0)}
   .fsbtn .fsout{display:none}
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
@@ -948,20 +986,15 @@
   .lyr.open .lyrpanel{opacity:1;transform:none;pointer-events:auto}
   .lyrpanel .lh2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin:6px 0 4px}
   .lyrpanel .lh2:not(:first-child){margin-top:12px}
-  .lyrpanel .fondsup{display:flex;align-items:center;gap:8px;margin:9px 0 4px}
-  .lyrpanel .fondsup>span{flex:none}
-  .lyrpanel .fondsup .tsel{flex:1;min-width:0}
   .tsel .evlist li[hidden]{display:none}
-  .lyrpanel .fondsup .tsel .evselbtn{padding:5px 10px 5px 12px;font-size:13px;min-height:0}
-  .lyrpanel .fondsup .tsel .evselbtn svg{width:14px;height:14px}
-  .lyrpanel .fondsup .tsel .evlist li{font-size:13px;padding-top:6px;padding-bottom:6px}
-  .lyrpanel .fondop{display:flex;align-items:center;gap:8px;margin:4px 0 6px;font-size:12.5px;color:rgba(var(--fg,255,255,255),.6)}
-  .lyrpanel .fondop[hidden]{display:none}
-  .lyrpanel .fondop input{flex:1;min-width:0;accent-color:var(--acc2,#7fd39b)}
   .leaflet-container .leaflet-control-attribution{background:transparent;box-shadow:none}
   .leaflet-control-scale{margin-bottom:4px!important}
   .leaflet-control-scale-line{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.6);border-top:none;backdrop-filter:blur(6px);font:600 10.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:1px 6px 0;text-shadow:none}
   .leaflet-control-scale-line:not(:first-child){border-top:1px solid rgba(var(--fg,255,255,255),.6);border-bottom:none;margin-top:-1px}
+  .lyrpanel .lyrop{display:flex;align-items:center;gap:8px;margin:-3px 0 7px 38px;font-size:11.5px;color:rgba(var(--fg,255,255,255),.55)}
+  .lyrpanel .lyrop[hidden]{display:none}
+  .lyrpanel .lyrop input{flex:1;min-width:0;height:14px;margin:0;accent-color:var(--acc,#9fd3b0)}
+  .lyrpanel .lyrop span{min-width:34px;text-align:right}
   .lyrpanel .lsrc{margin-left:6px;font-size:11.5px;font-weight:400;color:rgba(var(--fg,255,255,255),.5);white-space:nowrap}
   .lyrpanel label{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer;line-height:1.3}
   .lyrpanel input{accent-color:var(--acc,#9fd3b0)}
@@ -1652,7 +1685,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -1912,17 +1945,22 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     </div>
     <button type="button" class="acctbtn" id="acctBtn" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.3 4-5 7.2-5s5.9 1.7 7.2 5"/></svg></button>
     <button type="button" class="locbtn" id="locBtn" aria-label="Centrer la carte sur ma position" title="Ma position"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+    <button type="button" class="locbtn measbtn" id="measBtn" aria-label="Mesurer une distance ou une superficie" title="Mesurer (distance, superficie, relief)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7 13 1.6 1.6M9.5 10.5l2.4 2.4M12 8l1.6 1.6M14.5 5.5l2.4 2.4"/></svg></button>
     <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
+    <div class="measbox" id="measBox" hidden role="dialog" aria-label="Mesure">
+      <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button></div>
+        <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
+      <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
+      <div class="measres" id="measRes"></div>
+    </div>
     <div class="lyr" id="lyr">
       <button type="button" id="lyrBtn" class="lyrbtn" aria-expanded="false" aria-label="Couches affichées sur la carte" title="Couches"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg></button>
       <div class="layers lyrpanel" id="lyrPanel">
         <div class="lh2">Fond de carte</div>
-        <label><input type="radio" name="fond" value="plan" checked>Plan</label>
-        <label><input type="radio" name="fond" value="relief">Relief</label>
-        <label><input type="radio" name="fond" value="photo">Photo aérienne</label>
-        <label><input type="radio" name="fond" value="topo">Topographique</label>
-        <div class="fondsup"><span>Superposer</span><select id="fondSup"><option value="">Aucun</option><option value="plan">Plan</option><option value="relief">Relief</option><option value="topo">Topographique</option><option value="photo">Photo aérienne</option></select></div>
-        <div class="fondop" id="fondOpW" hidden><span>Opacité</span><input type="range" id="fondOp" min="10" max="90" step="5" value="50" aria-label="Opacité du fond superposé"><span id="fondOpV">50 %</span></div>
+        <label><input type="checkbox" name="fond" value="plan" checked>Plan</label>
+        <label><input type="checkbox" name="fond" value="relief">Relief</label>
+        <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
+        <label><input type="checkbox" name="fond" value="topo">Topographique</label>
         <div class="lh2">Risques naturels</div>
 <label><input type="checkbox" data-l="22"><span>Zones inondables 0-20 / 20-100 ans<small class="lsrc">BDZI</small></span></label>
 <label><input type="checkbox" id="zichk"><span>Zone inondable possible<small class="lsrc">MRNF</small></span></label>
@@ -2331,6 +2369,290 @@ L.control.zoom({ position: "bottomright" }).addTo(map);
 // Ma position : centre la carte sur l'appareil, sans lancer d'analyse
 let posMark = null, GEO_BUSY = false;
 document.getElementById("locBtn").addEventListener("click", e => { e.stopPropagation(); goMyPosition(); });
+/* ---------- Outil de mesure : distance, superficie, profil d'altitude, dénivelé, pentes et relief 3D ----------
+   Altitudes : Modèle numérique d'élévation du Canada (MNEC / CDEM, RNCan), API d'élévation de GéoGratis (profil le long d'un tracé). */
+(function () {
+  const btn = $("measBtn"), box = $("measBox"); if (!btn || !box) return;
+  const ELEV = "https://geogratis.gc.ca/services/elevation/cdem/profile";
+  const M = { mode: "line", pts: [], marks: [], line: null, run: 0, prof: null, grid: null, hov: null, timer: null };
+  window.MEAS_ON = false;
+  const grp = L.layerGroup();
+  const accent = () => (getComputedStyle(document.documentElement).getPropertyValue("--acc") || "#9fd3b0").trim() || "#9fd3b0";
+  const nf = (v, d = 0) => v.toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtLen = m => m < 1000 ? nf(m) + " m" : nf(m / 1000, m < 10000 ? 2 : 1) + " km";
+  const fmtArea = a => a < 10000 ? nf(a) + " m²" : nf(a / 10000, a < 1e6 ? 2 : 0) + " ha";
+  const kxy = lat => [111320 * Math.cos(lat * Math.PI / 180), 110540];
+  const lineLen = pts => pts.slice(1).reduce((s, p, i) => s + haversine([pts[i].lat, pts[i].lng], [p.lat, p.lng]), 0);
+  function polyArea(pts) {
+    if (pts.length < 3) return 0;
+    const lat0 = pts[0].lat, lng0 = pts[0].lng, [kx, ky] = kxy(lat0);
+    const P = pts.map(p => [(p.lng - lng0) * kx, (p.lat - lat0) * ky]); let a = 0;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] * P[i][1] - P[i][0] * P[j][1]);
+    return Math.abs(a / 2);
+  }
+  const inPoly = (lng, lat, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const xi = pts[i].lng, yi = pts[i].lat, xj = pts[j].lng, yj = pts[j].lat; if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; };
+
+  function draw() {
+    if (M.line) { grp.removeLayer(M.line); M.line = null; }
+    const ll = M.pts.map(p => [p.lat, p.lng]), col = accent();
+    if (ll.length >= 2) M.line = (M.mode === "area" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
+    M.marks.forEach(m => m.bringToFront && m.bringToFront());
+  }
+  function addPt(latlng) {
+    // double-clic : le deuxième clic au même endroit est ignoré
+    const last = M.pts[M.pts.length - 1]; if (last && map.latLngToContainerPoint([last.lat, last.lng]).distanceTo(map.latLngToContainerPoint(latlng)) < 5) return;
+    const p = { lat: latlng.lat, lng: latlng.lng }; M.pts.push(p);
+    const mk = L.marker(latlng, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
+    mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
+    mk.on("dragend", () => schedule());
+    mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
+    M.marks.push(mk); draw(); summary(); schedule();
+  }
+  function clearAll(keepPts) {
+    M.run++; clearTimeout(M.timer); M.prof = null; M.grid = null; hideHov();
+    if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; }
+    $("measRes").innerHTML = ""; summary();
+  }
+  function summary() {
+    const R = $("measRes"); let top = R.querySelector(".measmain");
+    if (!M.pts.length) { R.innerHTML = ""; return; }
+    if (!top) { R.innerHTML = '<div class="measmain"></div><div class="measbody"></div>'; top = R.querySelector(".measmain"); }
+    if (M.mode === "line") top.innerHTML = `${LG("Distance", "Distance")} : ${fmtLen(lineLen(M.pts))}<small>${M.pts.length} ${LG("points", "points")}</small>`;
+    else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 && polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : ""}</small>`; }
+  }
+  const schedule = () => { clearTimeout(M.timer); M.timer = setTimeout(() => (M.mode === "line" ? profile() : relief()).catch(e => { const b = $("measRes").querySelector(".measbody"); if (b) b.innerHTML = `<div class="measnote">${LG("Le service d'altitude n'a pas répondu", "The elevation service did not respond")} (${esc(e.message)}).</div>`; }), 700); };
+  async function elevPath(coords, steps, sig) {
+    const u = ELEV + "?path=" + encodeURIComponent("LINESTRING(" + coords.map(c => c[0].toFixed(6) + " " + c[1].toFixed(6)).join(", ") + ")") + "&steps=" + steps;
+    const r = await fetch(u, { signal: sig }); if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).map(q => ({ lng: q.geometry.coordinates[0], lat: q.geometry.coordinates[1], z: q.altitude }));
+  }
+  const timeout = ms => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
+
+  // ----- Distance : profil d'altitude, dénivelé et pentes -----
+  async function profile() {
+    const body = $("measRes").querySelector(".measbody"); if (!body || M.pts.length < 2) { if (body) body.innerHTML = ""; return; }
+    const my = ++M.run, len = lineLen(M.pts), steps = Math.max(20, Math.min(200, Math.round(len / 15)));
+    body.innerHTML = `<div class="measnote"><span class="spin sm" aria-hidden="true"></span> ${LG("Calcul du profil d'altitude…", "Computing the elevation profile…")}</div>`;
+    const q = await elevPath(M.pts.map(p => [p.lng, p.lat]), steps, timeout(20000));
+    if (my !== M.run) return;
+    const pts = q.filter(p => p.z != null); if (pts.length < 2) throw new Error(LG("aucune altitude", "no elevation"));
+    let d = 0; pts.forEach((p, i) => { if (i) d += haversine([pts[i - 1].lat, pts[i - 1].lng], [p.lat, p.lng]); p.d = d; });
+    let up = 0, dn = 0, smax = 0, sw = 0, sd = 0;
+    for (let i = 1; i < pts.length; i++) { const dz = pts[i].z - pts[i - 1].z, dx = pts[i].d - pts[i - 1].d; if (dz > 0) up += dz; else dn -= dz; if (dx > 0) { sw += Math.abs(dz); sd += dx; } }
+    // pente locale sur une fenêtre d'au moins 30 m (la résolution du modèle) : évite les pentes absurdes entre deux points très rapprochés
+    for (let i = 0, j = 0; i < pts.length; i++) {
+      while (j < pts.length - 1 && pts[j].d - pts[i].d < 30) j++;
+      const dx = pts[j].d - pts[i].d; if (dx < 15) break;
+      const sl = (pts[j].z - pts[i].z) / dx * 100; smax = Math.max(smax, Math.abs(sl)); if (pts[i].s == null) pts[i].s = sl;
+    }
+    const zs = pts.map(p => p.z), zmin = Math.min(...zs), zmax = Math.max(...zs);
+    M.prof = pts;
+    body.innerHTML = `<div class="measstats">
+      <div><span>${LG("Altitude min. / max.", "Min. / max. elevation")}</span><b>${nf(zmin)} / ${nf(zmax)} m</b></div>
+      <div><span>${LG("Écart d'altitude", "Elevation range")}</span><b>${nf(zmax - zmin)} m</b></div>
+      <div><span>${LG("Dénivelé + / −", "Elevation gain / loss")}</span><b>+${nf(up)} / −${nf(dn)} m</b></div>
+      <div><span>${LG("Pente moyenne / max.", "Average / max. slope")}</span><b>${nf(sd ? sw / sd * 100 : 0, 1)} / ${nf(smax, 0)} %</b></div></div>
+      <div class="measchart"><canvas></canvas><div class="mtip" hidden></div></div>
+      <div class="measnote">${LG("Altitudes du Modèle numérique d'élévation du Canada (RNCan), environ 20 m de résolution : une valeur indicative, surtout pour un petit terrain ou un relief fin.", "Elevations from the Canadian Digital Elevation Model (NRCan), about 20 m resolution: indicative, especially for a small lot or fine relief.")}</div>`;
+    chart(body.querySelector(".measchart"), pts);
+  }
+  function chart(wrap, pts) {
+    const cv = wrap.querySelector("canvas"), tip = wrap.querySelector(".mtip"), dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth || 560, H = cv.clientHeight || 130; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const fg = getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "255,255,255", col = accent();
+    const zs = pts.map(p => p.z), zmin = Math.min(...zs), zmax = Math.max(...zs), pad = Math.max(2, (zmax - zmin) * 0.12), lo = zmin - pad, hi = zmax + pad, D = pts[pts.length - 1].d || 1;
+    const L0 = 40, R0 = 8, T0 = 10, B0 = 20, X = d => L0 + (W - L0 - R0) * d / D, Y = z => T0 + (H - T0 - B0) * (1 - (z - lo) / (hi - lo));
+    const paint = hx => {
+      g.clearRect(0, 0, W, H);
+      g.font = "10.5px system-ui,sans-serif"; g.fillStyle = `rgba(${fg},.55)`; g.strokeStyle = `rgba(${fg},.12)`; g.lineWidth = 1;
+      [zmin, (zmin + zmax) / 2, zmax].forEach(z => { const y = Y(z); g.beginPath(); g.moveTo(L0, y); g.lineTo(W - R0, y); g.stroke(); g.fillText(nf(z) + " m", 2, y + 3); });
+      g.fillText("0", L0, H - 5); const tx = fmtLen(D); g.fillText(tx, W - R0 - g.measureText(tx).width, H - 5);
+      g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(X(p.d), Y(p.z)) : g.moveTo(X(p.d), Y(p.z)))); g.lineTo(X(D), H - B0); g.lineTo(X(0), H - B0); g.closePath();
+      g.globalAlpha = 0.28; g.fillStyle = col; g.fill(); g.globalAlpha = 1;
+      g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(X(p.d), Y(p.z)) : g.moveTo(X(p.d), Y(p.z)))); g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+      if (hx != null) { g.strokeStyle = `rgba(${fg},.6)`; g.lineWidth = 1; g.beginPath(); g.moveTo(hx, T0); g.lineTo(hx, H - B0); g.stroke(); }
+    };
+    paint();
+    const at = ev => { const r = cv.getBoundingClientRect(), x = Math.max(L0, Math.min(W - R0, (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left)), d = (x - L0) / (W - L0 - R0) * D; let k = 0; pts.forEach((p, i) => { if (Math.abs(p.d - d) < Math.abs(pts[k].d - d)) k = i; }); return { x: X(pts[k].d), p: pts[k] }; };
+    const move = ev => { const { x, p } = at(ev); paint(x); tip.hidden = false; tip.style.left = Math.max(70, Math.min(W - 70, x)) + "px"; tip.textContent = `${nf(p.z)} m · ${fmtLen(p.d)}${p.s != null ? " · " + LG("pente", "slope") + " " + nf(p.s, 0) + " %" : ""}`; showHov(p); };
+    const out = () => { paint(); tip.hidden = true; hideHov(); };
+    cv.addEventListener("mousemove", move); cv.addEventListener("mouseleave", out); cv.addEventListener("touchmove", e => { e.preventDefault(); move(e); }, { passive: false }); cv.addEventListener("touchend", out);
+  }
+  function showHov(p) { if (!M.hov) M.hov = L.marker([p.lat, p.lng], { interactive: false, icon: L.divIcon({ className: "", html: '<div class="meashov"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), zIndexOffset: 2000 }).addTo(map); else M.hov.setLatLng([p.lat, p.lng]); }
+  function hideHov() { if (M.hov) { map.removeLayer(M.hov); M.hov = null; } }
+
+  // ----- Superficie : relief de la zone (grille d'altitudes), écart, pentes et vue 3D -----
+  async function relief() {
+    const body = $("measRes").querySelector(".measbody"); if (!body || M.pts.length < 3) { if (body) body.innerHTML = ""; return; }
+    const my = ++M.run;
+    body.innerHTML = `<div class="measnote"><span class="spin sm" aria-hidden="true"></span> ${LG("Lecture du relief de la zone…", "Reading the area's relief…")}</div>`;
+    const la = M.pts.map(p => p.lat), lo = M.pts.map(p => p.lng);
+    let s0 = Math.min(...la), n0 = Math.max(...la), w0 = Math.min(...lo), e0 = Math.max(...lo);
+    const [kx, ky] = kxy((s0 + n0) / 2), mx = (e0 - w0) * kx, my2 = (n0 - s0) * ky, padx = (e0 - w0) * 0.08 + 15 / kx, pady = (n0 - s0) * 0.08 + 15 / ky;
+    s0 -= pady; n0 += pady; w0 -= padx; e0 += padx;
+    const N = 24, rows = [];
+    for (let r = 0; r < N; r++) rows.push(n0 - (n0 - s0) * r / (N - 1));
+    const sig = timeout(30000);
+    const res = await Promise.all(rows.map(lat => elevPath([[w0, lat], [e0, lat]], N - 2, sig).catch(() => null)));
+    if (my !== M.run) return;
+    const Z = res.map(r => r && r.length >= N ? r.slice(0, N).map(q => q.z) : null);
+    if (Z.filter(Boolean).length < N / 2) throw new Error(LG("trop peu d'altitudes", "too few elevations"));
+    for (let r = 0; r < N; r++) if (!Z[r]) Z[r] = (Z[r - 1] || Z.find(Boolean)).slice();
+    const dx = (e0 - w0) * kx / (N - 1), dy = (n0 - s0) * ky / (N - 1);
+    const ins = [], slopes = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const lat = n0 - (n0 - s0) * r / (N - 1), lng = w0 + (e0 - w0) * c / (N - 1); if (!inPoly(lng, lat, M.pts) || Z[r][c] == null) continue;
+      ins.push(Z[r][c]);
+      if (r > 0 && r < N - 1 && c > 0 && c < N - 1) { const gx = (Z[r][c + 1] - Z[r][c - 1]) / (2 * dx), gy = (Z[r - 1][c] - Z[r + 1][c]) / (2 * dy); if (isFinite(gx) && isFinite(gy)) slopes.push(Math.hypot(gx, gy) * 100); }
+    }
+    let zmin, zmax, zav, smean = null, smaxv = null;
+    if (ins.length) { zmin = Math.min(...ins); zmax = Math.max(...ins); zav = ins.reduce((a, b) => a + b, 0) / ins.length; }
+    else { const z = Z.flat().filter(v => v != null); zmin = Math.min(...z); zmax = Math.max(...z); zav = z.reduce((a, b) => a + b, 0) / z.length; }
+    if (slopes.length) { smean = slopes.reduce((a, b) => a + b, 0) / slopes.length; smaxv = Math.max(...slopes); }
+    M.grid = { Z, N, s0, n0, w0, e0, kx, ky };
+    body.innerHTML = `<div class="measstats">
+      <div><span>${LG("Altitude min. / max.", "Min. / max. elevation")}</span><b>${nf(zmin)} / ${nf(zmax)} m</b></div>
+      <div><span>${LG("Écart d'altitude", "Elevation range")}</span><b>${nf(zmax - zmin)} m</b></div>
+      <div><span>${LG("Altitude moyenne", "Average elevation")}</span><b>${nf(zav)} m</b></div>
+      <div><span>${LG("Pente moyenne / max.", "Average / max. slope")}</span><b>${smean == null ? "—" : nf(smean, 1) + " / " + nf(smaxv, 0) + " %"}</b></div></div>
+      <div class="measrow"><button type="button" class="measact" id="meas3d">${LG("Voir le relief en 3D", "View the relief in 3D")}</button></div>
+      <div class="measnote">${LG("Altitudes du Modèle numérique d'élévation du Canada (RNCan), environ 20 m de résolution, lues sur une grille couvrant la zone : une valeur indicative, surtout pour un petit terrain.", "Elevations from the Canadian Digital Elevation Model (NRCan), about 20 m resolution, read on a grid covering the area: indicative, especially for a small lot.")}</div>`;
+    $("meas3d").addEventListener("click", e => { e.stopPropagation(); open3d(); });
+  }
+
+  // ----- Vue 3D (three.js, chargé au premier usage) -----
+  let THREEP = null;
+  const three = () => THREEP || (THREEP = new Promise((ok, ko) => { if (window.THREE) return ok(window.THREE); const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; sc.onload = () => ok(window.THREE); sc.onerror = () => { THREEP = null; ko(new Error(LG("module 3D injoignable", "3D module unreachable"))); }; document.head.appendChild(sc); }));
+  let m3 = null;
+  function close3d() { if (!m3) return; const m = m3; m3 = null; m.stop(); m.el.classList.remove("show"); setTimeout(() => m.el.remove(), 450); }
+  async function open3d() {
+    const G = M.grid; if (!G) return;
+    const el = document.createElement("div"); el.className = "infomodal";
+    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${LG("Relief de la zone en 3D", "Area relief in 3D")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b></div>
+      <div class="measnote">${LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
+    ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
+    el.addEventListener("click", e => { if (e.target === el || e.target.closest(".infoclose")) close3d(); });
+    m3 = { el, stop: () => {} };
+    let T; try { T = await three(); } catch (e) { el.querySelector(".m3d").innerHTML = `<div class="measnote" style="padding:14px">${esc(e.message)}</div>`; return; }
+    if (!m3 || m3.el !== el) return;
+    const host = el.querySelector(".m3d"); host.innerHTML = "";
+    const W = host.clientWidth, H = host.clientHeight, rnd = new T.WebGLRenderer({ antialias: true, alpha: true });
+    rnd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rnd.setSize(W, H); host.appendChild(rnd.domElement);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, W / H, 1, 1e7);
+    scene.add(new T.HemisphereLight(0xffffff, 0x404040, 0.75)); const sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(-1, 1.4, 1); scene.add(sun);
+    const { Z, N, s0, n0, w0, e0, kx, ky } = G, Wm = (e0 - w0) * kx, Hm = (n0 - s0) * ky, flat = Z.flat().filter(v => v != null), zlo = Math.min(...flat), zhi = Math.max(...flat), zr = Math.max(1, zhi - zlo);
+    const geo = new T.PlaneGeometry(Wm, Hm, N - 1, N - 1), pos = geo.attributes.position, cols = [];
+    const ramp = [[0, [46, 107, 79]], [0.5, [201, 179, 122]], [1, [242, 239, 230]]];
+    const colAt = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], u = (t - a) / (b - a); return ca.map((v, k) => (v + (cb[k] - v) * u) / 255); } return ramp[2][1].map(v => v / 255); };
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c] ?? zlo; cols.push(...colAt((z - zlo) / zr)); }
+    geo.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
+    const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+    const acc = new T.Color(accent()); let outline = null;
+    const setExag = ex => {
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pos.setZ(r * N + c, ((Z[r][c] ?? zlo) - zlo) * ex);
+      pos.needsUpdate = true; geo.computeVertexNormals();
+      if (outline) scene.remove(outline);
+      const zAt = (lat, lng) => { const fr = (n0 - lat) / (n0 - s0) * (N - 1), fc = (lng - w0) / (e0 - w0) * (N - 1), r = Math.max(0, Math.min(N - 1, Math.round(fr))), c = Math.max(0, Math.min(N - 1, Math.round(fc))); return ((Z[r][c] ?? zlo) - zlo) * ex; };
+      const pl = []; const ring = [...M.pts, M.pts[0]];
+      for (let i = 1; i < ring.length; i++) for (let k = 0; k <= 12; k++) { const lat = ring[i - 1].lat + (ring[i].lat - ring[i - 1].lat) * k / 12, lng = ring[i - 1].lng + (ring[i].lng - ring[i - 1].lng) * k / 12; pl.push(new T.Vector3((lng - w0) * kx - Wm / 2, zAt(lat, lng) + Math.max(1, zr * ex * 0.02), -((lat - s0) * ky - Hm / 2))); }
+      outline = new T.Line(new T.BufferGeometry().setFromPoints(pl), new T.LineBasicMaterial({ color: acc })); scene.add(outline);
+    };
+    // ----- Grille et échelles 3D : plancher quadrillé, deux murs du fond (côté opposé à la caméra), distances et altitudes réelles -----
+    const fgc = (getComputedStyle(document.documentElement).getPropertyValue("--fgc") || "#ffffff").trim() || "#ffffff", SZ = Math.max(Wm, Hm);
+    const nice = (r, n) => { const raw = Math.max(r, 1e-6) / n, m = Math.pow(10, Math.floor(Math.log10(raw))), q = raw / m; return (q < 1.5 ? 1 : q < 3 ? 2 : q < 7 ? 5 : 10) * m; };
+    const lineMat = new T.LineBasicMaterial({ color: new T.Color(fgc), transparent: true, opacity: 0.22 });
+    const segs = a => new T.LineSegments(new T.BufferGeometry().setFromPoints(a.map(v => new T.Vector3(v[0], v[1], v[2]))), lineMat);
+    const tag = (txt, x, y, z, k = 1, col = fgc) => {
+      const c = document.createElement("canvas"), g = c.getContext("2d"), f = 40, font = `600 ${f}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+      g.font = font; const w = Math.ceil(g.measureText(txt).width) + 20; c.width = w; c.height = f + 20;
+      g.font = font; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.7)"; g.shadowBlur = 8; g.fillStyle = col; g.fillText(txt, 10, c.height / 2);
+      const tx = new T.CanvasTexture(c); tx.minFilter = T.LinearFilter;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true })), h = SZ * 0.04 * k;
+      sp.scale.set(h * w / c.height, h, 1); sp.position.set(x, y, z); sp.renderOrder = 10; return sp;
+    };
+    let axes = null, AX = {};
+    const buildAxes = ex => {
+      if (axes) { scene.remove(axes); axes.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) { o.material.map.dispose(); o.material.dispose(); } }); }
+      axes = new T.Group(); AX = {};
+      const hx = Wm / 2, hz = Hm / 2, ds = nice(SZ, 5), zs = nice(zr * ex >= SZ * 0.05 ? zr : zr * 2, 4);
+      const zb = Math.floor(zlo / zs) * zs, zt = Math.max(zb + zs, Math.ceil(zhi / zs) * zs), Yz = z => (z - zlo) * ex, y0 = Yz(zb) - 0.5, y1 = Yz(zt);
+      const xs = [], zz = [], alts = [];
+      for (let x = 0; x < Wm - ds * 0.3; x += ds) xs.push(x); xs.push(Wm);
+      for (let z = 0; z < Hm - ds * 0.3; z += ds) zz.push(z); zz.push(Hm);
+      for (let a = zb; a <= zt + 1e-6; a += zs) alts.push(a);
+      const fl = [];
+      xs.forEach(x => fl.push([x - hx, y0, -hz], [x - hx, y0, hz]));
+      zz.forEach(z => fl.push([-hx, y0, z - hz], [hx, y0, z - hz]));
+      axes.add(segs(fl));
+      const off = SZ * 0.045;
+      for (const s of [-1, 1]) {
+        const wx = [], wz = [];
+        zz.forEach(z => wx.push([s * hx, y0, z - hz], [s * hx, y1, z - hz]));
+        xs.forEach(x => wz.push([x - hx, y0, s * hz], [x - hx, y1, s * hz]));
+        alts.forEach(a => { const y = Yz(a); wx.push([s * hx, y, -hz], [s * hx, y, hz]); wz.push([-hx, y, s * hz], [hx, y, s * hz]); });
+        AX["x" + s] = segs(wx); AX["z" + s] = segs(wz); axes.add(AX["x" + s], AX["z" + s]);
+        // distances le long des bords avant (est-ouest et nord-sud), à partir de 0
+        const gx = new T.Group(), gz = new T.Group();
+        xs.forEach((x, i) => { if (i < xs.length - 1 || Wm - xs[xs.length - 2] > ds * 0.6) gx.add(tag(i ? fmtLen(x) : "0", x - hx, y0, s * (hz + off))); });
+        zz.forEach((z, i) => { if (i && (i < zz.length - 1 || Hm - zz[zz.length - 2] > ds * 0.6)) gz.add(tag(fmtLen(z), s * (hx + off), y0, hz - z)); });
+        AX["lx" + s] = gx; AX["lz" + s] = gz; axes.add(gx, gz);
+        // altitudes réelles sur l'arête verticale (mur du fond, côté avant)
+        for (const t of [-1, 1]) { const ga = new T.Group(); alts.forEach(a => ga.add(tag(nf(a) + " m", s * (hx + off * 1.3), Yz(a), t * hz, 0.9, accent()))); AX["a" + s + t] = ga; axes.add(ga); }
+      }
+      axes.add(tag(LG("N", "N"), 0, y0, -hz - off * 1.8, 1.4));
+      scene.add(axes);   // visibilité des murs et étiquettes : réglée par place()
+      const st = el.querySelector(".m3dstep"); if (st) st.textContent = `${LG("Carreau", "Grid square")} : ${fmtLen(ds)} · ${LG("lignes d'altitude aux", "elevation lines every")} ${nf(zs)} m`;
+    };
+    const updAxes = () => {
+      if (!axes) return;
+      const sx = cam.position.x - tgt.x >= 0 ? 1 : -1, sz = cam.position.z - tgt.z >= 0 ? 1 : -1;
+      for (const s of [-1, 1]) {
+        AX["x" + s].visible = s === -sx; AX["z" + s].visible = s === -sz;
+        AX["lx" + s].visible = s === sz; AX["lz" + s].visible = s === sx;
+        for (const t of [-1, 1]) AX["a" + s + t].visible = s === -sx && t === sz;
+      }
+    };
+    let ex = 2; setExag(ex); buildAxes(ex);
+    let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
+    const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes(); rnd.render(scene, cam); };
+    place();
+    let drag = null, pinch = null;
+    const cvs = rnd.domElement;
+    cvs.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); host.style.cursor = "grabbing"; });
+    cvs.addEventListener("pointermove", e => { if (!drag || pinch) return; az -= (e.clientX - drag[0]) * 0.008; el2 = Math.max(0.08, Math.min(1.5, el2 + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; place(); });
+    cvs.addEventListener("pointerup", () => { drag = null; host.style.cursor = ""; });
+    cvs.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(Math.max(Wm, Hm) * 0.3, Math.min(Math.max(Wm, Hm) * 6, dist * (e.deltaY > 0 ? 1.1 : 0.9))); place(); }, { passive: false });
+    cvs.addEventListener("touchstart", e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+    cvs.addEventListener("touchmove", e => { if (e.touches.length !== 2 || !pinch) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); dist = Math.max(Math.max(Wm, Hm) * 0.3, Math.min(Math.max(Wm, Hm) * 6, dist * pinch / d)); pinch = d; place(); }, { passive: true });
+    cvs.addEventListener("touchend", () => { pinch = null; });
+    const rg = el.querySelector(".m3dbar input"), rb = el.querySelector(".m3dbar b");
+    rg.addEventListener("input", () => { ex = +rg.value; rb.textContent = nf(ex, ex % 1 ? 1 : 0) + " ×"; tgt.y = zr * ex / 3; setExag(ex); buildAxes(ex); place(); });
+    m3.stop = () => { try { rnd.dispose(); geo.dispose(); } catch (e) { /* rien */ } };
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && m3) close3d(); });
+
+  // ----- Activation, modes, boutons -----
+  const onClick = e => { if (window.MEAS_ON) addPt(e.latlng); };
+  function setOn(on) {
+    window.MEAS_ON = on; box.hidden = !on; btn.classList.toggle("on", on);
+    if (on) { grp.addTo(map); map.on("click", onClick); map.doubleClickZoom.disable(); map.getContainer().style.cursor = "crosshair"; }
+    else { clearAll(); map.removeLayer(grp); map.off("click", onClick); map.doubleClickZoom.enable(); map.getContainer().style.cursor = ""; close3d(); }
+  }
+  btn.addEventListener("click", e => { e.stopPropagation(); setOn(!window.MEAS_ON); });
+  ["mousedown", "dblclick", "touchstart"].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation()));
+  ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(ev => box.addEventListener(ev, e => e.stopPropagation()));
+  box.querySelectorAll(".measmodes button").forEach(b => b.addEventListener("click", () => {
+    if (M.mode === b.dataset.m) return; M.mode = b.dataset.m;
+    box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+    $("measRes").innerHTML = ""; M.prof = null; M.grid = null; hideHov(); draw(); summary(); schedule();
+  }));
+  $("measUndo").addEventListener("click", () => { const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
+  $("measClear").addEventListener("click", () => clearAll());
+  $("measClose").addEventListener("click", () => setOn(false));
+})();
 // Plein écran (ordinateur) : tout le site, carte comprise; Échap ou le même bouton pour en sortir
 (function () {
   const b = document.getElementById("fsBtn"), d = document, el = d.documentElement;
@@ -2434,27 +2756,14 @@ function goMyPosition() {
 })();
 const FONDS = { plan, relief, topo, photo };
 const fondEach = (k, f) => { const l = FONDS[k]; if (!l) return; if (l.eachLayer) l.eachLayer(f); else f(l); };
+// Fonds de carte : plusieurs à la fois; le plus haut dans la liste est dessus; opacité propre à chacun (OPAC)
+const OPAC = {};
 function applyFonds() {
-  const main = (document.querySelector('input[name="fond"]:checked') || {}).value || "plan";
-  // le fond choisi n'est pas offert dans « Superposer »
-  const ss = $("fondSup");
-  if (ss) {
-    [...ss.options].forEach(o => { o.hidden = !!o.value && o.value === main; });
-    if (ss.value === main) ss.value = "";
-    const w = ss.closest(".tsel");
-    if (w) { w.querySelectorAll(".evlist li[data-i]").forEach(li => { li.hidden = !!(ss.options[+li.dataset.i] || {}).hidden; }); tselPaint(w); }
-  }
-  const sup = ss ? ss.value : "";
-  const op = $("fondOp") ? +$("fondOp").value / 100 : 0.5;
-  Object.keys(FONDS).forEach(k => { if (k !== main && k !== sup) map.removeLayer(FONDS[k]); });
-  fondEach(main, l => { l.setOpacity(1); l.setZIndex(-2); }); map.addLayer(FONDS[main]);
-  if (sup) { fondEach(sup, l => { l.setOpacity(op); l.setZIndex(-1); }); map.addLayer(FONDS[sup]); }
-  if ($("fondOpW")) $("fondOpW").hidden = !sup;
-  if ($("fondOpV")) $("fondOpV").textContent = Math.round(op * 100) + " %";
+  const ins = [...document.querySelectorAll('input[name="fond"]')], on = ins.filter(i => i.checked).map(i => i.value), n = ins.length;
+  Object.keys(FONDS).forEach(k => { if (!on.includes(k)) map.removeLayer(FONDS[k]); });
+  ins.forEach((i, k) => { if (!i.checked || !FONDS[i.value]) return; const z = -20 + (n - k), op = OPAC["fond:" + i.value] ?? 1; fondEach(i.value, l => { l.setOpacity(op); l.setZIndex(z); }); map.addLayer(FONDS[i.value]); });
 }
 document.querySelectorAll('input[name="fond"]').forEach(r => r.addEventListener("change", applyFonds));
-if ($("fondSup")) { $("fondSup").addEventListener("change", applyFonds); setTimeout(() => { try { themeSelects($("lyrPanel")); applyFonds(); } catch (e) { /* liste native */ } }, 0); }
-if ($("fondOp")) $("fondOp").addEventListener("input", applyFonds);
 applyFonds();
 (function () {
   const lyr = document.getElementById("lyr"), btn = document.getElementById("lyrBtn");
@@ -2475,7 +2784,7 @@ map.on("layeradd", e => {
   if (l instanceof L.TileLayer) { l._busyHooked = true; l.on("loading", () => busy(l, true)).on("load remove", () => busy(l, false)); }
   else if (l instanceof L.ImageOverlay) { l._busyHooked = true; busy(l, true); l.on("load error remove", () => busy(l, false)); }
 });
-let themesOverlay = null, cadOverlay = null, mhOverlay = null, marker = null, lotShape = null;
+let THEME_OV = {}, themesOverlay = null, cadOverlay = null, mhOverlay = null, marker = null, lotShape = null;
 const GTC_CAT = [["Sol", "#4a565e"], ["Sol et eau souterraine", "#c0634a"], ["Eau souterraine", "#5b93b5"], ["Indéterminé", "#9aa3a8"]];
 /* Palette moderne et sobre (couleurs atténuées), appliquée aux images du ministère par « dynamicLayers » */
 const MH_PAL = [["Eau peu profonde", "#7fa8c9"], ["Marais", "#8fbf9f"], ["Marécage", "#6f9e7a"], ["Prairie humide", "#d9d08c"], ["Tourbière boisée", "#5b7d5e"], ["Tourbière ouverte indifférenciée", "#cdb994"], ["Tourbière ouverte minérotrophe", "#c2a47a"], ["Tourbière ouverte ombrotrophe", "#a88c6a"], ["Complexe palsique", "#b39ab5"], ["Milieu humide", "#a9b3b0", "Milieu humide indifférencié"]];
@@ -2562,10 +2871,16 @@ function refreshOverlays() {
   refreshGtcPoints(gtcOwn);
   if (themesOverlay) { themesOverlay.forEach(o => map.removeLayer(o)); themesOverlay = null; }
   // Une image par couche recolorée : le serveur refuse les adresses de plus de 2 000 caractères
-  if (ids) {
-    const list = ids.split(","), own = list.filter(x => RENDER.themes[+x]), rest = list.filter(x => !RENDER.themes[+x]);
-    themesOverlay = [...(rest.length ? [rest.join(",")] : []), ...own].map(g => L.imageOverlay(exportUrl(SVC.themes, g, true), b, { opacity: 0.75, interactive: false }).addTo(map));
-  }
+  // une image (ou plus) par couche cochée, pour que chacune ait sa propre opacité
+  THEME_OV = {}; themesOverlay = [];
+  const skip = new Set(["125", ...(gtcOwn ? ["12", "16"] : [])]);
+  document.querySelectorAll("input[data-l]").forEach(i => {
+    if (!i.checked) return;
+    const list = i.dataset.l.split(",").filter(x => !skip.has(x)); if (!list.length) return;
+    const own = list.filter(x => RENDER.themes[+x]), rest = list.filter(x => !RENDER.themes[+x]);
+    const ovs = [...(rest.length ? [rest.join(",")] : []), ...own].map(g => L.imageOverlay(exportUrl(SVC.themes, g, true), b, { opacity: 0.75, interactive: false }).addTo(map));
+    THEME_OV[i.dataset.l] = ovs; themesOverlay.push(...ovs);
+  });
   refreshEmitLabels(emitOwn);
   if (mhOverlay) { map.removeLayer(mhOverlay); mhOverlay = null; }
   if ($("mhchk").checked) mhOverlay = L.imageOverlay(exportUrl(SVC.mh, "0", true), b, { opacity: 0.8, interactive: false }).addTo(map);
@@ -2581,6 +2896,7 @@ function refreshOverlays() {
   if (cadOverlay) { map.removeLayer(cadOverlay); cadOverlay = null; }
   if ($("cad").checked && map.getZoom() >= 15) cadOverlay = L.imageOverlay(exportUrl(SVC.cadastre, "0"), b, { opacity: 0.8, interactive: false }).addTo(map);
   if (lotShape) lotShape.bringToFront();
+  applyOpac();
 }
 // Noms des émetteurs : un seul par établissement, dessinés par la page
 const emitLabels = L.layerGroup().addTo(map);
@@ -2667,6 +2983,30 @@ function refreshEmitLabels(on) {
 map.on("moveend", refreshOverlays);
 map.on("moveend", () => { try { const c = map.getCenter(); sessionStorage.setItem("cadastreExplore.vue", JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) { /* rien */ } });
 document.querySelectorAll(".layers input").forEach(i => i.addEventListener("change", () => { refreshOverlays(); renderLegend(); }));
+var OP_DEF = { zichk: 0.7, glchk: 0.7, erochk: 0.7, mhchk: 0.8, fpchk: 0.6, fxchk: 0.9, minchk: 0.7, patchk: 0.7, caschk: 1, cad: 0.8, "l:125": 1 };
+function opOf(k, d) { const D = OP_DEF || {}; return k in OPAC ? OPAC[k] : (k in D ? D[k] : d); }
+function applyOpac() {
+  const set = (l, v) => { try { if (!l) return; if (l.setOpacity) l.setOpacity(v); else if (l.eachLayer) l.eachLayer(x => x.setOpacity && x.setOpacity(v)); } catch (e) { /* rien */ } };
+  [["zichk", ziLayer], ["glchk", glLayer], ["erochk", eroLayer], ["mhchk", mhOverlay], ["fpchk", fpOverlay], ["fxchk", fxOverlay], ["minchk", minLayer], ["patchk", patLayer], ["caschk", casLayer], ["cad", cadOverlay]].forEach(([k, l]) => set(l, opOf(k, 0.7)));
+  Object.entries(THEME_OV).forEach(([k, ovs]) => ovs.forEach(ov => set(ov, opOf("l:" + k, 0.75))));
+  try { if (gtcCanvas._container) gtcCanvas._container.style.opacity = Math.min(1, opOf("l:12,14,15,16", 0.75) / 0.75); } catch (e) { /* pas encore créée */ }
+  try { if (emitCanvas._container) emitCanvas._container.style.opacity = opOf("l:125", 1); } catch (e) { /* pas encore créée */ }
+  XTRA.forEach(x => set(XTRA_OV[x.id], opOf(x.id, x.op || 0.7)));
+}
+(function () {
+  document.querySelectorAll("#lyrPanel label").forEach(lab => {
+    const i = lab.querySelector('input[type="checkbox"]'); if (!i) return;
+    const fond = i.name === "fond", key = fond ? "fond:" + i.value : (i.id || "l:" + i.dataset.l);
+    const x = XTRA.find(t => t.id === i.id), def = fond ? 1 : opOf(key, x ? (x.op || 0.7) : 0.75), pct = Math.round(def * 100);
+    const d = document.createElement("div"); d.className = "lyrop"; d.hidden = !i.checked;
+    d.innerHTML = `<input type="range" min="5" max="100" step="5" value="${pct}" aria-label="${esc(LG("Opacité", "Opacity"))}"><span>${pct} %</span>`;
+    lab.after(d);
+    const r = d.querySelector("input"), sp = d.querySelector("span");
+    ["mousedown", "touchstart", "click"].forEach(ev => r.addEventListener(ev, e => e.stopPropagation()));
+    r.addEventListener("input", () => { OPAC[key] = +r.value / 100; sp.textContent = r.value + " %"; if (fond) applyFonds(); else applyOpac(); });
+    i.addEventListener("change", () => { d.hidden = !i.checked; });
+  });
+})();
 
 /* ---------- Légende (symboles officiels lus dans les services) ---------- */
 const NAMES = { 22: "Zones inondables (BDZI)", 2: "Milieux humides potentiels", 12: "Terrains contaminés – points", 14: "Terrains contaminés – lignes", 15: "Terrains contaminés – surfaces", 16: "Terrains contaminés – multipoints", 125: "Émetteurs de contaminants atmosphériques" };
@@ -2869,6 +3209,7 @@ document.addEventListener("pointerdown", e => {
 }, true);
 map.on("click", e => {
   if (GEO_BUSY) return;   // recherche de position en cours : la carte ne réagit pas aux clics
+  if (window.MEAS_ON) return;   // outil de mesure actif : le clic ajoute un point
   if (Date.now() - MENU_TAP < 1000) { MENU_TAP = 0; closeMenus(); return; }   // le toucher sert à fermer le menu
   if (amenMark) { hideAmen(); return; }   // un lieu d'intérêt est affiché : le clic le retire seulement, l'adresse analysée reste
   const { lat, lng } = e.latlng;
@@ -5834,7 +6175,7 @@ function quotaUse() {
 }
 function paintVersion() {
   const pro = isPro();
-  document.querySelectorAll(".vswitch button").forEach(b => b.setAttribute("aria-checked", String((b.dataset.v === "pro") === pro)));
+  document.querySelectorAll(".vswitch button[data-v]").forEach(b => b.setAttribute("aria-checked", String((b.dataset.v === "pro") === pro)));
   const ev = document.querySelector('.topmenu a[data-go="evalu"]');
   if (ev) { ev.classList.toggle("locked", !pro); ev.title = pro ? "Comparer deux adresses" : "Offert dans la version Pro"; }
   document.documentElement.classList.toggle("pro", pro);
@@ -5860,7 +6201,7 @@ function reloadLocked() {
     else if (last) analyse(last.lat, last.lng, { origin: last.origin, reverse: last.reverse, geocoder: last.geocoder || undefined, free: true });
   }
 }
-document.querySelectorAll(".vswitch button").forEach(b => b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setVersion(b.dataset.v); }));
+document.querySelectorAll(".vswitch button[data-v]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); setVersion(b.dataset.v); }));
 document.addEventListener("click", e => {
   const ac = e.target.closest && e.target.closest(".acctgo");
   if (ac) { e.preventDefault(); e.stopPropagation(); if (proLocked()) ACCT_NOTE = "Créez un compte gratuit pour continuer à utiliser la version Pro."; openAccount("signup"); return; }
