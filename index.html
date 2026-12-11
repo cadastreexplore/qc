@@ -468,6 +468,7 @@
   rev459     2026-12-11  Relief 3D (superficie et lot) : bâtiments du Référentiel québécois sur les bâtiments (MRNF) extrudés à une hauteur indicative (le référentiel ne donne pas la hauteur) et posés sur le relief, case « Bâtiments » pour les masquer; données relayées par la nouvelle fonction Supabase « batiments » (à déployer).
   rev460     2026-12-11  Relief 3D : seule la zone tracée (ou le lot) est en relief coloré, découpée selon le contour exact; le terrain autour reste en transparence comme repère; couleurs d'altitude étalées sur la zone; bâtiments hors zone en transparence.
   rev461     2026-12-11  Relief 3D : limites des lots du cadastre drapées sur le relief (dans la zone et autour), case « Lots » pour les masquer; elles suivent l'exagération verticale.
+  rev462     2026-12-11  Bouton « Plein écran » aussi sur tablette et cellulaire (caché si le navigateur ne le permet pas, comme Safari sur iPhone); cellulaire : boutons Mesurer et Plein écran bien placés sous « Ma position » (Mesurer se superposait à « Ma position »).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -808,7 +809,7 @@
   .fsbtn{top:318px;display:none}
   .measbtn{top:242px}
   .measbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
-  @media (max-width:760px){.measbtn{top:186px;right:12px;width:50px;height:50px}.measbtn svg{width:22px;height:22px}}
+  @media (max-width:760px){.locbtn.measbtn{top:186px}.locbtn.fsbtn{top:244px}}   /* cellulaire : sous « Ma position », boutons de 50 px */
   .measbox{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:1002;width:min(620px,calc(100% - 800px));min-width:360px;padding:12px 14px 12px;border-radius:18px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .measbox[hidden]{display:none}
   @media (max-width:1100px){.measbox{left:14px;right:90px;width:auto;min-width:0;transform:none}}
@@ -846,7 +847,7 @@
   .fsbtn .fsout{display:none}
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
-  @media (min-width:1101px) and (hover:hover){.fsbtn:not([hidden]){display:flex}}   /* plein écran : ordinateur seulement */
+  .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
   .locbtn:hover{background:rgba(var(--glass,16,26,22),.72);transform:scale(1.05)}
   .locbtn.busy{cursor:wait}
   .locbtn.busy svg{opacity:.35}
@@ -2782,7 +2783,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   $("measClear").addEventListener("click", () => clearAll());
   $("measClose").addEventListener("click", () => setOn(false));
 })();
-// Plein écran (ordinateur) : tout le site, carte comprise; Échap ou le même bouton pour en sortir
+// Plein écran (ordinateur, tablette, cellulaire) : tout le site, carte comprise; Échap, le geste « retour » ou le même bouton pour en sortir
 (function () {
   const b = document.getElementById("fsBtn"), d = document, el = d.documentElement;
   const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
