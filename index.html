@@ -471,6 +471,7 @@
   rev462     2026-12-11  Bouton « Plein écran » aussi sur tablette et cellulaire (caché si le navigateur ne le permet pas, comme Safari sur iPhone); cellulaire : boutons Mesurer et Plein écran bien placés sous « Ma position » (Mesurer se superposait à « Ma position »).
   rev463     2026-12-11  Outil de mesure sur cellulaire : le × en haut à droite de la bulle, « Annuler le point » et « Effacer » en bas.
   rev464     2026-12-11  Outil de mesure : le × de la bulle prend le style des boutons de fermeture du thème (rond, bordure et fond translucides, trait aux couleurs du thème).
+  rev465     2026-12-11  Outil de mesure, Distance : « Voir le tracé en 3D » avec une zone autour du tracé au choix (100 m à 2 km de chaque côté, superficie affichée); tracé en ruban aux couleurs du thème (liseré sombre) sur le relief, point blanc au départ; bâtiments hors du relief affiché écartés; contours des zones et des lots drapés plus finement sur le relief.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -851,6 +852,11 @@
   .measchart .mtip{position:absolute;top:4px;pointer-events:none;font-size:11.5px;padding:2px 7px;border-radius:8px;background:rgba(var(--glass,16,26,22),.85);border:1px solid rgba(var(--fg,255,255,255),.3);white-space:nowrap;transform:translateX(-50%)}
   .measnote{font-size:11px;color:rgba(var(--fg,255,255,255),.5);margin-top:6px}
   .measrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .measline3d{align-items:center}
+  .measmg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(var(--fg,255,255,255),.75)}
+  .measmg select{border:1px solid rgba(var(--fg,255,255,255),.35);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);border-radius:14px;padding:3px 8px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+  .measmg option{background:rgb(var(--glass2,12,20,17));color:var(--fgc,#fff)}
+  .measarea{font-size:11.5px;color:rgba(var(--fg,255,255,255),.55);margin-right:auto}
   .measpt{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--acc,#9fd3b0);box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
   .meashov{width:14px;height:14px;border-radius:50%;background:var(--acc,#9fd3b0);border:2px solid #fff;box-shadow:0 0 0 4px rgba(var(--glow,127,211,155),.35);box-sizing:border-box}
   .m3d{position:relative;width:100%;height:min(62vh,520px);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);touch-action:none;cursor:grab}
@@ -1723,7 +1729,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Zone autour du tracé": "Area around the path", "Voir le tracé en 3D": "View the path in 3D", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -2412,7 +2418,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
 (function () {
   const btn = $("measBtn"), box = $("measBox"); if (!btn || !box) return;
   const ELEV = "https://geogratis.gc.ca/services/elevation/cdem/profile";
-  const M = { mode: "line", pts: [], marks: [], line: null, run: 0, prof: null, grid: null, hov: null, timer: null };
+  const M = { mode: "line", pts: [], marks: [], line: null, run: 0, prof: null, grid: null, hov: null, timer: null, margin: 250 };
   window.MEAS_ON = false;
   const grp = L.layerGroup();
   const accent = () => (getComputedStyle(document.documentElement).getPropertyValue("--acc") || "#9fd3b0").trim() || "#9fd3b0";
@@ -2493,6 +2499,19 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       <div class="measchart"><canvas></canvas><div class="mtip" hidden></div></div>
       <div class="measnote">${LG("Altitudes du Modèle numérique d'élévation du Canada (RNCan), environ 20 m de résolution : une valeur indicative, surtout pour un petit terrain ou un relief fin.", "Elevations from the Canadian Digital Elevation Model (NRCan), about 20 m resolution: indicative, especially for a small lot or fine relief.")}</div>`;
     chart(body.querySelector(".measchart"), pts);
+    // vue 3D du tracé : l'utilisateur choisit la zone de terrain autour (marge de chaque côté du tracé)
+    const ops = [100, 250, 500, 1000, 2000].map(v => `<option value="${v}"${v === M.margin ? " selected" : ""}>${fmtLen(v)}</option>`).join("");
+    body.insertAdjacentHTML("beforeend", `<div class="measrow measline3d"><label class="measmg">${LG("Zone autour du tracé", "Area around the path")} <select>${ops}</select></label><span class="measarea"></span><button type="button" class="measact" id="meas3d">${LG("Voir le tracé en 3D", "View the path in 3D")}</button></div>`);
+    const sel = body.querySelector(".measmg select"), b3 = body.querySelector("#meas3d"), ar = body.querySelector(".measarea");
+    const showArea = () => { const g = lineBox(+sel.value); ar.textContent = "≈ " + fmtArea(((g.e0 - g.w0) * g.kx) * ((g.n0 - g.s0) * g.ky)); };
+    sel.addEventListener("change", () => { M.margin = +sel.value; showArea(); }); showArea();
+    b3.addEventListener("click", async e => {
+      e.stopPropagation(); if (b3.disabled) return;
+      const t = b3.textContent; b3.disabled = true; b3.textContent = LG("Lecture du relief…", "Reading the relief…");
+      try { M.grid = await lineGrid(+sel.value); b3.textContent = t; open3d(); }
+      catch (err) { b3.textContent = LG("Relief indisponible, réessayer", "Relief unavailable, try again"); }
+      finally { b3.disabled = false; }
+    });
   }
   function chart(wrap, pts) {
     const cv = wrap.querySelector("canvas"), tip = wrap.querySelector(".mtip"), dpr = window.devicePixelRatio || 1;
@@ -2519,6 +2538,25 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }
   function showHov(p) { if (!M.hov) M.hov = L.marker([p.lat, p.lng], { interactive: false, icon: L.divIcon({ className: "", html: '<div class="meashov"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), zIndexOffset: 2000 }).addTo(map); else M.hov.setLatLng([p.lat, p.lng]); }
   function hideHov() { if (M.hov) { map.removeLayer(M.hov); M.hov = null; } }
+
+  // ----- Distance : rectangle du tracé élargi de la marge choisie (au moins 200 m de côté), puis grille d'altitudes -----
+  function lineBox(m) {
+    const la = M.pts.map(p => p.lat), lo = M.pts.map(p => p.lng);
+    let s0 = Math.min(...la), n0 = Math.max(...la), w0 = Math.min(...lo), e0 = Math.max(...lo);
+    const [kx, ky] = kxy((s0 + n0) / 2);
+    s0 -= m / ky; n0 += m / ky; w0 -= m / kx; e0 += m / kx;
+    const cx = (w0 + e0) / 2, cy = (s0 + n0) / 2, hw = Math.max((e0 - w0) / 2, 100 / kx), hh = Math.max((n0 - s0) / 2, 100 / ky);
+    return { s0: cy - hh, n0: cy + hh, w0: cx - hw, e0: cx + hw, kx, ky };
+  }
+  async function lineGrid(m) {
+    const { s0, n0, w0, e0, kx, ky } = lineBox(m), N = 24, rows = [], sig = timeout(30000);
+    for (let r = 0; r < N; r++) rows.push(n0 - (n0 - s0) * r / (N - 1));
+    const res = await Promise.all(rows.map(lat => elevPath([[w0, lat], [e0, lat]], N - 2, sig).catch(() => null)));
+    const Z = res.map(r => r && r.length >= N ? r.slice(0, N).map(q => q.z) : null);
+    if (Z.filter(Boolean).length < N / 2) throw new Error(LG("trop peu d'altitudes", "too few elevations"));
+    for (let r = 0; r < N; r++) if (!Z[r]) Z[r] = (Z[r - 1] || Z.find(Boolean)).slice();
+    return { Z, N, s0, n0, w0, e0, kx, ky };
+  }
 
   // ----- Superficie : relief de la zone (grille d'altitudes), écart, pentes et vue 3D -----
   async function relief() {
@@ -2579,10 +2617,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   function close3d() { if (!m3) return; const m = m3; m3 = null; m.stop(); m.el.classList.remove("show"); setTimeout(() => m.el.remove(), 450); }
   async function open3d() {
     const G = M.grid; if (!G) return;
+    const isLine = M.mode === "line";   // tracé (distance) : tout le rectangle en relief, le tracé dessiné dessus
     const el = document.createElement("div"); el.className = "infomodal";
-    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${M.mode === "lot" ? LG("Relief du lot en 3D", "Lot relief in 3D") : LG("Relief de la zone en 3D", "Area relief in 3D")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
+    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé en 3D", "Path in 3D") : M.mode === "lot" ? LG("Relief du lot en 3D", "Lot relief in 3D") : LG("Relief de la zone en 3D", "Area relief in 3D")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
       <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label></div>
-      <div class="measnote">${LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
+      <div class="measnote">${isLine ? LG("Glissez pour tourner, molette ou pincement pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate; scroll or pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
     el.addEventListener("click", e => { if (e.target === el || e.target.closest(".infoclose")) close3d(); });
@@ -2599,30 +2638,50 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const ramp = [[0, [46, 107, 79]], [0.5, [201, 179, 122]], [1, [242, 239, 230]]];
     const colAt = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], u = (t - a) / (b - a); return ca.map((v, k) => (v + (cb[k] - v) * u) / 255); } return ramp[2][1].map(v => v / 255); };
     let ilo = Infinity, ihi = -Infinity;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c]; if (z == null) continue; const lat = n0 - (n0 - s0) * r / (N - 1), lng = w0 + (e0 - w0) * c / (N - 1); if (inPoly(lng, lat, M.pts)) { ilo = Math.min(ilo, z); ihi = Math.max(ihi, z); } }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c]; if (z == null) continue; const lat = n0 - (n0 - s0) * r / (N - 1), lng = w0 + (e0 - w0) * c / (N - 1); if (isLine || inPoly(lng, lat, M.pts)) { ilo = Math.min(ilo, z); ihi = Math.max(ihi, z); } }
     if (!isFinite(ilo)) { ilo = zlo; ihi = zhi; }
     const ir = Math.max(1, ihi - ilo);
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c] ?? zlo; cols.push(...colAt(Math.max(0, Math.min(1, (z - ilo) / ir)))); }
     geo.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
     // seulement la zone tracée (ou le lot) : un masque dessiné avec le contour exact découpe le relief;
     // le terrain autour reste visible en transparence, comme repère
-    const mk = document.createElement("canvas"); mk.width = mk.height = 1024;
-    const mg = mk.getContext("2d"); mg.fillStyle = "#000"; mg.fillRect(0, 0, 1024, 1024); mg.fillStyle = "#fff"; mg.beginPath();
-    M.pts.forEach((q, i) => { const x = (q.lng - w0) / (e0 - w0) * 1024, y = (n0 - q.lat) / (n0 - s0) * 1024; i ? mg.lineTo(x, y) : mg.moveTo(x, y); });
-    mg.closePath(); mg.fill();
-    const mtex = new T.CanvasTexture(mk);
-    const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, alphaMap: mtex, alphaTest: 0.5 })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
-    const ghost = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
-    ghost.rotation.x = -Math.PI / 2; ghost.renderOrder = 2; scene.add(ghost);
+    let mtex = null;
+    if (!isLine) {
+      const mk = document.createElement("canvas"); mk.width = mk.height = 1024;
+      const mg = mk.getContext("2d"); mg.fillStyle = "#000"; mg.fillRect(0, 0, 1024, 1024); mg.fillStyle = "#fff"; mg.beginPath();
+      M.pts.forEach((q, i) => { const x = (q.lng - w0) / (e0 - w0) * 1024, y = (n0 - q.lat) / (n0 - s0) * 1024; i ? mg.lineTo(x, y) : mg.moveTo(x, y); });
+      mg.closePath(); mg.fill();
+      mtex = new T.CanvasTexture(mk);
+    }
+    const mesh = new T.Mesh(geo, new T.MeshLambertMaterial(isLine ? { vertexColors: true, side: T.DoubleSide } : { vertexColors: true, side: T.DoubleSide, alphaMap: mtex, alphaTest: 0.5 })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+    if (!isLine) {
+      const ghost = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+      ghost.rotation.x = -Math.PI / 2; ghost.renderOrder = 2; scene.add(ghost);
+    }
+    // altitude du modèle en un point (interpolation entre les 4 nœuds de la grille)
+    const zRaw = (lat, lng) => { const fr = Math.max(0, Math.min(N - 1, (n0 - lat) / (n0 - s0) * (N - 1))), fc = Math.max(0, Math.min(N - 1, (lng - w0) / (e0 - w0) * (N - 1))), r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(N - 1, r0 + 1), c1 = Math.min(N - 1, c0 + 1), u = fr - r0, w = fc - c0, z = (r, c) => Z[r][c] ?? zlo; return (z(r0, c0) * (1 - w) + z(r0, c1) * w) * (1 - u) + (z(r1, c0) * (1 - w) + z(r1, c1) * w) * u; };
     const acc = new T.Color(accent()); let outline = null;
     const setExag = ex => {
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pos.setZ(r * N + c, ((Z[r][c] ?? zlo) - zlo) * ex);
       pos.needsUpdate = true; geo.computeVertexNormals();
       if (outline) scene.remove(outline);
-      const zAt = (lat, lng) => { const fr = (n0 - lat) / (n0 - s0) * (N - 1), fc = (lng - w0) / (e0 - w0) * (N - 1), r = Math.max(0, Math.min(N - 1, Math.round(fr))), c = Math.max(0, Math.min(N - 1, Math.round(fc))); return ((Z[r][c] ?? zlo) - zlo) * ex; };
-      const pl = []; const ring = [...M.pts, M.pts[0]];
-      for (let i = 1; i < ring.length; i++) for (let k = 0; k <= 12; k++) { const lat = ring[i - 1].lat + (ring[i].lat - ring[i - 1].lat) * k / 12, lng = ring[i - 1].lng + (ring[i].lng - ring[i - 1].lng) * k / 12; pl.push(new T.Vector3((lng - w0) * kx - Wm / 2, zAt(lat, lng) + Math.max(1, zr * ex * 0.02), -((lat - s0) * ky - Hm / 2))); }
-      outline = new T.Line(new T.BufferGeometry().setFromPoints(pl), new T.LineBasicMaterial({ color: acc })); scene.add(outline);
+      // contour (zone, lot) ou tracé (distance) drapé sur le relief, découpé en pas d'une demi-maille
+      const step = Math.min(Wm, Hm) / (N - 1) / 2, lift = Math.max(1, zr * ex * 0.02), ring = isLine ? M.pts : [...M.pts, M.pts[0]], pl = [];
+      const V = (lat, lng) => new T.Vector3((lng - w0) * kx - Wm / 2, (zRaw(lat, lng) - zlo) * ex + lift, -((lat - s0) * ky - Hm / 2));
+      for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1], b = ring[i], d = Math.hypot((b.lng - a.lng) * kx, (b.lat - a.lat) * ky), k = Math.max(1, Math.ceil(d / step));
+        for (let j = i > 1 ? 1 : 0; j <= k; j++) pl.push(V(a.lat + (b.lat - a.lat) * j / k, a.lng + (b.lng - a.lng) * j / k));
+      }
+      if (isLine && pl.length > 1) {
+        const cp = new T.CurvePath(); for (let i = 1; i < pl.length; i++) cp.add(new T.LineCurve3(pl[i - 1], pl[i]));
+        const S2 = Math.max(Wm, Hm);
+        outline = new T.Group();
+        const tseg = Math.min(3000, pl.length * 3);
+        outline.add(new T.Mesh(new T.TubeGeometry(cp, tseg, S2 * 0.0045, 8, false), new T.MeshBasicMaterial({ color: acc })));
+        outline.add(new T.Mesh(new T.TubeGeometry(cp, tseg, S2 * 0.0075, 8, false), new T.MeshBasicMaterial({ color: 0x14201a, side: T.BackSide })));   // liseré sombre : le tracé ressort sur tous les reliefs
+        [pl[0], pl[pl.length - 1]].forEach((q, i) => { const sp = new T.Mesh(new T.SphereGeometry(S2 * 0.009, 16, 12), new T.MeshBasicMaterial({ color: i ? acc : 0xffffff })); sp.position.copy(q); outline.add(sp); });
+      } else outline = new T.Line(new T.BufferGeometry().setFromPoints(pl), new T.LineBasicMaterial({ color: acc }));
+      scene.add(outline);
     };
     // ----- Grille et échelles 3D : plancher quadrillé, deux murs du fond (côté opposé à la caméra), distances et altitudes réelles -----
     const fgc = (getComputedStyle(document.documentElement).getPropertyValue("--fgc") || "#ffffff").trim() || "#ffffff", SZ = Math.max(Wm, Hm);
@@ -2682,7 +2741,6 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     let ex = 2; setExag(ex); buildAxes(ex);
     // bâtiments : empreinte extrudée à une hauteur indicative (remise 3,5 m, bâtiment 7 m, grand bâtiment de plus de 1 500 m² 10 m), à l'échelle réelle,
     // posée sur le relief (altitude du modèle au centre de l'empreinte, multipliée comme le relief par l'exagération)
-    const zRaw = (lat, lng) => { const fr = Math.max(0, Math.min(N - 1, (n0 - lat) / (n0 - s0) * (N - 1))), fc = Math.max(0, Math.min(N - 1, (lng - w0) / (e0 - w0) * (N - 1))), r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(N - 1, r0 + 1), c1 = Math.min(N - 1, c0 + 1), u = fr - r0, w = fc - c0, z = (r, c) => Z[r][c] ?? zlo; return (z(r0, c0) * (1 - w) + z(r0, c1) * w) * (1 - u) + (z(r1, c0) * (1 - w) + z(r1, c1) * w) * u; };
     const bGrp = new T.Group(), bMat = new T.MeshLambertMaterial({ color: 0xebe6dc }), bOut = new T.MeshLambertMaterial({ color: 0xebe6dc, transparent: true, opacity: 0.25, depthWrite: false }), bList = [];
     scene.add(bGrp);
     const placeB = () => bList.forEach(o => { o.m.position.y = (o.z - zlo) * ex - 0.8; });
@@ -2694,11 +2752,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       if (!m3 || m3.el !== el) return;
       (j.b || []).forEach(b => {
         try {
+          if (!b.r.every(q => q[0] >= w0 && q[0] <= e0 && q[1] >= s0 && q[1] <= n0)) return;   // seulement les bâtiments entièrement sur le relief affiché
           const pts = b.r.map(q => new T.Vector2((q[0] - w0) * kx - Wm / 2, (q[1] - s0) * ky - Hm / 2));
           const h = b.s != null && b.s < 40 ? 3.5 : b.s != null && b.s > 1500 ? 10 : 7;   // hauteur indicative : le référentiel ne donne pas la hauteur
           const g = new T.ExtrudeGeometry(new T.Shape(pts), { depth: h + 0.8, bevelEnabled: false });
           const cx = b.r.reduce((a, q) => a + q[0], 0) / b.r.length, cy = b.r.reduce((a, q) => a + q[1], 0) / b.r.length;
-          const m = new T.Mesh(g, inPoly(cx, cy, M.pts) ? bMat : bOut); m.rotation.x = -Math.PI / 2;
+          const m = new T.Mesh(g, isLine || inPoly(cx, cy, M.pts) ? bMat : bOut); m.rotation.x = -Math.PI / 2;
           bGrp.add(m); bList.push({ m, z: zRaw(cy, cx) });
         } catch (e) { /* empreinte illisible : ignorée */ }
       });
@@ -2745,7 +2804,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     cvs.addEventListener("touchend", () => { pinch = null; });
     const rg = el.querySelector(".m3dbar input"), rb = el.querySelector(".m3dbar b");
     rg.addEventListener("input", () => { ex = +rg.value; rb.textContent = nf(ex, ex % 1 ? 1 : 0) + " ×"; tgt.y = zr * ex / 3; setExag(ex); buildAxes(ex); placeB(); buildLots(); place(); });
-    m3.stop = () => { try { rnd.dispose(); geo.dispose(); mtex.dispose(); bList.forEach(o => o.m.geometry.dispose()); } catch (e) { /* rien */ } };
+    m3.stop = () => { try { rnd.dispose(); geo.dispose(); if (mtex) mtex.dispose(); bList.forEach(o => o.m.geometry.dispose()); } catch (e) { /* rien */ } };
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && m3) close3d(); });
 
