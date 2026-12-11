@@ -459,6 +459,15 @@
   rev450     2026-12-11  Outil de mesure (bouton règle sous « Ma position ») : distance avec profil d'altitude, dénivelé +/−, écart et pentes (moyenne, max. sur 30 m); superficie avec périmètre, relief de la zone et vue 3D (three.js, exagération réglable). Altitudes : MNEC de RNCan. « Plein écran » descend d'un cran.
   rev451     2026-12-11  Outil de mesure : Distance et Superficie ne s'allument plus en même temps (les boutons Base/Pro ne pilotent plus que leur propre bulle).
   rev452     2026-12-11  Relief 3D : grille et échelles (plancher quadrillé, murs du fond qui suivent la rotation, distances en m/km le long des bords, altitudes réelles sur l'arête, repère N); taille du carreau indiquée sous la vue.
+  rev453     2026-12-11  Bulle « Analyser ce lieu ? » : coordonnées du point (un clic les copie) et météo d'Environnement Canada (température, conditions, ville la plus proche, avertissement en vigueur s'il y en a), en petit sous le bouton; lien vers les prévisions de meteo.gc.ca.
+  rev454     2026-12-11  Bulle de la carte : dans l'ordre l'adresse, les coordonnées, la météo puis le bouton « Analyser »; le texte « Analyser ce lieu ? » est retiré.
+  rev455     2026-12-11  Outil de mesure : 3e mode « Lot » qui prend le contour du lot sélectionné (superficie, périmètre, relief, pentes, vue 3D « Relief du lot en 3D »); relief lu sur au moins 200 m autour d'une petite zone pour voir le terrain qui l'entoure.
+  rev456     2026-12-11  Bouton de l'outil de mesure : icône « profil d'altitude » (axes et courbe du dénivelé) au lieu de la règle.
+  rev457     2026-12-11  Outil de mesure, mode « Lot » : un clic sur un lot de la carte le trouve et le modélise (plus besoin de quitter l'outil pour sélectionner un lot); le lot déjà sélectionné est repris en entrant dans le mode.
+  rev458     2026-12-11  Bulle de l'outil de mesure centrée sur la page, alignée avec la barre de recherche et la vue 3D (ordinateur).
+  rev459     2026-12-11  Relief 3D (superficie et lot) : bâtiments du Référentiel québécois sur les bâtiments (MRNF) extrudés à une hauteur indicative (le référentiel ne donne pas la hauteur) et posés sur le relief, case « Bâtiments » pour les masquer; données relayées par la nouvelle fonction Supabase « batiments » (à déployer).
+  rev460     2026-12-11  Relief 3D : seule la zone tracée (ou le lot) est en relief coloré, découpée selon le contour exact; le terrain autour reste en transparence comme repère; couleurs d'altitude étalées sur la zone; bâtiments hors zone en transparence.
+  rev461     2026-12-11  Relief 3D : limites des lots du cadastre drapées sur le relief (dans la zone et autour), case « Lots » pour les masquer; elles suivent l'exagération verticale.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -800,7 +809,7 @@
   .measbtn{top:242px}
   .measbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
   @media (max-width:760px){.measbtn{top:186px;right:12px;width:50px;height:50px}.measbtn svg{width:22px;height:22px}}
-  .measbox{position:absolute;left:calc(50% + 177px);bottom:30px;transform:translateX(-50%);z-index:1002;width:min(620px,calc(100% - 470px));min-width:340px;padding:12px 14px 12px;border-radius:18px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .measbox{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:1002;width:min(620px,calc(100% - 800px));min-width:360px;padding:12px 14px 12px;border-radius:18px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .measbox[hidden]{display:none}
   @media (max-width:1100px){.measbox{left:14px;right:90px;width:auto;min-width:0;transform:none}}
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
@@ -830,7 +839,10 @@
   .m3d{position:relative;width:100%;height:min(62vh,520px);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);touch-action:none;cursor:grab}
   .m3d canvas{display:block;width:100%;height:100%}
   .m3dbar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:rgba(var(--fg,255,255,255),.75)}
-  .m3dbar input{flex:1;accent-color:var(--acc,#9fd3b0)}
+  .m3dbar input{accent-color:var(--acc,#9fd3b0)}
+  .m3dbar input[type=range]{flex:1}
+  .m3dbar .m3dbld{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+  .m3dbar .m3dbld.off{display:none}
   .fsbtn .fsout{display:none}
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
@@ -867,6 +879,15 @@
   .tappop .leaflet-popup-content-wrapper{border-radius:14px}
   .tappop .leaflet-popup-content{margin:9px 16px 10px;font-size:12px;line-height:1.3}
   .tappop .tapx{top:5px;right:5px;width:18px;height:18px}
+  .tappop .tapmeta{margin:2px -6px 0;font-size:10.5px;line-height:1.35;opacity:.72}
+  .tappop .tapmeta:hover{opacity:.95}
+  .tappop .tapxy{border:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:0;cursor:copy}
+  .tappop .tapwx{margin-top:3px}
+  .tappop .tapwx a{display:block;color:inherit;text-decoration:none}
+  .tappop .tapwx a:hover{text-decoration:underline}
+  .tappop .tapwx b{font-weight:650}
+  .tappop .tapwx span{opacity:.8}
+  .tappop .tapwx .tapwarn{margin-top:2px;color:var(--acc2,#e8f5ec)}
   .tappop .tapgo{margin-top:6px;padding:5px 15px;font-size:12.5px;border-radius:16px}
   .s-lock .lockfake{filter:blur(5px);user-select:none;pointer-events:none;opacity:.8}
   .s-lock a.gopro{font-weight:600}
@@ -1685,7 +1706,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -1945,10 +1966,10 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     </div>
     <button type="button" class="acctbtn" id="acctBtn" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.3 4-5 7.2-5s5.9 1.7 7.2 5"/></svg></button>
     <button type="button" class="locbtn" id="locBtn" aria-label="Centrer la carte sur ma position" title="Ma position"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
-    <button type="button" class="locbtn measbtn" id="measBtn" aria-label="Mesurer une distance ou une superficie" title="Mesurer (distance, superficie, relief)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7 13 1.6 1.6M9.5 10.5l2.4 2.4M12 8l1.6 1.6M14.5 5.5l2.4 2.4"/></svg></button>
+    <button type="button" class="locbtn measbtn" id="measBtn" aria-label="Mesurer une distance ou une superficie" title="Mesurer (distance, superficie, relief)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M6.5 16l3-5 3 2.5 3-6 3 4"/></svg></button>
     <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
     <div class="measbox" id="measBox" hidden role="dialog" aria-label="Mesure">
-      <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button></div>
+      <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
       <div class="measres" id="measRes"></div>
@@ -2395,7 +2416,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   function draw() {
     if (M.line) { grp.removeLayer(M.line); M.line = null; }
     const ll = M.pts.map(p => [p.lat, p.lng]), col = accent();
-    if (ll.length >= 2) M.line = (M.mode === "area" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
+    if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
     M.marks.forEach(m => m.bringToFront && m.bringToFront());
   }
   function addPt(latlng) {
@@ -2418,7 +2439,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!M.pts.length) { R.innerHTML = ""; return; }
     if (!top) { R.innerHTML = '<div class="measmain"></div><div class="measbody"></div>'; top = R.querySelector(".measmain"); }
     if (M.mode === "line") top.innerHTML = `${LG("Distance", "Distance")} : ${fmtLen(lineLen(M.pts))}<small>${M.pts.length} ${LG("points", "points")}</small>`;
-    else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 && polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : ""}</small>`; }
+    else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${M.mode === "lot" ? LG("Lot sélectionné", "Selected lot") : LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 && polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : ""}</small>`; }
   }
   const schedule = () => { clearTimeout(M.timer); M.timer = setTimeout(() => (M.mode === "line" ? profile() : relief()).catch(e => { const b = $("measRes").querySelector(".measbody"); if (b) b.innerHTML = `<div class="measnote">${LG("Le service d'altitude n'a pas répondu", "The elevation service did not respond")} (${esc(e.message)}).</div>`; }), 700); };
   async function elevPath(coords, steps, sig) {
@@ -2491,6 +2512,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     let s0 = Math.min(...la), n0 = Math.max(...la), w0 = Math.min(...lo), e0 = Math.max(...lo);
     const [kx, ky] = kxy((s0 + n0) / 2), mx = (e0 - w0) * kx, my2 = (n0 - s0) * ky, padx = (e0 - w0) * 0.08 + 15 / kx, pady = (n0 - s0) * 0.08 + 15 / ky;
     s0 -= pady; n0 += pady; w0 -= padx; e0 += padx;
+    // petite zone (un lot) : au moins 200 m de côté autour, pour voir le relief qui l'entoure
+    { const cx = (w0 + e0) / 2, cy = (s0 + n0) / 2, hw = Math.max((e0 - w0) / 2, 100 / kx), hh = Math.max((n0 - s0) / 2, 100 / ky); w0 = cx - hw; e0 = cx + hw; s0 = cy - hh; n0 = cy + hh; }
     const N = 24, rows = [];
     for (let r = 0; r < N; r++) rows.push(n0 - (n0 - s0) * r / (N - 1));
     const sig = timeout(30000);
@@ -2522,6 +2545,17 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }
 
   // ----- Vue 3D (three.js, chargé au premier usage) -----
+  // Bâtiments : Référentiel québécois sur les bâtiments (MRNF), relayé par la fonction Supabase « batiments »
+  const BLDG = new Map();
+  function loadBldg(bb) {
+    const k = bb.map(v => v.toFixed(4)).join(",");
+    if (!BLDG.has(k)) {
+      const p = fetch(`${SB_URL}/functions/v1/batiments`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ bbox: bb }), signal: timeout(30000) })
+        .then(r => r.json().catch(() => ({})).then(j => { if (!r.ok || !j.ok) throw new Error(j.erreur || "HTTP " + r.status); return j; }));
+      BLDG.set(k, p); p.catch(() => BLDG.delete(k));
+    }
+    return BLDG.get(k);
+  }
   let THREEP = null;
   const three = () => THREEP || (THREEP = new Promise((ok, ko) => { if (window.THREE) return ok(window.THREE); const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; sc.onload = () => ok(window.THREE); sc.onerror = () => { THREEP = null; ko(new Error(LG("module 3D injoignable", "3D module unreachable"))); }; document.head.appendChild(sc); }));
   let m3 = null;
@@ -2529,8 +2563,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   async function open3d() {
     const G = M.grid; if (!G) return;
     const el = document.createElement("div"); el.className = "infomodal";
-    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${LG("Relief de la zone en 3D", "Area relief in 3D")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b></div>
+    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${M.mode === "lot" ? LG("Relief du lot en 3D", "Lot relief in 3D") : LG("Relief de la zone en 3D", "Area relief in 3D")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label></div>
       <div class="measnote">${LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
@@ -2547,9 +2581,22 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const geo = new T.PlaneGeometry(Wm, Hm, N - 1, N - 1), pos = geo.attributes.position, cols = [];
     const ramp = [[0, [46, 107, 79]], [0.5, [201, 179, 122]], [1, [242, 239, 230]]];
     const colAt = t => { for (let i = 1; i < ramp.length; i++) if (t <= ramp[i][0]) { const [a, ca] = ramp[i - 1], [b, cb] = ramp[i], u = (t - a) / (b - a); return ca.map((v, k) => (v + (cb[k] - v) * u) / 255); } return ramp[2][1].map(v => v / 255); };
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c] ?? zlo; cols.push(...colAt((z - zlo) / zr)); }
+    let ilo = Infinity, ihi = -Infinity;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c]; if (z == null) continue; const lat = n0 - (n0 - s0) * r / (N - 1), lng = w0 + (e0 - w0) * c / (N - 1); if (inPoly(lng, lat, M.pts)) { ilo = Math.min(ilo, z); ihi = Math.max(ihi, z); } }
+    if (!isFinite(ilo)) { ilo = zlo; ihi = zhi; }
+    const ir = Math.max(1, ihi - ilo);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const z = Z[r][c] ?? zlo; cols.push(...colAt(Math.max(0, Math.min(1, (z - ilo) / ir)))); }
     geo.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
-    const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+    // seulement la zone tracée (ou le lot) : un masque dessiné avec le contour exact découpe le relief;
+    // le terrain autour reste visible en transparence, comme repère
+    const mk = document.createElement("canvas"); mk.width = mk.height = 1024;
+    const mg = mk.getContext("2d"); mg.fillStyle = "#000"; mg.fillRect(0, 0, 1024, 1024); mg.fillStyle = "#fff"; mg.beginPath();
+    M.pts.forEach((q, i) => { const x = (q.lng - w0) / (e0 - w0) * 1024, y = (n0 - q.lat) / (n0 - s0) * 1024; i ? mg.lineTo(x, y) : mg.moveTo(x, y); });
+    mg.closePath(); mg.fill();
+    const mtex = new T.CanvasTexture(mk);
+    const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, alphaMap: mtex, alphaTest: 0.5 })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+    const ghost = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+    ghost.rotation.x = -Math.PI / 2; ghost.renderOrder = 2; scene.add(ghost);
     const acc = new T.Color(accent()); let outline = null;
     const setExag = ex => {
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) pos.setZ(r * N + c, ((Z[r][c] ?? zlo) - zlo) * ex);
@@ -2604,7 +2651,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       }
       axes.add(tag(LG("N", "N"), 0, y0, -hz - off * 1.8, 1.4));
       scene.add(axes);   // visibilité des murs et étiquettes : réglée par place()
-      const st = el.querySelector(".m3dstep"); if (st) st.textContent = `${LG("Carreau", "Grid square")} : ${fmtLen(ds)} · ${LG("lignes d'altitude aux", "elevation lines every")} ${nf(zs)} m`;
+      const st = el.querySelector(".m3dstep"); if (st) st.textContent = `${LG("Carreau", "Grid square")} : ${fmtLen(ds)} · ${LG("lignes d'altitude aux", "elevation lines every")} ${nf(zs)} m` + (st.dataset.b ? " · " + LG("Bâtiments", "Buildings") + " : " + st.dataset.b : "");
     };
     const updAxes = () => {
       if (!axes) return;
@@ -2616,6 +2663,57 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       }
     };
     let ex = 2; setExag(ex); buildAxes(ex);
+    // bâtiments : empreinte extrudée à une hauteur indicative (remise 3,5 m, bâtiment 7 m, grand bâtiment de plus de 1 500 m² 10 m), à l'échelle réelle,
+    // posée sur le relief (altitude du modèle au centre de l'empreinte, multipliée comme le relief par l'exagération)
+    const zRaw = (lat, lng) => { const fr = Math.max(0, Math.min(N - 1, (n0 - lat) / (n0 - s0) * (N - 1))), fc = Math.max(0, Math.min(N - 1, (lng - w0) / (e0 - w0) * (N - 1))), r0 = Math.floor(fr), c0 = Math.floor(fc), r1 = Math.min(N - 1, r0 + 1), c1 = Math.min(N - 1, c0 + 1), u = fr - r0, w = fc - c0, z = (r, c) => Z[r][c] ?? zlo; return (z(r0, c0) * (1 - w) + z(r0, c1) * w) * (1 - u) + (z(r1, c0) * (1 - w) + z(r1, c1) * w) * u; };
+    const bGrp = new T.Group(), bMat = new T.MeshLambertMaterial({ color: 0xebe6dc }), bOut = new T.MeshLambertMaterial({ color: 0xebe6dc, transparent: true, opacity: 0.25, depthWrite: false }), bList = [];
+    scene.add(bGrp);
+    const placeB = () => bList.forEach(o => { o.m.position.y = (o.z - zlo) * ex - 0.8; });
+    const bNote = txt => { const st = el.querySelector(".m3dstep"); if (st) { st.dataset.b = txt; st.textContent = (st.textContent.split(" · " + LG("Bâtiments", "Buildings"))[0]) + (txt ? " · " + LG("Bâtiments", "Buildings") + " : " + txt : ""); } };
+    const bChk = el.querySelector(".m3dbld input"), bLbl = el.querySelector(".m3dbld");
+    bChk.addEventListener("change", () => { bGrp.visible = bChk.checked; place(); });
+    bNote(LG("chargement…", "loading…"));
+    loadBldg([w0, s0, e0, n0]).then(j => {
+      if (!m3 || m3.el !== el) return;
+      (j.b || []).forEach(b => {
+        try {
+          const pts = b.r.map(q => new T.Vector2((q[0] - w0) * kx - Wm / 2, (q[1] - s0) * ky - Hm / 2));
+          const h = b.s != null && b.s < 40 ? 3.5 : b.s != null && b.s > 1500 ? 10 : 7;   // hauteur indicative : le référentiel ne donne pas la hauteur
+          const g = new T.ExtrudeGeometry(new T.Shape(pts), { depth: h + 0.8, bevelEnabled: false });
+          const cx = b.r.reduce((a, q) => a + q[0], 0) / b.r.length, cy = b.r.reduce((a, q) => a + q[1], 0) / b.r.length;
+          const m = new T.Mesh(g, inPoly(cx, cy, M.pts) ? bMat : bOut); m.rotation.x = -Math.PI / 2;
+          bGrp.add(m); bList.push({ m, z: zRaw(cy, cx) });
+        } catch (e) { /* empreinte illisible : ignorée */ }
+      });
+      placeB(); place();
+      if (!bList.length) { bLbl.classList.add("off"); bNote(LG("aucun dans la zone", "none in the area")); return; }
+      bNote(`${bList.length.toLocaleString(LOC())}${j.partiel ? " " + LG("(les premiers)", "(first ones)") : ""}, ${LG("hauteur indicative; Référentiel québécois sur les bâtiments (MRNF)", "indicative height; Québec building reference (MRNF)")}`);
+    }).catch(e => { if (!m3 || m3.el !== el) return; bLbl.classList.add("off"); bNote(/trop grande/.test(e.message) ? LG("zone trop grande pour les afficher", "area too large to show them") : LG("non disponibles", "unavailable")); });
+    // limites des lots (cadastre allégé, MRNF) drapées sur le relief, dans la zone et autour (repère)
+    const lMat = new T.LineBasicMaterial({ color: new T.Color(fgc), transparent: true, opacity: 0.6 });
+    const lChk = el.querySelector(".m3dlot input"), lLbl = el.querySelector(".m3dlot");
+    let lotRings = [], lotLines = null;
+    const inBox = q => q[0] >= w0 && q[0] <= e0 && q[1] >= s0 && q[1] <= n0;
+    const buildLots = () => {
+      if (lotLines) { scene.remove(lotLines); lotLines.geometry.dispose(); lotLines = null; }
+      if (!lotRings.length) return;
+      const step = Math.min(Wm, Hm) / (N - 1) / 2, lift = Math.max(0.5, zr * ex * 0.004), v = [];
+      const P = (lng, lat) => new T.Vector3((lng - w0) * kx - Wm / 2, (zRaw(lat, lng) - zlo) * ex + lift, -((lat - s0) * ky - Hm / 2));
+      lotRings.forEach(r => {
+        for (let i = 1; i < r.length; i++) {
+          const a = r[i - 1], b = r[i]; if (!inBox(a) || !inBox(b)) continue;
+          const d = Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * ky), k = Math.max(1, Math.ceil(d / step));
+          let prev = P(a[0], a[1]);
+          for (let j = 1; j <= k; j++) { const t = j / k, cur = P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); v.push(prev, cur); prev = cur; }
+        }
+      });
+      lotLines = new T.LineSegments(new T.BufferGeometry().setFromPoints(v), lMat); lotLines.renderOrder = 3; lotLines.visible = lChk.checked; scene.add(lotLines);
+    };
+    lChk.addEventListener("change", () => { if (lotLines) lotLines.visible = lChk.checked; place(); });
+    if (Wm * Hm > 9e6) lLbl.classList.add("off");   // plus de 3 km × 3 km : trop de lots pour la vue
+    else arcgis(`${SVC.cadastre}/0/query`, { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015 })
+      .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { lLbl.classList.add("off"); return; } buildLots(); place(); })
+      .catch(() => { if (m3 && m3.el === el) lLbl.classList.add("off"); });
     let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
     const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes(); rnd.render(scene, cam); };
     place();
@@ -2629,13 +2727,40 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     cvs.addEventListener("touchmove", e => { if (e.touches.length !== 2 || !pinch) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); dist = Math.max(Math.max(Wm, Hm) * 0.3, Math.min(Math.max(Wm, Hm) * 6, dist * pinch / d)); pinch = d; place(); }, { passive: true });
     cvs.addEventListener("touchend", () => { pinch = null; });
     const rg = el.querySelector(".m3dbar input"), rb = el.querySelector(".m3dbar b");
-    rg.addEventListener("input", () => { ex = +rg.value; rb.textContent = nf(ex, ex % 1 ? 1 : 0) + " ×"; tgt.y = zr * ex / 3; setExag(ex); buildAxes(ex); place(); });
-    m3.stop = () => { try { rnd.dispose(); geo.dispose(); } catch (e) { /* rien */ } };
+    rg.addEventListener("input", () => { ex = +rg.value; rb.textContent = nf(ex, ex % 1 ? 1 : 0) + " ×"; tgt.y = zr * ex / 3; setExag(ex); buildAxes(ex); placeB(); buildLots(); place(); });
+    m3.stop = () => { try { rnd.dispose(); geo.dispose(); mtex.dispose(); bList.forEach(o => o.m.geometry.dispose()); } catch (e) { /* rien */ } };
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && m3) close3d(); });
 
   // ----- Activation, modes, boutons -----
-  const onClick = e => { if (window.MEAS_ON) addPt(e.latlng); };
+  const onClick = e => { if (!window.MEAS_ON) return; if (M.mode === "lot") pickLot(e.latlng); else addPt(e.latlng); };
+  const HINT = { line: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], area: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], lot: ["Lot modélisé. Cliquez sur un autre lot de la carte pour le modéliser à son tour.", "Lot modelled. Click another lot on the map to model it."], nolot: ["Cliquez sur un lot de la carte pour le modéliser.", "Click a lot on the map to model it."], seek: ["Recherche du lot…", "Finding the lot…"], nofound: ["Aucun lot à cet endroit. Cliquez sur un lot de la carte.", "No lot here. Click a lot on the map."] };
+  const hint = k => { $("measHint").textContent = LG(HINT[k][0], HINT[k][1]); };
+  // mode « Lot » : le contour du lot sélectionné (anneau extérieur) devient la zone mesurée
+  function setLot(pts) {
+    clearAll();
+    const a = pts[0], z = pts[pts.length - 1];
+    if (pts.length > 3 && a.lat === z.lat && a.lng === z.lng) pts.pop();
+    M.pts = pts; hint("lot"); draw(); summary(); schedule();
+    try { const b = L.latLngBounds(pts.map(q => [q.lat, q.lng])); if (!map.getBounds().contains(b)) map.fitBounds(b, { maxZoom: 18, padding: [40, 40] }); } catch (e) { /* rien */ }
+  }
+  // en passant au mode « Lot » : le lot déjà sélectionné sur la carte, s'il y en a un
+  function useLot() {
+    let r = lotShape && lotShape.getLatLngs ? lotShape.getLatLngs() : null;
+    while (r && r.length && Array.isArray(r[0])) r = r[0];
+    if (!r || r.length < 3) { clearAll(); hint("nolot"); return; }
+    setLot(r.map(q => ({ lat: q.lat, lng: q.lng })));
+  }
+  // mode « Lot » : un clic sur la carte trouve le lot à cet endroit (cadastre) et le modélise
+  let pickSeq = 0;
+  async function pickLot(ll) {
+    const my = ++pickSeq; hint("seek");
+    const fs = await pointQuery(SVC.cadastre, 0, ll.lat, ll.lng, 0, true).catch(() => []);
+    if (my !== pickSeq || M.mode !== "lot" || !window.MEAS_ON) return;
+    const f = fs && fs[0], r = f && f.geometry && f.geometry.rings && f.geometry.rings[0];
+    if (!r || r.length < 3) { hint("nofound"); return; }
+    setLot(r.map(q => ({ lat: q[1], lng: q[0] })));
+  }
   function setOn(on) {
     window.MEAS_ON = on; box.hidden = !on; btn.classList.toggle("on", on);
     if (on) { grp.addTo(map); map.on("click", onClick); map.doubleClickZoom.disable(); map.getContainer().style.cursor = "crosshair"; }
@@ -2645,11 +2770,15 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   ["mousedown", "dblclick", "touchstart"].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation()));
   ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(ev => box.addEventListener(ev, e => e.stopPropagation()));
   box.querySelectorAll(".measmodes button").forEach(b => b.addEventListener("click", () => {
-    if (M.mode === b.dataset.m) return; M.mode = b.dataset.m;
+    if (M.mode === b.dataset.m && b.dataset.m !== "lot") return;
+    const was = M.mode; M.mode = b.dataset.m;
     box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+    if (M.mode === "lot") return useLot();
+    if (was === "lot") clearAll();   // on quitte le lot : on repart d'un tracé vide
+    hint(M.mode);
     $("measRes").innerHTML = ""; M.prof = null; M.grid = null; hideHov(); draw(); summary(); schedule();
   }));
-  $("measUndo").addEventListener("click", () => { const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
+  $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
   $("measClear").addEventListener("click", () => clearAll());
   $("measClose").addEventListener("click", () => setOn(false));
 })();
@@ -3262,9 +3391,10 @@ function previewAt(lat, lng, ctx, wait = false) {
     if (TAP_CTX !== tok) return;   // autre lieu choisi entre-temps, ou sélection effacée
     if (tapPop) map.closePopup(tapPop);
     tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90], minWidth: 140, maxWidth: 230 }).setLatLng([lat, lng])
-      .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div>${tr("Analyser ce lieu ?")}<br><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
+      .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div><div class="tapmeta"><button type="button" class="tapxy" data-c="${lat.toFixed(5)}, ${lng.toFixed(5)}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${lat.toFixed(5)}, ${lng.toFixed(5)}</button><div class="tapwx" hidden></div></div><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
     // contenu passé comme élément : pop.update() garde l'adresse inscrite (une chaîne serait réécrite à chaque mise à jour)
     // adresse du lieu dans la bulle : celle de l'en-tête de la fiche, mise à jour dès que l'adresse officielle est trouvée
+    tapMeta(tapPop, lat, lng, tok);
     const pop = tapPop, t0 = Date.now();
     (function sync() {
       if (tapPop !== pop || TAP_CTX !== tok) return;
@@ -3280,6 +3410,42 @@ function previewAt(lat, lng, ctx, wait = false) {
   const moved = new Promise(r => { const t = setTimeout(r, 1500); map.once("moveend", () => { clearTimeout(t); r(); }); });
   const placed = new Promise(r => { const t0 = Date.now(); (function chk() { if (TAP_CTX !== tok || (PREV && PREV.lat === lat && PREV.lng === lng && PREV.done) || Date.now() - t0 > 6000) return r(); setTimeout(chk, 150); })(); });
   Promise.all([moved, placed]).then(() => setTimeout(open, 150));
+}
+// Bulle « Analyser ce lieu ? » : coordonnées (un clic les copie) et météo d'Environnement Canada, en petit sous le bouton
+// Météo : MSC GeoMet (api.weather.gc.ca, prévisions des villes); ville la plus proche qui a une observation de température; gardée 10 min
+const WX_CACHE = new Map();
+function eccWeather(lat, lng) {
+  const k = lat.toFixed(2) + "," + lng.toFixed(2), c = WX_CACHE.get(k);
+  if (c && Date.now() - c.t < 6e5) return c.p;
+  const get = d => fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=80&bbox=${(lng - d).toFixed(3)},${(lat - d * 0.7).toFixed(3)},${(lng + d).toFixed(3)},${(lat + d * 0.7).toFixed(3)}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined })
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  const pick = j => (j.features || []).filter(f => f.geometry && typeof (f.properties?.currentConditions?.temperature?.value || {}).fr === "number")
+    .map(f => ({ f, d: haversine([lat, lng], [f.geometry.coordinates[1], f.geometry.coordinates[0]]) })).sort((a, b) => a.d - b.d)[0];
+  const p = (async () => { let b = pick(await get(0.6)); if (!b) b = pick(await get(1.8)); if (!b) throw new Error("aucune ville"); return b; })();
+  WX_CACHE.set(k, { t: Date.now(), p }); p.catch(() => WX_CACHE.delete(k));
+  return p;
+}
+function tapMeta(pop, lat, lng, tok) {
+  const root = pop && pop.getElement(); if (!root) return;
+  const xy = root.querySelector(".tapxy"), wx = root.querySelector(".tapwx");
+  if (xy) xy.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    const t = xy.dataset.c, ok = () => { xy.textContent = LG("Coordonnées copiées", "Coordinates copied"); setTimeout(() => { xy.textContent = t; }, 1400); };
+    try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (err) { /* rien */ }
+  });
+  if (!wx) return;
+  eccWeather(lat, lng).then(({ f, d }) => {
+    if (tapPop !== pop || TAP_CTX !== tok) return;
+    const P = f.properties, cc = P.currentConditions || {}, k = LANG === "en" ? "en" : "fr", v = o => (o ? o[k] : undefined);
+    const fc = (P.forecastGroup && P.forecastGroup.forecasts && P.forecastGroup.forecasts[0]) || {};
+    const cond = v(cc.condition) || v(fc.abbreviatedForecast && fc.abbreviatedForecast.textSummary) || "";
+    const t = Math.round(v(cc.temperature.value)), dist = d < 1000 ? Math.round(d) + " m" : Math.round(d / 1000) + " km";
+    const now = Date.now(), warn = (P.warnings || []).filter(w => !w.expiryTime || Date.parse(v(w.expiryTime)) > now);
+    const cap = x => x ? x.charAt(0) + x.slice(1).toLowerCase() : "";
+    wx.innerHTML = `<a href="${esc(v(P.url) || LG("https://meteo.gc.ca", "https://weather.gc.ca"))}" target="_blank" rel="noopener" title="${LG("Prévisions d'Environnement Canada", "Environment Canada forecast")}"><b>${t < 0 ? "−" + (-t) : t} °C</b>${cond ? " · " + esc(cond) : ""}<br><span>${esc(v(P.name) || "")} (${dist}) · ${LG("Environnement Canada", "Environment Canada")}</span></a>`
+      + (warn.length ? `<a class="tapwarn" href="${esc(v(warn[0].url) || v(P.url) || "")}" target="_blank" rel="noopener">⚠ ${esc(cap(v(warn[0].description)))}${warn.length > 1 ? " (+" + (warn.length - 1) + ")" : ""}</a>` : "");
+    wx.hidden = false; try { pop.update(); } catch (e) { /* rien */ }
+  }).catch(() => { /* météo indisponible : la bulle reste sans météo */ });
 }
 // Tout effacer : bulle, point et contour du lot, adresse de la recherche et fiche du panneau de gauche
 // Catégories de la fiche repliables (flèche du titre); le choix est mémorisé. L'adresse, le bilan et les boutons restent visibles.
