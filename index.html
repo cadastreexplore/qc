@@ -469,6 +469,8 @@
   rev460     2026-12-11  Relief 3D : seule la zone tracée (ou le lot) est en relief coloré, découpée selon le contour exact; le terrain autour reste en transparence comme repère; couleurs d'altitude étalées sur la zone; bâtiments hors zone en transparence.
   rev461     2026-12-11  Relief 3D : limites des lots du cadastre drapées sur le relief (dans la zone et autour), case « Lots » pour les masquer; elles suivent l'exagération verticale.
   rev462     2026-12-11  Bouton « Plein écran » aussi sur tablette et cellulaire (caché si le navigateur ne le permet pas, comme Safari sur iPhone); cellulaire : boutons Mesurer et Plein écran bien placés sous « Ma position » (Mesurer se superposait à « Ma position »).
+  rev463     2026-12-11  Outil de mesure sur cellulaire : le × en haut à droite de la bulle, « Annuler le point » et « Effacer » en bas.
+  rev464     2026-12-11  Outil de mesure : le × de la bulle prend le style des boutons de fermeture du thème (rond, bordure et fond translucides, trait aux couleurs du thème).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -717,14 +719,15 @@
     .accttabsbar .accttabs{flex-wrap:nowrap;width:100%;overflow-x:auto;border-radius:22px;gap:2px;padding:3px}
     .accttabsbar .accttabs button{flex:1 0 auto;padding:7px 8px;font-size:12px;text-align:center;white-space:nowrap}}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel,.acctbtn,.locbtn,.lyrbtn,.mbtn,.ptoggle,.lswitch svg{-webkit-appearance:none;appearance:none;padding:0!important;box-sizing:border-box;aspect-ratio:1/1;flex-shrink:0;border-radius:50%}
-  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel{display:inline-flex;align-items:center;justify-content:center;line-height:1!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;min-width:0;min-height:0}
+  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel,.measx,.acctbtn,.locbtn,.lyrbtn,.mbtn,.ptoggle,.lswitch svg{-webkit-appearance:none;appearance:none;padding:0!important;box-sizing:border-box;aspect-ratio:1/1;flex-shrink:0;border-radius:50%}
+  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel,.measx{display:inline-flex;align-items:center;justify-content:center;line-height:1!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;min-width:0;min-height:0}
   .msearch .msg .msgx,.chktoast .chkx,.infoclose,.tappop .tapx,.qclear{position:absolute}
   /* × dessiné (rev151) : deux traits au centre exact du rond, au lieu du caractère dont la position varie selon la police */
-  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel{font-size:0!important}
+  .infoclose,.chkx,.msgx,.tapx,.qclear,.fdel,.measx{font-size:0!important}
+  .measx{position:relative}
   .fdel,.msg:not(.msearch .msg) .msgx{position:relative}
-  .infoclose::before,.infoclose::after,.chkx::before,.chkx::after,.msgx::before,.msgx::after,.tapx::before,.tapx::after,.qclear::before,.qclear::after,.fdel::before,.fdel::after{content:"";position:absolute;left:50%;top:50%;width:44%;height:1.8px;border-radius:1px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none}
-  .infoclose::after,.chkx::after,.msgx::after,.tapx::after,.qclear::after,.fdel::after{transform:translate(-50%,-50%) rotate(-45deg)}
+  .infoclose::before,.infoclose::after,.chkx::before,.chkx::after,.msgx::before,.msgx::after,.tapx::before,.tapx::after,.qclear::before,.qclear::after,.fdel::before,.fdel::after,.measx::before,.measx::after{content:"";position:absolute;left:50%;top:50%;width:44%;height:1.8px;border-radius:1px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none}
+  .infoclose::after,.chkx::after,.msgx::after,.tapx::after,.qclear::after,.fdel::after,.measx::after{transform:translate(-50%,-50%) rotate(-45deg)}
   .infoclose::before,.infoclose::after{width:40%;height:2px}
   .acctsec{scroll-margin-top:70px}
   .acctsec + .acctsec{margin-top:26px;padding-top:18px;border-top:1px solid rgba(var(--fg,255,255,255),.14)}
@@ -814,13 +817,26 @@
   .measbox[hidden]{display:none}
   @media (max-width:1100px){.measbox{left:14px;right:90px;width:auto;min-width:0;transform:none}}
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
+  /* cellulaire : × en haut à droite, modes en haut à gauche, « Annuler le point » et « Effacer » en bas de la bulle */
+  @media (max-width:760px){
+    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "res res res res" "undo clear . .";column-gap:6px;align-items:center}
+    .measbox[hidden]{display:none}
+    .measbox .meashead{display:contents}
+    .measbox .meassp{display:none}
+    .measbox .measmodes{grid-area:modes;justify-self:start}
+    .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
+    .measbox #measHint{grid-area:hint}
+    .measbox #measRes{grid-area:res}
+    .measbox #measUndo{grid-area:undo;margin-top:10px}
+    .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
+  }
   .meashead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .meashead .measmodes{margin:0}
   .meassp{flex:1}
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
-  .measx{border:0;background:none;color:var(--fgc,#fff);font-size:22px;line-height:1;width:28px;height:28px;cursor:pointer;opacity:.8}
-  .measx:hover{opacity:1}
+  .measx{width:26px;height:26px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);cursor:pointer;transition:background .3s}   /* même bouton de fermeture que les fenêtres du site, en plus petit */
+  .measx:hover{background:rgba(var(--fg,255,255,255),.22)}
   .meashint{margin:8px 2px 0;font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
   .measres:empty{display:none}
   .measres{margin-top:8px}
