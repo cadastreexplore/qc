@@ -453,6 +453,8 @@
   rev444     2026-12-10  Thème Cuivre : photo de paysage doré au bas du panneau de gauche (au lieu des feuilles), assombrie et fondue dans le thème comme la feuille d'origine (800 × 663, 26 ko). Crédit wj_y2017fufu (Pixabay) ajouté aux crédits et aux conditions (section 8), en français et en anglais.
   rev445     2026-12-10  Thème Cuivre : photo du bas du panneau remplacée par une feuille séchée en gros plan (trek_jason, Pixabay), assombrie et fondue dans le thème (46 ko); crédits et conditions mis à jour.
   rev446     2026-12-10  Crédits et licences, et conditions (section Propriété intellectuelle) : lien vers la photo de feuille séchée de trek_jason sur Pixabay (licence de contenu Pixabay); traduction anglaise ajustée.
+  rev447     2026-12-10  Légende, glissements de terrain et érosion côtière : les grandes images blanches du serveur sont remplacées par une liste fondue dans le thème (pastille officielle de chaque classe, libellé au texte du thème, liste qui défile); lecture des codes ajoutée pour l'érosion côtière.
+  rev448     2026-12-10  Ordinateur seulement : bouton rond « Plein écran » sous « Ma position » (tout le site, carte comprise); même bouton ou Échap pour en sortir; icône qui change selon l'état; caché si le navigateur ne permet pas le plein écran.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -790,6 +792,11 @@
   .acctbox .acctact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .acctbox .acctact button{padding:10px 18px;border-radius:24px;border:1px solid rgba(var(--fg,255,255,255),.4);background:rgba(var(--fg,255,255,255),.08);color:rgba(var(--fg,255,255,255),.6);font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:not-allowed}
   .locbtn{position:absolute;top:166px;right:14px;z-index:999;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);transition:background-color .3s,transform .3s}
+  .fsbtn{top:242px;display:none}
+  .fsbtn .fsout{display:none}
+  .fsbtn.on .fsin{display:none}
+  .fsbtn.on .fsout{display:inline}
+  @media (min-width:1101px) and (hover:hover){.fsbtn:not([hidden]){display:flex}}   /* plein écran : ordinateur seulement */
   .locbtn:hover{background:rgba(var(--glass,16,26,22),.72);transform:scale(1.05)}
   .locbtn.busy{cursor:wait}
   .locbtn.busy svg{opacity:.35}
@@ -1645,7 +1652,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -1905,6 +1912,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     </div>
     <button type="button" class="acctbtn" id="acctBtn" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.3 4-5 7.2-5s5.9 1.7 7.2 5"/></svg></button>
     <button type="button" class="locbtn" id="locBtn" aria-label="Centrer la carte sur ma position" title="Ma position"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+    <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
     <div class="lyr" id="lyr">
       <button type="button" id="lyrBtn" class="lyrbtn" aria-expanded="false" aria-label="Couches affichées sur la carte" title="Couches"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg></button>
       <div class="layers lyrpanel" id="lyrPanel">
@@ -2323,6 +2331,18 @@ L.control.zoom({ position: "bottomright" }).addTo(map);
 // Ma position : centre la carte sur l'appareil, sans lancer d'analyse
 let posMark = null, GEO_BUSY = false;
 document.getElementById("locBtn").addEventListener("click", e => { e.stopPropagation(); goMyPosition(); });
+// Plein écran (ordinateur) : tout le site, carte comprise; Échap ou le même bouton pour en sortir
+(function () {
+  const b = document.getElementById("fsBtn"), d = document, el = d.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = d.exitFullscreen || d.webkitExitFullscreen;
+  if (!b || !req || !(d.fullscreenEnabled || d.webkitFullscreenEnabled)) return;
+  b.hidden = false;
+  const cur = () => d.fullscreenElement || d.webkitFullscreenElement;
+  const paint = () => { const on = !!cur(); b.classList.toggle("on", on); const t = on ? LG("Quitter le plein écran", "Exit full screen") : LG("Plein écran", "Full screen"); b.title = t; b.setAttribute("aria-label", t); setTimeout(() => { try { map.invalidateSize(); } catch (x) { /* rien */ } }, 150); };
+  b.addEventListener("click", e => { e.stopPropagation(); try { const r = cur() ? exit.call(d) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (x) { /* refusé par le navigateur */ } });
+  ["mousedown", "dblclick", "touchstart"].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
+  d.addEventListener("fullscreenchange", paint); d.addEventListener("webkitfullscreenchange", paint); paint();
+})();
 function goMyPosition() {
   const b = document.getElementById("locBtn");
   if (!navigator.geolocation) return setMsg("Ce navigateur ne donne pas accès à la position.", true);
@@ -2686,6 +2706,11 @@ function setSheet(st) {
   document.addEventListener("click", () => { nav.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); });
 })();
 const img = e => `<img src="${e.imageData ? `data:${e.contentType || "image/png"};base64,${e.imageData}` : esc(e.url)}" alt="">`;
+// Légende par classe : pastille officielle (GetLegendGraphic, RULE) et libellé au texte du thème; une classe absente du service disparaît
+const GL_S_RULES = ["NI", "NI talus", "NA1", "NA1 talus", "NA2", "NA2 talus", "NS1", "NS1 talus", "NS2", "NS2 talus", "NH", "NH talus", "NR", "NR talus", "NC", "NC talus", "NHd", "E", "NA1L", "NA1L talus", "NS1L", "NS1L talus", "NHL", "NHL talus", "NCL", "NCL talus", "E-NA1", "E-NA2", "E-NS1", "E-NS2", "E-NH", "E-NHd", "E-NR", "E-NC", "RA1 Base", "RA1 Sommet", "RA1-NA2", "E-RA1 Base"];
+const GL_L_RULES = ["RA2", "ST Contr", "ST2 Contr", "BT Contr", "LC Contr"];
+const ZEMT_RULES = ["E", "E-FRL", "E-FRL talus", "E-NIL", "E-NRCL", "E-NRI", "EI", "FR", "FRL", "FRL talus", "NA1", "NA1 talus", "NA1L", "NA1L talus", "NS1", "NS1 talus", "NS1L", "NS1L talus", "NIL", "NRCL", "NRI"];
+const ruleLegend = (base, layer, rules) => `<div class="lgscroll">${rules.map(r => `<div class="li"><img src="${base}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${layer}&amp;RULE=${encodeURIComponent(r)}&amp;WIDTH=18&amp;HEIGHT=14&amp;SLD_VERSION=1.1.0" alt="" onerror="this.parentNode.remove()"><span>${esc(r)}</span></div>`).join("")}</div>`;
 function renderLegend() {
   const box = $("lgb"); if (!box) return;
   const active = [...document.querySelectorAll("input[data-l]")].filter(i => i.checked).flatMap(i => i.dataset.l.split(",").map(Number));
@@ -2704,7 +2729,7 @@ function renderLegend() {
     const GL = l => `${SVC.swtq}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;SLD_VERSION=1.1.0`;
     h += `<div class="lg">Glissements de terrain (MTMD)</div>`
       + `<div class="li" style="display:block;color:var(--muted);line-height:1.35">NA1 / NA2 : sols argileux, avec / sans érosion · NS1 / NS2 : sols sableux, avec / sans érosion · NH : sols hétérogènes · RA1 : glissements fortement rétrogressifs (sommet, base où s'étalent les débris) · « talus » : la pente elle-même; sans mention : bande de protection au sommet ou à la base.</div>`
-      + `<div class="glleg"><img src="${GL("zpegt_cgt_s")}" alt="Légende des zones"><img src="${GL("zpegt_cgt_l")}" alt="Légende des lignes"></div>`;
+      + ruleLegend(SVC.swtq, "zpegt_cgt_s", GL_S_RULES) + ruleLegend(SVC.swtq, "zpegt_cgt_l", GL_L_RULES);
   }
   if ($("minchk").checked) {
     const ML = l => `${SVC.gestim}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=GestimPub:${l}`;
@@ -2713,7 +2738,7 @@ function renderLegend() {
   }
   const WLG = (base, l) => `${base}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;SLD_VERSION=1.1.0`;
   const WIC = 'style="object-fit:cover;object-position:left center"';
-  if ($("erochk").checked) h += `<div class="lg">Érosion côtière et mouvements de terrain (MSI)</div><div class="li" style="color:var(--muted)">Zones de contraintes de certaines côtes de l'estuaire et du golfe du Saint-Laurent.</div><div class="glleg"><img src="${WLG(SVC.zemt, "dpp_zemt_zones_contraintes_s")}" alt="Légende des zones"></div>`;
+  if ($("erochk").checked) h += `<div class="lg">Érosion côtière et mouvements de terrain (MSI)</div><div class="li" style="color:var(--muted)">Zones de contraintes de certaines côtes de l'estuaire et du golfe du Saint-Laurent.</div><div class="li" style="display:block;color:var(--muted);line-height:1.35">E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.</div>` + ruleLegend(SVC.zemt, "dpp_zemt_zones_contraintes_s", ZEMT_RULES);
   if ($("patchk").checked) h += `<div class="lg">Patrimoine culturel (MCC)</div>` + MCC_LYR.map(([l, t]) => `<div class="li"><img src="${WLG(SVC.mccWms, l)}" alt="" ${WIC}><span>${t}</span></div>`).join("");
   if ($("caschk").checked) h += `<div class="lg">Casernes de pompiers (MSI)</div><div class="li"><img src="${WLG(SVC.msiWms, "MSP_CASERNE_PUBLIC")}" alt="" ${WIC}><span>Caserne de pompiers</span></div>`;
   const lgList = (arr, ids) => { const ok = (arr || []).filter(l => ids.includes(l.layerId) && l.legend && l.legend.length); return ok.length ? ok.map(l => l.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`).join("")).join("") : `<div class="li" style="color:var(--muted)">${arr === null ? "Chargement…" : "Symbole non disponible"}</div>`; };
