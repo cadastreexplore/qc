@@ -499,6 +499,12 @@
   rev490     2026-12-11  Bulle de la Mesure dynamique (ordinateur) : se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut quand les résultats s'affichent.
   rev491     2026-12-11  Nouvelle couche « Profondeur des eaux » (Territoires et plein air) : bathymétrie NONNA du Service hydrographique du Canada (grilles de 10 m et 100 m, couleurs selon la profondeur), opacité réglable, légende et glossaire; eaux navigables relevées seulement (fleuve, grands lacs et rivières).
   rev492     2026-12-11  « Profondeur des eaux » placée dans le menu sous le fond Topographique (légende et glossaire au même endroit); glossaire : « Superposer » remplacé par « Plusieurs fonds » (cocher plusieurs fonds, opacité de chacun).
+  rev493     2026-12-11  Nouvelles couches « Lignes électriques » et « Postes électriques » (Nuisances et contraintes) : CanVec de Ressources naturelles Canada (1/250 000 de loin, 1/50 000 de près); lignes en orange pointillé lisible sur tous les fonds, postes au symbole officiel; opacité, légende et glossaire.
+  rev494     2026-12-11  Lignes et postes électriques : de près (zoom 10 et plus), OpenStreetMap (Overpass, cases de 1° gardées en mémoire) : lignes colorées selon la tension (300 kV et plus, 200 à 299, 69 à 199, moins de 69, non indiquée), lignes de distribution à partir du zoom 13, postes en carrés selon le type (satellite, transport, privé ou non indiqué); tension, exploitant et nom au survol; CanVec (RNCan) de loin ou si OpenStreetMap ne répond pas. Miroir Overpass d'OpenStreetMap France ajouté (aucun serveur russe). Profondeur des eaux : un clic sur l'eau donne la profondeur dans la bulle (SHC, grille de 10 m ou 100 m). Légende, glossaire et attribution OpenStreetMap.
+  rev495     2026-12-11  Nouvelle carte « Alertes météo » (Risques naturels) : moyenne des alertes d'Environnement Canada pour la zone de prévision du terrain (par mois, puis par année après un an de données) et les 3 types les plus fréquents. Environnement Canada ne publie que les alertes en cours : archive tenue dans Supabase (alertes_meteo.sql : relevé chaque heure par pg_cron et pg_net, fonction alertes_point en lecture seulement); une alerte maintenue ou mise à jour compte une fois. Carte informative, hors du bilan.
+  rev496     2026-12-11  Menu des couches : nouvelle section « Infrastructures et services » (remplace « Services ») : établissements de santé (MSSS), écoles, cégeps et universités (MEQ), casernes de pompiers, prises d'eau potable municipales et leurs aires de protection (MELCCFP), stations d'épuration (MELCCFP, Atlas de l'eau; nom, type, taille et population desservie au survol), barrages avec le niveau des conséquences d'une rupture (Répertoire des barrages), lignes et postes électriques (déplacés de « Nuisances et contraintes »). Symboles officiels, opacité, légende (même ordre que le menu) et glossaire.
+  rev497     2026-12-11  Menu des couches : s'ouvre à gauche de la colonne de boutons, à la hauteur du bouton Couches, sans cacher Ma position, Mesure dynamique, Plein écran ni la légende; sa hauteur s'arrête au bas de l'écran ou au-dessus de la légende, et le contenu défile dans le menu au besoin (ordinateur, tablette et téléphone).
+  rev498     2026-12-11  Légende au thème et la plus courte possible : descriptions retirées (glissements, érosion, titres miniers, lignes électriques, profondeur, stations d'épuration, feux répertoriés, terres publiques, prises d'eau, cadastre) et versées au glossaire; libellés courts; profondeur des eaux en barre de couleurs au thème; santé et barrages en symboles officiels par catégorie; écoles en un symbole par réseau (légende du ministère de l'Éducation); plus aucune image de légende sur fond blanc.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -976,6 +982,9 @@
   .tappop .tapwx b{font-weight:650}
   .tappop .tapwx span{opacity:.8}
   .tappop .tapwx .tapwarn{margin-top:2px;color:var(--acc2,#e8f5ec)}
+  .tappop .tapdep{margin-top:3px}
+  .tappop .tapdep b{font-weight:650}
+  .tappop .tapdep span{opacity:.8}
   .tappop .tapgo{margin-top:6px;padding:5px 15px;font-size:12.5px;border-radius:16px}
   .s-lock .lockfake{filter:blur(5px);user-select:none;pointer-events:none;opacity:.8}
   .s-lock a.gopro{font-weight:600}
@@ -994,6 +1003,8 @@
   .legend .lg{margin:6px 0 2px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
   .legend .li{display:flex;align-items:center;gap:7px;margin:3px 0;line-height:1.25}
   .legend .li img{width:18px;height:18px;flex:none}
+  .legend .li img.lgfull{width:auto;height:auto;max-width:100%}
+  .legend .lgramp{display:block}.legend .lgbar{display:block;height:9px;border-radius:5px;border:1px solid rgba(var(--fg,255,255,255),.45)}.legend .lgticks{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
   .legend .ic{width:18px;height:14px;flex:none;display:inline-block}
   @media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh;height:auto}aside{border-right:0}#map{height:55vh}}
   @media print{.app{display:block;height:auto}#map,.mapwrap,.actions{display:none}aside{border:0}}
@@ -1091,7 +1102,7 @@
   .lyr{position:absolute;top:14px;right:14px;z-index:1000}
   .lyrbtn{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);transition:background .3s,transform .3s}
   .lyrbtn:hover,.lyr.open .lyrbtn{background:rgba(var(--glass,16,26,22),.72);transform:scale(1.05)}
-  .lyrpanel{position:absolute;top:72px;right:0;width:310px;padding:12px 16px 14px;margin:0;border:1px solid rgba(var(--fg,255,255,255),.4)!important;border-radius:20px;background:rgba(var(--glass,16,26,22),.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 22px rgba(0,0,0,.2);color:var(--fgc,#fff);font-size:13px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
+  .lyrpanel{position:absolute;top:0;right:calc(100% + 10px);width:310px;max-height:var(--lyrmax,calc(100vh - 110px));overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 14px;margin:0;border:1px solid rgba(var(--fg,255,255,255),.4)!important;border-radius:20px;background:rgba(var(--glass,16,26,22),.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 22px rgba(0,0,0,.2);color:var(--fgc,#fff);font-size:13px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .35s ease,transform .35s ease}
   .lyr.open .lyrpanel{opacity:1;transform:none;pointer-events:auto}
   .lyrpanel .lh2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin:6px 0 4px}
   .lyrpanel .lh2:not(:first-child){margin-top:12px}
@@ -1484,6 +1495,11 @@
   .leaflet-tooltip.amentip::before{border-top-color:rgba(var(--accr,159,211,176),.7)}
   .leaflet-tooltip.lottip{pointer-events:none;white-space:nowrap;line-height:1.35;background:rgba(var(--glass,16,26,22),.42);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:14px;padding:6px 12px;font:500 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.15)}
   .leaflet-tooltip.lottip b{font-weight:700}
+  /* lignes électriques (CanVec) : traits gris du service teintés en orange et un peu épaissis, lisibles sur tous les fonds */
+  .leaflet-layer.pwrl{filter:brightness(0) saturate(100%) invert(48%) sepia(98%) saturate(3000%) hue-rotate(358deg) brightness(1.05) drop-shadow(0 0 .6px #c25a00) drop-shadow(0 0 .6px #c25a00)}
+  .leaflet-layer.pstl{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
+  .leaflet-pwrL-pane>svg{filter:drop-shadow(0 0 1px rgba(255,255,255,.85))}
+  .pwrsq{box-sizing:border-box;width:12px;height:12px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.45)}.pwrsq-sat{background:#db2777;border:2px solid #fff;width:14px;height:14px}.pwrsq-tr{background:#111827;border:1.5px solid #fff}.pwrsq-nd{background:#fff;border:2.5px solid #111827;width:11px;height:11px}
   /* infobulles des boutons (ordinateur) : même verre dépoli, bordure et coins arrondis que les bulles du site, au lieu de la bulle grise du navigateur */
   .uitip{position:fixed;z-index:9500;pointer-events:none;max-width:360px;padding:6px 12px;border-radius:14px;background:rgba(var(--glass,16,26,22),.78);border:1px solid rgba(var(--fg,255,255,255),.45);color:var(--fgc,#fff);font:500 12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.22);opacity:0;transform:translateY(-3px);transition:opacity .15s,transform .15s}
   .uitip[hidden]{display:none}
@@ -1574,7 +1590,7 @@
     .lyr{top:12px;right:12px}
     .lyrbtn{width:50px;height:50px}
     .lyrbtn svg{width:24px;height:24px}
-    .lyrpanel{top:60px;width:min(310px,calc(100vw - 24px));max-height:65vh;overflow-y:auto}
+    .lyrpanel{top:0;width:min(310px,calc(100vw - 86px));max-height:min(65vh,var(--lyrmax,65vh));overflow-y:auto}
     .ptoggle{display:none!important}
     aside{top:auto!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:calc(100dvh - 76px)!important;border-radius:22px 22px 0 0!important;border-bottom:0!important;opacity:1!important;pointer-events:auto!important;transition:transform .45s cubic-bezier(.22,.61,.36,1)!important}
     aside.sheet-peek{transform:translateY(calc(100% - 96px))!important}
@@ -1721,7 +1737,7 @@ Object.assign(I18N_EXACT, {
   "Géolocalisation.": "Geolocation.",
   "Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.": "Your location is requested only if you tap “My location”, with your browser's permission. It is used only to centre the map on your device and is neither recorded nor sent to Cadastre explore.",
   "Services externes.": "External services.",
-  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: Esri (United States), OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe) and the OSRM routing service. The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
+  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: Esri (United States), OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe, OpenStreetMap France) and the OSRM routing service. The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
   "Vos droits.": "Your rights.",
   "Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.": "You can view and correct your information in My account, delete your account at any time, withdraw your consent, and request a copy of your information in a common format (portability) by writing to the person in charge below.",
   "Responsable.": "Person in charge.",
@@ -1809,9 +1825,15 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
+Object.assign(I18N_EXACT, { "Lignes électriques": "Power lines", "Postes électriques": "Substations", "RNCan": "NRCan", "Lignes électriques (RNCan)": "Power lines (NRCan)", "Postes électriques (RNCan)": "Substations (NRCan)", "Ligne de transport d'énergie": "Power transmission line", "Poste de transformation": "Substation", "Emprise d'un poste (de près)": "Substation footprint (close up)",
+  "Carte topographique du Canada (CanVec) : lignes principales au 1/250 000 de loin, toutes les lignes cartographiées au 1/50 000 de près. Les lignes de distribution le long des rues n'y sont pas.": "Canada topographic map (CanVec): main lines at 1:250,000 from afar, all mapped lines at 1:50,000 close up. Distribution lines along streets are not included.",
+  "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
   "Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.": "Depth in metres below chart datum (negative values dry at low tide). Navigable waters surveyed by the Canadian Hydrographic Service: St. Lawrence, large lakes and rivers; most small lakes are not covered. Not for navigation.",
   "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Lignes électriques (OpenStreetMap, RNCan)": "Power lines (OpenStreetMap, NRCan)", "Postes électriques (OpenStreetMap, RNCan)": "Substations (OpenStreetMap, NRCan)", "300 kV et plus": "300 kV and over", "200 à 299 kV": "200 to 299 kV", "69 à 199 kV": "69 to 199 kV", "Moins de 69 kV (distribution, de près)": "Under 69 kV (distribution, close up)", "Tension non indiquée": "Voltage not given", "Ligne CanVec (vue éloignée ou secours)": "CanVec line (zoomed out or fallback)", "De près (niveau de zoom 10 et plus) : OpenStreetMap, cartographie bénévole; survolez une ligne pour sa tension, son exploitant et son nom. Lignes de distribution à partir du niveau 13, là où elles sont cartographiées. De loin, ou si OpenStreetMap ne répond pas : carte CanVec de Ressources naturelles Canada.": "Close up (zoom level 10 and over): OpenStreetMap, volunteer mapping; hover over a line for its voltage, operator and name. Distribution lines from level 13, where they are mapped. Zoomed out, or if OpenStreetMap does not respond: Natural Resources Canada's CanVec map.", "Poste satellite (départ des lignes de distribution)": "Distribution substation (feeds distribution lines)", "Poste de transport": "Transmission substation", "Poste privé ou type non indiqué": "Private substation or type not given", "Poste CanVec (vue éloignée ou secours)": "CanVec substation (zoomed out or fallback)", "Un clic sur l'eau donne la profondeur à cet endroit dans la bulle.": "Click on the water to see the depth at that spot in the bubble." });
+Object.assign(I18N_EXACT, { "Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore": "Public weather alerts from Environment and Climate Change Canada (MSC GeoMet), recorded every hour and archived by Cadastre explore" });
+Object.assign(I18N_EXACT, { "Infrastructures et services": "Infrastructure and services", "Établissements de santé": "Health facilities", "Écoles, cégeps et universités": "Schools, CEGEPs and universities", "Stations d'épuration": "Wastewater treatment plants", "Barrages": "Dams", "OSM, RNCan": "OSM, NRCan", "Prises d'eau potable municipales": "Municipal drinking water intakes", "Prises d'eau potable municipales : aires de protection (MELCCFP)": "Municipal drinking water intakes: protection areas (MELCCFP)", "Aires de protection des prélèvements municipaux d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation.": "Protection areas of municipal drinking water withdrawals (category 1). In the immediate area, any risky activity is prohibited except those needed to operate the facility.", "Établissements de santé (MSSS)": "Health facilities (MSSS)", "Écoles, cégeps et universités (MEQ)": "Schools, CEGEPs and universities (MEQ)", "Barrages (MELCCFP)": "Dams (MELCCFP)", "Stations d'épuration (MELCCFP)": "Wastewater treatment plants (MELCCFP)", "Station d'épuration municipale": "Municipal wastewater treatment plant", "Installation du réseau de la santé (hôpital, CLSC, CHSLD, centre de réadaptation…)": "Health network facility (hospital, CLSC, long-term care centre, rehabilitation centre…)", "Couleur selon l'ordre d'enseignement, forme selon le réseau (public francophone, anglophone, privé, statut particulier).": "Colour by level of education, shape by network (French public, English public, private, special status).", "Répertoire des barrages (1 m de hauteur et plus). Le cercle de couleur sous un barrage à forte contenance indique le niveau des conséquences d'une rupture, selon ce qui se trouve en aval.": "Dam register (1 m high and over). The coloured circle under a high-capacity dam shows the consequence level of a failure, based on what lies downstream.", "Survolez un point : nom, type de traitement, taille et population desservie (dernière année de suivi du ministère de l'Environnement).": "Hover over a point: name, treatment type, size and population served (latest monitoring year of the Ministère de l'Environnement)." });
+Object.assign(I18N_EXACT, {"Moins de 69 kV": "Under 69 kV", "CanVec (RNCan)": "CanVec (NRCan)", "Poste satellite": "Distribution substation", "Poste privé ou non précisé": "Private or unspecified substation", "Poste CanVec": "CanVec substation", "Emprise d'un poste": "Substation footprint", "Installation de santé": "Health facility", "Publique francophone": "French public", "Publique anglophone": "English public", "Privée": "Private", "Statut particulier": "Special status", "Gouvernementale": "Government", "Cégep": "CEGEP", "Université": "University", "Forte contenance": "High capacity", "Faible contenance": "Low capacity", "Petit barrage": "Small dam", "Conséquences d'une rupture": "Failure consequences", "Considérable": "Considerable", "Très important": "Very high", "Important": "High", "Moyen": "Moderate", "Faible": "Low", "Minimal": "Minimal", "Station d'épuration": "Wastewater treatment plant", "Établissement déclarant": "Reporting facility"});
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -2000,7 +2022,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
               <li><b>Hébergement et accès.</b> Les comptes sont hébergés par Supabase, une entreprise américaine, sur des serveurs situés au Canada. Seuls les responsables de Cadastre explore y ont accès, et des règles de sécurité limitent chaque utilisateur à ses propres données.</li>
               <li><b>Conservation.</b> Vos renseignements sont conservés tant que votre compte existe. La suppression du compte (Mon compte) efface immédiatement votre profil, votre carnet d'adresses synchronisé et vos avis.</li>
               <li><b>Géolocalisation.</b> Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.</li>
-              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
+              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
               <li><b>Vos droits.</b> Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.</li>
               <li><b>Responsable.</b> Responsable de la protection des renseignements personnels, Cadastre explore : <a href="mailto:cadastre.explore@outlook.com">cadastre.explore@outlook.com</a>. Vous pouvez aussi porter plainte auprès de la <a href="https://www.cai.gouv.qc.ca/" target="_blank" rel="noopener">Commission d'accès à l'information du Québec</a>.</li>
             </ul></li>
@@ -2103,8 +2125,15 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <label><input type="checkbox" data-l="125"><span>Émetteurs atmosphériques<small class="lsrc">RECAA</small></span></label>
 <label><input type="checkbox" id="minchk"><span>Titres miniers et exploration<small class="lsrc">GESTIM</small></span></label>
 <label><input type="checkbox" id="patchk"><span>Patrimoine culturel<small class="lsrc">MCC</small></span></label>
-<div class="lh2">Services</div>
+<div class="lh2">Infrastructures et services</div>
+<label><input type="checkbox" id="santechk"><span>Établissements de santé<small class="lsrc">MSSS</small></span></label>
+<label><input type="checkbox" id="ecolechk"><span>Écoles, cégeps et universités<small class="lsrc">MEQ</small></span></label>
 <label><input type="checkbox" id="caschk"><span>Casernes de pompiers<small class="lsrc">MSI</small></span></label>
+<div id="infraLyr"></div>
+<label><input type="checkbox" id="stepchk"><span>Stations d'épuration<small class="lsrc">MELCCFP</small></span></label>
+<label><input type="checkbox" id="barchk"><span>Barrages<small class="lsrc">MELCCFP</small></span></label>
+<label><input type="checkbox" id="pwrchk"><span>Lignes électriques<small class="lsrc">OSM, RNCan</small></span></label>
+<label><input type="checkbox" id="pstchk"><span>Postes électriques<small class="lsrc">OSM, RNCan</small></span></label>
 <div class="lh2">Territoires et plein air</div>
 <div id="xtraLyr"></div>
 <div class="lh2">Référence</div>
@@ -2175,12 +2204,14 @@ const SVC = {
   incendie: "https://geoegl.msp.gouv.qc.ca/apis/wss/incendie.fcgi",
   msiWms:   "https://geoegl.msp.gouv.qc.ca/apis/wss/complet.fcgi",
   mccWms:   "https://geoegl.msp.gouv.qc.ca/ws/igo_gouvouvert.fcgi",
-  nonna:    "https://nonna-geoserver.data.chs-shc.ca/geoserver/wms"   // Service hydrographique du Canada, bathymétrie NONNA (10 m et 100 m)
+  nonna:    "https://nonna-geoserver.data.chs-shc.ca/geoserver/wms",  // Service hydrographique du Canada, bathymétrie NONNA (10 m et 100 m)
+  step:     "https://services3.arcgis.com/0lL78GhXbg1Po7WO/arcgis/rest/services/EUM_2/FeatureServer/0"   // stations d'épuration (MELCCFP, Atlas de l'eau)
 };
 const FAMILLE_RES = "89af3537-4506-488c-8d0e-6d85b4033a0e";
 const SRC = {
   zemt: ["Zones de contraintes relatives à l'érosion côtière et aux mouvements de terrain (ZEMT), ministère de la Sécurité intérieure", "https://www.donneesquebec.ca/recherche/dataset/zones-contraintes-erosion-et-mouvements-de-terrain-zemt"],
   hafa: ["Habitats fauniques protégés (Registre des aires protégées), ministère de l'Environnement", "https://www.donneesquebec.ca/recherche/dataset/habitats-fauniques"],
+  alertes: ["Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore", "https://api.weather.gc.ca/collections/weather-alerts?lang=fr"],
   mcc: ["Répertoire du patrimoine culturel du Québec, ministère de la Culture et des Communications", "https://www.patrimoine-culturel.gouv.qc.ca/rpcq/accueil.do?methode=afficher"],
   caserne: ["Casernes de pompiers, ministère de la Sécurité intérieure", "https://www.donneesquebec.ca/recherche/dataset/casernes-de-pompiers"],
   bdzi: ["Base de données des zones à risque d'inondation (BDZI), ministère de l'Environnement", "https://www.donneesquebec.ca/recherche/dataset/base-de-donnees-des-zones-inondables"],
@@ -3328,6 +3359,20 @@ applyFonds();
   const lyr = document.getElementById("lyr"), btn = document.getElementById("lyrBtn");
   btn.addEventListener("click", e => { e.stopPropagation(); const o = !lyr.classList.contains("open"); lyr.classList.toggle("open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); });
   document.getElementById("lyrPanel").addEventListener("click", e => e.stopPropagation());
+  // Hauteur du menu : du bouton Couches jusqu'au bas de l'écran, ou jusqu'au-dessus de la légende si elle est dessous; le menu défile au besoin
+  const pan = document.getElementById("lyrPanel");
+  let lgObs = null;   // la légende est créée plus tard : observée dès qu'elle existe
+  const fit = () => {
+    if (!lgObs && window.ResizeObserver) { const lg = document.querySelector(".legend"); if (lg) { lgObs = new ResizeObserver(fit); lgObs.observe(lg); } }
+    if (!lyr.classList.contains("open")) return;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight, top = lyr.getBoundingClientRect().top, pr = pan.getBoundingClientRect();
+    let bottom = vh - 12;
+    document.querySelectorAll(".legend").forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && r.left < pr.right && r.right > pr.left && r.top > top + 160) bottom = Math.min(bottom, r.top - 10); });
+    pan.style.setProperty("--lyrmax", Math.max(160, Math.floor(bottom - top)) + "px");
+  };
+  new MutationObserver(fit).observe(lyr, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", fit);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
   document.addEventListener("click", () => { lyr.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); });
   ["mousedown", "dblclick", "wheel", "touchstart"].forEach(ev => { lyr.addEventListener(ev, e => e.stopPropagation()); document.querySelector(".msearch").addEventListener(ev, e => e.stopPropagation()); });
 })();
@@ -3387,25 +3432,184 @@ const XTRA = [
   { id: "xhafa", label: "Habitats fauniques protégés", src: "MELCCFP", lg: "Habitats fauniques protégés (MELCCFP)", base: XTRA_AP, layers: [2] },
   { id: "xcerf", label: "Ravages de cerfs", src: "MELCCFP", lg: "Ravages de cerfs (aires de confinement)", base: XTRA_AP, layers: [2], defs: { 2: "DESIG_NO = 16" }, only: /cerf/i },
   { id: "xquad", label: "Sentiers de quad", src: "FQCQ", lg: "Sentiers de quad fédérés (FQCQ)", base: SVC.aqp, layers: [115, 116], op: 0.9 },
-  { id: "xmoto", label: "Sentiers de motoneige", src: "FCMQ", lg: "Sentiers de motoneige fédérés (FCMQ)", base: SVC.aqp, layers: [112, 113], op: 0.9 }
+  { id: "xmoto", label: "Sentiers de motoneige", src: "FCMQ", lg: "Sentiers de motoneige fédérés (FCMQ)", base: SVC.aqp, layers: [112, 113], op: 0.9 },
+  { id: "xeaup", sec: "infra", nolab: true, label: "Prises d'eau potable municipales", src: "MELCCFP", lg: "Prises d'eau potable municipales : aires de protection (MELCCFP)", base: "https://geo.environnement.gouv.qc.ca/donnees/rest/services/Eau/Aire_prot_prlv_eau/MapServer", layers: [0, 1], op: 0.7, note: "Aires de protection des prélèvements municipaux d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation." }
 ];
 const XTRA_OV = {}, XTRA_LG = {};
 (function () {
   const box = document.getElementById("xtraLyr"); if (!box) return;
-  box.innerHTML = XTRA.map(x => `<label><input type="checkbox" id="${x.id}"><span>${x.label}${x.src ? `<small class="lsrc">${x.src}</small>` : ""}</span></label>`).join("");
+  const row = x => `<label><input type="checkbox" id="${x.id}"><span>${x.label}${x.src ? `<small class="lsrc">${x.src}</small>` : ""}</span></label>`;
+  box.innerHTML = XTRA.filter(x => !x.sec).map(row).join("");
+  const ib = document.getElementById("infraLyr"); if (ib) ib.innerHTML = XTRA.filter(x => x.sec === "infra").map(row).join("");   // section Infrastructures et services
   // (les cases sont reliées plus bas, avec les autres couches)
 })();
 function xtraUrl(x) {
-  const u = exportUrl(x.base, x.layers.join(","));
+  const u = exportUrl(x.base, x.layers.join(","), !!x.nolab);
   return x.defs ? u + "&" + new URLSearchParams({ layerDefs: JSON.stringify(x.defs) }) : u;
 }
 // Titres miniers et travaux d'exploration (GESTIM, MRNF) : images WMS officielles
-let minLayer = null, eroLayer = null, patLayer = null, casLayer = null, bathLayer = null;
+let minLayer = null, eroLayer = null, patLayer = null, casLayer = null, bathLayer = null, pwrLayer = null, pstLayer = null;
 // Patrimoine culturel (MCC) : surfaces d'abord, points ensuite (service IGO du gouvernement du Québec)
 const MCC_LYR = [["MCC_V_SITE_PATRIMONIAL_NATIONAL_S", "Site patrimonial national"], ["MCC_V_SITE_PATRIMONIAL_DECLARE_S", "Sites patrimoniaux déclarés"], ["MCC_V_SITE_PATRIMONIAL_S", "Sites patrimoniaux classés"], ["MCC_V_IP_TERRAIN_PROTEGE_S", "Immeubles classés (terrain protégé)"],
   ["MCC_V_SITE_PATRIMONIAL_CITE_P", "Sites patrimoniaux cités"], ["MCC_V_IP_TERRAIN_NON_PROTEGE_P", "Immeubles patrimoniaux classés"], ["MCC_V_IP_CITE_P", "Immeubles patrimoniaux cités"]];
 const MIN_LYR = [["Titre_actif_DEE", "Claims actifs (droits exclusifs d'exploration)"], ["Titre_demande_CDC", "Claims en demande"], ["Titre_actif_BM", "Baux miniers"], ["Titre_actif_CM", "Concessions minières"], ["Titre_actif_BEX", "Baux exclusifs (substances de surface)"],
   ["ATI_FODI_ACTIF", "Travaux autorisés : forage au diamant"], ["ATI_FOCI_ACTIF", "Travaux autorisés : forage à circulation inverse"], ["ATI_FOPE_ACTIF", "Travaux autorisés : forage par percussion"], ["ATI_FOSO_ACTIF", "Travaux autorisés : forage sonique"], ["ATI_DECA_ACTIF", "Travaux autorisés : décapage"], ["ATI_EXCA_ACTIF", "Travaux autorisés : excavation"]];
+// Infrastructures et services : service WMS du ministère de la Sécurité intérieure (mêmes symboles officiels que les casernes)
+const INFRA_WMS = [
+  { id: "santechk", layers: "MSSS_INSTALLATIONS_P", lg: "Établissements de santé (MSSS)", rules: [["MSSS_INSTALLATIONS_P", "Installation de soins de santé", "Installation de santé"]] },
+  { id: "ecolechk", layers: "WMS_MEQ_ETABLIS_PUBLIC_FR,WMS_MEQ_ETABLIS_PUBLIC_EN,WMS_MEQ_ETABLIS_PRIVE,WMS_MEQ_ETABLIS_GOUVERNEMENT,WMS_MEQ_ETABLIS_STATUT_PARTICULIER,WMS_MEQ_COLLEGIAL,WMS_MEQ_UNIVERSITE", lg: "Écoles, cégeps et universités (MEQ)",
+    meq: [[3, "Publique francophone"], [5, "Publique anglophone"], [9, "Privée"], [7, "Statut particulier"], [12, "Gouvernementale"], [10, "Cégep"], [11, "Université"]] },
+  { id: "barchk", layers: "CEHQ_BARRAGES_CONSEQ_P,CEHQ_BARRAGES_P", lg: "Barrages (MELCCFP)",
+    rules: [["CEHQ_BARRAGES_P", "Forte contenance"], ["CEHQ_BARRAGES_P", "Faible contenance"], ["CEHQ_BARRAGES_P", "Petit barrage"], [null, "Conséquences d'une rupture"],
+      ["CEHQ_BARRAGES_CONSEQ_P", "Considérable"], ["CEHQ_BARRAGES_CONSEQ_P", "Très important"], ["CEHQ_BARRAGES_CONSEQ_P", "Important"], ["CEHQ_BARRAGES_CONSEQ_P", "Moyen"], ["CEHQ_BARRAGES_CONSEQ_P", "Faible"], ["CEHQ_BARRAGES_CONSEQ_P", "Minimal"]] }
+];
+let MEQ_LG;   // légende du ministère de l'Éducation (mêmes symboles que le service WMS), chargée à la première ouverture
+const INFRA_OV = {};
+// Stations d'épuration municipales (MELCCFP, Atlas de l'eau) : dernière année de suivi, chargées une fois au premier affichage
+let stepLayer = null, stepBusy = false;
+function stepSync() {
+  const on = $("stepchk").checked;
+  if (!on) { if (stepLayer && map.hasLayer(stepLayer)) map.removeLayer(stepLayer); return; }
+  if (stepLayer) { if (!map.hasLayer(stepLayer)) { stepLayer.addTo(map); applyOpac(); } return; }
+  if (stepBusy) return;
+  stepBusy = true; busy("step", true);
+  const F = SVC.step + "/query?", sig = () => (AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined);
+  fetch(F + new URLSearchParams({ where: "1=1", outStatistics: JSON.stringify([{ statisticType: "max", onStatisticField: "ANNEE", outStatisticFieldName: "A" }]), f: "json" }), { signal: sig() })
+    .then(r => r.json())
+    .then(j => {
+      const at = j && j.features && j.features[0] && j.features[0].attributes, an = at && (at.A ?? at.a);
+      if (!an) throw new Error("année");
+      return fetch(F + new URLSearchParams({ where: "ANNEE=" + (+an), outFields: "NOM_ID_OMAEU,TYPE_STATION,TAILLE_STATION,NB_PERS_DESERV,DATE_SERVICE,ANNEE", outSR: 4326, resultRecordCount: 2000, f: "geojson" }), { signal: sig() }).then(r => r.json());
+    })
+    .then(g => {
+      const loc = LANG === "en" ? "en-CA" : "fr-CA";
+      stepLayer = L.layerGroup((g.features || []).filter(f => f.geometry && f.geometry.coordinates).map(f => {
+        const q = f.properties || {}, [x, y] = f.geometry.coordinates, nom = String(q.NOM_ID_OMAEU || "").replace(/\s*-\s*\([^)]*\)\s*$/, "");
+        const an = q.DATE_SERVICE ? new Date(q.DATE_SERVICE).getFullYear() : null, tl = q.TAILLE_STATION ? String(q.TAILLE_STATION).toLowerCase() : "";
+        return L.circleMarker([y, x], { radius: 5, color: "#fff", weight: 1.5, fillColor: "#8a5a2b", fillOpacity: 0.95 })
+          .bindTooltip(`<b>${esc(LG("Station d'épuration", "Wastewater treatment plant"))}${nom ? " · " + esc(nom) : ""}</b>`
+            + `${q.TYPE_STATION ? "<br>" + esc(q.TYPE_STATION) : ""}${tl ? " · " + esc(LG("taille " + tl, tl + " size")) : ""}`
+            + `${q.NB_PERS_DESERV ? "<br>" + (+q.NB_PERS_DESERV).toLocaleString(loc) + " " + LG("personnes desservies", "people served") : ""}${an ? " · " + LG("en service depuis", "in service since") + " " + an : ""}`, { className: "maplabel pwrtip" });
+      }));
+      if ($("stepchk").checked) stepLayer.addTo(map);
+      applyOpac();
+    })
+    .catch(() => { /* service indisponible : nouvel essai au prochain affichage */ })
+    .finally(() => { stepBusy = false; busy("step", false); });
+}
+// ---------- Réseau électrique ----------
+// De près (niveau de zoom 10 et plus) : OpenStreetMap par Overpass, par cases de 1° gardées en mémoire : lignes colorées selon la tension,
+// postes en carrés selon le type, tension, exploitant et nom au survol; lignes de distribution à partir du niveau 13 (cases de 0,1°).
+// De loin, ou si OpenStreetMap ne répond pas : CanVec de Ressources naturelles Canada (lignes en orange, postes au symbole officiel).
+const PWR = { zL: 10, zM: 13, doneL: new Set(), doneM: new Set(), seen: new Set(), busy: false, pending: false, again: false, tm: null, att: "" };
+let pwrGL = null, pwrGM = null, pstG = null, pwrSvg = null;
+const KV_MT = [4000, 12000, 12470, 14400, 24940, 25000, 34500];
+const kvA = v => String(v || "").split(/[;,]/).map(x => +x).filter(x => x > 0);
+const kvS = a => a.length ? [...a].sort((x, y) => y - x).map(x => (x / 1000).toLocaleString(LANG === "en" ? "en-CA" : "fr-CA", { maximumFractionDigits: 2 })).join(" / ") + " kV" : LG("tension non indiquée", "voltage not given");
+function pwrStyle(kv) {
+  const m = Math.max(0, ...kv);
+  const s = m >= 300000 ? { color: "#dc2626", weight: 3.5 } : m >= 200000 ? { color: "#2563eb", weight: 3 } : m >= 69000 ? { color: "#84cc16", weight: 3 } : m > 0 ? { color: "#db2777", weight: 2 } : { color: "#64748b", weight: 2, dashArray: "6 5" };
+  return Object.assign(s, { opacity: 0.95, renderer: pwrSvg, lineCap: "round" });
+}
+function pwrInit() {
+  if (pwrSvg) return;
+  [["pwrL", 410], ["pstO", 450]].forEach(([n, z]) => { const p = map.createPane(n); p.style.zIndex = z; });
+  pwrSvg = L.svg({ pane: "pwrL", padding: 0.3 });
+  pwrGL = L.layerGroup(); pwrGM = L.layerGroup(); pstG = L.layerGroup();
+}
+// cases manquantes (pas encore chargées) d'une étendue; null s'il y en a trop
+function pwrCells(b, st, done, max) {
+  const c = [], f = x => Math.floor(x / st + 1e-9);
+  for (let a = f(b.getSouth()); a <= f(b.getNorth()); a++) for (let o = f(b.getWest()); o <= f(b.getEast()); o++) if (!done.has(a + "," + o)) c.push([a, o]);
+  return c.length > max ? null : c;
+}
+function pwrDraw(els) {
+  pwrInit();
+  els.forEach(e => {
+    if (!e.tags || PWR.seen.has(e.type + e.id)) return;
+    PWR.seen.add(e.type + e.id);
+    const t = e.tags, kv = kvA(t.voltage), op = t.operator ? " · " + esc(t.operator) : "";
+    if (t.power === "substation") {
+      const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
+      if (la == null || lo == null) return;
+      const ind = /industri/i.test(t.substation || ""), sat = !ind && kv.some(v => KV_MT.includes(v)), trp = !ind && !sat && kv.some(v => v >= 69000);
+      const ty = ind ? LG("Poste privé (industriel)", "Private (industrial) substation") : sat ? LG("Poste satellite : départ des lignes de distribution", "Distribution substation: feeds distribution lines") : trp ? LG("Poste de transport", "Transmission substation") : LG("Poste, type non indiqué", "Substation, type not given");
+      L.marker([la, lo], { pane: "pstO", keyboard: false, icon: L.divIcon({ className: "", html: `<div class="pwrsq pwrsq-${sat ? "sat" : trp ? "tr" : "nd"}"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] }) })
+        .bindTooltip(`<b>${esc(t.name || LG("Poste sans nom", "Unnamed substation"))}</b><br>${esc(kvS(kv))}${op}<br>${ty}`, { direction: "top", offset: [0, -6], className: "maplabel pwrtip" }).addTo(pstG);
+    } else if (e.geometry && e.geometry.length > 1) {
+      const what = t.power === "cable" ? LG("Câble souterrain ou sous-marin", "Underground or submarine cable") : t.power === "minor_line" ? LG("Ligne de distribution", "Distribution line") : LG("Ligne de transport", "Transmission line");
+      L.polyline(e.geometry.filter(g => g).map(g => [g.lat, g.lon]), pwrStyle(kv))
+        .bindTooltip(`<b>${what}</b> · ${esc(kvS(kv))}${op}${t.name ? "<br>" + esc(t.name) : ""}`, { sticky: true, className: "maplabel pwrtip" }).addTo(t.power === "minor_line" ? pwrGM : pwrGL);
+    }
+  });
+}
+// affichage selon le zoom et ce qui est chargé; CanVec quand la vue n'est pas couverte par OpenStreetMap (de loin, trop grand, ou service en panne)
+function pwrShow(after) {
+  const z = map.getZoom(), on = id => $(id).checked, osmL = on("pwrchk") || on("pstchk");
+  const cov = z >= PWR.zL && osmL && !(pwrCells(map.getBounds(), 1, PWR.doneL, 1e9) || [1]).length;
+  const cv = z < PWR.zL || (!cov && !PWR.busy && !PWR.pending);
+  let made = false;
+  if (on("pwrchk") && cv && !pwrLayer) { pwrLayer = L.tileLayer.wms(SVC.canvec, { layers: "powerline_250k,powerline_50k", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.9, maxZoom: 19, className: "pwrl" }).addTo(map); made = true; }
+  if ((!on("pwrchk") || !cv) && pwrLayer) { map.removeLayer(pwrLayer); pwrLayer = null; }
+  if (on("pstchk") && cv && !pstLayer) { pstLayer = L.tileLayer.wms(SVC.canvec, { layers: "transformerstation_250k,transformer_station_polygon_50k,transformer_station_point_50k", format: "image/png", transparent: true, version: "1.3.0", opacity: 1, maxZoom: 19, className: "pstl" }).addTo(map); made = true; }
+  if ((!on("pstchk") || !cv) && pstLayer) { map.removeLayer(pstLayer); pstLayer = null; }
+  if (pwrSvg || (osmL && z >= PWR.zL)) {
+    pwrInit();
+    const tog = (l, w) => { if (w && !map.hasLayer(l)) l.addTo(map); else if (!w && map.hasLayer(l)) map.removeLayer(l); };
+    tog(pwrGL, on("pwrchk") && z >= PWR.zL); tog(pwrGM, on("pwrchk") && z >= PWR.zM); tog(pstG, on("pstchk") && z >= PWR.zL);
+  }
+  const att = osmL && z >= PWR.zL ? LG('Réseau électrique : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>', 'Power grid: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors') : "";
+  if (att !== PWR.att && map.attributionControl) { if (PWR.att) map.attributionControl.removeAttribution(PWR.att); if (att) map.attributionControl.addAttribution(att); PWR.att = att; }
+  if (made && after) applyOpac();
+}
+async function pwrLoad() {
+  PWR.pending = false;
+  const z = map.getZoom(), on = id => $(id).checked;
+  if (!(on("pwrchk") || on("pstchk")) || z < PWR.zL) return pwrShow(true);
+  if (PWR.busy) { PWR.again = true; return; }
+  const b = map.getBounds().pad(0.1), jobs = [], cL = pwrCells(b, 1, PWR.doneL, 16);
+  if (cL && cL.length) jobs.push(["L", 1, cL]);
+  if (on("pwrchk") && z >= PWR.zM) { const cM = pwrCells(b, 0.1, PWR.doneM, 40); if (cM && cM.length) jobs.push(["M", 0.1, cM]); }
+  if (!jobs.length) return pwrShow(true);
+  PWR.busy = true; busy("pwr", true);
+  try {
+    for (const [k, st, cells] of jobs) {
+      const as = cells.map(c => c[0]), os = cells.map(c => c[1]);
+      const bb = [Math.min(...as) * st, Math.min(...os) * st, (Math.max(...as) + 1) * st, (Math.max(...os) + 1) * st].map(x => x.toFixed(4)).join(",");
+      const q = k === "L" ? `[out:json][timeout:90];way["power"~"^(line|cable)$"](${bb});out tags geom qt;nwr["power"="substation"](${bb});out tags center qt;`
+        : `[out:json][timeout:60];way["power"="minor_line"](${bb});out tags geom qt;`;
+      const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 60000);
+      try { const d = await overpass(q, ctrl); pwrDraw(d.elements); cells.forEach(c => (k === "L" ? PWR.doneL : PWR.doneM).add(c[0] + "," + c[1])); }
+      catch (e) { /* OpenStreetMap indisponible : CanVec reste affiché; nouvel essai au prochain déplacement */ }
+      finally { clearTimeout(tm); }
+    }
+  } finally {
+    PWR.busy = false; busy("pwr", false); pwrShow(true);
+    if (PWR.again) { PWR.again = false; pwrLoad(); }
+  }
+}
+function pwrSync() {
+  const want = ($("pwrchk").checked || $("pstchk").checked) && map.getZoom() >= PWR.zL;
+  if (want) PWR.pending = true;
+  pwrShow(false);
+  clearTimeout(PWR.tm);
+  if (want) PWR.tm = setTimeout(pwrLoad, 400);
+}
+// Profondeur au point cliqué (SHC, NONNA) : service WCS, grille de 10 m d'abord, sinon 100 m; valeur négative = sous le zéro des cartes
+function nonnaDepth(lat, lng) {
+  const R = 6378137, X = R * lng * Math.PI / 180, Y = R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)), base = SVC.nonna.replace(/wms$/, "wcs");
+  return (async () => {
+    for (const [c, d, g] of [["NONNA 10", 8, 10], ["NONNA 100", 80, 100]]) {
+      try {
+        const r = await fetch(`${base}?service=WCS&version=2.0.1&request=GetCoverage&coverageId=${encodeURIComponent("nonna__" + c + " Coverage")}&subset=X(${X - d},${X + d})&subset=Y(${Y - d},${Y + d})&format=text/plain`, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
+        const t = (await r.text()).split(/Band 0:/)[1]; if (!t) continue;
+        const v = (t.match(/-?\d+(?:\.\d+)?(?:E[-+]?\d+)?/gi) || []).map(Number).filter(x => isFinite(x) && Math.abs(x) < 1e4);
+        if (v.length) return { z: v.reduce((a, x) => a + x, 0) / v.length, g };
+      } catch (e) { /* grille suivante */ }
+    }
+    return null;
+  })();
+}
 function refreshOverlays() {
   if ($("minchk").checked && !minLayer) minLayer = L.tileLayer.wms(SVC.gestim, { layers: MIN_LYR.map(x => "GestimPub:" + x[0]).join(","), format: "image/png", transparent: true, version: "1.3.0", opacity: 0.7, maxZoom: 19 }).addTo(map);
   if (!$("minchk").checked && minLayer) { map.removeLayer(minLayer); minLayer = null; }
@@ -3415,6 +3619,9 @@ function refreshOverlays() {
   if (!$("patchk").checked && patLayer) { map.removeLayer(patLayer); patLayer = null; }
   if ($("caschk").checked && !casLayer) casLayer = L.tileLayer.wms(SVC.msiWms, { layers: "MSP_CASERNE_PUBLIC", format: "image/png", transparent: true, version: "1.3.0", opacity: 1, maxZoom: 19 }).addTo(map);
   if (!$("caschk").checked && casLayer) { map.removeLayer(casLayer); casLayer = null; }
+  INFRA_WMS.forEach(w => { const on = $(w.id).checked; if (on && !INFRA_OV[w.id]) INFRA_OV[w.id] = L.tileLayer.wms(SVC.msiWms, { layers: w.layers, format: "image/png", transparent: true, version: "1.3.0", opacity: 1, maxZoom: 19 }).addTo(map); if (!on && INFRA_OV[w.id]) { map.removeLayer(INFRA_OV[w.id]); INFRA_OV[w.id] = null; } });
+  stepSync();
+  pwrSync();   // lignes et postes électriques : OpenStreetMap de près, CanVec de loin ou en secours
   // profondeur des eaux (SHC, NONNA) : grille de 100 m sous la grille de 10 m, plus détaillée là où elle existe
   if ($("bathchk").checked && !bathLayer) bathLayer = L.tileLayer.wms(SVC.nonna, { layers: "nonna:NONNA 100,nonna:NONNA 10", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.75, maxZoom: 19, attribution: "Bathymétrie : Service hydrographique du Canada (NONNA)" }).addTo(map);
   if (!$("bathchk").checked && bathLayer) { map.removeLayer(bathLayer); bathLayer = null; }
@@ -3545,15 +3752,18 @@ function refreshEmitLabels(on) {
 map.on("moveend", refreshOverlays);
 map.on("moveend", () => { try { const c = map.getCenter(); sessionStorage.setItem("cadastreExplore.vue", JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) { /* rien */ } });
 document.querySelectorAll(".layers input").forEach(i => i.addEventListener("change", () => { refreshOverlays(); renderLegend(); }));
-var OP_DEF = { zichk: 0.7, glchk: 0.7, erochk: 0.7, mhchk: 0.8, fpchk: 0.6, fxchk: 0.9, minchk: 0.7, patchk: 0.7, caschk: 1, bathchk: 0.75, cad: 0.8, "l:125": 1 };
+var OP_DEF = { zichk: 0.7, glchk: 0.7, erochk: 0.7, mhchk: 0.8, fpchk: 0.6, fxchk: 0.9, minchk: 0.7, patchk: 0.7, caschk: 1, santechk: 1, ecolechk: 1, barchk: 1, stepchk: 1, bathchk: 0.75, pwrchk: 0.9, pstchk: 1, cad: 0.8, "l:125": 1 };
 function opOf(k, d) { const D = OP_DEF || {}; return k in OPAC ? OPAC[k] : (k in D ? D[k] : d); }
 function applyOpac() {
   const set = (l, v) => { try { if (!l) return; if (l.setOpacity) l.setOpacity(v); else if (l.eachLayer) l.eachLayer(x => x.setOpacity && x.setOpacity(v)); } catch (e) { /* rien */ } };
-  [["zichk", ziLayer], ["glchk", glLayer], ["erochk", eroLayer], ["mhchk", mhOverlay], ["fpchk", fpOverlay], ["fxchk", fxOverlay], ["minchk", minLayer], ["patchk", patLayer], ["caschk", casLayer], ["bathchk", bathLayer], ["cad", cadOverlay]].forEach(([k, l]) => set(l, opOf(k, 0.7)));
+  [["zichk", ziLayer], ["glchk", glLayer], ["erochk", eroLayer], ["mhchk", mhOverlay], ["fpchk", fpOverlay], ["fxchk", fxOverlay], ["minchk", minLayer], ["patchk", patLayer], ["caschk", casLayer], ["bathchk", bathLayer], ["pwrchk", pwrLayer], ["pstchk", pstLayer], ["cad", cadOverlay]].forEach(([k, l]) => set(l, opOf(k, 0.7)));
   Object.entries(THEME_OV).forEach(([k, ovs]) => ovs.forEach(ov => set(ov, opOf("l:" + k, 0.75))));
   try { if (gtcCanvas._container) gtcCanvas._container.style.opacity = Math.min(1, opOf("l:12,14,15,16", 0.75) / 0.75); } catch (e) { /* pas encore créée */ }
   try { if (emitCanvas._container) emitCanvas._container.style.opacity = opOf("l:125", 1); } catch (e) { /* pas encore créée */ }
   XTRA.forEach(x => set(XTRA_OV[x.id], opOf(x.id, x.op || 0.7)));
+  INFRA_WMS.forEach(w => set(INFRA_OV[w.id], opOf(w.id, 1)));
+  if (stepLayer) { const v = opOf("stepchk", 1); stepLayer.eachLayer(m => m.setStyle && m.setStyle({ opacity: v, fillOpacity: 0.95 * v })); }
+  try { const pl = map.getPane("pwrL"), pp = map.getPane("pstO"); if (pl) pl.style.opacity = Math.min(1, opOf("pwrchk", 0.9) / 0.9); if (pp) pp.style.opacity = opOf("pstchk", 1); } catch (e) { /* pas encore créés */ }
 }
 (function () {
   document.querySelectorAll("#lyrPanel label").forEach(lab => {
@@ -3634,32 +3844,46 @@ function renderLegend() {
     // Légende officielle du serveur (tous les codes du cadre normatif), dans une boîte qui défile, et lecture des principaux codes
     const GL = l => `${SVC.swtq}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;SLD_VERSION=1.1.0`;
     h += `<div class="lg">Glissements de terrain (MTMD)</div>`
-      + `<div class="li" style="display:block;color:var(--muted);line-height:1.35">NA1 / NA2 : sols argileux, avec / sans érosion · NS1 / NS2 : sols sableux, avec / sans érosion · NH : sols hétérogènes · RA1 : glissements fortement rétrogressifs (sommet, base où s'étalent les débris) · « talus » : la pente elle-même; sans mention : bande de protection au sommet ou à la base.</div>`
       + ruleLegend(SVC.swtq, "zpegt_cgt_s", GL_S_RULES) + ruleLegend(SVC.swtq, "zpegt_cgt_l", GL_L_RULES);
   }
   if ($("minchk").checked) {
     const ML = l => `${SVC.gestim}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=GestimPub:${l}`;
-    h += `<div class="lg">Titres miniers et travaux d'exploration (GESTIM)</div><div class="li" style="color:var(--muted)">Titres actifs et en demande, et autorisations de travaux d'exploration à impact en vigueur. Visible en zoomant.</div>`
+    h += `<div class="lg">Titres miniers et travaux d'exploration (GESTIM)</div>`
       + `<div class="lgscroll">${MIN_LYR.map(([l, t]) => `<div class="li"><img src="${ML(l)}" alt="" style="max-width:22px;max-height:22px;object-fit:contain"><span>${t}</span></div>`).join("")}</div>`;
   }
   const WLG = (base, l) => `${base}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;SLD_VERSION=1.1.0`;
   const WIC = 'style="object-fit:cover;object-position:left center"';
-  if ($("erochk").checked) h += `<div class="lg">Érosion côtière et mouvements de terrain (MSI)</div><div class="li" style="color:var(--muted)">Zones de contraintes de certaines côtes de l'estuaire et du golfe du Saint-Laurent.</div><div class="li" style="display:block;color:var(--muted);line-height:1.35">E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.</div>` + ruleLegend(SVC.zemt, "dpp_zemt_zones_contraintes_s", ZEMT_RULES);
+  if ($("erochk").checked) h += `<div class="lg">Érosion côtière et mouvements de terrain (MSI)</div>` + ruleLegend(SVC.zemt, "dpp_zemt_zones_contraintes_s", ZEMT_RULES);
   if ($("patchk").checked) h += `<div class="lg">Patrimoine culturel (MCC)</div>` + MCC_LYR.map(([l, t]) => `<div class="li"><img src="${WLG(SVC.mccWms, l)}" alt="" ${WIC}><span>${t}</span></div>`).join("");
-  if ($("bathchk").checked) h += `<div class="lg">Profondeur des eaux (SHC)</div><div class="li" style="display:block;color:var(--muted);line-height:1.35">Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.</div><div class="li"><img src="${SVC.nonna}?SERVICE=WMS&amp;VERSION=1.1.1&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${encodeURIComponent("nonna:NONNA 10")}" alt="" style="max-width:100%;border-radius:4px;background:#fff"></div>`;
+  if ($("pwrchk").checked) h += `<div class="lg">Lignes électriques (OpenStreetMap, RNCan)</div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:3px solid #dc2626;border-radius:0"></span><span>300 kV et plus</span></div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:3px solid #2563eb;border-radius:0"></span><span>200 à 299 kV</span></div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:3px solid #84cc16;border-radius:0"></span><span>69 à 199 kV</span></div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:2px solid #db2777;border-radius:0"></span><span>Moins de 69 kV</span></div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:2px dashed #64748b;border-radius:0"></span><span>Tension non indiquée</span></div><div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:3px dashed #e8730c;border-radius:0"></span><span>CanVec (RNCan)</span></div>`;
+  if ($("pstchk").checked) h += `<div class="lg">Postes électriques (OpenStreetMap, RNCan)</div><div class="li"><span class="ic" style="box-sizing:border-box;width:14px;height:14px;border-radius:2px;background:#db2777;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)"></span><span>Poste satellite</span></div><div class="li"><span class="ic" style="box-sizing:border-box;width:13px;height:13px;border-radius:2px;background:#111827;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)"></span><span>Poste de transport</span></div><div class="li"><span class="ic" style="box-sizing:border-box;width:11px;height:11px;border-radius:2px;background:#fff;border:2.5px solid #111827;box-shadow:0 1px 3px rgba(0,0,0,.45)"></span><span>Poste privé ou non précisé</span></div><div class="li"><svg class="ic" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style="border:0;background:none"><path d="M9.5 1 3 9h4.2l-1.2 6L13 6.8H8.6z" fill="#e5302a" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/></svg><span>Poste CanVec</span></div><div class="li"><span class="ic" style="width:14px;height:12px;border:1.5px dashed rgba(var(--fg,255,255,255),.75);border-radius:2px;background:none"></span><span>Emprise d'un poste</span></div>`;   // CanVec n'offre pas de légende (GetLegendGraphic) : symboles redessinés
+  if ($("bathchk").checked) h += `<div class="lg">Profondeur des eaux (SHC)</div><div class="li lgramp"><span class="lgbar" style="background:linear-gradient(90deg,#8b5a00 0%,#e8341c 14.3%,#ffff00 28.6%,#66e000 42.9%,#3a8dff 57.1%,#1f4fd0 71.4%,#0b1a6e 85.7%,#050530 100%)"></span><span class="lgticks"><span>−100</span><span>0</span><span>10</span><span>15</span><span>30</span><span>100</span><span>1000</span><span>6000 m</span></span></div>`;
   if ($("caschk").checked) h += `<div class="lg">Casernes de pompiers (MSI)</div><div class="li"><img src="${WLG(SVC.msiWms, "MSP_CASERNE_PUBLIC")}" alt="" ${WIC}><span>Caserne de pompiers</span></div>`;
+  const RL = (l, r) => `${SVC.msiWms}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${l}&amp;RULE=${encodeURIComponent(r)}&amp;WIDTH=18&amp;HEIGHT=18&amp;SLD_VERSION=1.1.0`;
+  INFRA_WMS.forEach(w => {
+    if (!$(w.id).checked) return;
+    h += `<div class="lg">${w.lg}</div>`;
+    if (w.meq) {
+      if (MEQ_LG === undefined) { MEQ_LG = null; arcgis(`${SVC.meq}/legend`, {}).then(d => { MEQ_LG = d.layers || []; renderLegend(); }).catch(() => { MEQ_LG = []; renderLegend(); }); }
+      const ents = w.meq.map(([id, t]) => { const l = (MEQ_LG || []).find(x => x.layerId === id), e = l && l.legend && l.legend[0]; return e ? `<div class="li">${img(e)}<span>${t}</span></div>` : ""; }).join("");
+      h += ents || `<div class="li" style="color:var(--muted)">${MEQ_LG === null ? "Chargement…" : "Symbole non disponible"}</div>`;
+      return;
+    }
+    h += w.rules.map(([l, r, t]) => l ? `<div class="li"><img src="${RL(l, r)}" alt="" onerror="this.parentNode.remove()"><span>${t || r}</span></div>` : `<div class="li" style="color:var(--muted)">${r}</div>`).join("");
+  });
+  if ($("stepchk").checked) h += `<div class="lg">Stations d'épuration (MELCCFP)</div><div class="li"><span class="ic" style="box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:#8a5a2b;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)"></span><span>Station d'épuration</span></div>`;
   const lgList = (arr, ids) => { const ok = (arr || []).filter(l => ids.includes(l.layerId) && l.legend && l.legend.length); return ok.length ? ok.map(l => l.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`).join("")).join("") : `<div class="li" style="color:var(--muted)">${arr === null ? "Chargement…" : "Symbole non disponible"}</div>`; };
   if ($("fpchk").checked) h += `<div class="lg">Potentiel d'intensité et de propagation des feux (MRNF)</div>` + lgList(fpLegend, [0]);
-  if ($("fxchk").checked) h += `<div class="lg">Feux de forêt répertoriés (MRNF)</div><div class="li" style="color:var(--muted)">Points de départ des feux depuis 1924 et contours des feux récents.</div>` + lgList(fxLegend, [2, 3]);
+  if ($("fxchk").checked) h += `<div class="lg">Feux de forêt répertoriés (MRNF)</div>` + lgList(fxLegend, [2, 3]);
   XTRA.forEach(x => {
     const c = $(x.id); if (!c || !c.checked) return;
-    h += `<div class="lg">${esc(x.lg || x.label)}</div>` + (x.note ? `<div class="li" style="color:var(--muted)">${esc(x.note)}</div>` : "");
+    h += `<div class="lg">${esc(x.lg || x.label)}</div>`;
     const lg = XTRA_LG[x.base];
     if (lg === undefined) { XTRA_LG[x.base] = null; arcgis(`${x.base}/legend`, {}).then(d => { XTRA_LG[x.base] = d.layers || []; renderLegend(); }).catch(() => { XTRA_LG[x.base] = []; renderLegend(); }); }
     const ents = (XTRA_LG[x.base] || []).filter(l => x.layers.includes(l.layerId)).flatMap(l => (l.legend || []).filter(e => !x.only || x.only.test(e.label || "")).map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`));
     h += ents.length ? (ents.length > 10 ? `<div class="lgscroll">${ents.join("")}</div>` : ents.join("")) : `<div class="li" style="color:var(--muted)">${XTRA_LG[x.base] === null ? "Chargement…" : "Symbole non disponible"}</div>`;
   });
-  if (!active.length && !$("cad").checked && !$("mhchk").checked && !$("zichk").checked && !$("glchk").checked && !$("fpchk").checked && !$("fxchk").checked && !$("minchk").checked && !$("erochk").checked && !$("patchk").checked && !$("caschk").checked && !$("bathchk").checked && !XTRA.some(x => $(x.id) && $(x.id).checked)) h += `<div class="li" style="color:var(--muted)">Aucune couche affichée.</div>`;
+  if (!active.length && !$("cad").checked && !$("mhchk").checked && !$("zichk").checked && !$("glchk").checked && !$("fpchk").checked && !$("fxchk").checked && !$("minchk").checked && !$("erochk").checked && !$("patchk").checked && !$("caschk").checked && !$("bathchk").checked && !$("pwrchk").checked && !$("pstchk").checked && !$("stepchk").checked && !INFRA_WMS.some(w => $(w.id).checked) && !XTRA.some(x => $(x.id) && $(x.id).checked)) h += `<div class="li" style="color:var(--muted)">Aucune couche affichée.</div>`;
   active.forEach(id => {
     if (id === 16) return;
     const L0 = legendData && legendData.find(l => l.layerId === id);
@@ -3669,7 +3893,7 @@ function renderLegend() {
         : `<div class="li"><span class="ic" style="width:14px;height:12px;border-radius:3px;background:${col}99;border:1.5px solid ${col}"></span><span>${esc(lab)}</span></div>`).join(""); return; }
     if (id === 12) { h += GTC_CAT.map(([lab, col]) => `<div class="li"><span class="ic" style="width:12px;height:12px;border-radius:50%;background:${col};border:1.5px solid #fff"></span><span>${esc(lab)}</span></div>`).join(""); return; }
     if (id === 22) { h += BDZI_PAL.map(([v, c, lab]) => `<div class="li"><span class="ic" style="width:14px;height:12px;border-radius:3px;background:${c};border:1px solid rgba(255,255,255,.55)"></span><span>${esc(lab)}</span></div>`).join(""); return; }
-    if (id === 125) { h += `<div class="li"><span class="ic" style="width:12px;height:12px;border-radius:50%;background:${EMIT_COLOR};border:1.5px solid #fff"></span><span>Établissement déclarant (nom au survol)</span></div>`; return; }
+    if (id === 125) { h += `<div class="li"><span class="ic" style="width:12px;height:12px;border-radius:50%;background:${EMIT_COLOR};border:1.5px solid #fff"></span><span>Établissement déclarant</span></div>`; return; }
     if (L0 && L0.legend && L0.legend.length) h += L0.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || NAMES[id])}</span></div>`).join("");
     else h += `<div class="li" style="color:var(--muted)">${legendData === null ? "Chargement…" : "Symbole non disponible"}</div>`;
   });
@@ -3679,13 +3903,13 @@ function renderLegend() {
     h += c && c.legend && c.legend.length
       ? c.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || "Lots du cadastre rénové")}</span></div>`).join("")
       : `<div class="li"><span class="ic" style="border:1px solid #444"></span>Lots du cadastre rénové</div>`;
-    h += `<div class="li" style="color:var(--muted)">Visible à partir d'un zoom rapproché.</div>`;
   }
   box.innerHTML = h;
   // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, territoires, cadastre)
   { const ORD = ["Analyse", "Profondeur des eaux (SHC)", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
       "Potentiel d'intensité et de propagation des feux (MRNF)", "Feux de forêt répertoriés (MRNF)", "Terrains contaminés – points", "Terrains contaminés – lignes", "Terrains contaminés – surfaces", "Émetteurs de contaminants atmosphériques",
-      "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Casernes de pompiers (MSI)", ...XTRA.map(x => x.lg || x.label), "Cadastre"];
+      "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Établissements de santé (MSSS)", "Écoles, cégeps et universités (MEQ)", "Casernes de pompiers (MSI)", ...XTRA.filter(x => x.sec === "infra").map(x => x.lg || x.label),
+      "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
     const groups = []; let cur = null;
     [...box.children].forEach(el => { if (el.classList.contains("lg")) { cur = { r: ORD.indexOf(el.textContent.trim()), els: [] }; if (cur.r < 0) cur.r = ORD.length - 1.5; groups.push(cur); } if (cur) cur.els.push(el); });
     groups.sort((a, b) => a.r - b.r).forEach(g => g.els.forEach(el => box.appendChild(el))); }
@@ -3795,7 +4019,7 @@ map.on("click", e => {
   const show = (ll, html) => { tip.setLatLng(ll).setContent(html); if (!shown) { tip.addTo(map); shown = true; } };
   const hide = () => { clearTimeout(tmr); seq++; if (shown) { map.removeLayer(tip); shown = false; } };
   async function lookup(ll, my) {
-    if (map.getZoom() < 16 || GEO_BUSY || document.querySelector(".infomodal.show")) return;
+    if (map.getZoom() < 16 || GEO_BUSY || document.querySelector(".infomodal.show") || document.querySelector(".leaflet-tooltip.pwrtip")) return;   // pas par-dessus l'infobulle d'une ligne ou d'un poste
     const fs = await pointQuery(SVC.cadastre, 0, ll.lat, ll.lng, 0, true).catch(() => []);
     if (my !== seq) return;
     const f = fs[0]; if (!f || !f.attributes || !f.geometry || !f.geometry.rings) return;
@@ -3829,7 +4053,7 @@ function previewAt(lat, lng, ctx, wait = false) {
     if (TAP_CTX !== tok) return;   // autre lieu choisi entre-temps, ou sélection effacée
     if (tapPop) map.closePopup(tapPop);
     tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90], minWidth: 140, maxWidth: 230 }).setLatLng([lat, lng])
-      .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div><div class="tapmeta"><button type="button" class="tapxy" data-c="${lat.toFixed(5)}, ${lng.toFixed(5)}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${lat.toFixed(5)}, ${lng.toFixed(5)}</button><div class="tapwx" hidden></div></div><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
+      .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div><div class="tapmeta"><button type="button" class="tapxy" data-c="${lat.toFixed(5)}, ${lng.toFixed(5)}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${lat.toFixed(5)}, ${lng.toFixed(5)}</button><div class="tapwx" hidden></div><div class="tapdep" hidden></div></div><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
     // contenu passé comme élément : pop.update() garde l'adresse inscrite (une chaîne serait réécrite à chaque mise à jour)
     // adresse du lieu dans la bulle : celle de l'en-tête de la fiche, mise à jour dès que l'adresse officielle est trouvée
     tapMeta(tapPop, lat, lng, tok);
@@ -3899,6 +4123,14 @@ function tapMeta(pop, lat, lng, tok) {
     const t = xy.dataset.c, ok = () => { xy.textContent = LG("Coordonnées copiées", "Coordinates copied"); setTimeout(() => { xy.textContent = t; }, 1400); };
     try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (err) { /* rien */ }
   });
+  const dp = root.querySelector(".tapdep");
+  if (dp && bathLayer) nonnaDepth(lat, lng).then(r => {
+    if (!r || tapPop !== pop || TAP_CTX !== tok) return;
+    const f = x => x.toLocaleString(LANG === "en" ? "en-CA" : "fr-CA", { maximumFractionDigits: 1 }), src = LG("SHC", "CHS") + " (" + LG("grille de ", "") + r.g + " m" + LG("", " grid") + ")";
+    dp.innerHTML = r.z <= 0 ? `<b>${LG("Profondeur", "Depth")} ${f(-r.z)} m</b><br><span>${LG("sous le zéro des cartes", "below chart datum")} · ${src}</span>`
+      : `<b>${LG("Fond à", "Bottom at")} +${f(r.z)} m</b><br><span>${LG("au-dessus du zéro des cartes", "above chart datum")} · ${src}</span>`;
+    dp.hidden = false; try { pop.update(); } catch (e) { /* rien */ }
+  }).catch(() => { /* profondeur indisponible */ });
   if (!wx) return;
   eccWeather(lat, lng).then(w => {
     if (tapPop !== pop || TAP_CTX !== tok) return;
@@ -4357,7 +4589,7 @@ async function analyse(lat, lng, ctx) {
     ${secH("portrait", "Portrait du secteur")}
     <div id="c-portrait"></div>
     ${secH("risques", "Risques naturels")}
-    <div id="c-inond"></div><div id="c-gliss"></div><div id="c-mh"></div><div id="c-relief"></div><div id="c-feu"></div><div id="c-erosion"></div><div id="c-faune"></div>
+    <div id="c-inond"></div><div id="c-gliss"></div><div id="c-mh"></div><div id="c-relief"></div><div id="c-feu"></div><div id="c-erosion"></div><div id="c-faune"></div><div id="c-meteo"></div>
     ${secH("nuisances", "Nuisances humaines")}
     <div id="c-gtc"></div><div id="c-rail"></div><div id="c-airport"></div><div id="c-road"></div><div id="c-ht"></div><div id="c-quarry"></div><div id="c-pipe"></div><div id="c-air"></div><div id="c-mines"></div><div id="c-cptaq"></div><div id="c-patrim"></div>
     ${secH("avantages", "Avantages du secteur")}
@@ -4415,7 +4647,7 @@ async function analyse(lat, lng, ctx) {
     }
     lotP.then(l => { if (my === runId && l && ctx.reverse) $("origin").textContent = "Lot " + String(l.attributes.NO_LOT).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " – aucune adresse civique"; });
   });
-  ["c-inond", "c-gliss", "c-mh", "c-gtc", "c-rail", "c-airport", "c-road", "c-ht", "c-quarry", "c-pipe", "c-air", "c-epic", "c-garage", "c-gas", "c-garderie", "c-ecole", "c-transit", "c-mall", "c-park", "c-dogpark", "c-plein", "c-local", "c-portrait", "c-role", "c-cptaq", "c-net", "c-relief", "c-feu", "c-eau", "c-sante", "c-mines", "c-sentiers", "c-erosion", "c-faune", "c-patrim", "c-caserne"].forEach(id => $(id).innerHTML = card("wait", "…", "Analyse en cours", "<p>Interrogation du service…</p>"));
+  ["c-inond", "c-gliss", "c-mh", "c-gtc", "c-rail", "c-airport", "c-road", "c-ht", "c-quarry", "c-pipe", "c-air", "c-epic", "c-garage", "c-gas", "c-garderie", "c-ecole", "c-transit", "c-mall", "c-park", "c-dogpark", "c-plein", "c-local", "c-portrait", "c-role", "c-cptaq", "c-net", "c-relief", "c-feu", "c-eau", "c-sante", "c-mines", "c-sentiers", "c-erosion", "c-faune", "c-meteo", "c-patrim", "c-caserne"].forEach(id => $(id).innerHTML = card("wait", "…", "Analyse en cours", "<p>Interrogation du service…</p>"));
 
   paintFavBtn();
   const status = {};
@@ -4513,6 +4745,39 @@ async function analyse(lat, lng, ctx) {
     if (nr.length) return done("c-faune", "orange", card("orange", "À proximité", FT, `<p>${T ? LG("Habitat faunique protégé à moins de 100 m du lot", "Protected wildlife habitat within 100 m of the lot") : LG("Habitat faunique protégé à moins de 100 m du point", "Protected wildlife habitat within 100 m of the point")} : ${nr.slice(0, 3).map(nm2).join("; ")}.</p>` + NOTE + srcLine("hafa")));
     done("c-faune", "green", card("green", "Aucun signalement", FT, `<p>${LG("Aucun habitat faunique protégé à moins de 100 m.", "No protected wildlife habitat within 100 m.")}</p>` + NOTE + srcLine("hafa")));
   });
+  // Alertes météo d'Environnement Canada : moyenne et types les plus fréquents pour la zone de prévision du terrain.
+  // L'API publique ne donne que les alertes en cours : Cadastre explore les relève chaque heure dans Supabase (alertes_meteo.sql)
+  // et la fonction alertes_point(lat, lng) rend le résultat agrégé (lecture seulement, clé publique).
+  {
+    const MT = LG("Alertes météo", "Weather alerts"), MLAB = LG("Environnement Canada", "Environment Canada"), en = LANG === "en", loc = en ? "en-CA" : "fr-CA", co = en ? ":" : " :";
+    const putM = (st, lab, body) => { if (my === runId) $("c-meteo").innerHTML = card(st, lab, MT, body); };
+    const soon = t => putM("none", LG("À venir", "Coming soon"), `<p>${t}</p>` + srcLine("alertes"));
+    fetch(`${SB_URL}/rest/v1/rpc/alertes_point`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ lat, lng }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
+      .then(async r => {
+        if (r.status === 404) return soon(LG("L'archive des alertes météo n'est pas encore en place.", "The weather alert archive is not set up yet."));
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const d = await r.json();
+        if (!d || !d.derniere) return soon(LG("La collecte des alertes météo commence; les premiers résultats s'afficheront d'ici une heure.", "Weather alert collection is starting; the first results will appear within an hour."));
+        const fD = x => { const t = new Date(x).toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }); return en ? t : t.replace(/^1 /, "1er "); };
+        const nb = (x, f) => x.toLocaleString(loc, { maximumFractionDigits: f });
+        const alw = x => en ? (x === 1 ? "alert" : "alerts") : (x < 2 ? "alerte" : "alertes");
+        const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : "";
+        const n = +d.total || 0, jours = Math.max(0, (Date.parse(d.derniere) - Date.parse(d.depuis)) / 864e5), dep = fD(d.depuis);
+        let main;
+        if (!n) main = `<p>${LG("Aucune alerte enregistrée pour ce secteur depuis le", "No alert recorded for this area since")} ${dep}.</p>`;
+        else if (jours >= 365) { const m = n / (jours / 365.25); main = `<p>${LG("En moyenne", "On average,")} <b>${nb(m, 1)} ${alw(m)} ${LG("par année", "per year")}</b> ${LG("pour ce secteur.", "for this area.")}</p>`; }
+        else if (jours >= 30) { const m = n / (jours / 30.44); main = `<p>${LG("En moyenne", "On average,")} <b>${nb(m, 1)} ${alw(m)} ${LG("par mois", "per month")}</b> ${LG("pour ce secteur.", "for this area.")}</p>`; }
+        else main = `<p><b>${n} ${alw(n)}</b> ${LG(n < 2 ? "enregistrée" : "enregistrées", "recorded")} ${LG("pour ce secteur depuis le", "for this area since")} ${dep}. ${LG("La moyenne mensuelle s'affichera après un mois de collecte.", "The monthly average will appear after one month of collection.")}</p>`;
+        if (n && Array.isArray(d.types) && d.types.length) main += `<p>${LG("Les plus fréquentes", "Most frequent")}${co}<br>${d.types.map((t, i) => `${i + 1}. ${esc(cap(en ? t.en : t.fr))} (${t.n})`).join("<br>")}</p>`;
+        const zs = (d.zones || []).map(z => en ? z.en : z.fr).filter(Boolean);
+        const det = `<p style="font-size:12px;color:var(--muted)">${zs.length ? `${LG(zs.length > 1 ? "Zones de prévision d'Environnement Canada" : "Zone de prévision d'Environnement Canada", zs.length > 1 ? "Environment Canada forecast regions" : "Environment Canada forecast region")}${co} ${esc(zs.join("; "))}. ` : ""}`
+          + `${LG("Période", "Period")}${co} ${LG("du", "from")} ${dep} ${LG("au", "to")} ${fD(d.derniere)} (${nb(Math.round(jours), 0)} ${LG(Math.round(jours) < 2 ? "jour" : "jours", Math.round(jours) === 1 ? "day" : "days")}). `
+          + `${LG("Toutes les alertes comptent (avertissements, veilles, avis et bulletins spéciaux); une alerte maintenue ou mise à jour compte une fois.", "All alerts count (warnings, watches, advisories and special statements); an alert that is continued or updated counts once.")} `
+          + `${LG("Environnement Canada ne publie que les alertes en cours : Cadastre explore les relève chaque heure. La moyenne devient plus représentative avec le temps (au moins un an pour couvrir toutes les saisons).", "Environment Canada only publishes current alerts: Cadastre explore records them every hour. The average becomes more representative over time (at least one year to cover all seasons).")}</p>`;
+        putM("info", MLAB, main + det + srcLine("alertes"));
+      })
+      .catch(e => putM("grey", "Non vérifié", `<p>${LG("Le service n'a pas répondu", "The service did not respond")} (${esc(e && e.message || "")}).</p>` + srcLine("alertes")));
+  }
   // 1. Inondation
   Promise.allSettled([
     tq(SVC.themes, 22, 0),
@@ -5845,6 +6110,17 @@ const GLOSS = [
     ["Citation", "Statut accordé par une municipalité ou une communauté autochtone. Les travaux suivent les conditions qu'elle fixe.", "Citation", "Status granted by a municipality or an Indigenous community. Work must meet the conditions it sets."]]), "Titres miniers (GESTIM)");
   put(A("Casernes de pompiers (MSI)", "Fire stations (MSI)", [
     ["Caserne de pompiers", "Casernes des services de sécurité incendie du Québec, répertoriées par le ministère de la Sécurité intérieure.", "Fire station", "Stations of Québec's fire safety services, listed by the Ministère de la Sécurité intérieure."]]), "Patrimoine culturel (MCC)");
+  put(A("Infrastructures et services", "Infrastructure and services", [
+    ["Établissement de santé", "Installation du réseau de la santé et des services sociaux (hôpital, CLSC, CHSLD, centre de réadaptation, etc.), répertoriée par le ministère de la Santé et des Services sociaux.", "Health facility", "Facility of the health and social services network (hospital, CLSC, long-term care centre, rehabilitation centre, etc.), listed by the Ministère de la Santé et des Services sociaux."],
+    ["École, cégep, université", "Établissements d'enseignement publics et privés, du préscolaire à l'université, localisés par le ministère de l'Éducation.", "School, CEGEP, university", "Public and private educational institutions, from preschool to university, located by the Ministère de l'Éducation."],
+    ["Aire de protection d'une prise d'eau potable", "Territoire délimité autour d'un prélèvement municipal d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation; les aires intermédiaires et éloignée encadrent les activités qui pourraient contaminer l'eau.", "Drinking water intake protection area", "Area delimited around a municipal drinking water withdrawal (category 1). In the immediate area, any risky activity is prohibited except those needed to operate the facility; the intermediate and remote areas regulate activities that could contaminate the water."],
+    ["Station d'épuration", "Installation municipale qui traite les eaux usées d'un réseau d'égout avant leur rejet dans un cours d'eau (étangs aérés, traitement physicochimique, etc.).", "Wastewater treatment plant", "Municipal facility that treats wastewater from a sewer system before it is discharged into a watercourse (aerated lagoons, physicochemical treatment, etc.)."],
+    ["Niveau des conséquences d'une rupture de barrage", "Classement d'un barrage à forte contenance, de minimal à considérable, selon ce qui serait touché en aval en cas de rupture. « Considérable » : au moins 10 000 habitants, ou des infrastructures comme un hôpital, un complexe industriel majeur ou un site d'entreposage de matières dangereuses.", "Dam failure consequence level", "Rating of a high-capacity dam, from minimal to considerable, based on what would be affected downstream if it failed. “Considerable”: at least 10,000 inhabitants, or infrastructure such as a hospital, a major industrial complex or a hazardous materials storage site."]]), "Casernes de pompiers (MSI)");
+  put(A("Lignes et postes électriques (OpenStreetMap, RNCan)", "Power lines and substations (OpenStreetMap, NRCan)", [
+    ["Ligne de transport d'énergie", "Ligne à haute tension (69 kV et plus) sur pylônes ou poteaux. De près, elle vient d'OpenStreetMap (cartographie bénévole), colorée selon sa tension, avec son exploitant et son nom quand ils sont connus; de loin, ou si OpenStreetMap ne répond pas, de la carte CanVec de Ressources naturelles Canada.", "Power transmission line", "High-voltage line (69 kV and over) on towers or poles. Close up, it comes from OpenStreetMap (volunteer mapping), coloured by voltage, with its operator and name when known; zoomed out, or if OpenStreetMap does not respond, from Natural Resources Canada's CanVec map."],
+    ["Ligne de distribution", "Ligne de moins de 69 kV (souvent 25 kV chez Hydro-Québec) qui alimente les rues et les bâtiments. Affichée à partir du niveau de zoom 13, là où elle est cartographiée dans OpenStreetMap.", "Distribution line", "Line under 69 kV (often 25 kV at Hydro-Québec) that supplies streets and buildings. Shown from zoom level 13, where it is mapped in OpenStreetMap."],
+    ["Tension (kV)", "Kilovolts : 1 kV = 1 000 volts. Une ligne dont la tension n'est pas inscrite dans OpenStreetMap est en pointillé gris; les lignes de distribution sont en rose, comme les postes satellites qui les alimentent.", "Voltage (kV)", "Kilovolts: 1 kV = 1,000 volts. A line whose voltage is not recorded in OpenStreetMap is shown as a grey dashed line; distribution lines are pink, like the distribution substations that feed them."],
+    ["Poste de transport, poste satellite", "Le poste de transport élève ou abaisse la tension entre les grandes lignes; le poste satellite alimente les lignes de distribution. Les postes privés (industriels) et ceux dont la tension n'est pas indiquée sont en blanc.", "Transmission substation, distribution substation", "A transmission substation raises or lowers the voltage between major lines; a distribution substation feeds the distribution lines. Private (industrial) substations and those with no voltage given are shown in white."]]), "Infrastructures et services");
   put(A("Territoires et plein air", "Territories and outdoors", [
     ["Terres publiques et privées", "Domanialité : distingue les terres du domaine de l'État (publiques) des terres privées.", "Public and private land", "Land tenure: distinguishes State-owned (public) land from private land."],
     ["ZEC", "Zone d'exploitation contrôlée : territoire public de chasse et de pêche géré par un organisme sans but lucratif.", "ZEC", "Controlled harvesting zone: public hunting and fishing territory managed by a non-profit organization."],
@@ -5853,7 +6129,32 @@ const GLOSS = [
     ["Aire protégée", "Territoire inscrit au registre du ministère de l'Environnement pour la protection de la biodiversité.", "Protected area", "Territory listed in the Ministère de l'Environnement's register to protect biodiversity."],
     ["Habitat faunique protégé", "Habitat protégé légalement : aire de concentration d'oiseaux aquatiques, héronnière, habitat du rat musqué, vasière, colonie d'oiseaux, habitat d'une espèce menacée ou vulnérable, aire de confinement du cerf. On ne peut y modifier un élément nécessaire à l'espèce sans autorisation.", "Protected wildlife habitat", "Legally protected habitat: waterfowl gathering area, heronry, muskrat habitat, mudflat, bird colony, habitat of a threatened or vulnerable species, deer yard. An element the species needs may not be altered there without authorization."],
     ["Ravage de cerfs", "Aire de confinement du cerf de Virginie : secteur où les cerfs se regroupent l'hiver.", "Deer yard", "White-tailed deer wintering area: where deer gather in winter."],
-    ["Sentiers fédérés", "Sentiers de quad (FQCQ) et de motoneige (FCMQ) entretenus par les clubs membres des fédérations.", "Federated trails", "ATV (FQCQ) and snowmobile (FCMQ) trails maintained by the federations' member clubs."]]), "Casernes de pompiers (MSI)");
+    ["Sentiers fédérés", "Sentiers de quad (FQCQ) et de motoneige (FCMQ) entretenus par les clubs membres des fédérations.", "Federated trails", "ATV (FQCQ) and snowmobile (FCMQ) trails maintained by the federations' member clubs."]]), "Lignes et postes électriques (OpenStreetMap, RNCan)");
+  // Précisions de la légende, gardées ici (la légende reste courte)
+  const add = (sec, rows) => { const g = GLOSS.find(x => x[0] === sec); if (g) A(sec, I18N_EXACT[sec] || sec, rows)[1].forEach(r => g[1].push(r)); };
+  add("Glissements de terrain (MTMD)", [
+    ["NA1, NA2", "Sols argileux, avec (NA1) ou sans (NA2) érosion.", "NA1, NA2", "Clay soils, with (NA1) or without (NA2) erosion."],
+    ["NS1, NS2", "Sols sableux, avec (NS1) ou sans (NS2) érosion.", "NS1, NS2", "Sandy soils, with (NS1) or without (NS2) erosion."],
+    ["NH", "Sols hétérogènes.", "NH", "Heterogeneous soils."],
+    ["RA1", "Glissements fortement rétrogressifs : le sommet, et la base où s'étalent les débris.", "RA1", "Highly retrogressive landslides: the top, and the base where debris spreads."],
+    ["Talus", "« talus » : la pente elle-même; sans mention : bande de protection au sommet ou à la base.", "Slope", "\u201ctalus\u201d: the slope itself; no mention: protection strip at the top or the base."]]);
+  add("Érosion côtière (MSI)", [
+    ["Talus (érosion)", "« talus » : la pente elle-même. Les zones ne couvrent que certaines côtes de l'estuaire et du golfe du Saint-Laurent.", "Slope (erosion)", "\u201ctalus\u201d: the slope itself. Zones cover only some coasts of the St. Lawrence estuary and gulf."]]);
+  add("Titres miniers (GESTIM)", [
+    ["Titres affichés", "Titres actifs et en demande, et autorisations de travaux d'exploration à impact en vigueur. Visibles en zoomant.", "Titles shown", "Active and pending titles, and current authorizations for high-impact exploration work. Visible when zoomed in."]]);
+  add("Fonds de carte", [
+    ["Profondeur : lecture", "Échelle de couleurs du Service hydrographique du Canada, en mètres sous le zéro des cartes; une valeur négative découvre à marée basse. Avec la couche affichée, un clic sur l'eau donne la profondeur à cet endroit dans la bulle.", "Depth: reading", "Canadian Hydrographic Service colour scale, in metres below chart datum; a negative value dries at low tide. With the layer shown, a click on the water gives the depth at that spot in the bubble."]]);
+  add("Infrastructures et services", [
+    ["Écoles : symboles", "Couleur selon l'ordre d'enseignement (rouge : préscolaire, orange : primaire, jaune : secondaire, verts et bleus : plusieurs ordres, violet : formation professionnelle, rose : éducation des adultes); forme selon le réseau (cercle : public francophone, carré : public anglophone, hexagone : privé, triangle : statut particulier, étoile : gouvernemental); toque : cégep (brun) ou université (rose).", "Schools: symbols", "Colour by level of education (red: preschool, orange: elementary, yellow: secondary, greens and blues: several levels, purple: vocational training, pink: adult education); shape by network (circle: French public, square: English public, hexagon: private, triangle: special status, star: government); mortarboard: CEGEP (brown) or university (pink)."],
+    ["Répertoire des barrages", "Barrages de 1 m de hauteur et plus : forte contenance, faible contenance ou petit barrage. Le cercle de couleur sous un barrage à forte contenance indique le niveau des conséquences d'une rupture.", "Dam register", "Dams 1 m high and over: high capacity, low capacity or small dam. The coloured circle under a high-capacity dam shows the consequence level of a failure."],
+    ["Station d'épuration : au survol", "Nom, type de traitement, taille et population desservie, selon la dernière année de suivi du ministère de l'Environnement.", "Wastewater plant: on hover", "Name, treatment type, size and population served, from the latest monitoring year of the Ministère de l'Environnement."]]);
+  add("Lignes et postes électriques (OpenStreetMap, RNCan)", [
+    ["Au survol", "Survolez une ligne ou un poste pour voir sa tension, son exploitant et son nom (OpenStreetMap, à partir du niveau de zoom 10; lignes de distribution à partir du niveau 13).", "On hover", "Hover over a line or substation to see its voltage, operator and name (OpenStreetMap, from zoom level 10; distribution lines from level 13)."],
+    ["CanVec", "De loin, ou si OpenStreetMap ne répond pas : lignes en orange pointillé, postes au symbole rouge et emprise des postes, d'après la carte CanVec de Ressources naturelles Canada.", "CanVec", "Zoomed out, or if OpenStreetMap does not respond: dashed orange lines, red substation symbols and substation footprints, from Natural Resources Canada's CanVec map."]]);
+  add("Émetteurs de contaminants atmosphériques", [
+    ["Au survol (émetteurs)", "Le nom de l'établissement s'affiche au survol du point.", "On hover (emitters)", "The facility name appears when hovering over the point."]]);
+  add("Territoires et plein air", [
+    ["Terres publiques et privées : affichage", "Visibles en zoomant (carte d'environ 50 km de large ou moins). Jaune : terre privée; vert : terre publique.", "Public and private land: display", "Visible when zoomed in (map about 50 km wide or less). Yellow: private land; green: public land."]]);
 })();
 function openGloss() {
   const m = $("recModal");
@@ -5917,7 +6218,7 @@ function showTerms(force) {
 
 /* ---------- OpenStreetMap (Overpass) : serveur principal et miroirs bénévoles interrogés en même temps;
    le premier qui répond l'emporte et les autres demandes sont annulées ---------- */
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter"];
 function overpass(q, ctrl) {
   const subs = OVERPASS.map(() => new AbortController());
   if (ctrl) ctrl.signal.addEventListener("abort", () => subs.forEach(c => c.abort()));
