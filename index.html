@@ -497,6 +497,8 @@
   rev488     2026-12-11  Affichage dynamique : le zoom sur un endroit précis se fait avec Ctrl + molette (ou en pinçant sur le pavé tactile), vers le point du relief sous le curseur; Ctrl + clic retiré; la molette seule zoome comme avant.
   rev489     2026-12-11  Affichage dynamique : « Réinitialiser » remet seulement les paramètres de la vue (exagération, angle, centre, zoom, bâtiments et lots); la fenêtre garde sa place et sa taille.
   rev490     2026-12-11  Bulle de la Mesure dynamique (ordinateur) : se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut quand les résultats s'affichent.
+  rev491     2026-12-11  Nouvelle couche « Profondeur des eaux » (Territoires et plein air) : bathymétrie NONNA du Service hydrographique du Canada (grilles de 10 m et 100 m, couleurs selon la profondeur), opacité réglable, légende et glossaire; eaux navigables relevées seulement (fleuve, grands lacs et rivières).
+  rev492     2026-12-11  « Profondeur des eaux » placée dans le menu sous le fond Topographique (légende et glossaire au même endroit); glossaire : « Superposer » remplacé par « Plusieurs fonds » (cocher plusieurs fonds, opacité de chacun).
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1807,7 +1809,9 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
+  "Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.": "Depth in metres below chart datum (negative values dry at low tide). Navigable waters surveyed by the Canadian Hydrographic Service: St. Lawrence, large lakes and rivers; most small lakes are not covered. Not for navigation.",
+  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -2085,6 +2089,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <label><input type="checkbox" name="fond" value="relief">Relief</label>
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
+        <label><input type="checkbox" id="bathchk"><span>Profondeur des eaux<small class="lsrc">SHC</small></span></label>
         <div class="lh2">Risques naturels</div>
 <label><input type="checkbox" data-l="22"><span>Zones inondables 0-20 / 20-100 ans<small class="lsrc">BDZI</small></span></label>
 <label><input type="checkbox" id="zichk"><span>Zone inondable possible<small class="lsrc">MRNF</small></span></label>
@@ -2169,7 +2174,8 @@ const SVC = {
   zemt:     "https://geoegl.msp.gouv.qc.ca/apis/wss/aleas.fcgi",
   incendie: "https://geoegl.msp.gouv.qc.ca/apis/wss/incendie.fcgi",
   msiWms:   "https://geoegl.msp.gouv.qc.ca/apis/wss/complet.fcgi",
-  mccWms:   "https://geoegl.msp.gouv.qc.ca/ws/igo_gouvouvert.fcgi"
+  mccWms:   "https://geoegl.msp.gouv.qc.ca/ws/igo_gouvouvert.fcgi",
+  nonna:    "https://nonna-geoserver.data.chs-shc.ca/geoserver/wms"   // Service hydrographique du Canada, bathymétrie NONNA (10 m et 100 m)
 };
 const FAMILLE_RES = "89af3537-4506-488c-8d0e-6d85b4033a0e";
 const SRC = {
@@ -3394,7 +3400,7 @@ function xtraUrl(x) {
   return x.defs ? u + "&" + new URLSearchParams({ layerDefs: JSON.stringify(x.defs) }) : u;
 }
 // Titres miniers et travaux d'exploration (GESTIM, MRNF) : images WMS officielles
-let minLayer = null, eroLayer = null, patLayer = null, casLayer = null;
+let minLayer = null, eroLayer = null, patLayer = null, casLayer = null, bathLayer = null;
 // Patrimoine culturel (MCC) : surfaces d'abord, points ensuite (service IGO du gouvernement du Québec)
 const MCC_LYR = [["MCC_V_SITE_PATRIMONIAL_NATIONAL_S", "Site patrimonial national"], ["MCC_V_SITE_PATRIMONIAL_DECLARE_S", "Sites patrimoniaux déclarés"], ["MCC_V_SITE_PATRIMONIAL_S", "Sites patrimoniaux classés"], ["MCC_V_IP_TERRAIN_PROTEGE_S", "Immeubles classés (terrain protégé)"],
   ["MCC_V_SITE_PATRIMONIAL_CITE_P", "Sites patrimoniaux cités"], ["MCC_V_IP_TERRAIN_NON_PROTEGE_P", "Immeubles patrimoniaux classés"], ["MCC_V_IP_CITE_P", "Immeubles patrimoniaux cités"]];
@@ -3409,6 +3415,9 @@ function refreshOverlays() {
   if (!$("patchk").checked && patLayer) { map.removeLayer(patLayer); patLayer = null; }
   if ($("caschk").checked && !casLayer) casLayer = L.tileLayer.wms(SVC.msiWms, { layers: "MSP_CASERNE_PUBLIC", format: "image/png", transparent: true, version: "1.3.0", opacity: 1, maxZoom: 19 }).addTo(map);
   if (!$("caschk").checked && casLayer) { map.removeLayer(casLayer); casLayer = null; }
+  // profondeur des eaux (SHC, NONNA) : grille de 100 m sous la grille de 10 m, plus détaillée là où elle existe
+  if ($("bathchk").checked && !bathLayer) bathLayer = L.tileLayer.wms(SVC.nonna, { layers: "nonna:NONNA 100,nonna:NONNA 10", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.75, maxZoom: 19, attribution: "Bathymétrie : Service hydrographique du Canada (NONNA)" }).addTo(map);
+  if (!$("bathchk").checked && bathLayer) { map.removeLayer(bathLayer); bathLayer = null; }
   if ($("glchk").checked && !glLayer) glLayer = L.tileLayer.wms(SVC.swtq, { layers: "zpegt_cgt_s,zpegt_cgt_l", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.7, maxZoom: 19 }).addTo(map);
   if (!$("glchk").checked && glLayer) { map.removeLayer(glLayer); glLayer = null; }
   if ($("zichk").checked && !ziLayer) ziLayer = L.tileLayer.wms(SVC.ziWms, { layers: "GrilleInfoZI", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.7, maxZoom: 19 }).addTo(map);
@@ -3536,11 +3545,11 @@ function refreshEmitLabels(on) {
 map.on("moveend", refreshOverlays);
 map.on("moveend", () => { try { const c = map.getCenter(); sessionStorage.setItem("cadastreExplore.vue", JSON.stringify({ lat: c.lat, lng: c.lng, z: map.getZoom() })); } catch (e) { /* rien */ } });
 document.querySelectorAll(".layers input").forEach(i => i.addEventListener("change", () => { refreshOverlays(); renderLegend(); }));
-var OP_DEF = { zichk: 0.7, glchk: 0.7, erochk: 0.7, mhchk: 0.8, fpchk: 0.6, fxchk: 0.9, minchk: 0.7, patchk: 0.7, caschk: 1, cad: 0.8, "l:125": 1 };
+var OP_DEF = { zichk: 0.7, glchk: 0.7, erochk: 0.7, mhchk: 0.8, fpchk: 0.6, fxchk: 0.9, minchk: 0.7, patchk: 0.7, caschk: 1, bathchk: 0.75, cad: 0.8, "l:125": 1 };
 function opOf(k, d) { const D = OP_DEF || {}; return k in OPAC ? OPAC[k] : (k in D ? D[k] : d); }
 function applyOpac() {
   const set = (l, v) => { try { if (!l) return; if (l.setOpacity) l.setOpacity(v); else if (l.eachLayer) l.eachLayer(x => x.setOpacity && x.setOpacity(v)); } catch (e) { /* rien */ } };
-  [["zichk", ziLayer], ["glchk", glLayer], ["erochk", eroLayer], ["mhchk", mhOverlay], ["fpchk", fpOverlay], ["fxchk", fxOverlay], ["minchk", minLayer], ["patchk", patLayer], ["caschk", casLayer], ["cad", cadOverlay]].forEach(([k, l]) => set(l, opOf(k, 0.7)));
+  [["zichk", ziLayer], ["glchk", glLayer], ["erochk", eroLayer], ["mhchk", mhOverlay], ["fpchk", fpOverlay], ["fxchk", fxOverlay], ["minchk", minLayer], ["patchk", patLayer], ["caschk", casLayer], ["bathchk", bathLayer], ["cad", cadOverlay]].forEach(([k, l]) => set(l, opOf(k, 0.7)));
   Object.entries(THEME_OV).forEach(([k, ovs]) => ovs.forEach(ov => set(ov, opOf("l:" + k, 0.75))));
   try { if (gtcCanvas._container) gtcCanvas._container.style.opacity = Math.min(1, opOf("l:12,14,15,16", 0.75) / 0.75); } catch (e) { /* pas encore créée */ }
   try { if (emitCanvas._container) emitCanvas._container.style.opacity = opOf("l:125", 1); } catch (e) { /* pas encore créée */ }
@@ -3637,6 +3646,7 @@ function renderLegend() {
   const WIC = 'style="object-fit:cover;object-position:left center"';
   if ($("erochk").checked) h += `<div class="lg">Érosion côtière et mouvements de terrain (MSI)</div><div class="li" style="color:var(--muted)">Zones de contraintes de certaines côtes de l'estuaire et du golfe du Saint-Laurent.</div><div class="li" style="display:block;color:var(--muted);line-height:1.35">E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.</div>` + ruleLegend(SVC.zemt, "dpp_zemt_zones_contraintes_s", ZEMT_RULES);
   if ($("patchk").checked) h += `<div class="lg">Patrimoine culturel (MCC)</div>` + MCC_LYR.map(([l, t]) => `<div class="li"><img src="${WLG(SVC.mccWms, l)}" alt="" ${WIC}><span>${t}</span></div>`).join("");
+  if ($("bathchk").checked) h += `<div class="lg">Profondeur des eaux (SHC)</div><div class="li" style="display:block;color:var(--muted);line-height:1.35">Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.</div><div class="li"><img src="${SVC.nonna}?SERVICE=WMS&amp;VERSION=1.1.1&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${encodeURIComponent("nonna:NONNA 10")}" alt="" style="max-width:100%;border-radius:4px;background:#fff"></div>`;
   if ($("caschk").checked) h += `<div class="lg">Casernes de pompiers (MSI)</div><div class="li"><img src="${WLG(SVC.msiWms, "MSP_CASERNE_PUBLIC")}" alt="" ${WIC}><span>Caserne de pompiers</span></div>`;
   const lgList = (arr, ids) => { const ok = (arr || []).filter(l => ids.includes(l.layerId) && l.legend && l.legend.length); return ok.length ? ok.map(l => l.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`).join("")).join("") : `<div class="li" style="color:var(--muted)">${arr === null ? "Chargement…" : "Symbole non disponible"}</div>`; };
   if ($("fpchk").checked) h += `<div class="lg">Potentiel d'intensité et de propagation des feux (MRNF)</div>` + lgList(fpLegend, [0]);
@@ -3649,7 +3659,7 @@ function renderLegend() {
     const ents = (XTRA_LG[x.base] || []).filter(l => x.layers.includes(l.layerId)).flatMap(l => (l.legend || []).filter(e => !x.only || x.only.test(e.label || "")).map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`));
     h += ents.length ? (ents.length > 10 ? `<div class="lgscroll">${ents.join("")}</div>` : ents.join("")) : `<div class="li" style="color:var(--muted)">${XTRA_LG[x.base] === null ? "Chargement…" : "Symbole non disponible"}</div>`;
   });
-  if (!active.length && !$("cad").checked && !$("mhchk").checked && !$("zichk").checked && !$("glchk").checked && !$("fpchk").checked && !$("fxchk").checked && !$("minchk").checked && !$("erochk").checked && !$("patchk").checked && !$("caschk").checked && !XTRA.some(x => $(x.id) && $(x.id).checked)) h += `<div class="li" style="color:var(--muted)">Aucune couche affichée.</div>`;
+  if (!active.length && !$("cad").checked && !$("mhchk").checked && !$("zichk").checked && !$("glchk").checked && !$("fpchk").checked && !$("fxchk").checked && !$("minchk").checked && !$("erochk").checked && !$("patchk").checked && !$("caschk").checked && !$("bathchk").checked && !XTRA.some(x => $(x.id) && $(x.id).checked)) h += `<div class="li" style="color:var(--muted)">Aucune couche affichée.</div>`;
   active.forEach(id => {
     if (id === 16) return;
     const L0 = legendData && legendData.find(l => l.layerId === id);
@@ -3673,7 +3683,7 @@ function renderLegend() {
   }
   box.innerHTML = h;
   // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, territoires, cadastre)
-  { const ORD = ["Analyse", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
+  { const ORD = ["Analyse", "Profondeur des eaux (SHC)", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
       "Potentiel d'intensité et de propagation des feux (MRNF)", "Feux de forêt répertoriés (MRNF)", "Terrains contaminés – points", "Terrains contaminés – lignes", "Terrains contaminés – surfaces", "Émetteurs de contaminants atmosphériques",
       "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Casernes de pompiers (MSI)", ...XTRA.map(x => x.lg || x.label), "Cadastre"];
     const groups = []; let cur = null;
@@ -5806,8 +5816,9 @@ const GLOSS = [
     ["Plan", "Carte de base du gouvernement du Québec : routes, noms de lieux, cours d'eau et limites.", "Plan", "Government of Québec base map: roads, place names, waterways and boundaries."],
     ["Relief", "Carte de base du gouvernement du Québec posée sur un relief ombré, qui fait ressortir les collines et les vallées.", "Relief", "Government of Québec base map over shaded relief, which brings out hills and valleys."],
     ["Topographique", "Cartes topographiques du ministère des Ressources naturelles et des Forêts : carte générale de loin, 1/250 000 à moyenne échelle, 1/20 000 de près (courbes de niveau, relief, végétation, noms de lieux).", "Topographic", "Topographic maps from the Ministère des Ressources naturelles et des Forêts: general map when zoomed out, 1:250,000 at medium scale, 1:20,000 up close (contour lines, relief, vegetation, place names)."],
+    ["Profondeur des eaux (SHC)", "Bathymétrie non destinée à la navigation (NONNA) du Service hydrographique du Canada : profondeur en mètres sous le zéro des cartes, en grilles de 10 m et de 100 m. Couvre les eaux navigables relevées (fleuve, grands lacs et rivières); la plupart des petits lacs n'y sont pas. Ne pas utiliser pour la navigation.", "Water depth (CHS)", "Non-navigational bathymetry (NONNA) from the Canadian Hydrographic Service: depth in metres below chart datum, on 10 m and 100 m grids. Covers surveyed navigable waters (St. Lawrence, large lakes and rivers); most small lakes are not included. Not for navigation."],
     ["Photo aérienne", "Imagerie aérienne du gouvernement du Québec. La date de prise de vue varie selon le secteur.", "Aerial photo", "Government of Québec aerial imagery. The date of the photos varies by area."],
-    ["Superposer", "Affiche un deuxième fond de carte par-dessus le fond choisi. L'opacité règle sa visibilité : à 50 %, on voit les deux fonds également.", "Overlay", "Shows a second base map on top of the selected one. The opacity sets how visible it is: at 50%, both base maps show equally."]]), null);
+    ["Plusieurs fonds", "Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus. La barre sous chaque fond coché règle son opacité.", "Several base maps", "Check several base maps to layer them: the highest in the list is on top. The bar under each checked base map sets its opacity."]]), null);
   put(A("Zones inondables (BDZI)", "Flood zones (BDZI)", [
     ["Zone de grand courant (0-20 ans)", "Partie de la zone inondable qui a plus d'une chance sur 20 (5 %) d'être inondée chaque année.", "High-velocity zone (0-20 years)", "Part of the flood zone with more than a 1-in-20 (5%) chance of flooding each year."],
     ["Zone de faible courant (20-100 ans)", "Partie de la zone inondable qui a entre une chance sur 20 et une chance sur 100 (5 % à 1 %) d'être inondée chaque année.", "Low-velocity zone (20-100 years)", "Part of the flood zone with between a 1-in-20 and a 1-in-100 (5% to 1%) chance of flooding each year."],
