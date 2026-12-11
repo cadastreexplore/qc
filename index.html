@@ -483,6 +483,8 @@
   rev474     2026-12-11  Infobulles des boutons (« Couches », « Mesure dynamique… », etc.) au thème du site sur ordinateur : verre dépoli, bordure claire et coins arrondis, au lieu de la bulle grise du navigateur.
   rev475     2026-12-11  Infobulles des boutons ronds de droite (compte, couches, position…) : affichées à côté du bouton avec plus d'espace, sans chevaucher le bouton ni son halo.
   rev476     2026-12-11  Infobulles : la largeur est mesurée avant de placer la bulle (elle se rétrécissait près du bord droit puis s'élargissait par-dessus le bouton); bulle jusqu'à 360 px, « Mesure dynamique (…) » sur une ligne.
+  rev477     2026-12-11  Dossiers, onglet Mesures : mesures classées par groupe (Distances, Superficies, Lots); on les déplace à la souris, ou en maintenant le doigt une demi-seconde sur téléphone et tablette, pour changer leur ordre dans le groupe (ordre enregistré avec le dossier).
+  rev478     2026-12-11  Onglet Mesures : les groupes (Distances, Superficies, Lots) se déplacent aussi en glissant leur titre (souris, ou maintenir sur téléphone); ordre des groupes enregistré avec chaque dossier.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -1250,6 +1252,9 @@
   #apMain .pfreg{cursor:grab;padding:6px 4px;border-radius:8px}
   #apMain .pfreg:hover{background:rgba(var(--fg,255,255,255),.06)}
   #apMain li[data-reg]{cursor:grab}
+  #apMain li[data-t]{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #apMain .aptgrp{padding:6px 4px;margin-top:6px;cursor:grab;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #apMain .aptgrp:hover{background:rgba(var(--fg,255,255,255),.06)}
   #apMain .dragsrc{opacity:.35}
   #apMain .dropb{box-shadow:inset 0 3px 0 var(--acc,#9fd3b0)}
   #apMain .dropa{box-shadow:inset 0 -3px 0 var(--acc,#9fd3b0)}
@@ -7122,7 +7127,10 @@ async function apSave() {
 }
 const apSafe = n => String(n || "").replace(/[<>:"/\\|?*\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "Dossier";
 const apGet = id => AP.data && AP.data.projets.find(p => p.id === id) || null;
-const apTraces = p => Array.isArray((p.contact || {}).traces) ? p.contact.traces : [];   // tracés de l'outil de mesure gardés avec le dossier
+const apTraces = p => Array.isArray((p.contact || {}).traces) ? p.contact.traces : [];
+// groupes de l'onglet Mesures et leur ordre (propre à chaque dossier, enregistré avec lui; on le change en glissant le titre d'un groupe)
+const MES_GR = () => ({ line: LG("Distances", "Distances"), area: LG("Superficies", "Areas"), lot: LG("Lots", "Lots") });
+const mesOrd = p => { const all = ["line", "area", "lot"], o = (Array.isArray((p.contact || {}).mesOrd) ? p.contact.mesOrd : []).filter(k => all.includes(k)); return [...new Set([...o, ...all])]; };   // tracés de l'outil de mesure gardés avec le dossier
 const apUuid = () => {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
@@ -7522,6 +7530,74 @@ function regSort(entries) { const o = regOrder(), k = r => { const i = o.indexOf
   document.addEventListener("contextmenu", e => { if (pick(e.target)) e.preventDefault(); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && D) finish(false); }, true);
 })();
+// Mesures d'un dossier (onglet Mesures) : glisser-déposer dans leur groupe (souris; téléphone et tablette : maintenir une demi-seconde)
+(function () {
+  let D = null, swallow = false;
+  const pick = t => t && t.closest && t.closest("#apMain li[data-t], #apMain .aptgrp");
+  const clear = () => document.querySelectorAll("#apMain .dropb, #apMain .dropa").forEach(x => x.classList.remove("dropb", "dropa"));
+  const headOf = li => [...document.querySelectorAll("#apMain .aptgrp")].find(h => h.dataset.ty === li.dataset.ty) || null;
+  function start() {
+    if (!D || D.on) return;
+    D.on = true; clearTimeout(D.t);
+    const r = D.el.getBoundingClientRect(), g = D.el.cloneNode(true);
+    g.classList.add("apghost"); if (D.grp) { g.classList.add("regghost"); const ul = D.el.nextElementSibling; if (ul) ul.classList.add("dragsrc"); } g.style.width = r.width + "px"; g.style.left = r.left + "px"; g.style.top = r.top + "px";
+    document.body.appendChild(g); D.g = g; D.dx = D.x0 - r.left; D.dy = D.y0 - r.top;
+    D.el.classList.add("dragsrc"); document.documentElement.classList.add("apdragging");
+    try { if (D.touch && navigator.vibrate) navigator.vibrate(12); } catch (e) { /* rien */ }
+  }
+  const target = (x, y) => {
+    let t = pick(document.elementFromPoint(x, y)); if (!t) return null;
+    if (D.grp) { if (t.tagName === "LI") t = headOf(t); return t && t !== D.el ? t : null; }   // un groupe se dépose sur un autre groupe (titre ou mesure)
+    return t.tagName === "LI" && t !== D.el && t.dataset.ty === D.el.dataset.ty ? t : null;   // une mesure reste dans son groupe
+  };
+  async function finish(ok) {
+    if (!D) return;
+    const d = D; D = null; clearTimeout(d.t);
+    if (d.g) d.g.remove();
+    document.querySelectorAll("#apMain .dragsrc").forEach(x => x.classList.remove("dragsrc")); document.documentElement.classList.remove("apdragging");
+    const tg = d.tg, after = d.after; clear();
+    if (!d.on) return;
+    swallow = true; setTimeout(() => { swallow = false; }, 400);
+    if (!ok || !tg) return;
+    try {
+      const p = apGet(AP.sel); if (!p) return;
+      if (d.grp) {
+        const names = [...document.querySelectorAll("#apMain .aptgrp")].map(h => h.dataset.ty), from = d.el.dataset.ty;
+        names.splice(names.indexOf(from), 1); names.splice(names.indexOf(tg.dataset.ty) + (after ? 1 : 0), 0, from);
+        const before = p.contact; p.contact = { ...(p.contact || {}), mesOrd: [...names, ...mesOrd(p).filter(k => !names.includes(k))] }; apRender();
+        try { await apSave(); } catch (x) { p.contact = before; apRender(); throw x; }
+        return;
+      }
+      const K = p.contact || {}, L = apTraces(p).slice(), i = L.findIndex(t => t.id === d.el.dataset.t), j = L.findIndex(t => t.id === tg.dataset.t);
+      if (i < 0 || j < 0) return;
+      const [mv] = L.splice(i, 1); L.splice(j - (i < j ? 1 : 0) + (after ? 1 : 0), 0, mv);
+      const before = p.contact; p.contact = { ...K, traces: L }; apRender();
+      try { await apSave(); } catch (x) { p.contact = before; apRender(); throw x; }
+    } catch (x) { setMsg(String(x && x.message || x), true); }
+  }
+  document.addEventListener("pointerdown", e => {
+    const el = pick(e.target); if (!el || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button, input, select, textarea")) return;
+    const touch = e.pointerType !== "mouse";
+    D = { el, grp: el.classList.contains("aptgrp"), x0: e.clientX, y0: e.clientY, on: false, touch, t: touch ? setTimeout(start, 450) : null };
+  }, true);
+  document.addEventListener("pointermove", e => {
+    if (!D) return;
+    const dist = Math.hypot(e.clientX - D.x0, e.clientY - D.y0);
+    if (!D.on) { if (D.touch) { if (dist > 10) { clearTimeout(D.t); D = null; } return; } if (dist < 6) return; start(); }
+    e.preventDefault();
+    D.g.style.left = (e.clientX - D.dx) + "px"; D.g.style.top = (e.clientY - D.dy) + "px";
+    clear(); const tg = target(e.clientX, e.clientY); D.tg = tg;
+    if (tg) { const r = tg.getBoundingClientRect(); D.after = e.clientY > r.top + r.height / 2; tg.classList.add(D.after ? "dropa" : "dropb"); }
+    const sc = $("apTabBody") && $("apTabBody").closest("#apMain"); if (sc) { const r = sc.getBoundingClientRect(); if (e.clientY < r.top + 30) sc.scrollTop -= 12; else if (e.clientY > r.bottom - 30) sc.scrollTop += 12; }
+  }, { capture: true, passive: false });
+  document.addEventListener("touchmove", e => { if (D && D.on) e.preventDefault(); }, { capture: true, passive: false });
+  document.addEventListener("pointerup", () => finish(true), true);
+  document.addEventListener("pointercancel", () => { if (D && D.on) return; finish(false); }, true);
+  document.addEventListener("touchend", () => { if (D && D.on) finish(true); }, true);
+  document.addEventListener("click", e => { if (swallow && pick(e.target)) { e.preventDefault(); e.stopPropagation(); swallow = false; } }, true);
+  document.addEventListener("contextmenu", e => { if (pick(e.target)) e.preventDefault(); }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && D) finish(false); }, true);
+})();
 // Emplacements d'un projet : glisser-déposer (souris; téléphone et tablette : maintenir une demi-seconde)
 //  - le titre d'une région : change l'ordre des régions (même ordre que Gestion des favoris)
 //  - un emplacement sur un autre de la même région : change son ordre dans le projet (enregistré avec le projet)
@@ -7792,7 +7868,8 @@ function apRender() {
     const mes = t => t.type === "line" ? (t.mesure < 1000 ? Math.round(t.mesure) + " m" : (t.mesure / 1000).toFixed(2).replace(".", LANG === "en" ? "." : ",") + " km") : (t.mesure < 10000 ? Math.round(t.mesure).toLocaleString(LOC()) + " m²" : (t.mesure / 10000).toFixed(2).replace(".", LANG === "en" ? "." : ",") + " ha");
     B.innerHTML = `<p class="apempty apcrithint">${LG("Distances, superficies et lots enregistrés avec la Mesure dynamique de la carte (bouton du profil d'altitude, puis « Enregistrer dans un dossier »). « Afficher sur la carte » les rouvre dans la Mesure dynamique, avec le profil, le relief et la vue dynamique.", "Distances, areas and lots saved with the map's Dynamic measurement (elevation-profile button, then “Save in a case”). “Show on the map” reopens them in Dynamic measurement, with the profile, relief and dynamic view.")}</p>`
       + `<p class="apctadd apmesadd"><button type="button" class="acctbtn2" data-act="mesnew" data-m="line">+ ${LG("Distance", "Distance")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="area">+ ${LG("Superficie", "Area")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="lot">+ ${LG("Lot", "Lot")}</button></p>`
-      + (TT.length ? `<ul class="apfavs aptraces">${TT.map(t => `<li data-t="${esc(t.id)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="trgo">${esc(t.nom)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="trgo">${LG("Afficher sur la carte", "Show on the map")}</button><button type="button" class="acctbtn2" data-act="trdel">${LG("Retirer", "Remove")}</button></span></div><small>${TY[t.type] || ""} · ${mes(t)} · ${LG("ajouté le", "added")} ${esc(String(t.ajoute || "").slice(0, 10))}</small></li>`).join("")}</ul>`
+      // classées par groupe (Distances, Superficies, Lots); glisser une mesure (souris, ou maintenir sur téléphone) change son ordre dans son groupe
+      + (TT.length ? mesOrd(p).map(ty => { const nm = MES_GR()[ty], G = TT.filter(t => (t.type || "line") === ty); return G.length ? `<div class="apfreg aptgrp" data-ty="${ty}">${nm} (${G.length})</div><ul class="apfavs aptraces">${G.map(t => `<li data-t="${esc(t.id)}" data-ty="${esc(t.type)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="trgo">${esc(t.nom)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="trgo">${LG("Afficher sur la carte", "Show on the map")}</button><button type="button" class="acctbtn2" data-act="trdel">${LG("Retirer", "Remove")}</button></span></div><small>${TY[t.type] || ""} · ${mes(t)} · ${LG("ajouté le", "added")} ${esc(String(t.ajoute || "").slice(0, 10))}</small></li>`).join("")}</ul>` : ""; }).join("")
         : `<p class="apempty">${LG("Aucune mesure pour l'instant.", "No measurements yet.")}</p>`);
   } else if (AP.tab === "notes") {
     B.innerHTML = `<textarea class="apnotes" id="apNotes" rows="14" placeholder="${LG("Notes du dossier : besoins du client, budget, critères, suivi…", "Case notes: client needs, budget, criteria, follow-up…")}">${esc(p.notes || "")}</textarea><p class="apsaved" id="apSaved"></p>`;
