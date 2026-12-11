@@ -491,6 +491,12 @@
   rev482     2026-12-11  Fenêtre dynamique sur ordinateur : flottante, sans voile sur la carte; on peut se déplacer, zoomer et continuer de mesurer sur la carte pendant qu'elle est ouverte (× ou Échap pour la fermer); une seule fenêtre dynamique à la fois.
   rev483     2026-12-11  Vue dynamique ouverte : la mesure est figée (points ni ajoutés ni déplacés; modes, « Annuler le point » et « Effacer » grisés); la carte reste libre (déplacement, zoom, couches) et un clic sur la carte analyse un terrain; tout redevient modifiable à la fermeture de la vue.
   rev484     2026-12-11  Vue dynamique : le point de référence du profil d'altitude (survol du graphique) s'affiche aussi sur le tracé en relief (point aux couleurs du thème entouré de blanc, comme sur la carte), en même temps que sur la carte.
+  rev485     2026-12-11  Fenêtre dynamique (ordinateur) : on la déplace en la prenant n'importe où (titre, marges, barre du bas, texte), sauf sur la vue en relief et les commandes; avant, seul le titre servait de poignée.
+  rev486     2026-12-11  Mesures enregistrées dans un dossier : « Afficher sur la carte » les montre en lecture seule (points fixes, un clic sur la carte analyse un terrain); bouton « Modifier » (dans le dossier et dans la bulle) pour les rendre modifiables, puis « Enregistrer les modifications » met à jour la même mesure, ou « Annuler les modifications ». Vaut pour les distances, les superficies et les lots (un lot modifié se change en cliquant un autre lot).
+  rev487     2026-12-11  Affichage dynamique : Ctrl + clic (Cmd + clic sur Mac) zoome en douceur sur l'endroit cliqué du relief; tablette et téléphone : deux doigts pour se déplacer dans la vue, pincer pour zoomer, un doigt pour tourner; zoom rapproché permis; consignes mises à jour.
+  rev488     2026-12-11  Affichage dynamique : le zoom sur un endroit précis se fait avec Ctrl + molette (ou en pinçant sur le pavé tactile), vers le point du relief sous le curseur; Ctrl + clic retiré; la molette seule zoome comme avant.
+  rev489     2026-12-11  Affichage dynamique : « Réinitialiser » remet seulement les paramètres de la vue (exagération, angle, centre, zoom, bâtiments et lots); la fenêtre garde sa place et sa taille.
+  rev490     2026-12-11  Bulle de la Mesure dynamique (ordinateur) : se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut quand les résultats s'affichent.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -841,13 +847,14 @@
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
   /* cellulaire : × en haut à droite, modes en haut à gauche, « Annuler le point » et « Effacer » en bas de la bulle */
   @media (max-width:760px){
-    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "res res res res" "save save save save" "undo clear . .";column-gap:6px;align-items:center}
+    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "ro ro ro ro" "res res res res" "save save save save" "undo clear . .";column-gap:6px;align-items:center}
     .measbox[hidden]{display:none}
     .measbox .meashead{display:contents}
     .measbox .meassp{display:none}
     .measbox .measmodes{grid-area:modes;justify-self:start}
     .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
     .measbox #measHint{grid-area:hint}
+    .measbox #measRO{grid-area:ro}
     .measbox #measRes{grid-area:res}
     .measbox #measSave{grid-area:save}
     .measbox #measUndo{grid-area:undo;margin-top:10px}
@@ -885,6 +892,10 @@
   .meassave input{flex:1;min-width:140px}
   .meassave .msmsg{font-size:11.5px;color:rgba(var(--fg,255,255,255),.7)}
   .meassave .msmsg:empty{display:none}
+  .measro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;border-radius:12px;background:rgba(var(--fg,255,255,255),.08);font-size:12px;color:rgba(var(--fg,255,255,255),.8)}
+  .measro[hidden]{display:none}
+  .measro .mrotxt{flex:1;min-width:160px}
+  .measro b{color:var(--fgc,#fff);font-weight:600}
   .measlock p{margin:2px 2px 8px;font-size:12.5px;line-height:1.45;color:rgba(var(--fg,255,255,255),.8)}
   .apmesadd{display:flex;gap:6px;flex-wrap:wrap}
   .meassave .msload{font-size:11.5px;color:rgba(var(--fg,255,255,255),.7)}
@@ -903,7 +914,11 @@
   .m3dbar .m3dbld{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
   .m3dbar .m3dbld.off{display:none}
   .m3dbar .m3dreset{flex:none;margin-left:2px}
-  .infobox .m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
+  .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
+  .measbox.measmove{cursor:move}
+  .measbox.measmove button,.measbox.measmove select,.measbox.measmove input,.measbox.measmove label,.measbox.measmove a{cursor:pointer}
+  .infobox.m3dmove .m3d,.infobox.m3dmove .m3dbar input,.infobox.m3dmove .m3dbar label,.infobox.m3dmove button{cursor:pointer}
+  .infobox.m3dmove .m3d{cursor:grab}
   .infomodal.m3dfree{pointer-events:none;background:transparent}
   .infomodal.m3dfree .infobox{pointer-events:auto}
   .infobox .m3drz{position:absolute;right:7px;bottom:7px;width:16px;height:16px;cursor:nwse-resize;opacity:.55;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.9) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.9) 66% 74%,transparent 74%)}
@@ -1792,7 +1807,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -2058,6 +2073,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
+      <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
       <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
     </div>
@@ -2524,7 +2540,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   // « Enregistrer dans un dossier » : visible dès qu'il y a un tracé (2 points) ou une zone (3 points)
   function saveVis() {
     const S = $("measSave"); if (!S) return;
-    const ok = M.mode === "line" ? M.pts.length >= 2 : M.pts.length >= 3;
+    const ok = !window.MEAS_RO && (M.mode === "line" ? M.pts.length >= 2 : M.pts.length >= 3);
     if (!ok) { S.querySelector(".msform").hidden = true; S.querySelector(":scope > .msmsg").textContent = ""; }
     S.hidden = !ok;
   }
@@ -2708,11 +2724,17 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   let m3 = null;
   // vue dynamique ouverte : la mesure est figée (points ni ajoutés ni déplacés, modes, « Annuler le point » et « Effacer » inactifs);
   // la carte reste libre (déplacement, zoom, couches) et un clic y analyse un terrain
+  // verrou commun : vue dynamique ouverte (MEAS_FROZEN) ou mesure d'un dossier affichée sans « Modifier » (MEAS_RO)
+  function applyLock() {
+    const lk = !!(window.MEAS_FROZEN || window.MEAS_RO);
+    M.marks.forEach(mk => { if (mk.dragging) { if (lk) mk.dragging.disable(); else mk.dragging.enable(); } });
+    box.querySelectorAll(".measmodes button, #measUndo, #measClear").forEach(b => { b.disabled = lk; });
+    if (window.MEAS_ON) { map.getContainer().style.cursor = lk ? "" : "crosshair"; if (lk) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); }
+    roPaint();
+  }
   function freeze(on) {
     window.MEAS_FROZEN = !!on;
-    M.marks.forEach(mk => { if (mk.dragging) { if (on) mk.dragging.disable(); else mk.dragging.enable(); } });
-    box.querySelectorAll(".measmodes button, #measUndo, #measClear").forEach(b => { b.disabled = !!on; });
-    if (window.MEAS_ON) { map.getContainer().style.cursor = on ? "" : "crosshair"; if (on) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); }
+    applyLock();
     const h = $("measHint");
     if (on) { if (h.dataset.prev == null) h.dataset.prev = h.textContent; h.textContent = LG("Vue dynamique ouverte : la mesure est figée (fermez la vue pour la modifier). Un clic sur la carte analyse un terrain.", "Dynamic view open: the measurement is locked (close the view to change it). A click on the map analyzes a property."); }
     else if (h.dataset.prev != null) { h.textContent = h.dataset.prev; delete h.dataset.prev; }
@@ -2728,7 +2750,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) el.classList.add("m3dfree");
     el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
       <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div>
-      <div class="measnote">${isLine ? LG("Glissez pour tourner, molette ou pincement pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate; scroll or pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
+      <div class="measnote">${isLine ? LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
     el.addEventListener("click", e => { if (el.dataset.drag === "1" && !e.target.closest(".infoclose")) return; if (e.target === el || e.target.closest(".infoclose")) close3d(); });   // un glisser qui finit hors de la fenêtre ne la ferme pas
@@ -2900,15 +2922,35 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
     const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes(); rnd.render(scene, cam); };
     place();
-    let drag = null, pinch = null;
-    const cvs = rnd.domElement;
-    cvs.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); host.style.cursor = "grabbing"; });
+    let drag = null, pinch = null, mid = null, anim = 0;
+    const cvs = rnd.domElement, ZMIN = Math.max(Wm, Hm) * 0.06, ZMAX = Math.max(Wm, Hm) * 6;
+    const zclamp = d => Math.max(ZMIN, Math.min(ZMAX, d));
+    const keepIn = () => { tgt.x = Math.max(-Wm / 2, Math.min(Wm / 2, tgt.x)); tgt.z = Math.max(-Hm / 2, Math.min(Hm / 2, tgt.z)); };
+    // Ctrl + molette (ou pincer sur le pavé tactile) : zoom vers l'endroit du relief sous le curseur, qui reste sous le curseur
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    const hitAt = e => { const r = cvs.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, cam); const h = ray.intersectObject(mesh, false)[0]; return h ? h.point : null; };
+    cvs.addEventListener("pointerdown", e => { anim++; drag = [e.clientX, e.clientY]; cvs.setPointerCapture(e.pointerId); host.style.cursor = "grabbing"; });
     cvs.addEventListener("pointermove", e => { if (!drag || pinch) return; az -= (e.clientX - drag[0]) * 0.008; el2 = Math.max(0.08, Math.min(1.5, el2 + (e.clientY - drag[1]) * 0.006)); drag = [e.clientX, e.clientY]; place(); });
     cvs.addEventListener("pointerup", () => { drag = null; host.style.cursor = ""; });
-    cvs.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(Math.max(Wm, Hm) * 0.3, Math.min(Math.max(Wm, Hm) * 6, dist * (e.deltaY > 0 ? 1.1 : 0.9))); place(); }, { passive: false });
-    cvs.addEventListener("touchstart", e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
-    cvs.addEventListener("touchmove", e => { if (e.touches.length !== 2 || !pinch) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); dist = Math.max(Math.max(Wm, Hm) * 0.3, Math.min(Math.max(Wm, Hm) * 6, dist * pinch / d)); pinch = d; place(); }, { passive: true });
-    cvs.addEventListener("touchend", () => { pinch = null; });
+    cvs.addEventListener("wheel", e => {
+      e.preventDefault(); anim++;   // empêche aussi le zoom de la page avec Ctrl + molette
+      const f = e.ctrlKey ? Math.exp(Math.max(-0.4, Math.min(0.4, e.deltaY * 0.004))) : (e.deltaY > 0 ? 1.1 : 0.9), nd = zclamp(dist * f);
+      if (e.ctrlKey) { const h = hitAt(e); if (h) { const k = 1 - nd / dist; tgt.x += (h.x - tgt.x) * k; tgt.y += (h.y - tgt.y) * k; tgt.z += (h.z - tgt.z) * k; keepIn(); } }
+      dist = nd; place();
+    }, { passive: false });
+    // tablette et téléphone : un doigt tourne; deux doigts déplacent la vue (glisser) et zooment (pincer)
+    const tmid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    const tgap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    cvs.addEventListener("touchstart", e => { if (e.touches.length === 2) { pinch = tgap(e.touches); mid = tmid(e.touches); anim++; } }, { passive: true });
+    cvs.addEventListener("touchmove", e => {
+      if (e.touches.length !== 2 || !pinch) return;
+      const d = tgap(e.touches), m = tmid(e.touches);
+      dist = zclamp(dist * pinch / d); pinch = d;
+      const s = 2 * dist * Math.tan(cam.fov * Math.PI / 360) / Math.max(1, host.clientHeight), dx = m[0] - mid[0], dy = (m[1] - mid[1]) / Math.max(0.35, Math.sin(el2));
+      tgt.x += (-Math.cos(az) * dx - Math.sin(az) * dy) * s; tgt.z += (Math.sin(az) * dx - Math.cos(az) * dy) * s; keepIn();
+      mid = m; place();
+    }, { passive: true });
+    cvs.addEventListener("touchend", e => { if (e.touches.length < 2) { pinch = null; mid = null; } if (e.touches.length === 1) drag = [e.touches[0].clientX, e.touches[0].clientY]; });
     const rg = el.querySelector(".m3dbar input"), rb = el.querySelector(".m3dbar b");
     rg.addEventListener("input", () => { ex = +rg.value; rb.textContent = nf(ex, ex % 1 ? 1 : 0) + " ×"; tgt.y = zr * ex / 3; setExag(ex); buildAxes(ex); placeB(); buildLots(); place(); });
     // point de référence du profil d'altitude (survol du graphique) : affiché aussi dans la vue dynamique, toujours visible
@@ -2925,19 +2967,18 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     // la vue suit la taille de sa zone (fenêtre redimensionnée, rotation de l'écran)
     const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; rnd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); place(); };
     const ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if (ro) ro.observe(host);
-    // Réinitialiser : exagération 2 ×, angle et distance de départ, bâtiments et lots affichés, fenêtre à sa place et à sa taille d'origine
-    const box3 = el.querySelector(".infobox"), W0 = box3.style.width, D0 = { az, el2, dist };
+    // Réinitialiser : exagération 2 ×, angle, centre et distance de départ, bâtiments et lots affichés (la fenêtre garde sa place et sa taille)
+    const box3 = el.querySelector(".infobox"), D0 = { az, el2, dist };
     el.querySelector(".m3dreset").addEventListener("click", e => {
       e.stopPropagation();
       ex = 2; rg.value = "2"; rb.textContent = nf(2) + " ×"; tgt.set(0, zr * ex / 3, 0); setExag(ex); buildAxes(ex); placeB(); buildLots();
       az = D0.az; el2 = D0.el2; dist = D0.dist;
       bChk.checked = true; bGrp.visible = true; lChk.checked = true; if (lotLines) lotLines.visible = true;
-      ["position", "left", "top", "margin"].forEach(k => box3.style.removeProperty(k)); box3.style.width = W0; host.style.removeProperty("height");
       place();
     });
     // Ordinateur : la fenêtre se déplace par son titre et se redimensionne par son coin inférieur droit
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) {
-      const h2 = box3.querySelector("h2"); h2.classList.add("m3dmove");
+      box3.classList.add("m3dmove");   // toute la fenêtre sert de poignée, sauf la vue en relief et les commandes
       box3.insertAdjacentHTML("beforeend", '<span class="m3drz" aria-hidden="true"></span>');
       const fix = () => { if (box3.style.position === "absolute") return; const r = box3.getBoundingClientRect(), m = el.getBoundingClientRect(); box3.style.position = "absolute"; box3.style.margin = "0"; box3.style.left = (r.left - m.left) + "px"; box3.style.top = (r.top - m.top) + "px"; box3.style.width = r.width + "px"; };
       const drag = (e, mode) => {
@@ -2955,7 +2996,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         };
         document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.documentElement.classList.add("m3ddrag");
       };
-      h2.addEventListener("pointerdown", e => drag(e, "move"));
+      box3.addEventListener("pointerdown", e => { if (e.target.closest(".m3d, input, button, label, a, select, textarea, .m3drz")) return; drag(e, "move"); });
       box3.querySelector(".m3drz").addEventListener("pointerdown", e => drag(e, "size"));
     }
     m3.stop = () => { try { if (ro) ro.disconnect(); rnd.dispose(); geo.dispose(); if (mtex) mtex.dispose(); bList.forEach(o => o.m.geometry.dispose()); } catch (e) { /* rien */ } };
@@ -2971,6 +3012,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     return LG("Zone de ", "Area of ") + fmtArea(polyArea(M.pts));
   }
   async function saveOpen() {
+    if (M.src && !window.MEAS_RO) return saveUpdate();
     const S = $("measSave"), F = S.querySelector(".msform");
     if (!F.hidden) { F.hidden = true; return; }
     saveMsg("");
@@ -3004,7 +3046,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   $("measSave").addEventListener("click", e => { const b = e.target.closest("[data-ms]"); if (!b) return; e.stopPropagation(); if (b.dataset.ms === "ok") saveGo(); else { $("measSave").querySelector(".msform").hidden = true; } });
   // Nouvelle mesure lancée depuis l'onglet Mesures d'un dossier : l'outil s'ouvre dans le bon mode; « Enregistrer dans un dossier » propose ce dossier
   window.measStart = (mode, p) => {
-    if (m3) close3d();   // nouvelle mesure : la vue dynamique ouverte (figée sur l'ancienne) se ferme
+    if (m3) close3d();
+    M.src = null; window.MEAS_RO = false; applyLock();   // nouvelle mesure : la vue dynamique ouverte (figée sur l'ancienne) se ferme
     if (!window.MEAS_ON) setOn(true);
     const b = box.querySelector(`.measmodes [data-m="${mode}"]`);
     if (mode === "lot") { if (b) b.click(); }   // lot déjà sélectionné repris, sinon « cliquez sur un lot »
@@ -3012,10 +3055,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (p) { const h = $("measHint"); h.textContent += " " + LG(`Ensuite : « Enregistrer dans un dossier » pour l'ajouter à « ${p.nom} ».`, `Then: “Save in a case” to add it to “${p.nom}”.`); }
   };
   // Rouvrir une mesure enregistrée (onglet Mesures d'un dossier) dans l'outil de mesure
-  window.measLoad = tr => {
+  window.measLoad = (tr, p, edit) => {
     if (!tr || !Array.isArray(tr.pts) || tr.pts.length < 2) return;
     if (m3) close3d();
     if (!window.MEAS_ON) setOn(true);
+    // mesure d'un dossier : affichée en lecture seule; « Modifier » la rend modifiable, puis « Enregistrer les modifications » met à jour la même mesure
+    M.src = p ? { pid: p.id, tid: tr.id, nom: tr.nom, dnom: p.nom, orig: tr } : null; window.MEAS_RO = !!(p && !edit);
     const mode = ["line", "area", "lot"].includes(tr.type) ? tr.type : "line";
     M.mode = mode; box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.m === mode)));
     hint(mode === "lot" ? "lot" : mode); clearAll(); M.lotNo = tr.lot || null;
@@ -3023,9 +3068,42 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     try { map.fitBounds(L.latLngBounds(ll), { maxZoom: 18, padding: [60, 60] }); } catch (e) { /* rien */ }
     if (mode === "lot") setLot(tr.pts.map(q => ({ lat: q[0], lng: q[1] })));
     else { M.pts = []; ll.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); const mk = L.marker(q, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp); mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); }); mk.on("dragend", () => schedule()); mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); }); M.marks.push(mk); }); draw(); summary(); schedule(); }
+    applyLock();
   };
+  // barre de la mesure enregistrée : nom, dossier, « Modifier » (lecture seule) ou « Annuler les modifications » (en modification)
+  function roPaint() {
+    const B = $("measRO"); if (!B) return;
+    const sb = $("measSaveBtn");
+    if (!M.src) { B.hidden = true; B.innerHTML = ""; if (sb) sb.textContent = LG("Enregistrer dans un dossier", "Save in a case"); return; }
+    B.hidden = false;
+    if (window.MEAS_RO && !window.MEAS_FROZEN) $("measHint").textContent = LG("Mesure en lecture seule : cliquez « Modifier » pour la changer. Un clic sur la carte analyse un terrain.", "Read-only measurement: click “Edit” to change it. A click on the map analyzes a property.");
+    const t = `<span class="mrotxt">${LG("Mesure", "Measurement")} <b>${esc(M.src.nom)}</b> ${LG("du dossier", "from case")} <b>${esc(M.src.dnom)}</b>${window.MEAS_RO ? "" : " · " + LG("modification en cours", "editing")}</span>`;
+    B.innerHTML = t + (window.MEAS_RO ? `<button type="button" class="measact" data-ro="edit">${LG("Modifier", "Edit")}</button>` : `<button type="button" class="measact" data-ro="undo">${LG("Annuler les modifications", "Discard changes")}</button>`);
+    if (sb) sb.textContent = window.MEAS_RO ? LG("Enregistrer dans un dossier", "Save in a case") : LG("Enregistrer les modifications", "Save changes");
+    const S = $("measSave"); if (S && window.MEAS_RO) S.hidden = true;   // lecture seule : rien à enregistrer
+  }
+  $("measRO").addEventListener("click", e => {
+    const b = e.target.closest("[data-ro]"); if (!b || !M.src) return; e.stopPropagation();
+    if (b.dataset.ro === "edit") { window.MEAS_RO = false; applyLock(); saveVis(); hint(M.mode === "lot" ? "lot" : M.mode); }
+    else { const p = apGet(M.src.pid); window.measLoad(M.src.orig, p || { id: M.src.pid, nom: M.src.dnom }, false); }
+  });
+  // « Enregistrer les modifications » : la mesure du dossier est remplacée (même nom, même place dans le dossier)
+  async function saveUpdate() {
+    saveMsg("");
+    try { await apLoad(); } catch (e) { saveMsg(LG("Les dossiers n'ont pas pu être lus.", "The cases could not be read.")); return; }
+    const p = apGet(M.src.pid); if (!p) { saveMsg(LG("Ce dossier n'existe plus.", "This case no longer exists.")); return; }
+    const K = p.contact || {}, TT = Array.isArray(K.traces) ? K.traces.slice() : [], i = TT.findIndex(t => t.id === M.src.tid);
+    if (i < 0) { saveMsg(LG("Cette mesure n'est plus dans le dossier.", "This measurement is no longer in the case.")); return; }
+    const tr = { ...TT[i], type: M.mode, pts: M.pts.map(q => [+q.lat.toFixed(6), +q.lng.toFixed(6)]), mesure: Math.round(M.mode === "line" ? lineLen(M.pts) : polyArea(M.pts)), modifie: new Date().toISOString() };
+    if (M.mode === "lot" && M.lotNo) tr.lot = String(M.lotNo); else delete tr.lot;
+    TT[i] = tr; const before = p.contact; p.contact = { ...K, traces: TT };
+    try { await apSave(); } catch (e) { p.contact = before; saveMsg(String(e && e.message || e)); return; }
+    M.src.orig = tr; window.MEAS_RO = true; applyLock();
+    saveMsg(LG(`✓ Modifications enregistrées dans « ${p.nom} ».`, `✓ Changes saved in “${p.nom}”.`));
+    const S = $("measSave"); if (S) { S.hidden = false; S.querySelector(".msform").hidden = true; $("measSaveBtn").hidden = true; setTimeout(() => { $("measSaveBtn").hidden = false; saveVis(); }, 2500); }
+  }
   const unlockIfPro = () => { const l = document.querySelector("#measRes .measlock"); if (l && isPro()) { l.remove(); hint(M.mode === "lot" ? "lot" : M.mode); } return true; };
-  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else addPt(e.latlng); };
+  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || window.MEAS_RO || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else addPt(e.latlng); };
   const HINT = { line: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], area: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], lot: ["Lot modélisé. Cliquez sur un autre lot de la carte pour le modéliser à son tour.", "Lot modelled. Click another lot on the map to model it."], nolot: ["Cliquez sur un lot de la carte pour le modéliser.", "Click a lot on the map to model it."], seek: ["Recherche du lot…", "Finding the lot…"], nofound: ["Aucun lot à cet endroit. Cliquez sur un lot de la carte.", "No lot here. Click a lot on the map."] };
   const hint = k => { $("measHint").textContent = LG(HINT[k][0], HINT[k][1]) + baseNote(); };
   // mode « Lot » : le contour du lot sélectionné (anneau extérieur) devient la zone mesurée
@@ -3058,11 +3136,28 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     window.MEAS_ON = on; box.hidden = !on; btn.classList.toggle("on", on);
     if (on) hint(M.mode === "lot" ? "nolot" : M.mode);
     if (on) { grp.addTo(map); map.on("click", onClick); map.doubleClickZoom.disable(); map.getContainer().style.cursor = "crosshair"; }
-    else { clearAll(); map.removeLayer(grp); map.off("click", onClick); map.doubleClickZoom.enable(); map.getContainer().style.cursor = ""; close3d(); }
+    else { M.src = null; window.MEAS_RO = false; roPaint(); clearAll(); map.removeLayer(grp); map.off("click", onClick); map.doubleClickZoom.enable(); map.getContainer().style.cursor = ""; close3d(); }
   }
   btn.addEventListener("click", e => { e.stopPropagation(); setOn(!window.MEAS_ON); });
   ["mousedown", "dblclick", "touchstart"].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation()));
   ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(ev => box.addEventListener(ev, e => e.stopPropagation()));
+  // Ordinateur : la bulle se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut
+  if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) {
+    box.classList.add("measmove");
+    box.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest("button, input, select, textarea, label, a, canvas, .msform")) return;
+      e.preventDefault();
+      const par = box.offsetParent || box.parentElement, pr = par.getBoundingClientRect(), r = box.getBoundingClientRect();
+      const l0 = r.left - pr.left, b0 = pr.bottom - r.bottom, x0 = e.clientX, y0 = e.clientY;
+      box.style.transform = "none"; box.style.top = "auto"; box.style.left = l0 + "px"; box.style.bottom = b0 + "px";
+      const mv = ev => {
+        box.style.left = Math.max(0, Math.min(pr.width - 120, l0 + ev.clientX - x0)) + "px";
+        box.style.bottom = Math.max(0, Math.min(pr.height - 60, b0 - (ev.clientY - y0))) + "px";
+      };
+      const up = () => { document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", up, true); document.documentElement.classList.remove("m3ddrag"); };
+      document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.documentElement.classList.add("m3ddrag");
+    });
+  }
   box.querySelectorAll(".measmodes button").forEach(b => b.addEventListener("click", () => {
     if (M.mode === b.dataset.m && b.dataset.m !== "lot") return;
     const was = M.mode; M.mode = b.dataset.m; M.counted = false;
@@ -3671,7 +3766,7 @@ document.addEventListener("pointerdown", e => {
 }, true);
 map.on("click", e => {
   if (GEO_BUSY) return;   // recherche de position en cours : la carte ne réagit pas aux clics
-  if (window.MEAS_ON && !window.MEAS_FROZEN) return;   // outil de mesure actif : le clic ajoute un point (vue dynamique ouverte : la mesure est figée et le clic analyse le terrain)
+  if (window.MEAS_ON && !window.MEAS_FROZEN && !window.MEAS_RO) return;   // outil de mesure actif : le clic ajoute un point (vue dynamique ouverte : la mesure est figée et le clic analyse le terrain)
   if (Date.now() - MENU_TAP < 1000) { MENU_TAP = 0; closeMenus(); return; }   // le toucher sert à fermer le menu
   if (amenMark) { hideAmen(); return; }   // un lieu d'intérêt est affiché : le clic le retire seulement, l'adresse analysée reste
   const { lat, lng } = e.latlng;
@@ -7972,7 +8067,7 @@ function apRender() {
     B.innerHTML = `<p class="apempty apcrithint">${LG("Distances, superficies et lots enregistrés avec la Mesure dynamique de la carte (bouton du profil d'altitude, puis « Enregistrer dans un dossier »). « Afficher sur la carte » les rouvre dans la Mesure dynamique, avec le profil, le relief et la vue dynamique.", "Distances, areas and lots saved with the map's Dynamic measurement (elevation-profile button, then “Save in a case”). “Show on the map” reopens them in Dynamic measurement, with the profile, relief and dynamic view.")}</p>`
       + `<p class="apctadd apmesadd"><button type="button" class="acctbtn2" data-act="mesnew" data-m="line">+ ${LG("Distance", "Distance")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="area">+ ${LG("Superficie", "Area")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="lot">+ ${LG("Lot", "Lot")}</button></p>`
       // classées par groupe (Distances, Superficies, Lots); glisser une mesure (souris, ou maintenir sur téléphone) change son ordre dans son groupe
-      + (TT.length ? mesOrd(p).map(ty => { const nm = MES_GR()[ty], G = TT.filter(t => (t.type || "line") === ty); return G.length ? `<div class="apfreg aptgrp" data-ty="${ty}">${nm} (${G.length})</div><ul class="apfavs aptraces">${G.map(t => `<li data-t="${esc(t.id)}" data-ty="${esc(t.type)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="trgo">${esc(t.nom)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="trgo">${LG("Afficher sur la carte", "Show on the map")}</button><button type="button" class="acctbtn2" data-act="trdel">${LG("Retirer", "Remove")}</button></span></div><small>${TY[t.type] || ""} · ${mes(t)} · ${LG("ajouté le", "added")} ${esc(String(t.ajoute || "").slice(0, 10))}</small></li>`).join("")}</ul>` : ""; }).join("")
+      + (TT.length ? mesOrd(p).map(ty => { const nm = MES_GR()[ty], G = TT.filter(t => (t.type || "line") === ty); return G.length ? `<div class="apfreg aptgrp" data-ty="${ty}">${nm} (${G.length})</div><ul class="apfavs aptraces">${G.map(t => `<li data-t="${esc(t.id)}" data-ty="${esc(t.type)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="trgo">${esc(t.nom)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="trgo">${LG("Afficher sur la carte", "Show on the map")}</button><button type="button" class="acctbtn2" data-act="tredit">${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-act="trdel">${LG("Retirer", "Remove")}</button></span></div><small>${TY[t.type] || ""} · ${mes(t)} · ${LG("ajouté le", "added")} ${esc(String(t.ajoute || "").slice(0, 10))}</small></li>`).join("")}</ul>` : ""; }).join("")
         : `<p class="apempty">${LG("Aucune mesure pour l'instant.", "No measurements yet.")}</p>`);
   } else if (AP.tab === "notes") {
     B.innerHTML = `<textarea class="apnotes" id="apNotes" rows="14" placeholder="${LG("Notes du dossier : besoins du client, budget, critères, suivi…", "Case notes: client needs, budget, criteria, follow-up…")}">${esc(p.notes || "")}</textarea><p class="apsaved" id="apSaved"></p>`;
@@ -8148,9 +8243,9 @@ let AP_NOTE_T = 0;
         if (AP.active === p.id) AP.active = null; AP.sel = null; return apRender();
       }
       if (act === "mesnew") { const md = t.closest("[data-m]").dataset.m; AP.active = p.id; apCloseModal(); if (window.measStart) window.measStart(md, p); return; }
-      if (act === "trgo" || act === "trdel") {
+      if (act === "trgo" || act === "trdel" || act === "tredit") {
         const tid = (t.closest("[data-t]") || { dataset: {} }).dataset.t, TT = apTraces(p), tr = TT.find(x => x.id === tid); if (!tr) return;
-        if (act === "trgo") { AP.active = p.id; apCloseModal(); if (window.measLoad) window.measLoad(tr); return; }
+        if (act === "trgo" || act === "tredit") { AP.active = p.id; apCloseModal(); if (window.measLoad) window.measLoad(tr, p, act === "tredit"); return; }   // afficher : lecture seule; modifier : modifiable
         if (!window.confirm(LG(`Retirer « ${tr.nom} » du dossier ?`, `Remove “${tr.nom}” from the case?`))) return;
         const before = p.contact; p.contact = { ...(p.contact || {}), traces: TT.filter(x => x !== tr) };
         try { await apSave(); } catch (x) { p.contact = before; throw x; }
