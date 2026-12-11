@@ -472,6 +472,10 @@
   rev463     2026-12-11  Outil de mesure sur cellulaire : le × en haut à droite de la bulle, « Annuler le point » et « Effacer » en bas.
   rev464     2026-12-11  Outil de mesure : le × de la bulle prend le style des boutons de fermeture du thème (rond, bordure et fond translucides, trait aux couleurs du thème).
   rev465     2026-12-11  Outil de mesure, Distance : « Voir le tracé en 3D » avec une zone autour du tracé au choix (100 m à 2 km de chaque côté, superficie affichée); tracé en ruban aux couleurs du thème (liseré sombre) sur le relief, point blanc au départ; bâtiments hors du relief affiché écartés; contours des zones et des lots drapés plus finement sur le relief.
+  rev466     2026-12-11  Météo de la bulle : si l'API d'Environnement Canada (api.weather.gc.ca) ne répond pas, la météo vient du service WMS de GeoMet (geo.weather.gc.ca, mêmes observations des villes); la bulle n'est plus sans météo lors d'une panne de l'API.
+  rev467     2026-12-11  Outil de mesure : « Enregistrer dans un dossier » (tracé, zone ou lot, avec un nom); dossiers : nouvel onglet « Tracés » (afficher sur la carte dans l'outil de mesure, retirer). Gardés avec le dossier (compte Cadastre explore ou poste Windows).
+  rev468     2026-12-11  Dossiers : l'onglet « Tracés » devient « Mesures » (anglais : Measurements), messages ajustés.
+  rev469     2026-12-11  Dossiers, onglet Mesures : boutons « + Distance », « + Superficie » et « + Lot » qui ouvrent l'outil de mesure dans ce mode; « Enregistrer dans un dossier » propose ensuite ce dossier.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -820,7 +824,7 @@
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
   /* cellulaire : × en haut à droite, modes en haut à gauche, « Annuler le point » et « Effacer » en bas de la bulle */
   @media (max-width:760px){
-    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "res res res res" "undo clear . .";column-gap:6px;align-items:center}
+    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "res res res res" "save save save save" "undo clear . .";column-gap:6px;align-items:center}
     .measbox[hidden]{display:none}
     .measbox .meashead{display:contents}
     .measbox .meassp{display:none}
@@ -828,6 +832,7 @@
     .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
     .measbox #measHint{grid-area:hint}
     .measbox #measRes{grid-area:res}
+    .measbox #measSave{grid-area:save}
     .measbox #measUndo{grid-area:undo;margin-top:10px}
     .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
   }
@@ -852,6 +857,18 @@
   .measchart .mtip{position:absolute;top:4px;pointer-events:none;font-size:11.5px;padding:2px 7px;border-radius:8px;background:rgba(var(--glass,16,26,22),.85);border:1px solid rgba(var(--fg,255,255,255),.3);white-space:nowrap;transform:translateX(-50%)}
   .measnote{font-size:11px;color:rgba(var(--fg,255,255,255),.5);margin-top:6px}
   .measrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .meassave{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .meassave[hidden]{display:none}
+  .meassave .msform{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
+  .meassave .msform[hidden]{display:none}
+  .meassave select,.meassave input{border:1px solid rgba(var(--fg,255,255,255),.35);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);border-radius:14px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .meassave select{max-width:200px;cursor:pointer}
+  .meassave option{background:rgb(var(--glass2,12,20,17));color:var(--fgc,#fff)}
+  .meassave input{flex:1;min-width:140px}
+  .meassave .msmsg{font-size:11.5px;color:rgba(var(--fg,255,255,255),.7)}
+  .meassave .msmsg:empty{display:none}
+  .apmesadd{display:flex;gap:6px;flex-wrap:wrap}
+  .meassave .msload{font-size:11.5px;color:rgba(var(--fg,255,255,255),.7)}
   .measline3d{align-items:center}
   .measmg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:rgba(var(--fg,255,255,255),.75)}
   .measmg select{border:1px solid rgba(var(--fg,255,255,255),.35);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);border-radius:14px;padding:3px 8px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
@@ -1729,7 +1746,7 @@ Object.assign(I18N_EXACT, { ". Je peux supprimer mon compte en tout temps.": ". 
 Object.assign(I18N_EXACT, { "Aperçu de la fiche en PDF": "Preview the PDF report", "Aperçu du rapport Evalu+": "Preview the Evalu+ report" });
 Object.assign(I18N_EXACT, { "Recherche de l'adresse…": "Looking up the address…" });
 Object.assign(I18N_EXACT, { "Bruit routier et sentiers": "Road and trail noise" });
-Object.assign(I18N_EXACT, { "Zone autour du tracé": "Area around the path", "Voir le tracé en 3D": "View the path in 3D", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+Object.assign(I18N_EXACT, { "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir le tracé en 3D": "View the path in 3D", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesurer (distance, superficie, relief)": "Measure (distance, area, relief)", "Mesurer une distance ou une superficie": "Measure a distance or an area", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Nuisances et contraintes": "Nuisances and constraints", "Services": "Services", "Référence": "Reference", "Zones inondables 0-20 / 20-100 ans": "Flood zones 0-20 / 20-100 years", "Zone inondable possible": "Possible flood zone", "Glissements de terrain": "Landslides", "Feux de forêt : potentiel": "Forest fires: potential", "Feux de forêt répertoriés": "Recorded forest fires", "Émetteurs atmosphériques": "Air emitters", "Casernes de pompiers": "Fire stations", "Terres publiques et privées": "Public and private land", "ZEC": "ZEC", "Aires protégées": "Protected areas", "Habitats fauniques protégés": "Protected wildlife habitats", "Ravages de cerfs": "Deer yards", "Sentiers de quad": "ATV trails", "Sentiers de motoneige": "Snowmobile trails" });
 Object.assign(I18N_EXACT, { "Zones inondables 0-20 / 20-100 ans (BDZI)": "Flood zones 0-20 / 20-100 years (BDZI)", "Érosion côtière et mouvements de terrain (MSI)": "Coastal erosion and land movements (MSI)", "Patrimoine culturel (MCC)": "Cultural heritage (MCC)", "Casernes de pompiers (MSI)": "Fire stations (MSI)", "Habitats fauniques protégés (MELCCFP)": "Protected wildlife habitats (MELCCFP)",
   "Érosion côtière": "Coastal erosion", "Habitats fauniques": "Wildlife habitats", "Patrimoine culturel": "Cultural heritage", "Caserne de pompiers": "Fire station",
@@ -1996,6 +2013,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
       <div class="measres" id="measRes"></div>
+      <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
     </div>
     <div class="lyr" id="lyr">
       <button type="button" id="lyrBtn" class="lyrbtn" aria-expanded="false" aria-label="Couches affichées sur la carte" title="Couches"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg></button>
@@ -2457,7 +2475,15 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; }
     $("measRes").innerHTML = ""; summary();
   }
+  // « Enregistrer dans un dossier » : visible dès qu'il y a un tracé (2 points) ou une zone (3 points)
+  function saveVis() {
+    const S = $("measSave"); if (!S) return;
+    const ok = M.mode === "line" ? M.pts.length >= 2 : M.pts.length >= 3;
+    if (!ok) { S.querySelector(".msform").hidden = true; S.querySelector(":scope > .msmsg").textContent = ""; }
+    S.hidden = !ok;
+  }
   function summary() {
+    saveVis();
     const R = $("measRes"); let top = R.querySelector(".measmain");
     if (!M.pts.length) { R.innerHTML = ""; return; }
     if (!top) { R.innerHTML = '<div class="measmain"></div><div class="measbody"></div>'; top = R.querySelector(".measmain"); }
@@ -2809,6 +2835,65 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   document.addEventListener("keydown", e => { if (e.key === "Escape" && m3) close3d(); });
 
   // ----- Activation, modes, boutons -----
+  // ----- Enregistrer le tracé, la zone ou le lot dans un dossier (gardé avec le dossier : compte Cadastre explore ou poste Windows) -----
+  const saveMsg = t => { const m = $("measSave").querySelector(":scope > .msmsg"); m.textContent = t || ""; };
+  function saveName() {
+    if (M.mode === "line") return LG("Tracé de ", "Path of ") + fmtLen(lineLen(M.pts));
+    if (M.mode === "lot") return (M.lotNo ? LG("Lot ", "Lot ") + M.lotNo : LG("Lot", "Lot")) + " – " + fmtArea(polyArea(M.pts));
+    return LG("Zone de ", "Area of ") + fmtArea(polyArea(M.pts));
+  }
+  async function saveOpen() {
+    const S = $("measSave"), F = S.querySelector(".msform");
+    if (!F.hidden) { F.hidden = true; return; }
+    saveMsg("");
+    if (!AP_LOCAL() && !SB_USER) { saveMsg(LG("Connectez-vous à votre compte pour enregistrer un tracé dans un dossier.", "Sign in to your account to save a path in a case.")); return; }
+    F.hidden = false; F.innerHTML = `<span class="msload"><span class="spin sm" aria-hidden="true"></span> ${LG("Chargement des dossiers…", "Loading cases…")}</span>`;
+    try { await apLoad(); } catch (e) { F.hidden = true; saveMsg(LG("Les dossiers n'ont pas pu être lus.", "The cases could not be read.")); return; }
+    const list = apSorted(AP.data.projets).filter(q => q.statut !== "archivé");
+    if (!list.length) { F.hidden = true; saveMsg(LG("Aucun dossier pour l'instant : créez-en un dans le menu Dossiers.", "No cases yet: create one from the Cases menu.")); return; }
+    const cur = list.some(q => q.id === AP.active) ? AP.active : list[0].id;
+    F.innerHTML = `<select class="mssel" aria-label="${LG("Dossier", "Case")}">${list.map(q => `<option value="${esc(q.id)}"${q.id === cur ? " selected" : ""}>${esc(q.nom)}</option>`).join("")}</select>`
+      + `<input type="text" class="msname" maxlength="80" value="${esc(saveName())}" aria-label="${LG("Nom", "Name")}">`
+      + `<button type="button" class="measact" data-ms="ok">${LG("Enregistrer", "Save")}</button><button type="button" class="measact" data-ms="no">${LG("Annuler", "Cancel")}</button>`;
+    const inp = F.querySelector(".msname"); inp.focus(); inp.select();
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") F.querySelector('[data-ms="ok"]').click(); });
+  }
+  async function saveGo() {
+    const F = $("measSave").querySelector(".msform"), p = apGet(F.querySelector(".mssel").value); if (!p) return;
+    if (!AP_LOCAL() && AP.noContact) { saveMsg(LG("Les tracés ne peuvent pas encore être enregistrés dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "Paths cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql).")); return; }
+    const K = p.contact || {}, TT = Array.isArray(K.traces) ? K.traces : [];
+    if (TT.length >= 50) { saveMsg(LG("Ce dossier contient déjà 50 mesures : retirez-en une dans le dossier.", "This case already holds 50 measurements: remove one from the case.")); return; }
+    const tr = { id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nom: (F.querySelector(".msname").value.trim() || saveName()).slice(0, 80), type: M.mode,
+      pts: M.pts.map(q => [+q.lat.toFixed(6), +q.lng.toFixed(6)]), mesure: Math.round(M.mode === "line" ? lineLen(M.pts) : polyArea(M.pts)), ajoute: new Date().toISOString() };
+    if (M.mode === "lot" && M.lotNo) tr.lot = String(M.lotNo);
+    const before = p.contact; p.contact = { ...K, traces: [...TT, tr] };
+    const b = F.querySelector('[data-ms="ok"]'); b.disabled = true;
+    try { await apSave(); } catch (e) { p.contact = before; b.disabled = false; saveMsg(String(e && e.message || e)); return; }
+    AP.active = p.id; F.hidden = true;
+    saveMsg(LG(`✓ Enregistré dans « ${p.nom} » (onglet Mesures du dossier).`, `✓ Saved in “${p.nom}” (Measurements tab of the case).`));
+  }
+  $("measSaveBtn").addEventListener("click", e => { e.stopPropagation(); saveOpen(); });
+  $("measSave").addEventListener("click", e => { const b = e.target.closest("[data-ms]"); if (!b) return; e.stopPropagation(); if (b.dataset.ms === "ok") saveGo(); else { $("measSave").querySelector(".msform").hidden = true; } });
+  // Nouvelle mesure lancée depuis l'onglet Mesures d'un dossier : l'outil s'ouvre dans le bon mode; « Enregistrer dans un dossier » propose ce dossier
+  window.measStart = (mode, p) => {
+    if (!window.MEAS_ON) setOn(true);
+    const b = box.querySelector(`.measmodes [data-m="${mode}"]`);
+    if (mode === "lot") { if (b) b.click(); }   // lot déjà sélectionné repris, sinon « cliquez sur un lot »
+    else { if (b && M.mode !== mode) b.click(); clearAll(); hint(mode); }   // tracé ou zone : on part d'une mesure vide
+    if (p) { const h = $("measHint"); h.textContent += " " + LG(`Ensuite : « Enregistrer dans un dossier » pour l'ajouter à « ${p.nom} ».`, `Then: “Save in a case” to add it to “${p.nom}”.`); }
+  };
+  // Rouvrir une mesure enregistrée (onglet Mesures d'un dossier) dans l'outil de mesure
+  window.measLoad = tr => {
+    if (!tr || !Array.isArray(tr.pts) || tr.pts.length < 2) return;
+    if (!window.MEAS_ON) setOn(true);
+    const mode = ["line", "area", "lot"].includes(tr.type) ? tr.type : "line";
+    M.mode = mode; box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.m === mode)));
+    hint(mode === "lot" ? "lot" : mode); clearAll(); M.lotNo = tr.lot || null;
+    const ll = tr.pts.map(q => L.latLng(q[0], q[1]));
+    try { map.fitBounds(L.latLngBounds(ll), { maxZoom: 18, padding: [60, 60] }); } catch (e) { /* rien */ }
+    if (mode === "lot") setLot(tr.pts.map(q => ({ lat: q[0], lng: q[1] })));
+    else { M.pts = []; ll.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); const mk = L.marker(q, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp); mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); }); mk.on("dragend", () => schedule()); mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); }); M.marks.push(mk); }); draw(); summary(); schedule(); }
+  };
   const onClick = e => { if (!window.MEAS_ON) return; if (M.mode === "lot") pickLot(e.latlng); else addPt(e.latlng); };
   const HINT = { line: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], area: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], lot: ["Lot modélisé. Cliquez sur un autre lot de la carte pour le modéliser à son tour.", "Lot modelled. Click another lot on the map to model it."], nolot: ["Cliquez sur un lot de la carte pour le modéliser.", "Click a lot on the map to model it."], seek: ["Recherche du lot…", "Finding the lot…"], nofound: ["Aucun lot à cet endroit. Cliquez sur un lot de la carte.", "No lot here. Click a lot on the map."] };
   const hint = k => { $("measHint").textContent = LG(HINT[k][0], HINT[k][1]); };
@@ -2826,6 +2911,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     while (r && r.length && Array.isArray(r[0])) r = r[0];
     if (!r || r.length < 3) { clearAll(); hint("nolot"); return; }
     setLot(r.map(q => ({ lat: q.lat, lng: q.lng })));
+    try { M.lotNo = PREV && PREV.lot && PREV.lot.attributes && PREV.lot.attributes.NO_LOT ? String(PREV.lot.attributes.NO_LOT) : null; } catch (e) { M.lotNo = null; }
   }
   // mode « Lot » : un clic sur la carte trouve le lot à cet endroit (cadastre) et le modélise
   let pickSeq = 0;
@@ -2835,7 +2921,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (my !== pickSeq || M.mode !== "lot" || !window.MEAS_ON) return;
     const f = fs && fs[0], r = f && f.geometry && f.geometry.rings && f.geometry.rings[0];
     if (!r || r.length < 3) { hint("nofound"); return; }
-    setLot(r.map(q => ({ lat: q[1], lng: q[0] })));
+    setLot(r.map(q => ({ lat: q[1], lng: q[0] }))); M.lotNo = f.attributes && f.attributes.NO_LOT ? String(f.attributes.NO_LOT) : null;
   }
   function setOn(on) {
     window.MEAS_ON = on; box.hidden = !on; btn.classList.toggle("on", on);
@@ -3488,16 +3574,44 @@ function previewAt(lat, lng, ctx, wait = false) {
   Promise.all([moved, placed]).then(() => setTimeout(open, 150));
 }
 // Bulle « Analyser ce lieu ? » : coordonnées (un clic les copie) et météo d'Environnement Canada, en petit sous le bouton
-// Météo : MSC GeoMet (api.weather.gc.ca, prévisions des villes); ville la plus proche qui a une observation de température; gardée 10 min
+// Météo d'Environnement Canada : ville la plus proche qui a une observation de température; gardée 10 min.
+// 1) API OGC de MSC GeoMet (api.weather.gc.ca, pages météo des villes : conditions, prévision du jour, avertissements);
+// 2) si cette API ne répond pas : service WMS de GeoMet (geo.weather.gc.ca, couche CURRENT_CONDITIONS, les mêmes observations).
 const WX_CACHE = new Map();
 function eccWeather(lat, lng) {
   const k = lat.toFixed(2) + "," + lng.toFixed(2), c = WX_CACHE.get(k);
   if (c && Date.now() - c.t < 6e5) return c.p;
-  const get = d => fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=80&bbox=${(lng - d).toFixed(3)},${(lat - d * 0.7).toFixed(3)},${(lng + d).toFixed(3)},${(lat + d * 0.7).toFixed(3)}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined })
-    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-  const pick = j => (j.features || []).filter(f => f.geometry && typeof (f.properties?.currentConditions?.temperature?.value || {}).fr === "number")
-    .map(f => ({ f, d: haversine([lat, lng], [f.geometry.coordinates[1], f.geometry.coordinates[0]]) })).sort((a, b) => a.d - b.d)[0];
-  const p = (async () => { let b = pick(await get(0.6)); if (!b) b = pick(await get(1.8)); if (!b) throw new Error("aucune ville"); return b; })();
+  const sig = () => (AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined), L = () => (LANG === "en" ? "en" : "fr");
+  const dist = (y, x) => haversine([lat, lng], [y, x]);
+  const ogc = async d => {
+    const r = await fetch(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=80&bbox=${(lng - d).toFixed(3)},${(lat - d * 0.7).toFixed(3)},${(lng + d).toFixed(3)},${(lat + d * 0.7).toFixed(3)}`, { signal: sig() });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(), k2 = L(), v = o => (o ? o[k2] : undefined);
+    const f = (j.features || []).filter(f => f.geometry && typeof (f.properties?.currentConditions?.temperature?.value || {}).fr === "number")
+      .map(f => ({ f, d: dist(f.geometry.coordinates[1], f.geometry.coordinates[0]) })).sort((a, b) => a.d - b.d)[0];
+    if (!f) return null;
+    const P = f.f.properties, cc = P.currentConditions || {}, fc = (P.forecastGroup && P.forecastGroup.forecasts && P.forecastGroup.forecasts[0]) || {}, now = Date.now();
+    return { name: v(P.name) || "", t: v(cc.temperature.value), cond: v(cc.condition) || v(fc.abbreviatedForecast && fc.abbreviatedForecast.textSummary) || "", url: v(P.url) || "", d: f.d,
+      warn: (P.warnings || []).filter(w => !w.expiryTime || Date.parse(v(w.expiryTime)) > now).map(w => ({ txt: v(w.description) || "", url: v(w.url) || v(P.url) || "" })) };
+  };
+  const wms = async d => {
+    // CRS:84 : rectangle en lon, lat; image de 51 px pour que la tolérance de la requête couvre le rectangle
+    const r = await fetch(`https://geo.weather.gc.ca/geomet?service=WMS&version=1.3.0&request=GetFeatureInfo&layers=CURRENT_CONDITIONS&query_layers=CURRENT_CONDITIONS&info_format=application/json&feature_count=30&crs=CRS:84&width=51&height=51&i=25&j=25&bbox=${lng - d},${lat - d},${lng + d},${lat + d}`, { signal: sig() });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json(), k2 = L();
+    const f = (j.features || []).filter(f => f.geometry && f.properties && f.properties.temp !== "" && isFinite(+f.properties.temp))
+      .map(f => ({ f, d: dist(f.geometry.coordinates[1], f.geometry.coordinates[0]) })).sort((a, b) => a.d - b.d)[0];
+    if (!f) return null;
+    const P = f.f.properties;
+    return { name: (k2 === "en" ? P.name : P.nom) || P.nom || "", t: +P.temp, cond: P["cond_" + k2] || "", url: P["url_" + k2] || "", d: f.d, warn: [] };
+  };
+  const p = (async () => {
+    let w = null;
+    try { w = (await ogc(0.6)) || (await ogc(1.8)); } catch (e) { /* API OGC indisponible : service WMS */ }
+    if (!w) w = (await wms(0.5)) || (await wms(1.5));
+    if (!w) throw new Error("aucune ville");
+    return w;
+  })();
   WX_CACHE.set(k, { t: Date.now(), p }); p.catch(() => WX_CACHE.delete(k));
   return p;
 }
@@ -3510,16 +3624,12 @@ function tapMeta(pop, lat, lng, tok) {
     try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (err) { /* rien */ }
   });
   if (!wx) return;
-  eccWeather(lat, lng).then(({ f, d }) => {
+  eccWeather(lat, lng).then(w => {
     if (tapPop !== pop || TAP_CTX !== tok) return;
-    const P = f.properties, cc = P.currentConditions || {}, k = LANG === "en" ? "en" : "fr", v = o => (o ? o[k] : undefined);
-    const fc = (P.forecastGroup && P.forecastGroup.forecasts && P.forecastGroup.forecasts[0]) || {};
-    const cond = v(cc.condition) || v(fc.abbreviatedForecast && fc.abbreviatedForecast.textSummary) || "";
-    const t = Math.round(v(cc.temperature.value)), dist = d < 1000 ? Math.round(d) + " m" : Math.round(d / 1000) + " km";
-    const now = Date.now(), warn = (P.warnings || []).filter(w => !w.expiryTime || Date.parse(v(w.expiryTime)) > now);
+    const t = Math.round(w.t), dist = w.d < 1000 ? Math.round(w.d) + " m" : Math.round(w.d / 1000) + " km";
     const cap = x => x ? x.charAt(0) + x.slice(1).toLowerCase() : "";
-    wx.innerHTML = `<a href="${esc(v(P.url) || LG("https://meteo.gc.ca", "https://weather.gc.ca"))}" target="_blank" rel="noopener" title="${LG("Prévisions d'Environnement Canada", "Environment Canada forecast")}"><b>${t < 0 ? "−" + (-t) : t} °C</b>${cond ? " · " + esc(cond) : ""}<br><span>${esc(v(P.name) || "")} (${dist}) · ${LG("Environnement Canada", "Environment Canada")}</span></a>`
-      + (warn.length ? `<a class="tapwarn" href="${esc(v(warn[0].url) || v(P.url) || "")}" target="_blank" rel="noopener">⚠ ${esc(cap(v(warn[0].description)))}${warn.length > 1 ? " (+" + (warn.length - 1) + ")" : ""}</a>` : "");
+    wx.innerHTML = `<a href="${esc(w.url || LG("https://meteo.gc.ca", "https://weather.gc.ca"))}" target="_blank" rel="noopener" title="${LG("Prévisions d'Environnement Canada", "Environment Canada forecast")}"><b>${t < 0 ? "−" + (-t) : t} °C</b>${w.cond ? " · " + esc(w.cond) : ""}<br><span>${esc(w.name)} (${dist}) · ${LG("Environnement Canada", "Environment Canada")}</span></a>`
+      + (w.warn.length ? `<a class="tapwarn" href="${esc(w.warn[0].url)}" target="_blank" rel="noopener">⚠ ${esc(cap(w.warn[0].txt))}${w.warn.length > 1 ? " (+" + (w.warn.length - 1) + ")" : ""}</a>` : "");
     wx.hidden = false; try { pop.update(); } catch (e) { /* rien */ }
   }).catch(() => { /* météo indisponible : la bulle reste sans météo */ });
 }
@@ -6949,6 +7059,7 @@ async function apSave() {
 }
 const apSafe = n => String(n || "").replace(/[<>:"/\\|?*\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "Dossier";
 const apGet = id => AP.data && AP.data.projets.find(p => p.id === id) || null;
+const apTraces = p => Array.isArray((p.contact || {}).traces) ? p.contact.traces : [];   // tracés de l'outil de mesure gardés avec le dossier
 const apUuid = () => {
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
@@ -7551,7 +7662,7 @@ function apRender() {
   const tab = (k, t) => `<button type="button" class="aptab${AP.tab === k ? " on" : ""}" data-tab="${k}">${t}</button>`;
   M.innerHTML = `<div class="aphead2"><div><h3 class="apname">${esc(p.nom)}${apDay(p.cree) ? `<span class="apdate"> - ${apDay(p.cree)}</span>` : ""}</h3><span class="apcli">${esc(p.client || "")}</span></div>
       <div class="apacts"><button type="button" class="acctbtn2" data-act="rename">${LG("Renommer", "Rename")}</button>${web ? "" : `<button type="button" class="acctbtn2" data-act="folder">${LG("Ouvrir le dossier", "Open folder")}</button>`}<button type="button" class="acctbtn2" data-act="arch">${p.statut === "archivé" ? LG("Réactiver", "Reactivate") : LG("Archiver", "Archive")}</button><button type="button" class="acctbtn2" data-act="del">${LG("Supprimer", "Delete")}</button></div></div>
-    <div class="aptabs">${tab("contact", LG("Fiche contact", "Contact card"))}${tab("desc", LG("Détails", "Details"))}${tab("favoris", LG("Adresses", "Addresses") + ` (${p.favoris.length})`)}${web ? "" : tab("docs", LG("Documents et fiches", "Documents and reports"))}${tab("notes", LG("Notes", "Notes"))}</div>
+    <div class="aptabs">${tab("contact", LG("Fiche contact", "Contact card"))}${tab("desc", LG("Détails", "Details"))}${tab("favoris", LG("Adresses", "Addresses") + ` (${p.favoris.length})`)}${tab("traces", LG("Mesures", "Measurements") + ` (${apTraces(p).length})`)}${web ? "" : tab("docs", LG("Documents et fiches", "Documents and reports"))}${tab("notes", LG("Notes", "Notes"))}</div>
     <div id="apTabBody"></div>`;
   const B = $("apTabBody");
   { const BA = $("apBackActs"), ph = window.matchMedia("(max-width:760px)").matches, src = M.querySelector(".aphead2 .apacts"); if (BA) BA.innerHTML = ph && src ? src.innerHTML : ""; }   // téléphone : boutons du dossier sur la ligne de « ‹ Dossiers »
@@ -7613,6 +7724,13 @@ function apRender() {
     B.innerHTML = dos + L.map(blk).join("") + (L.length < 10 ? `<p class="apctadd"><button type="button" class="acctbtn2" data-act="ctadd">+ ${LG("Ajouter un contact", "Add a contact")}</button></p>` : "") + `
       <p class="apsaved" id="apSaved">${AP.noContact && !AP_LOCAL() ? LG("La fiche contact et la description ne peuvent pas encore être enregistrées dans le compte : la base de données doit être mise à jour (script cadastre_explore_comptes_v5.sql).", "The contact card and description cannot be saved to the account yet: the database must be updated (script cadastre_explore_comptes_v5.sql).") : ""}</p>`;
     themeSelects(B);
+  } else if (AP.tab === "traces") {
+    const TT = apTraces(p), TY = { line: LG("Distance", "Distance"), area: LG("Superficie", "Area"), lot: LG("Lot", "Lot") };
+    const mes = t => t.type === "line" ? (t.mesure < 1000 ? Math.round(t.mesure) + " m" : (t.mesure / 1000).toFixed(2).replace(".", LANG === "en" ? "." : ",") + " km") : (t.mesure < 10000 ? Math.round(t.mesure).toLocaleString(LOC()) + " m²" : (t.mesure / 10000).toFixed(2).replace(".", LANG === "en" ? "." : ",") + " ha");
+    B.innerHTML = `<p class="apempty apcrithint">${LG("Tracés, zones et lots enregistrés avec l'outil de mesure de la carte (bouton du profil d'altitude, puis « Enregistrer dans un dossier »). « Afficher sur la carte » les rouvre dans l'outil, avec le profil, le relief et la vue 3D.", "Paths, areas and lots saved with the map's measuring tool (elevation-profile button, then “Save in a case”). “Show on the map” reopens them in the tool, with the profile, relief and 3D view.")}</p>`
+      + `<p class="apctadd apmesadd"><button type="button" class="acctbtn2" data-act="mesnew" data-m="line">+ ${LG("Distance", "Distance")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="area">+ ${LG("Superficie", "Area")}</button><button type="button" class="acctbtn2" data-act="mesnew" data-m="lot">+ ${LG("Lot", "Lot")}</button></p>`
+      + (TT.length ? `<ul class="apfavs aptraces">${TT.map(t => `<li data-t="${esc(t.id)}"><div class="apfrow"><span class="apfaddr"><span class="aplink" data-act="trgo">${esc(t.nom)}</span></span><span class="apfbtns"><button type="button" class="acctbtn2" data-act="trgo">${LG("Afficher sur la carte", "Show on the map")}</button><button type="button" class="acctbtn2" data-act="trdel">${LG("Retirer", "Remove")}</button></span></div><small>${TY[t.type] || ""} · ${mes(t)} · ${LG("ajouté le", "added")} ${esc(String(t.ajoute || "").slice(0, 10))}</small></li>`).join("")}</ul>`
+        : `<p class="apempty">${LG("Aucune mesure pour l'instant.", "No measurements yet.")}</p>`);
   } else if (AP.tab === "notes") {
     B.innerHTML = `<textarea class="apnotes" id="apNotes" rows="14" placeholder="${LG("Notes du dossier : besoins du client, budget, critères, suivi…", "Case notes: client needs, budget, criteria, follow-up…")}">${esc(p.notes || "")}</textarea><p class="apsaved" id="apSaved"></p>`;
   } else {
@@ -7785,6 +7903,15 @@ let AP_NOTE_T = 0;
         AP.data.projets = AP.data.projets.filter(x => x !== p);
         try { await apSave(); } catch (x) { AP.data.projets = before; throw x; }
         if (AP.active === p.id) AP.active = null; AP.sel = null; return apRender();
+      }
+      if (act === "mesnew") { const md = t.closest("[data-m]").dataset.m; AP.active = p.id; apCloseModal(); if (window.measStart) window.measStart(md, p); return; }
+      if (act === "trgo" || act === "trdel") {
+        const tid = (t.closest("[data-t]") || { dataset: {} }).dataset.t, TT = apTraces(p), tr = TT.find(x => x.id === tid); if (!tr) return;
+        if (act === "trgo") { AP.active = p.id; apCloseModal(); if (window.measLoad) window.measLoad(tr); return; }
+        if (!window.confirm(LG(`Retirer « ${tr.nom} » du dossier ?`, `Remove “${tr.nom}” from the case?`))) return;
+        const before = p.contact; p.contact = { ...(p.contact || {}), traces: TT.filter(x => x !== tr) };
+        try { await apSave(); } catch (x) { p.contact = before; throw x; }
+        return apRender();
       }
       if (act === "addcur") return apAddCur(p);
       if (act === "go" || act === "pdf") { const f = p.favoris.find(x => x.id === fid); if (!f) return; AP.active = p.id; if (act === "go") apCloseModal(); try { map.setView([f.lat, f.lng], 17); } catch (x) { /* rien */ } analyse(f.lat, f.lng, { origin: f.label, reverse: true }); if (act === "pdf") ficheThenPdf(); return; }
