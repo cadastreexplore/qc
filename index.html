@@ -478,6 +478,11 @@
   rev469     2026-12-11  Dossiers, onglet Mesures : boutons « + Distance », « + Superficie » et « + Lot » qui ouvrent l'outil de mesure dans ce mode; « Enregistrer dans un dossier » propose ensuite ce dossier.
   rev470     2026-12-11  L'outil de mesure s'appelle « Mesure dynamique »; boutons « Voir tracé dynamique », « Voir superficie dynamique », « Voir lot dynamique »; fenêtres « Tracé dynamique », « Superficie dynamique », « Lot dynamique ».
   rev471     2026-12-11  Titres (fenêtres, accueil, compte) en Inter Display Medium, police moderne intégrée au fichier (aucun serveur de polices); le reste du texte ne change pas; crédits et conditions : licence SIL Open Font License 1.1 d'Inter.
+  rev472     2026-12-11  Panneau des couches, curseurs d'opacité : dessinés aux couleurs du thème (piste fine, bouton blanc bordé de la couleur du thème) au lieu du curseur du navigateur; la partie remplie suit toujours la valeur affichée (même après un retour arrière ou un rechargement de la page).
+  rev473     2026-12-11  Vue dynamique sur cellulaire : « Exagération verticale », le curseur et « 2 × » sur une ligne sans coupure, cases Bâtiments et Lots sur la ligne suivante (Lots sortait de l'écran).
+  rev474     2026-12-11  Infobulles des boutons (« Couches », « Mesure dynamique… », etc.) au thème du site sur ordinateur : verre dépoli, bordure claire et coins arrondis, au lieu de la bulle grise du navigateur.
+  rev475     2026-12-11  Infobulles des boutons ronds de droite (compte, couches, position…) : affichées à côté du bouton avec plus d'espace, sans chevaucher le bouton ni son halo.
+  rev476     2026-12-11  Infobulles : la largeur est mesurée avant de placer la bulle (elle se rétrécissait près du bord droit puis s'élargissait par-dessus le bouton); bulle jusqu'à 360 px, « Mesure dynamique (…) » sur une ligne.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
 -->
 <html lang="fr-CA">
@@ -887,6 +892,11 @@
   .m3dbar input[type=range]{flex:1}
   .m3dbar .m3dbld{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
   .m3dbar .m3dbld.off{display:none}
+  .m3dbar{flex-wrap:wrap;row-gap:8px}
+  .m3dbar>span,.m3dbar>b{white-space:nowrap;flex:none}
+  .m3dbar .m3dbr{display:none}
+  /* cellulaire : exagération et curseur sur une ligne, cases Bâtiments et Lots sur la suivante */
+  @media (max-width:760px){.m3dbar .m3dbr{display:block;flex-basis:100%;height:0}.m3dbar input[type=range]{min-width:80px}.m3dbar{gap:8px 10px}}
   .fsbtn .fsout{display:none}
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
@@ -1058,7 +1068,15 @@
   .leaflet-control-scale-line:not(:first-child){border-top:1px solid rgba(var(--fg,255,255,255),.6);border-bottom:none;margin-top:-1px}
   .lyrpanel .lyrop{display:flex;align-items:center;gap:8px;margin:-3px 0 7px 38px;font-size:11.5px;color:rgba(var(--fg,255,255,255),.55)}
   .lyrpanel .lyrop[hidden]{display:none}
-  .lyrpanel .lyrop input{flex:1;min-width:0;height:14px;margin:0;accent-color:var(--acc,#9fd3b0)}
+  .lyrpanel .lyrop input{flex:1;min-width:0;height:16px;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:100%}
+  .lyrpanel .lyrop input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--acc,#9fd3b0) 0 var(--p),rgba(var(--fg,255,255,255),.28) var(--p) 100%)}
+  .lyrpanel .lyrop input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:2px solid var(--acc,#9fd3b0);box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .lyrpanel .lyrop input::-moz-range-track{height:4px;border-radius:2px;background:rgba(var(--fg,255,255,255),.28)}
+  .lyrpanel .lyrop input::-moz-range-progress{height:4px;border-radius:2px;background:var(--acc,#9fd3b0)}
+  .lyrpanel .lyrop input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--acc,#9fd3b0);box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .lyrpanel .lyrop input:focus{outline:none}
+  .lyrpanel .lyrop input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
+  .lyrpanel .lyrop input:focus-visible::-moz-range-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
   .lyrpanel .lyrop span{min-width:34px;text-align:right}
   .lyrpanel .lsrc{margin-left:6px;font-size:11.5px;font-weight:400;color:rgba(var(--fg,255,255,255),.5);white-space:nowrap}
   .lyrpanel label{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer;line-height:1.3}
@@ -1429,6 +1447,10 @@
   .leaflet-tooltip.amentip::before{border-top-color:rgba(var(--accr,159,211,176),.7)}
   .leaflet-tooltip.lottip{pointer-events:none;white-space:nowrap;line-height:1.35;background:rgba(var(--glass,16,26,22),.42);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:14px;padding:6px 12px;font:500 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.15)}
   .leaflet-tooltip.lottip b{font-weight:700}
+  /* infobulles des boutons (ordinateur) : même verre dépoli, bordure et coins arrondis que les bulles du site, au lieu de la bulle grise du navigateur */
+  .uitip{position:fixed;z-index:9500;pointer-events:none;max-width:360px;padding:6px 12px;border-radius:14px;background:rgba(var(--glass,16,26,22),.78);border:1px solid rgba(var(--fg,255,255,255),.45);color:var(--fgc,#fff);font:500 12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 16px rgba(0,0,0,.22);opacity:0;transform:translateY(-3px);transition:opacity .15s,transform .15s}
+  .uitip[hidden]{display:none}
+  .uitip.on{opacity:1;transform:none}
   .leaflet-tooltip-top.lottip::before{border-top-color:rgba(var(--fg,255,255,255),.45)}
   .favbtn{display:inline-flex;vertical-align:-6px;margin-left:6px;padding:3px;border:0;border-radius:50%;background:none;cursor:pointer;transition:background-color .25s,transform .25s}
   .favbtn svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2650,7 +2672,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const isLine = M.mode === "line";   // tracé (distance) : tout le rectangle en relief, le tracé dessiné dessus
     const el = document.createElement("div"); el.className = "infomodal";
     el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label></div>
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label></div>
       <div class="measnote">${isLine ? LG("Glissez pour tourner, molette ou pincement pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate; scroll or pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette ou pincement pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate; scroll or pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
@@ -2947,6 +2969,39 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
   $("measClear").addEventListener("click", () => clearAll());
   $("measClose").addEventListener("click", () => setOn(false));
+})();
+// Infobulles au thème (ordinateur seulement) : le texte de l'attribut title s'affiche dans une bulle du site.
+// Pendant le survol, title est mis de côté (sinon le navigateur afficherait aussi la sienne), puis remis : la traduction des attributs n'est pas touchée.
+(function () {
+  if (!window.matchMedia || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const tip = document.createElement("div"); tip.className = "uitip"; tip.hidden = true; tip.setAttribute("aria-hidden", "true"); document.body.appendChild(tip);
+  let cur = null, tmr = null;
+  const restore = el => { if (!el || !el.hasAttribute("data-uitip")) return; if (!el.hasAttribute("title")) el.setAttribute("title", el.getAttribute("data-uitip")); el.removeAttribute("data-uitip"); };
+  const hide = () => { clearTimeout(tmr); tip.classList.remove("on"); tip.hidden = true; restore(cur); cur = null; };
+  const show = el => {
+    const t = el.getAttribute("data-uitip"); if (!t || !el.isConnected) return;
+    // mesure faite en haut à gauche : à son ancienne place (près du bord droit), la bulle serait rétrécie et coupée, puis s'élargirait sur le bouton
+    tip.style.left = "0px"; tip.style.top = "0px"; tip.textContent = t; tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
+    if (r.right > innerWidth - 110 && r.left - w - 24 > 6) { x = r.left - w - 24; y = r.top + r.height / 2 - h / 2; }   // boutons ronds du bord droit (empilés) : bulle à côté, à gauche, sans toucher le bouton ni son halo
+    else if (y + h > innerHeight - 6) y = r.top - h - 8;
+    tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, x)) + "px"; tip.style.top = Math.max(6, y) + "px";
+    requestAnimationFrame(() => tip.classList.add("on"));
+  };
+  document.addEventListener("mouseover", e => {
+    const el = e.target.closest && e.target.closest("[title],[data-uitip]");
+    if (el === cur) return;
+    hide(); if (!el || el.closest(".leaflet-tile-container")) return;
+    const t = el.getAttribute("title"); if (!t) return;
+    el.setAttribute("data-uitip", t); el.removeAttribute("title"); cur = el;
+    tmr = setTimeout(() => { if (cur === el) show(el); }, 300);
+  }, true);
+  document.addEventListener("mouseout", e => { if (cur && !(e.relatedTarget && cur.contains(e.relatedTarget))) hide(); }, true);
+  // clic, molette, clavier : la bulle s'efface, mais title reste de côté tant que la souris est sur le bouton (pas de bulle grise ensuite)
+  const vanish = () => { clearTimeout(tmr); tip.classList.remove("on"); tip.hidden = true; };
+  ["mousedown", "wheel", "keydown", "scroll"].forEach(ev => document.addEventListener(ev, vanish, true));
+  window.addEventListener("blur", () => { if (cur) hide(); });
 })();
 // Plein écran (ordinateur, tablette, cellulaire) : tout le site, carte comprise; Échap, le geste « retour » ou le même bouton pour en sortir
 (function () {
@@ -3297,8 +3352,12 @@ function applyOpac() {
     d.innerHTML = `<input type="range" min="5" max="100" step="5" value="${pct}" aria-label="${esc(LG("Opacité", "Opacity"))}"><span>${pct} %</span>`;
     lab.after(d);
     const r = d.querySelector("input"), sp = d.querySelector("span");
+    r.autocomplete = "off";
+    const fill = () => { r.style.setProperty("--p", ((+r.value - 5) / 95 * 100) + "%"); sp.textContent = r.value + " %"; };
+    r.value = pct; fill();
+    window.addEventListener("pageshow", () => { r.value = Math.round(opOf(key, def) * 100); fill(); });
     ["mousedown", "touchstart", "click"].forEach(ev => r.addEventListener(ev, e => e.stopPropagation()));
-    r.addEventListener("input", () => { OPAC[key] = +r.value / 100; sp.textContent = r.value + " %"; if (fond) applyFonds(); else applyOpac(); });
+    r.addEventListener("input", () => { OPAC[key] = +r.value / 100; fill(); if (fond) applyFonds(); else applyOpac(); });
     i.addEventListener("change", () => { d.hidden = !i.checked; });
   });
 })();
