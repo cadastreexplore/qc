@@ -541,6 +541,11 @@
   rev531     2026-12-14  Mesure dynamique, vue 3D du relief (tracé, superficie, lot) : même cadre et même taille que la fenêtre de la Carte dynamique (560 px de large, marge de 14 px autour de la vue, titre de 20 px, × de 28 px); elle se déplace et se redimensionne comme avant.
   rev532     2026-12-14  Mesure dynamique, vue 3D du relief : les cases Bâtiments, Lots et Couches restent visibles; sans objet pour la zone (zone trop grande, rien dans la zone, aucune couche active, service indisponible), elles sont grisées avec la raison en bulle d'aide au lieu de disparaître. « Réinitialiser » ne recoche pas une case grisée.
   rev533     2026-12-14  Anglais : crédits de la carte traduits (fond de carte, imagerie, cartes topographiques, bathymétrie), qui restaient en français.
+  rev534     2026-12-14  Carte : l'image d'une couche qui ne se charge pas (service en panne ou trop lent) est cachée; Safari (iPhone, iPad, Mac) affichait un « ? » dans un carré bleu au milieu de la carte.
+  rev535     2026-12-14  Carte : crédits des fonds et des sources repliés en un petit rond « i » en bas à droite (toutes plateformes); un toucher ou un clic les ouvre dans une bulle au thème, un autre les referme, et ils se replient quand la carte bouge. Ils ne cachent plus la carte ni la barre de la Carte dynamique sur cellulaire.
+  rev536     2026-12-14  Carte dynamique : bouton « nouvel onglet » (flèche sortant d'un cadre) : la Carte dynamique s'ouvre en plein écran dans un autre onglet, au même endroit et sous le même angle, avec toutes les fonctions du site (accueil sauté); l'onglet d'origine revient à la carte 2D. Les deux onglets se suivent; dans le nouvel onglet, la chaîne lie ou sépare les onglets.
+  rev537     2026-12-14  Carte dynamique, nouvel onglet : l'onglet montre la Carte dynamique seule, en plein écran (barre de la fenêtre en haut : titre, rose, fonds propres et opacité, chaîne pour lier ou séparer les onglets, × qui ferme l'onglet); un clic sur la 3D ouvre la bulle ou la fiche sur la 3D; « Analyser » ouvre la fiche complète dans l'onglet de la carte (avec un court message dans l'onglet 3D).
+  rev538     2026-12-14  Carte dynamique, onglet 3D : mêmes options que la fenêtre (rose, fonds, chaîne, mode fenêtre, remplacer la carte, ×). « Mode fenêtre » et « Remplacer la carte » ramènent la 3D dans l'onglet de la carte, dans ce mode, au même endroit, sous le même angle et avec les mêmes fonds, et ferment l'onglet 3D.
 -->
 <html lang="fr-CA">
 <head>
@@ -909,7 +914,15 @@
   .dyn3d:not(.dynwin) .dynbar .tsel .evlist{top:auto;bottom:calc(100% + 6px)}
   @container (max-width:460px){.dynbar b{display:none}}
   @container (max-width:560px){.dynhint{display:none}}
-  .dyn3d:not(.dynwin) .dynlink{display:none}
+  .dyn3d:not(.dynwin):not(.dynpair) .dynlink{display:none}
+  .dyn3d.dynpair .dyntab{display:none}
+  .dyn3d.dynwin.dyntabfull{position:fixed;inset:0!important;width:auto!important;height:auto!important;min-width:0;min-height:0;z-index:5000;border:0;border-radius:0;box-shadow:none}
+  .dyn3d.dynwin.dyntabfull .dynmap{inset:54px 0 0 0;border-radius:0}
+  .dyn3d.dyntabfull .dyngrip,.dyn3d.dyntabfull .dynrz{display:none!important}
+  .dyn3d:not(.dyntabfull) .dynfull{display:none}
+  .dyn3d.dynwin.dyntabfull .dynfoot{cursor:default}
+  .dyntoast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,8px);z-index:8;padding:9px 16px;border-radius:20px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--fgc,#fff);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+  .dyntoast.on{opacity:1;transform:translate(-50%,0)}
   .dynfwrap{position:relative;flex:none}
   .dynfbtn{display:inline-flex;align-items:center;gap:6px;height:28px;max-width:230px;padding:0 10px 0 12px;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;background:none;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
   .dynfbtn:hover,.dynfbtn[aria-expanded="true"]{background:rgba(var(--fg,255,255,255),.14);border-color:rgba(var(--fg,255,255,255),.55)}
@@ -1245,6 +1258,12 @@
   .lyrpanel .infoclose.lyrx:hover{background:rgba(var(--fg,255,255,255),.22)}
   .tsel .evlist li[hidden]{display:none}
   .leaflet-container .leaflet-control-attribution{background:transparent;box-shadow:none}
+  .leaflet-container .leaflet-control-attribution.attrc{cursor:pointer;margin:0 8px 6px 0!important;max-width:min(520px,calc(100vw - 24px));white-space:normal;line-height:1.35}
+  .leaflet-container .leaflet-control-attribution.attrc:not(.open){font-size:0!important;width:22px;height:22px;padding:0!important;box-sizing:border-box;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .leaflet-container .leaflet-control-attribution.attrc:not(.open)>*{display:none}
+  .leaflet-container .leaflet-control-attribution.attrc:not(.open)::before{content:"i";font:italic 700 12px/1 Georgia,"Times New Roman",serif;color:var(--fgc,#fff)}
+  .leaflet-container .leaflet-control-attribution.attrc.open{padding:6px 10px!important;border-radius:12px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.72)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--fgc,#fff);font-size:11px}
+  .leaflet-container .leaflet-control-attribution.attrc.open a{color:var(--acc2,#bfe6cc)}
   .leaflet-control-scale{margin-bottom:4px!important}
   /* échelle centrée en bas : chiffre au-dessus du trait, marques aux deux bouts; foncée avec un halo blanc, lisible sur tous les fonds */
   .leaflet-control-scale.sccenter{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0!important;z-index:800;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 2px rgba(255,255,255,.8))}
@@ -1835,7 +1854,7 @@ html.oncarte #intro { display: none !important; }
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
-try { if (sessionStorage.getItem("cadastreExplore.carte") === "1") document.documentElement.classList.add("oncarte"); } catch (e) { /* stockage indisponible */ }
+try { if (sessionStorage.getItem("cadastreExplore.carte") === "1" || /[?&]dyn=1(&|$)/.test(location.search)) document.documentElement.classList.add("oncarte"); } catch (e) { /* stockage indisponible */ }
 </script>
 </head>
 <body>
@@ -2701,6 +2720,18 @@ L.control.zoom({ position: "bottomright" }).addTo(map);
 // Échelle graphique, centrée en bas de la carte (pieds aussi en anglais)
 { const sc = L.control.scale({ position: "bottomright", metric: true, imperial: LANG === "en", maxWidth: 130 }).addTo(map).getContainer();
   sc.classList.add("sccenter"); map.getContainer().appendChild(sc); }
+// Crédits de la carte : repliés en un petit « i » (un toucher ou un clic les ouvre, un autre les referme; ils se replient quand la carte bouge)
+{ const ac = map.attributionControl && map.attributionControl.getContainer();
+  if (ac) {
+    ac.classList.add("attrc"); ac.setAttribute("role", "button"); ac.tabIndex = 0;
+    const lab = () => ac.setAttribute("aria-label", ac.classList.contains("open") ? LG("Masquer les sources de la carte", "Hide the map sources") : LG("Sources de la carte", "Map sources"));
+    const tog = on => { ac.classList.toggle("open", on); lab(); };
+    lab(); ac.title = LG("Sources de la carte", "Map sources");
+    ac.addEventListener("click", e => { if (e.target.closest("a")) return; e.preventDefault(); e.stopPropagation(); tog(!ac.classList.contains("open")); });
+    ac.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(!ac.classList.contains("open")); } });
+    ["mousedown", "dblclick", "touchstart", "pointerdown"].forEach(t => ac.addEventListener(t, e => e.stopPropagation()));
+    map.on("movestart", () => tog(false));
+  } }
 // Ma position : centre la carte sur l'appareil, sans lancer d'analyse
 let posMark = null, GEO_BUSY = false;
 document.getElementById("locBtn").addEventListener("click", e => { e.stopPropagation(); goMyPosition(); });
@@ -3529,7 +3560,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!o || typeof o !== "object") { o = { same: true, on: {}, op: {} }; try { const v = localStorage.getItem("cadastreExplore.dynFond"); if (v && FONDS[v]) { o.same = false; o.on[v] = true; } } catch (e) { /* rien */ } }
     o.same = o.same !== false; o.on = o.on || {}; o.op = o.op || {}; return o; })();
   const f3save = () => { try { localStorage.setItem("cadastreExplore.dyn3dFonds", JSON.stringify(F3)); } catch (e) { /* rien */ } };
-  let f3close = null, f3ui = null;
+  let f3close = null, f3ui = null, lkPaint = null;
   document.addEventListener("pointerdown", e => { if (f3close && !(e.target.closest && e.target.closest(".dynfwrap"))) f3close(); }, true);
   const state = () => {
     // fonds propres : en mode fenêtre seulement; en plein écran, la 3D suit le menu Couches
@@ -3584,7 +3615,52 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   // Carte 2D ↔ 3D : même centre; zoom 2D = zoom 3D + 1
   // Mode fenêtre : vues liées (chacune suit l'autre) ou séparées (on navigue dans chacune librement); le mode plein est toujours lié
   let SEP = (() => { try { return localStorage.getItem("cadastreExplore.dynSep") === "1"; } catch (e) { return false; } })();
-  const linked = () => !WIN || !SEP;
+  const linked = () => CHILD || !WIN || !SEP;
+  // Nouvel onglet : la Carte dynamique s'ouvre en plein écran dans un autre onglet, au même endroit et sous le même angle, avec toutes les fonctions du site.
+  // Les deux onglets se suivent (canal entre onglets) tant que « Onglets liés » est actif dans le nouvel onglet.
+  const QP = (() => { try { return new URLSearchParams(location.search); } catch (e) { return null; } })();
+  const CHILD = !!(QP && QP.get("dyn") === "1");
+  let PAIR = CHILD ? (QP.get("lien") || null) : null, TABLINK = true, chan = null, rx = false, INIT = null;
+  const channel = () => { if (!chan && PAIR && typeof BroadcastChannel === "function") { chan = new BroadcastChannel("cadastre-dyn-" + PAIR); chan.onmessage = e => { const d = e.data || {}; if (d.t === "analyse" && !CHILD) return anaFromTab(d); if (d.t === "retour" && !CHILD) return retFromTab(d); if (d.t !== "vue" || !d.lie || !TABLINK || !isFinite(d.lat)) return; rx = true; try { map.setView([d.lat, d.lng], d.z, { animate: false }); } catch (x) { /* rien */ } rx = false; }; } return chan; };
+  map.on("moveend", () => { if (rx || !PAIR) return; const C = channel(); if (!C) return; const c = map.getCenter(); C.postMessage({ t: "vue", lat: c.lat, lng: c.lng, z: map.getZoom(), lie: TABLINK }); });
+  // « Analyser » dans l'onglet 3D : la fiche s'ouvre dans l'onglet de la carte (celui qui a ouvert la 3D)
+  const anaFromTab = d => {
+    if (!isFinite(d.lat) || !isFinite(d.lng)) return;
+    rx = true; try { map.setView([d.lat, d.lng], Math.max(map.getZoom(), 15), { animate: false }); } catch (x) { /* rien */ } rx = false;
+    try { previewAt(d.lat, d.lng, { origin: "Point choisi sur la carte", reverse: true }); } catch (x) { return; }
+    setTimeout(() => { const g = document.querySelector(".tapgo"); if (g) g.click(); }, 400);
+  };
+  // Onglet 3D → « Mode fenêtre » ou « Remplacer la carte » : la Carte dynamique revient dans l'onglet de la carte, dans ce mode, au même endroit et sous le même angle
+  const retFromTab = d => {
+    if (!isFinite(d.lat) || !isFinite(d.lng)) return;
+    if (box) close();
+    rx = true; try { map.setView([d.lat, d.lng], Math.round(d.z + 1), { animate: false }); } catch (x) { /* rien */ } rx = false;
+    if (d.f3 && typeof d.f3 === "object") { F3.same = d.f3.same !== false; F3.on = d.f3.on || {}; F3.op = d.f3.op || {}; }
+    WIN = d.mode === "win"; INIT = { z: d.z, b: d.b, p: d.p }; open();
+  };
+  const toast = msg => { if (!box) return; let t = box.querySelector(".dyntoast"); if (!t) { t = document.createElement("div"); t.className = "dyntoast"; box.appendChild(t); } t.textContent = msg; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 4000); };
+  const backToMap = mode => {
+    if (!ml) return; const C = channel(), c = ml.getCenter();
+    if (C) C.postMessage({ t: "retour", mode, lat: c.lat, lng: c.lng, z: ml.getZoom(), b: ml.getBearing(), p: ml.getPitch(), f3: { same: F3.same, on: F3.on, op: F3.op } });
+    try { window.close(); } catch (x) { /* rien */ }
+    setTimeout(() => toast(LG("La Carte dynamique est revenue dans l'onglet de la carte; vous pouvez fermer cet onglet.", "The dynamic map is back in the map tab; you can close this tab.")), 400);
+  };
+  if (CHILD) window.addEventListener("click", e => {
+    const g = e.target.closest && e.target.closest(".tapgo"); if (!g || !PAIR) return;
+    e.preventDefault(); e.stopPropagation();
+    const C = channel(); if (C) C.postMessage({ t: "analyse", lat: +g.dataset.lat, lng: +g.dataset.lng });
+    try { map.closePopup(); } catch (x) { /* rien */ }
+    toast(LG("Fiche ouverte dans l'onglet de la carte.", "Report opened in the map tab."));
+  }, true);
+  if (CHILD) {
+    const cc = (QP.get("c") || "").split(",").map(Number), z = parseFloat(QP.get("z")), b = parseFloat(QP.get("b")), pt = parseFloat(QP.get("p"));
+    INIT = { z: isFinite(z) ? z : null, b: isFinite(b) ? b : -20, p: isFinite(pt) ? pt : 60 };
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* rien */ }
+    setTimeout(() => {
+      try { if (cc.length === 2 && isFinite(cc[0]) && isFinite(cc[1])) map.setView([cc[0], cc[1]], INIT.z != null ? Math.round(INIT.z + 1) : map.getZoom(), { animate: false }); } catch (e) { /* rien */ }
+      channel(); open();
+    }, 700);
+  }
   const to2d = () => { if (!ml || !linked()) return; const c = ml.getCenter(); sync = true; try { map.setView([c.lat, c.lng], Math.round(ml.getZoom() + 1), { animate: false }); } catch (e) { /* rien */ } sync = false; };
   map.on("moveend", () => { if (!ml || sync || !linked() || Date.now() - popT < 1200) return; const c = map.getCenter(); ml.easeTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), duration: 600 }); });
   // Bulles de la carte (aperçu « Analyser », fiches) : la même bulle, posée sur la vue 3D à son point
@@ -3595,14 +3671,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     pm.remove(); pm = null;
   };
   const popIn = p => {
-    const c = p && p.getElement && p.getElement(); if (!ml || WIN || !c) return;
+    const c = p && p.getElement && p.getElement(); if (!ml || (WIN && !CHILD) || !c) return;
     popOut(false);
     const w = document.createElement("div"); w.className = "dynpop"; w.appendChild(c);
     ["mousedown", "pointerdown", "touchstart", "dblclick", "wheel", "click", "contextmenu"].forEach(t => w.addEventListener(t, e => e.stopPropagation()));
     const ll = p.getLatLng();
     pm = new maplibregl.Marker({ element: w, anchor: "bottom" }).setLngLat([ll.lng, ll.lat]).addTo(ml); pm._pop = p; pm._ap = p.options.autoPan; p.options.autoPan = false;
   };
-  map.on("popupopen", e => { if (ml && !WIN) { popT = Date.now(); popIn(e.popup); } });
+  map.on("popupopen", e => { if (ml && (!WIN || CHILD)) { popT = Date.now(); popIn(e.popup); } });
   map.on("popupclose", e => { if (pm && pm._pop === e.popup) popOut(false); });
   // Boutons + et − de la carte : zoom de la vue 3D quand elle est ouverte
   document.addEventListener("click", e => {
@@ -3614,6 +3690,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   const IC = {
     lie: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
     sep: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 12.5l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M8.5 11.5l-3 3a4 4 0 0 0 5.66 5.66l1-1"/><path d="M4 4l16 16"/></svg>',
+    tab: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     win: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1"/></svg>',
     big: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     fond: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
@@ -3632,15 +3709,15 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     lyrOff.forEach(i => { i.disabled = false; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.remove("dynoff"); if (lb.dataset.dynT) lb.title = lb.dataset.dynT; else lb.removeAttribute("title"); delete lb.dataset.dynT; } }); lyrOff = [];
     if (lyrNote) { lyrNote.remove(); lyrNote = null; }
   };
-  const setWin = on => {
-    WIN = on; try { localStorage.setItem("cadastreExplore.dynWin", on ? "1" : "0"); } catch (e) { /* rien */ }
+  const setWin = (on, keep) => {
+    WIN = on; if (!keep) { try { localStorage.setItem("cadastreExplore.dynWin", on ? "1" : "0"); } catch (e) { /* rien */ } }
     if (!box) return;
     box.classList.toggle("dynwin", on); ["left", "top", "right", "bottom", "width", "height"].forEach(k => { box.style[k] = ""; });
     document.documentElement.classList.toggle("dyn3don", !on);
     if (on) { ungrey(); popOut(true); } else { if (SEP && ml) { const c = map.getCenter(); ml.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1) }); } grey(); try { if (map._popup && map._popup.isOpen()) popIn(map._popup); } catch (e) { /* rien */ } }
     const md = box.querySelector(".dynmode"); if (md) { md.innerHTML = on ? IC.big : IC.win; md.title = on ? LG("Agrandir : la 3D remplace la carte", "Expand: the 3D view replaces the map") : LG("Mode fenêtre : petite fenêtre 3D, la carte 2D reste normale avec toutes ses couches", "Window mode: small 3D window, the 2D map stays normal with all its layers"); md.setAttribute("aria-label", md.title); }
     const bk = box.querySelector(".dynback"); if (bk) { if (on) { bk.title = LG("Fermer la 3D", "Close the 3D view"); bk.setAttribute("aria-label", bk.title); } else { bk.removeAttribute("title"); bk.removeAttribute("aria-label"); } }
-    if (f3close) f3close(); paint(); if (f3ui) f3ui();
+    if (f3close) f3close(); paint(); if (f3ui) f3ui(); if (lkPaint) lkPaint();
     setTimeout(() => { if (ml) ml.resize(); }, 30);
   };
   async function open() {
@@ -3651,11 +3728,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     finally { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
     const touch = matchMedia("(pointer:coarse)").matches;
     box = document.createElement("div"); box.className = "dyn3d";
-    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dyntitle">${LG("Carte dynamique", "Dynamic map")}</div><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
+    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dyntitle">${LG("Carte dynamique", "Dynamic map")}</div><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dyntab"></button><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="dynic dynfull"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
     (document.querySelector(".mapwrap") || document.body).appendChild(box);
     const c = map.getCenter();
     try {
-      ml = new maplibregl.Map({ container: box.querySelector(".dynmap"), style: style(state()), center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), maxZoom: 18, maxPitch: 75, attributionControl: false });
+      ml = new maplibregl.Map({ container: box.querySelector(".dynmap"), style: style(state()), center: [c.lng, c.lat], zoom: INIT && INIT.z != null ? INIT.z : Math.max(0, map.getZoom() - 1), maxZoom: 18, maxPitch: 75, attributionControl: false });
     } catch (e) {
       box.remove(); box = null; ml = null;
       return setMsg(LG("La carte dynamique demande WebGL, que ce navigateur ou cet appareil n'offre pas.", "The dynamic map needs WebGL, which this browser or device does not offer."), true);
@@ -3699,10 +3776,20 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     });
     ml.on("moveend", selLater);
     ml.once("style.load", () => { ready = true; paint(); selPaint();   // dès que le style est prêt (sans attendre les tuiles : un service lent ou en panne ne bloque rien)
-    if (ml) ml.easeTo({ pitch: 60, bearing: -20, duration: 1600 }); });
+    if (ml) { if (INIT) { ml.jumpTo({ pitch: INIT.p, bearing: INIT.b }); INIT = null; } else ml.easeTo({ pitch: 60, bearing: -20, duration: 1600 }); } });
     box.querySelector(".dynback").addEventListener("click", close);
-    box.querySelector(".dynx").addEventListener("click", e => { e.stopPropagation(); close(); });
-    box.querySelector(".dynmode").addEventListener("click", e => { e.stopPropagation(); setWin(!WIN); });
+    box.querySelector(".dynx").addEventListener("click", e => { e.stopPropagation(); if (CHILD) { try { window.close(); } catch (x) { /* rien */ } setTimeout(close, 300); } else close(); });   // onglet jumelé : ferme l'onglet
+    { const tb = box.querySelector(".dyntab"); tb.innerHTML = IC.tab; tb.title = LG("Ouvrir la Carte dynamique dans un nouvel onglet (même endroit, même angle, toutes les fonctions); les deux onglets se suivent", "Open the dynamic map in a new tab (same place, same angle, all features); both tabs follow each other"); tb.setAttribute("aria-label", tb.title);
+      tb.addEventListener("click", e => {
+        e.stopPropagation(); if (!ml) return;
+        if (!PAIR) PAIR = Math.random().toString(36).slice(2, 10);
+        const c = ml.getCenter(), u = new URL(location.href); u.search = ""; u.hash = "";
+        [["dyn", "1"], ["c", c.lat.toFixed(6) + "," + c.lng.toFixed(6)], ["z", ml.getZoom().toFixed(2)], ["b", ml.getBearing().toFixed(1)], ["p", ml.getPitch().toFixed(1)], ["lien", PAIR]].forEach(([k, v]) => u.searchParams.set(k, v));
+        channel(); window.open(u.toString(), "_blank", "noopener"); close();
+      }); }
+    box.querySelector(".dynmode").addEventListener("click", e => { e.stopPropagation(); if (CHILD) return backToMap("win"); setWin(!WIN); });
+    { const fu = box.querySelector(".dynfull"); fu.innerHTML = IC.big; fu.title = LG("Remplacer la carte : la 3D revient dans l'onglet de la carte, à la place de la carte", "Replace the map: the 3D view goes back to the map tab, in place of the map"); fu.setAttribute("aria-label", fu.title);
+      fu.addEventListener("click", e => { e.stopPropagation(); backToMap("full"); }); }
     { const wr = box.querySelector(".dynfwrap"), fb = wr.querySelector(".dynfbtn"), pop = wr.querySelector(".dynfpop"), same = pop.querySelector("[data-same]");
       const NM = { plan: LG("Plan", "Map"), relief: "Relief", photo: "Photo", topo: "Topo" };
       const syncUI = () => {
@@ -3723,13 +3810,16 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       f3close = () => { if (!pop.hidden) { pop.hidden = true; fb.setAttribute("aria-expanded", "false"); } };
       f3ui = syncUI; syncUI(); }
     { const lk = box.querySelector(".dynlink");
-      const paintLk = () => { lk.innerHTML = SEP ? IC.sep : IC.lie; lk.classList.toggle("on", !SEP); lk.setAttribute("aria-pressed", String(!SEP)); lk.title = SEP ? LG("Vues séparées : la 3D et la carte se déplacent chacune de leur côté. Cliquer pour les lier.", "Separate views: the 3D view and the map move independently. Click to link them.") : LG("Vues liées : la 3D suit la carte et la carte suit la 3D. Cliquer pour les séparer.", "Linked views: the 3D view follows the map and the map follows the 3D view. Click to separate them."); lk.setAttribute("aria-label", lk.title); };
+      const tabMode = () => CHILD;
+      const paintLk = () => { if (tabMode()) { lk.innerHTML = TABLINK ? IC.lie : IC.sep; lk.classList.toggle("on", TABLINK); lk.setAttribute("aria-pressed", String(TABLINK)); lk.title = TABLINK ? LG("Onglets liés : cette 3D et la carte de l'autre onglet se suivent. Cliquer pour les séparer.", "Linked tabs: this 3D view and the map in the other tab follow each other. Click to separate them.") : LG("Onglets séparés : cette 3D ne suit plus l'autre onglet. Cliquer pour les lier.", "Separate tabs: this 3D view no longer follows the other tab. Click to link them."); lk.setAttribute("aria-label", lk.title); return; }
+        lk.innerHTML = SEP ? IC.sep : IC.lie; lk.classList.toggle("on", !SEP); lk.setAttribute("aria-pressed", String(!SEP)); lk.title = SEP ? LG("Vues séparées : la 3D et la carte se déplacent chacune de leur côté. Cliquer pour les lier.", "Separate views: the 3D view and the map move independently. Click to link them.") : LG("Vues liées : la 3D suit la carte et la carte suit la 3D. Cliquer pour les séparer.", "Linked views: the 3D view follows the map and the map follows the 3D view. Click to separate them."); lk.setAttribute("aria-label", lk.title); };
       paintLk();
-      lk.addEventListener("click", e => { e.stopPropagation(); SEP = !SEP; try { localStorage.setItem("cadastreExplore.dynSep", SEP ? "1" : "0"); } catch (x) { /* rien */ } paintLk(); if (!SEP && ml) { const c = map.getCenter(); ml.easeTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), duration: 700 }); } }); }
+      lkPaint = paintLk;
+      lk.addEventListener("click", e => { e.stopPropagation(); if (tabMode()) { TABLINK = !TABLINK; paintLk(); if (TABLINK) { const C = channel(), c = map.getCenter(); if (C) C.postMessage({ t: "vue", lat: c.lat, lng: c.lng, z: map.getZoom(), lie: true }); } return; } SEP = !SEP; try { localStorage.setItem("cadastreExplore.dynSep", SEP ? "1" : "0"); } catch (x) { /* rien */ } paintLk(); if (!SEP && ml) { const c = map.getCenter(); ml.easeTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), duration: 700 }); } }); }
     // Mode fenêtre : la barre du haut déplace la fenêtre, la poignée du coin la redimensionne
     { const rz = document.createElement("i"); rz.className = "dynrz"; box.appendChild(rz);
       const drag = (e, kind) => {
-        if (!WIN || e.button > 0) return; e.preventDefault(); e.stopPropagation();
+        if (!WIN || CHILD || e.button > 0) return; e.preventDefault(); e.stopPropagation();
         const r = box.getBoundingClientRect(), op = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, x0 = e.clientX, y0 = e.clientY, L0 = r.left - op.left, T0 = r.top - op.top;
         Object.assign(box.style, { right: "auto", bottom: "auto", left: L0 + "px", top: T0 + "px", width: r.width + "px", height: r.height + "px" });
         const mv = ev => { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (kind === "move") Object.assign(box.style, { left: (L0 + dx) + "px", top: (T0 + dy) + "px" }); else { Object.assign(box.style, { width: Math.max(260, r.width + dx) + "px", height: Math.max(200, r.height + dy) + "px" }); if (ml) ml.resize(); } };
@@ -3738,7 +3828,10 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       };
       box.querySelector(".dynfoot").addEventListener("pointerdown", e => { if (e.target.closest("button, .tsel, .dynfwrap")) return; drag(e, "move"); });
       rz.addEventListener("pointerdown", e => drag(e, "size")); }
-    setWin(WIN);
+    // onglet ouvert par « nouvel onglet » : la Carte dynamique seule, en plein écran dans l'onglet (barre de la fenêtre : rose, fonds, chaîne des onglets, ×)
+    if (CHILD) box.classList.add("dynpair", "dyntabfull");
+    setWin(CHILD ? true : WIN, CHILD);
+    if (CHILD) { const md = box.querySelector(".dynmode"); md.innerHTML = IC.win; md.title = LG("Mode fenêtre : la 3D revient dans l'onglet de la carte, en petite fenêtre", "Window mode: the 3D view goes back to the map tab, in a small window"); md.setAttribute("aria-label", md.title); }
   }
   function close() {
     if (!box) return;
@@ -3747,7 +3840,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (ml) { to2d(); popOut(true); try { ml.remove(); } catch (e) { /* rien */ } }
     try { if (att) map.attributionControl.removeAttribution(att); } catch (e) { /* rien */ }
     if (rose) rose.remove();
-    ml = null; ready = false; rose = null; att = ""; f3close = f3ui = null; box.remove(); box = null;
+    ml = null; ready = false; rose = null; att = ""; f3close = f3ui = lkPaint = null; box.remove(); box = null;
     document.documentElement.classList.remove("dyn3don"); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
     ungrey();
   }
@@ -3886,7 +3979,11 @@ map.on("layeradd", e => {
   const l = e.layer;
   if (l === plan || l === photo || l._busyHooked) return;
   if (l instanceof L.TileLayer) { l._busyHooked = true; l.on("loading", () => busy(l, true)).on("load remove", () => busy(l, false)); }
-  else if (l instanceof L.ImageOverlay) { l._busyHooked = true; busy(l, true); l.on("load error remove", () => busy(l, false)); }
+  else if (l instanceof L.ImageOverlay) {
+    l._busyHooked = true; busy(l, true); l.on("load error remove", () => busy(l, false));
+    // image d'une couche refusée par son service (panne, délai) : cachée, sinon Safari affiche un « ? » au milieu de la carte
+    l.on("error", () => { const el = l.getElement(); if (el) el.style.visibility = "hidden"; }).on("load", () => { const el = l.getElement(); if (el) el.style.visibility = ""; });
+  }
 });
 let THEME_OV = {}, themesOverlay = null, cadOverlay = null, mhOverlay = null, marker = null, lotShape = null;
 const GTC_CAT = [["Sol", "#4a565e"], ["Sol et eau souterraine", "#c0634a"], ["Eau souterraine", "#5b93b5"], ["Indéterminé", "#9aa3a8"]];
