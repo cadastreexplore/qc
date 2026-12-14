@@ -550,6 +550,7 @@
   rev540     2026-12-14  Recherche d'adresse plus tolérante (affichage inchangé) : abréviations comprises (boul, bd, ch, av, rte, mtée, st, ste, pl…), points cardinaux abrégés (O, E, N, S), code postal, « QC », appartement ou bureau et virgules ignorés; type de voie manquant essayé (rue, chemin, boulevard, avenue, rang, route); dernier recours : Esri interprète la saisie et sa réponse est revérifiée dans le Référentiel québécois des adresses; les adresses de la municipalité écrite passent en tête. Code postal seul : carte centrée sur son secteur. Coordonnées (lat, long) : point ouvert directement.
   rev541     2026-12-14  Barre de recherche : plus de fond jaune (remplissage automatique de Safari et Chrome) : champ de recherche (type search) que le navigateur ne remplit pas avec les adresses enregistrées, et, s'il le fait quand même, couleurs du thème conservées. Affichage inchangé.
   rev542     2026-12-14  Barre de recherche remplie automatiquement par le navigateur : elle garde maintenant sa teinte de verre normale (translucide) au lieu de devenir foncée et opaque; le jaune reste invisible.
+  rev543     2026-12-14  Nouvelle section « Points d'intérêt » dans le menu des couches (décochée à l'ouverture) : restaurants, cafés et boulangeries, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques et guichets, quincailleries, SAQ et alcool, bureaux de poste, garages (OpenStreetMap). Pastilles rondes de couleur par catégorie, à l'échelle d'un quartier, noms de plus près; un clic ouvre la fiche (adresse, téléphone, heures, site Web, itinéraire Google Maps, fiche OpenStreetMap). Curseur d'opacité, légende, glossaire et traduction; aussi dans la Carte dynamique (cliquables, non grisés).
 -->
 <html lang="fr-CA">
 <head>
@@ -906,6 +907,13 @@
   .dynmode{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:24px;height:28px;padding:0 12px;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
   .dynmode:hover{background:rgba(var(--fg,255,255,255),.12)}
   .dyn3d .dynrz{display:none}
+  /* points d'intérêt : pastille ronde de la couleur de la catégorie, icône blanche; nom de près */
+  .poimk{background:none;border:0}
+  .poimk .poi{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s;cursor:pointer}
+  .poimk:hover .poi{transform:scale(1.15)}
+  .poimk .poin{display:none;position:absolute;left:50%;top:25px;transform:translateX(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--c);filter:brightness(.8);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
+  .leaflet-container.poilab .poimk .poin{display:block}
+  .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);border:1.5px solid #fff;box-sizing:border-box}
   .dyn3d{container-type:inline-size}
   .dynfond{-webkit-appearance:none;appearance:none;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;height:28px;padding:0 26px 0 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:200px;text-overflow:ellipsis}
   .dynfond:hover{background-color:rgba(var(--fg,255,255,255),.12)}
@@ -2017,7 +2025,7 @@ Object.assign(I18N_EXACT, { "Lignes électriques": "Power lines", "Postes élect
   "Carte topographique du Canada (CanVec) : lignes principales au 1/250 000 de loin, toutes les lignes cartographiées au 1/50 000 de près. Les lignes de distribution le long des rues n'y sont pas.": "Canada topographic map (CanVec): main lines at 1:250,000 from afar, all mapped lines at 1:50,000 close up. Distribution lines along streets are not included.",
   "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
   "Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.": "Depth in metres below chart datum (negative values dry at low tide). Navigable waters surveyed by the Canadian Hydrographic Service: St. Lawrence, large lakes and rivers; most small lakes are not covered. Not for navigation.",
-  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Carte dynamique (pivoter, incliner, relief et bâtiments 3D)": "Dynamic map (rotate, tilt, 3D terrain and buildings)", "Carte dynamique": "Dynamic map", "Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.": "Dynamic map: MapLibre GL JS (open-source software); terrain: Terrain Tiles (Mapzen, Amazon Web Services), which contain information licensed under the Open Government Licence – Canada and USGS SRTM and GMTED2010 data; buildings: OpenStreetMap contributors (ODbL licence), via OpenFreeMap.", "Mesure dynamique": "Dynamic measurement", "Unités": "Units", "Unités : mètres ou pieds": "Units: metres or feet", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Carte dynamique (pivoter, incliner, relief et bâtiments 3D)": "Dynamic map (rotate, tilt, 3D terrain and buildings)", "Carte dynamique": "Dynamic map", "Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.": "Dynamic map: MapLibre GL JS (open-source software); terrain: Terrain Tiles (Mapzen, Amazon Web Services), which contain information licensed under the Open Government Licence – Canada and USGS SRTM and GMTED2010 data; buildings: OpenStreetMap contributors (ODbL licence), via OpenFreeMap.", "Mesure dynamique": "Dynamic measurement", "Points d'intérêt": "Points of interest", "Cafés et boulangeries": "Cafés and bakeries", "Stations-service": "Gas stations", "Bornes de recharge": "EV charging stations", "Hébergement": "Lodging", "Épiceries": "Grocery stores", "Dépanneurs": "Convenience stores", "Banques et guichets": "Banks and ATMs", "Quincailleries": "Hardware stores", "SAQ et alcool": "SAQ and liquor stores", "Bureaux de poste": "Post offices", "Garages": "Car repair shops", "Unités": "Units", "Unités : mètres ou pieds": "Units: metres or feet", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Lignes électriques (OpenStreetMap, RNCan)": "Power lines (OpenStreetMap, NRCan)", "Postes électriques (OpenStreetMap, RNCan)": "Substations (OpenStreetMap, NRCan)", "300 kV et plus": "300 kV and over", "200 à 299 kV": "200 to 299 kV", "69 à 199 kV": "69 to 199 kV", "Moins de 69 kV (distribution, de près)": "Under 69 kV (distribution, close up)", "Tension non indiquée": "Voltage not given", "Ligne CanVec (vue éloignée ou secours)": "CanVec line (zoomed out or fallback)", "De près (niveau de zoom 10 et plus) : OpenStreetMap, cartographie bénévole; survolez une ligne pour sa tension, son exploitant et son nom. Lignes de distribution à partir du niveau 13, là où elles sont cartographiées. De loin, ou si OpenStreetMap ne répond pas : carte CanVec de Ressources naturelles Canada.": "Close up (zoom level 10 and over): OpenStreetMap, volunteer mapping; hover over a line for its voltage, operator and name. Distribution lines from level 13, where they are mapped. Zoomed out, or if OpenStreetMap does not respond: Natural Resources Canada's CanVec map.", "Poste satellite (départ des lignes de distribution)": "Distribution substation (feeds distribution lines)", "Poste de transport": "Transmission substation", "Poste privé ou type non indiqué": "Private substation or type not given", "Poste CanVec (vue éloignée ou secours)": "CanVec substation (zoomed out or fallback)", "Un clic sur l'eau donne la profondeur à cet endroit dans la bulle.": "Click on the water to see the depth at that spot in the bubble." });
 Object.assign(I18N_EXACT, { "Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore": "Public weather alerts from Environment and Climate Change Canada (MSC GeoMet), recorded every hour and archived by Cadastre explore" });
 Object.assign(I18N_EXACT, { "Infrastructures et services": "Infrastructure and services", "Établissements de santé": "Health facilities", "Écoles, cégeps et universités": "Schools, CEGEPs and universities", "Stations d'épuration": "Wastewater treatment plants", "Barrages": "Dams", "OSM, RNCan": "OSM, NRCan", "Prises d'eau potable municipales": "Municipal drinking water intakes", "Prises d'eau potable municipales : aires de protection (MELCCFP)": "Municipal drinking water intakes: protection areas (MELCCFP)", "Aires de protection des prélèvements municipaux d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation.": "Protection areas of municipal drinking water withdrawals (category 1). In the immediate area, any risky activity is prohibited except those needed to operate the facility.", "Établissements de santé (MSSS)": "Health facilities (MSSS)", "Écoles, cégeps et universités (MEQ)": "Schools, CEGEPs and universities (MEQ)", "Barrages (MELCCFP)": "Dams (MELCCFP)", "Stations d'épuration (MELCCFP)": "Wastewater treatment plants (MELCCFP)", "Station d'épuration municipale": "Municipal wastewater treatment plant", "Installation du réseau de la santé (hôpital, CLSC, CHSLD, centre de réadaptation…)": "Health network facility (hospital, CLSC, long-term care centre, rehabilitation centre…)", "Couleur selon l'ordre d'enseignement, forme selon le réseau (public francophone, anglophone, privé, statut particulier).": "Colour by level of education, shape by network (French public, English public, private, special status).", "Répertoire des barrages (1 m de hauteur et plus). Le cercle de couleur sous un barrage à forte contenance indique le niveau des conséquences d'une rupture, selon ce qui se trouve en aval.": "Dam register (1 m high and over). The coloured circle under a high-capacity dam shows the consequence level of a failure, based on what lies downstream.", "Survolez un point : nom, type de traitement, taille et population desservie (dernière année de suivi du ministère de l'Environnement).": "Hover over a point: name, treatment type, size and population served (latest monitoring year of the Ministère de l'Environnement)." });
@@ -2325,6 +2333,20 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <label><input type="checkbox" id="barchk"><span>Barrages<small class="lsrc">MELCCFP</small></span></label>
 <label><input type="checkbox" id="pwrchk"><span>Lignes électriques<small class="lsrc">OSM, RNCan</small></span></label>
 <label><input type="checkbox" id="pstchk"><span>Postes électriques<small class="lsrc">OSM, RNCan</small></span></label>
+<div class="lh2">Points d'intérêt</div>
+<label><input type="checkbox" id="poiresto"><span>Restaurants<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poicafe"><span>Cafés et boulangeries<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poifuel"><span>Stations-service<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poicharge"><span>Bornes de recharge<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poihotel"><span>Hébergement<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poiepic"><span>Épiceries<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poidep"><span>Dépanneurs<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poipharma"><span>Pharmacies<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poibank"><span>Banques et guichets<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poiquinc"><span>Quincailleries<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poisaq"><span>SAQ et alcool<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poiposte"><span>Bureaux de poste<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="poigarage"><span>Garages<small class="lsrc">OSM</small></span></label>
 <div class="lh2">Territoires et plein air</div>
 <div id="xtraLyr"></div>
 <div class="lh2">Référence</div>
@@ -3618,7 +3640,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     }
     const src = ml.getSource("sel"); if (src) src.setData({ type: "FeatureCollection", features: F });
     selMk.forEach(m => m.remove());
-    selMk = mk.map(([p, h]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h; return new maplibregl.Marker({ element: e, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(ml); });
+    try { POI.forEach(pc => { if (pc.grp && map.hasLayer(pc.grp)) pc.grp.eachLayer(lm => mk.push([lm.getLatLng(), `<span class="poi" style="--c:${pc.c};opacity:${opOf(pc.id, 1)}">${poiSvg(pc)}</span>`, lm])); }); } catch (e) { /* rien */ }   // points d'intérêt
+    selMk = mk.map(([p, h, lm]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
+      if (lm && lm._poi) { e.classList.add("poimk"); e.style.pointerEvents = "auto"; e.style.cursor = "pointer"; e.title = lm.options.title || "";
+        ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(t => e.addEventListener(t, ev => ev.stopPropagation()));
+        e.addEventListener("click", ev => { ev.stopPropagation(); const z = lm._poi; poiCard(z.p, z.el, z.t, p.lat, p.lng); }); }
+      return new maplibregl.Marker({ element: e, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(ml); });
   };
   const selLater = () => { if (!ml) return; cancelAnimationFrame(selT); selT = requestAnimationFrame(selPaint); };
   map.on("layeradd layerremove", selLater);
@@ -3712,7 +3739,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   const grey = () => {
     if (lyrOff.length || lyrNote) return;
     // Menu Couches : seuls les fonds de carte s'appliquent à la 3D; le reste est grisé (l'état coché est gardé pour le retour en 2D)
-    const isFond = i => i.name === "fond" || (() => { const o = i.closest(".lyrop"), pv = o && o.previousElementSibling; return !!(pv && pv.querySelector && pv.querySelector('input[name="fond"]')); })();   // case d'un fond ou son curseur d'opacité
+    const isFond = i => i.name === "fond" || /^poi/.test(i.id || "") || (() => { const o = i.closest(".lyrop"), pv = o && o.previousElementSibling; return !!(pv && pv.querySelector && pv.querySelector('input[name="fond"], input[id^="poi"]')); })();   // case d'un fond ou son curseur d'opacité
     lyrOff = [...document.querySelectorAll("#lyrPanel input, #lyrPanel select")].filter(i => !isFond(i) && !i.disabled);
     lyrOff.forEach(i => { i.disabled = true; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.add("dynoff"); lb.dataset.dynT = lb.getAttribute("title") || ""; lb.title = LG("Non disponible en carte dynamique", "Not available in the dynamic map"); } });
     { const h = document.querySelector("#lyrPanel .lh2"); if (h) { lyrNote = document.createElement("div"); lyrNote.className = "dynlyrnote"; lyrNote.textContent = LG("Carte dynamique : seuls les fonds de carte s'appliquent à la 3D; les autres couches sont grisées. En mode fenêtre, la carte 2D garde toutes ses couches.", "Dynamic map: only base maps apply to the 3D view; other layers are greyed out. In window mode, the 2D map keeps all its layers."); h.after(lyrNote); } }
@@ -4075,6 +4102,102 @@ const INFRA_WMS = [
 let MEQ_LG;   // légende du ministère de l'Éducation (mêmes symboles que le service WMS), chargée à la première ouverture
 const INFRA_OV = {};
 // Stations d'épuration municipales (MELCCFP, Atlas de l'eau) : dernière année de suivi, chargées une fois au premier affichage
+/* ---------- Points d'intérêt (OpenStreetMap) : restaurants, stations-service, hébergement, épiceries, etc. ----------
+   Pastilles rondes par catégorie, comme les cartes grand public; chargées pour la zone affichée à partir de l'échelle d'un quartier; noms de près.
+   Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire et fiche OpenStreetMap. */
+const POI_Z = 15;
+{ const pn = map.createPane("poiP"); pn.style.zIndex = 615; }
+const POI_IC = {
+  resto: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5v4h3v9"/>',
+  cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
+  fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M7 8h6M15 10h2a1 1 0 0 1 1 1v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+  plug: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+  bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.5"/>',
+  cart: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',
+  shop: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
+  cross: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
+  bank: '<path d="M12 3l9 5H3zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+  tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"/>',
+  bottle: '<path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  car: '<path d="M5 16l1.5-5h11L19 16M4 16h16v3H4zM7 19v1M17 19v1"/>'
+};
+const POI = [
+  { id: "poiresto", s: ["Restaurant", "Restaurant"], c: "#e8710a", ic: "resto", q: ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], m: t => /^(restaurant|fast_food|food_court)$/.test(t.amenity) },
+  { id: "poicafe", s: ["Café ou boulangerie", "Café or bakery"], c: "#a0522d", ic: "cafe", q: ['nwr["amenity"="cafe"]', 'nwr["shop"~"^(bakery|pastry)$"]'], m: t => t.amenity === "cafe" || /^(bakery|pastry)$/.test(t.shop) },
+  { id: "poifuel", s: ["Station-service", "Gas station"], c: "#1a73e8", ic: "fuel", q: ['nwr["amenity"="fuel"]'], m: t => t.amenity === "fuel" },
+  { id: "poicharge", s: ["Borne de recharge", "EV charging station"], c: "#188038", ic: "plug", q: ['nwr["amenity"="charging_station"]'], m: t => t.amenity === "charging_station" },
+  { id: "poihotel", s: ["Hébergement", "Lodging"], c: "#c2185b", ic: "bed", q: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|chalet|apartment)$"]'], m: t => /^(hotel|motel|guest_house|hostel|chalet|apartment)$/.test(t.tourism) },
+  { id: "poiepic", s: ["Épicerie", "Grocery store"], c: "#00897b", ic: "cart", q: ['nwr["shop"~"^(supermarket|greengrocer|butcher|deli|grocery|farm)$"]'], m: t => /^(supermarket|greengrocer|butcher|deli|grocery|farm)$/.test(t.shop) },
+  { id: "poidep", s: ["Dépanneur", "Convenience store"], c: "#26a69a", ic: "shop", q: ['nwr["shop"="convenience"]'], m: t => t.shop === "convenience" },
+  { id: "poipharma", s: ["Pharmacie", "Pharmacy"], c: "#d93025", ic: "cross", q: ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], m: t => t.amenity === "pharmacy" || t.shop === "chemist" },
+  { id: "poibank", s: ["Banque ou guichet", "Bank or ATM"], c: "#3949ab", ic: "bank", q: ['nwr["amenity"~"^(bank|atm)$"]'], m: t => /^(bank|atm)$/.test(t.amenity) },
+  { id: "poiquinc", s: ["Quincaillerie", "Hardware store"], c: "#795548", ic: "tool", q: ['nwr["shop"~"^(hardware|doityourself)$"]'], m: t => /^(hardware|doityourself)$/.test(t.shop) },
+  { id: "poisaq", s: ["SAQ ou boutique d'alcool", "SAQ or liquor store"], c: "#8e24aa", ic: "bottle", q: ['nwr["shop"~"^(alcohol|wine)$"]'], m: t => /^(alcohol|wine)$/.test(t.shop) },
+  { id: "poiposte", s: ["Bureau de poste", "Post office"], c: "#b8860b", ic: "mail", q: ['nwr["amenity"="post_office"]'], m: t => t.amenity === "post_office" },
+  { id: "poigarage", s: ["Garage", "Car repair shop"], c: "#546e7a", ic: "car", q: ['nwr["shop"~"^(car_repair|tyres)$"]'], m: t => /^(car_repair|tyres)$/.test(t.shop) }
+];
+const poiSvg = (p, w) => `<svg viewBox="0 0 24 24" width="${w || 14}" height="${w || 14}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POI_IC[p.ic]}</svg>`;
+const poiOn = () => POI.filter(p => $(p.id) && $(p.id).checked);
+let poiTimer = 0, poiCtrl = null;
+// Heures d'OpenStreetMap (« Mo-Fr 09:00-17:00 ») en français
+const hoursFr = h => LANG === "en" ? h : String(h).replace(/\bMo\b/g, "lun").replace(/\bTu\b/g, "mar").replace(/\bWe\b/g, "mer").replace(/\bTh\b/g, "jeu").replace(/\bFr\b/g, "ven").replace(/\bSa\b/g, "sam").replace(/\bSu\b/g, "dim").replace(/\bPH\b/g, "fériés").replace(/\boff\b/g, "fermé").replace(/24\/7/g, "24 h sur 24, 7 jours sur 7").replace(/;\s*/g, "; ");
+function poiCard(p, el, t, lat, lng) {
+  const adr = [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), t["addr:city"]].filter(Boolean).join(", ");
+  const tel = t.phone || t["contact:phone"] || "", web = t.website || t["contact:website"] || t.url || "";
+  const CUI = { french: "française", regional: "régionale", italian: "italienne", pizza: "pizza", burger: "hamburgers", chinese: "chinoise", japanese: "japonaise", sushi: "sushis", mexican: "mexicaine", indian: "indienne", thai: "thaïlandaise", vietnamese: "vietnamienne", korean: "coréenne", asian: "asiatique", greek: "grecque", lebanese: "libanaise", portuguese: "portugaise", american: "américaine", canadian: "canadienne", seafood: "poissons et fruits de mer", steak_house: "grillades", chicken: "poulet", sandwich: "sandwichs", breakfast: "déjeuners", coffee_shop: "café", ice_cream: "crème glacée", donut: "beignes", bagel: "bagels", vegetarian: "végétarienne", vegan: "végane", poutine: "poutine", fish_and_chips: "fish and chips", bbq: "barbecue", middle_eastern: "moyen-orientale", african: "africaine", caribbean: "antillaise", spanish: "espagnole", german: "allemande", fine_dining: "gastronomique" };
+  const cuisine = String(t.cuisine || "").split(";").map(x => x.trim()).filter(Boolean).map(x => LANG === "en" ? x.replace(/_/g, " ") : (CUI[x] || x.replace(/_/g, " "))).join(", ");
+  const extra = [cuisine && LG("Cuisine : ", "Cuisine: ") + cuisine, t.brand && t.name && t.brand !== t.name ? t.brand : ""].filter(Boolean);
+  const sub = [adr, tel && LG("Tél. ", "Tel. ") + tel, ...extra].filter(Boolean).map(esc).join("<br>");
+  const links = []; if (web) links.push([LG("Site Web", "Website"), web]);
+  links.push([LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`]);
+  links.push([LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/${el.type}/${el.id}`]);
+  featPopup({ kind: LG(p.s[0], p.s[1]), name: t.name || t.brand || t.operator || LG(p.s[0], p.s[1]), sub, note: t.opening_hours ? LG("Heures : ", "Hours: ") + hoursFr(t.opening_hours) + " " + LG("(saisies par les contributeurs d'OpenStreetMap, à vérifier)", "(entered by OpenStreetMap contributors, please check)") : "", lat, lng, links });
+}
+function poiMarker(p, el, t, lat, lng) {
+  const name = t.name || t.brand || "";
+  const m = L.marker([lat, lng], { pane: "poiP", keyboard: false, riseOnHover: true, title: name || LG(p.s[0], p.s[1]),
+    icon: L.divIcon({ className: "poimk", html: `<span class="poi" style="--c:${p.c}">${poiSvg(p)}</span>${name ? `<span class="poin" style="--c:${p.c}">${esc(name)}</span>` : ""}`, iconSize: [24, 24], iconAnchor: [12, 12] }) });
+  m._poi = { p, el, t };
+  m.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); poiCard(p, el, t, lat, lng); });
+  return m;
+}
+const poiLabels = () => map.getContainer().classList.toggle("poilab", map.getZoom() >= 17);
+function poiOpac() { POI.forEach(p => { if (p.grp) { const v = opOf(p.id, 1); p.grp.eachLayer(m => m.setOpacity && m.setOpacity(v)); } }); }
+async function poiLoad() {
+  const on = poiOn(); if (!on.length) return;
+  poiLabels();
+  if (map.getZoom() < POI_Z) { on.forEach(p => { if (p.grp && map.hasLayer(p.grp)) map.removeLayer(p.grp); }); return; }   // trop loin : masqués (ils reviennent en zoomant)
+  const view = map.getBounds(), need = on.filter(p => !(p.grp && p.bnd && p.bnd.contains(view)));
+  on.filter(p => !need.includes(p)).forEach(p => { if (!map.hasLayer(p.grp)) p.grp.addTo(map); });
+  if (!need.length) return;
+  if (poiCtrl) poiCtrl.abort(); const ctrl = poiCtrl = new AbortController();
+  const b = view.pad(0.3), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(5)).join(",");
+  const q = `[out:json][timeout:25];(${need.map(p => p.q.map(x => `${x}(${bb});`).join("")).join("")});out center tags 2000;`;
+  busy("poi", true);
+  let d; try { d = await overpass(q, ctrl); } catch (e) { if (ctrl === poiCtrl) busy("poi", false); return; }
+  if (ctrl !== poiCtrl) return; busy("poi", false);
+  need.forEach(p => { if (p.grp) map.removeLayer(p.grp); p.grp = L.layerGroup(); p.bnd = b; });
+  (d.elements || []).forEach(el => {
+    const t = el.tags || {}, lat = el.lat != null ? el.lat : el.center && el.center.lat, lng = el.lon != null ? el.lon : el.center && el.center.lon; if (lat == null || lng == null) return;
+    const p = need.find(c => c.m(t)); if (p) p.grp.addLayer(poiMarker(p, el, t, lat, lng));
+  });
+  poiOpac();
+  need.forEach(p => { if ($(p.id).checked) p.grp.addTo(map); });
+}
+function poiSync() {
+  POI.forEach(p => { if (p.grp && !($(p.id) && $(p.id).checked)) { map.removeLayer(p.grp); p.grp = null; p.bnd = null; } });
+  if (!poiOn().length) { if (poiCtrl) { poiCtrl.abort(); poiCtrl = null; } busy("poi", false); return; }
+  clearTimeout(poiTimer); poiTimer = setTimeout(poiLoad, 300);
+}
+map.on("moveend", () => { if (poiOn().length) { clearTimeout(poiTimer); poiTimer = setTimeout(poiLoad, 400); } });
+function poiLegend() {
+  const on = poiOn(); if (!on.length) return "";
+  return `<div class="lg">${LG("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)")}</div>` + on.map(p => `<div class="li"><span class="ic poilg" style="--c:${p.c}">${poiSvg(p, 11)}</span>${esc(LG(...POI_NAMES[p.id]))}</div>`).join("")
+    + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'un quartier.", "Visible when zoomed in to neighbourhood level.")}</div>` : "");
+}
+const POI_NAMES = {poiresto: ["Restaurants", "Restaurants"], poicafe: ["Cafés et boulangeries", "Cafés and bakeries"], poifuel: ["Stations-service", "Gas stations"], poicharge: ["Bornes de recharge", "EV charging stations"], poihotel: ["Hébergement", "Lodging"], poiepic: ["Épiceries", "Grocery stores"], poidep: ["Dépanneurs", "Convenience stores"], poipharma: ["Pharmacies", "Pharmacies"], poibank: ["Banques et guichets", "Banks and ATMs"], poiquinc: ["Quincailleries", "Hardware stores"], poisaq: ["SAQ et alcool", "SAQ and liquor stores"], poiposte: ["Bureaux de poste", "Post offices"], poigarage: ["Garages", "Car repair shops"]};
+map.on("zoomend", () => { if (poiOn().length) { poiLabels(); try { renderLegend(); } catch (e) { /* rien */ } } });
 let stepLayer = null, stepBusy = false;
 function stepSync() {
   const on = $("stepchk").checked;
@@ -4234,6 +4357,7 @@ function refreshOverlays() {
   if (!$("caschk").checked && casLayer) { map.removeLayer(casLayer); casLayer = null; }
   INFRA_WMS.forEach(w => { const on = $(w.id).checked; if (on && !INFRA_OV[w.id]) INFRA_OV[w.id] = L.tileLayer.wms(SVC.msiWms, { layers: w.layers, format: "image/png", transparent: true, version: "1.3.0", opacity: 1, maxZoom: 19 }).addTo(map); if (!on && INFRA_OV[w.id]) { map.removeLayer(INFRA_OV[w.id]); INFRA_OV[w.id] = null; } });
   stepSync();
+  try { poiSync(); } catch (e) { /* rien */ }
   pwrSync();   // lignes et postes électriques : OpenStreetMap de près, CanVec de loin ou en secours
   // profondeur des eaux (SHC, NONNA) : grille de 100 m sous la grille de 10 m, plus détaillée là où elle existe
   if ($("bathchk").checked && !bathLayer) bathLayer = L.tileLayer.wms(SVC.nonna, { layers: "nonna:NONNA 100,nonna:NONNA 10", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.75, maxZoom: 19, attribution: LG("Bathymétrie : Service hydrographique du Canada (NONNA)", "Bathymetry: Canadian Hydrographic Service (NONNA)") }).addTo(map);
@@ -4375,6 +4499,7 @@ function applyOpac() {
   try { if (emitCanvas._container) emitCanvas._container.style.opacity = opOf("l:125", 1); } catch (e) { /* pas encore créée */ }
   XTRA.forEach(x => set(XTRA_OV[x.id], opOf(x.id, x.op || 0.7)));
   INFRA_WMS.forEach(w => set(INFRA_OV[w.id], opOf(w.id, 1)));
+  try { poiOpac(); } catch (e) { /* rien */ }
   if (stepLayer) { const v = opOf("stepchk", 1); stepLayer.eachLayer(m => m.setStyle && m.setStyle({ opacity: v, fillOpacity: 0.95 * v })); }
   try { const pl = map.getPane("pwrL"), pp = map.getPane("pstO"); if (pl) pl.style.opacity = Math.min(1, opOf("pwrchk", 0.9) / 0.9); if (pp) pp.style.opacity = opOf("pstchk", 1); } catch (e) { /* pas encore créés */ }
 }
@@ -4382,7 +4507,7 @@ function applyOpac() {
   document.querySelectorAll("#lyrPanel label").forEach(lab => {
     const i = lab.querySelector('input[type="checkbox"]'); if (!i) return;
     const fond = i.name === "fond", key = fond ? "fond:" + i.value : (i.id || "l:" + i.dataset.l);
-    const x = XTRA.find(t => t.id === i.id), def = fond ? 1 : opOf(key, x ? (x.op || 0.7) : 0.75), pct = Math.round(def * 100);
+    const x = XTRA.find(t => t.id === i.id), def = fond ? 1 : /^poi/.test(i.id) ? opOf(key, 1) : opOf(key, x ? (x.op || 0.7) : 0.75), pct = Math.round(def * 100);
     const d = document.createElement("div"); d.className = "lyrop"; d.hidden = !i.checked;
     d.innerHTML = `<input type="range" min="5" max="100" step="5" value="${pct}" aria-label="${esc(LG("Opacité", "Opacity"))}"><span>${pct} %</span>`;
     lab.after(d);
@@ -4519,12 +4644,13 @@ function renderLegend() {
       ? c.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || "Lots du cadastre rénové")}</span></div>`).join("")
       : `<div class="li"><span class="ic" style="border:1px solid #444"></span>Lots du cadastre rénové</div>`;
   }
+  try { h += poiLegend(); } catch (e) { /* rien */ }
   box.innerHTML = h;
   // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, territoires, cadastre)
   { const ORD = ["Analyse", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Profondeur des eaux (SHC)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
       "Potentiel d'intensité et de propagation des feux (MRNF)", "Feux de forêt répertoriés (MRNF)", "Terrains contaminés – points", "Terrains contaminés – lignes", "Terrains contaminés – surfaces", "Émetteurs de contaminants atmosphériques",
       "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Établissements de santé (MSSS)", "Écoles, cégeps et universités (MEQ)", "Casernes de pompiers (MSI)", ...XTRA.filter(x => x.sec === "infra").map(x => x.lg || x.label),
-      "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
+      "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", "Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
     const groups = []; let cur = null;
     [...box.children].forEach(el => { if (el.classList.contains("lg")) { cur = { r: ORD.indexOf(el.textContent.trim()), els: [] }; if (cur.r < 0) cur.r = ORD.length - 1.5; groups.push(cur); } if (cur) cur.els.push(el); });
     groups.sort((a, b) => a.r - b.r).forEach(g => g.els.forEach(el => box.appendChild(el))); }
@@ -6908,6 +7034,9 @@ const GLOSS = [
     ["Ligne de distribution", "Ligne de moins de 69 kV (souvent 25 kV chez Hydro-Québec) qui alimente les rues et les bâtiments. Affichée à partir du niveau de zoom 13, là où elle est cartographiée dans OpenStreetMap.", "Distribution line", "Line under 69 kV (often 25 kV at Hydro-Québec) that supplies streets and buildings. Shown from zoom level 13, where it is mapped in OpenStreetMap."],
     ["Tension (kV)", "Kilovolts : 1 kV = 1 000 volts. Une ligne dont la tension n'est pas inscrite dans OpenStreetMap est en pointillé gris; les lignes de distribution sont en rose, comme les postes satellites qui les alimentent.", "Voltage (kV)", "Kilovolts: 1 kV = 1,000 volts. A line whose voltage is not recorded in OpenStreetMap is shown as a grey dashed line; distribution lines are pink, like the distribution substations that feed them."],
     ["Poste de transport, poste satellite", "Le poste de transport élève ou abaisse la tension entre les grandes lignes; le poste satellite alimente les lignes de distribution. Les postes privés (industriels) et ceux dont la tension n'est pas indiquée sont en blanc.", "Transmission substation, distribution substation", "A transmission substation raises or lowers the voltage between major lines; a distribution substation feeds the distribution lines. Private (industrial) substations and those with no voltage given are shown in white."]]), "Infrastructures et services");
+  put(A("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", [
+    ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste et garages, tirés d'OpenStreetMap et affichés à l'échelle d'un quartier (noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier.", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices and car repair shops from OpenStreetMap, shown at neighbourhood level (names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked."]
+  ]), "Lignes et postes électriques (OpenStreetMap, RNCan)");
   put(A("Territoires et plein air", "Territories and outdoors", [
     ["Terres publiques et privées", "Domanialité : distingue les terres du domaine de l'État (publiques) des terres privées.", "Public and private land", "Land tenure: distinguishes State-owned (public) land from private land."],
     ["ZEC", "Zone d'exploitation contrôlée : territoire public de chasse et de pêche géré par un organisme sans but lucratif.", "ZEC", "Controlled harvesting zone: public hunting and fishing territory managed by a non-profit organization."],
