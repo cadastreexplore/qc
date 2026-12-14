@@ -546,6 +546,8 @@
   rev536     2026-12-14  Carte dynamique : bouton « nouvel onglet » (flèche sortant d'un cadre) : la Carte dynamique s'ouvre en plein écran dans un autre onglet, au même endroit et sous le même angle, avec toutes les fonctions du site (accueil sauté); l'onglet d'origine revient à la carte 2D. Les deux onglets se suivent; dans le nouvel onglet, la chaîne lie ou sépare les onglets.
   rev537     2026-12-14  Carte dynamique, nouvel onglet : l'onglet montre la Carte dynamique seule, en plein écran (barre de la fenêtre en haut : titre, rose, fonds propres et opacité, chaîne pour lier ou séparer les onglets, × qui ferme l'onglet); un clic sur la 3D ouvre la bulle ou la fiche sur la 3D; « Analyser » ouvre la fiche complète dans l'onglet de la carte (avec un court message dans l'onglet 3D).
   rev538     2026-12-14  Carte dynamique, onglet 3D : mêmes options que la fenêtre (rose, fonds, chaîne, mode fenêtre, remplacer la carte, ×). « Mode fenêtre » et « Remplacer la carte » ramènent la 3D dans l'onglet de la carte, dans ce mode, au même endroit, sous le même angle et avec les mêmes fonds, et ferment l'onglet 3D.
+  rev539     2026-12-14  Carte dynamique, fenêtre étroite (cellulaire) : la barre tient dans la fenêtre (la rose et le × ne débordent plus) : poignée masquée, bouton « Fond » réduit à son icône, rose et espaces plus petits; le menu des fonds s'ouvre sous le bouton sans sortir de l'écran.
+  rev540     2026-12-14  Recherche d'adresse plus tolérante (affichage inchangé) : abréviations comprises (boul, bd, ch, av, rte, mtée, st, ste, pl…), points cardinaux abrégés (O, E, N, S), code postal, « QC », appartement ou bureau et virgules ignorés; type de voie manquant essayé (rue, chemin, boulevard, avenue, rang, route); dernier recours : Esri interprète la saisie et sa réponse est revérifiée dans le Référentiel québécois des adresses; les adresses de la municipalité écrite passent en tête. Code postal seul : carte centrée sur son secteur. Coordonnées (lat, long) : point ouvert directement.
 -->
 <html lang="fr-CA">
 <head>
@@ -942,6 +944,8 @@
   .dyntitle{display:none}
   .dyn3d.dynwin .dyntitle{display:block;margin:0 auto 0 10px;padding-right:10px;font:500 20px/1.1 "Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.015em;color:var(--fgc,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   @container (max-width:500px){.dyn3d.dynwin .dyntitle{display:none}.dyn3d.dynwin .dynfoot{justify-content:center;padding-left:14px}}
+  /* fenêtre étroite (cellulaire) : tout tient sur une ligne : sans poignée (la bande du haut déplace toujours la fenêtre), « Fond » en icône seule */
+  @container (max-width:500px){.dyn3d.dynwin .dynfoot{gap:6px;padding:9px 8px}.dyn3d.dynwin .dynbar{gap:5px;padding:4px}.dyn3d.dynwin .dynbar .dyngrip{display:none}.dyn3d.dynwin .dynfbtn{padding:0 7px 0 9px;gap:4px}.dyn3d.dynwin .dynfbtn .dynft{display:none}.dyn3d.dynwin .dynrose{width:36px;height:36px}.dyn3d.dynwin .dynbar .dynfpop.lyrpanel{left:0;transform:none;width:min(250px,calc(100vw - 40px))}}
   .dyn3d.dynwin .dynbar{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .dyn3d.dynwin .dynrose{box-shadow:none}
   .dynic{flex:none;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);cursor:pointer;transition:background-color .2s,border-color .2s}
@@ -5027,6 +5031,47 @@ async function esriSuggest(text) {
   return (d.suggestions || []).filter(s => ESRI_QC.test(s.text)).slice(0, 8)
     .map(s => ({ label: s.text.replace(/,\s*CAN$/i, ""), magicKey: s.magicKey, esri: true, street: !/^\d/.test(s.text) }));
 }
+/* Recherche tolérante : le service d'adresses du Québec exige l'écriture exacte (ex. « boulevard », pas « boul »).
+   On nettoie et on réécrit la saisie (abréviations, points cardinaux, code postal, appartement, virgules), on essaie les types de voie
+   courants quand il manque, puis, en dernier recours, on demande à Esri de comprendre la saisie et on revérifie sa réponse dans le service du Québec. */
+const PC_RE = /\b[A-Za-z]\d[A-Za-z][\s-]?\d[A-Za-z]\d\b/;
+const VOIE_RE = /\b(rue|boulevard|chemin|avenue|route|rang|mont[ée]e|place|croissant|terrasse|impasse|promenade|all[ée]e|c[ôo]te|carr[ée]|cours|parc|sentier|autoroute|voie|ruelle|concession|square|circle|street|road|drive|lane)\b/i;
+const ABBR = [[/\b(boul|blvd|bd|boulv|blv)\b\.?/gi, "boulevard"], [/\bch\b\.?/gi, "chemin"], [/\b(av|ave)\b\.?/gi, "avenue"], [/\brte\b\.?/gi, "route"],
+  [/\bmt[ée]e\b\.?/gi, "montée"], [/\bterr\b\.?/gi, "terrasse"], [/\bcroiss?\b\.?/gi, "croissant"], [/\bpl\b\.?/gi, "place"], [/\bimp\b\.?/gi, "impasse"],
+  [/\bprom\b\.?/gi, "promenade"], [/\baut\b\.?/gi, "autoroute"], [/\bste\b\.?(?=[\s-])/gi, "sainte"], [/\bst\b\.?(?=[\s-])/gi, "saint"],
+  [/\bstreet\b/gi, "rue"], [/\broad\b/gi, "chemin"]];
+const CARD = { o: "ouest", w: "ouest", e: "est", n: "nord", s: "sud" };
+const adrClean = t => String(t || "")
+  .replace(PC_RE, " ").replace(/\b(qc|p\.\s?q\.?|canada|can)\b\.?/gi, " ")
+  .replace(/\b(app|appt|apt|appartement|unit[ée]|suite|bureau|local|logement|log)\b\.?\s*#?\s*[\w-]+/gi, " ").replace(/#\s*[\w-]+/g, " ")
+  .replace(/^(\s*\d+[a-z]?)\s*,\s*/i, "$1 ").replace(/\s*,\s*/g, ", ").replace(/,(\s*,)+/g, ",").replace(/[,\s]+$/, "").replace(/\s+/g, " ").trim();
+const adrExpand = t => { let x = ABBR.reduce((v, [re, to]) => v.replace(re, to), t); x = x.replace(/(\S\s)([oweNnSs]|[OE])\.?(?=\s*(,|$|\s))/g, (m, a, c) => a + (CARD[c.toLowerCase()] || c)); return x.replace(/\s+/g, " ").trim(); };
+function adrVariants(text) {
+  const c = adrClean(text), x = adrExpand(c), out = [];
+  [x, c].forEach(v => { if (v && !out.includes(v)) out.push(v); });
+  const m = x.match(/^(\d+[a-z]?(?:-\d+)?)\s+(.+)$/i);   // numéro sans type de voie : on essaie les plus courants
+  const typed = m && !VOIE_RE.test(m[2]) ? ["rue", "chemin", "boulevard", "avenue", "rang", "route"].map(v => `${m[1]} ${v} ${m[2]}`) : [];
+  return { main: out, typed };
+}
+// les adresses dont la municipalité est écrite dans la saisie passent devant
+const adrRank = (items, text) => { const q = norm(text); return items.map((it, i) => ({ it, i, k: (q.includes(norm(cityOf(it.label))) && cityOf(it.label) ? 0 : 1) })).sort((a, b) => a.k - b.k || a.i - b.i).map(o => o.it); };
+async function suggestPlus(text, m) {
+  const { main, typed } = adrVariants(text);
+  for (const v of main) { const r = await suggest(v, m); if (r.length) return adrRank(r, text); }
+  if (typed.length) {
+    const rs = await Promise.all(typed.map(v => suggest(v, m).catch(() => []))), seen = new Set(), all = [];
+    rs.flat().forEach(i => { if (!seen.has(i.label)) { seen.add(i.label); all.push(i); } });
+    if (all.length) return adrRank(all, text).slice(0, 8);
+  }
+  try {   // dernier recours : Esri comprend les fautes et les abréviations; sa réponse est revérifiée dans le service officiel du Québec
+    const es = await esriSuggest(adrClean(text));
+    for (const e of es.slice(0, 3)) {
+      const lab = adrExpand(adrClean(e.label.replace(/,\s*(Qu[ée]bec|QC)\b.*$/i, "")));
+      const r = await suggest(lab, m); if (r.length) return adrRank(r, text);
+    }
+  } catch (e) { /* rien */ }
+  return [];
+}
 async function esriFind(text, magicKey) {
   const p = { SingleLine: text, countryCode: "CAN", maxLocations: 8, outFields: "Addr_type,RegionAbbr", outSR: 4326, langCode: "fr" };
   if (magicKey) p.magicKey = magicKey;
@@ -5051,9 +5096,22 @@ async function locate(it) {
 function offerList(items, msg) { sugItems = items; sugIdx = -1; paintSuggestions(); setMsg(msg); $("q").focus(); }
 
 async function findAddress(q) {
-  const m = ALLM, num = civic(q);
-  // 1. Suggestions officielles limitées à la MRC
-  const items = await suggest(q, m);
+  // Coordonnées (ex. « 45.3, -72.6 » ou « -72.6, 45.3 ») : le point est ouvert directement
+  { const mm = String(q).trim().match(/^(-?\d{1,3}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:[.,]\d+)?)$/);
+    if (mm) { let a = parseFloat(mm[1].replace(",", ".")), b = parseFloat(mm[2].replace(",", ".")); if (a < 0 && b > 0) [a, b] = [b, a];
+      if (a > 44 && a < 63.5 && b > -80 && b < -56) { setMsg(""); map.setView([a, b], 17); return previewAt(a, b, { origin: "Point choisi sur la carte", reverse: true }); } } }
+  // Code postal seul : la carte se centre sur le secteur du code postal
+  if (/^\s*[A-Za-z]\d[A-Za-z][\s-]?\d[A-Za-z]\d\s*$/.test(q)) {
+    try {
+      const d = await arcgis(`${SVC.esri}/findAddressCandidates`, { SingleLine: q.trim(), category: "Postal", countryCode: "CAN", maxLocations: 1, outSR: 4326 });
+      const c = (d.candidates || []).find(x => x.location && x.score >= 90);
+      if (c) { map.setView([c.location.y, c.location.x], 16); return setMsg(`Code postal ${q.trim().toUpperCase()} : la carte est centrée sur son secteur. Ajoutez le numéro et la rue, ou cliquez sur le terrain voulu.`); }
+    } catch (e) { /* rien */ }
+    return setMsg(`Code postal introuvable. Entrez l'adresse complète, le numéro de lot ou cliquez sur la carte.`, true);
+  }
+  const m = ALLM, q0 = q; q = adrVariants(q).main[0] || q; const num = civic(q);
+  // 1. Suggestions officielles (saisie réécrite au besoin : abréviations, type de voie manquant, etc.)
+  const items = await suggestPlus(q0, m);
   const exact = items.filter(i => !i.street && (!num || civic(i.label) === num));
   if (exact.length === 1) return chooseItem(exact[0]);
   if (exact.length > 1) return offerList(exact, `Plusieurs adresses correspondent. Choisissez la bonne dans la liste.`);
@@ -5113,7 +5171,8 @@ async function showSuggestions(text) {
   const my = ++sugSeq, t = text.trim();
   if (t.length < 3 || /^\d[\d\s]*$/.test(t)) { if (t.length < 3) showPosOption(); else hideSuggestions(); return; }
   try {
-    const items = await suggest(t, ALLM);
+    if (/^[A-Za-z]\d[A-Za-z][\s-]?\d?[A-Za-z]?\d?$/.test(t) || /^-?\d{1,3}[.,]\d+\s*[,;\s]/.test(t)) { hideSuggestions(); return; }   // code postal ou coordonnées : Entrée les traite
+    const items = await suggestPlus(t, ALLM);
     if (my !== sugSeq) return;
     sugItems = items; sugIdx = -1; paintSuggestions();
     setMsg(items.length ? "" : `Aucune adresse correspondante pour l'instant.`);
