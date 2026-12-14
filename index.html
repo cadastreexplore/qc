@@ -533,6 +533,12 @@
   rev523     2026-12-14  Carte dynamique, mode fenêtre : barre raccourcie à son contenu (rose, Fond, lier, agrandir, ×) en haut à gauche de la fenêtre, sans le titre; × de fermeture identique à celui du reste du site.
   rev524     2026-12-14  Carte dynamique, mode fenêtre : barre centrée en haut de la fenêtre; poignée (six points) à gauche de la barre et toute la bande du haut pour déplacer la fenêtre (souris et toucher).
   rev525     2026-12-14  Carte dynamique : le bouton « Fond » ouvre un petit menu au style du menu Couches : « Comme la carte » ou les fonds propres à la 3D (Plan, Relief, Photo aérienne, Topographique), plusieurs à la fois, chacun avec son curseur d'opacité (le plus haut dans la liste passe dessus); décocher « Comme la carte » part des fonds de la carte. Choix gardé sur l'appareil.
+  rev526     2026-12-14  Carte dynamique : en plein écran, le bouton « Fond » disparaît et la 3D suit le menu Couches de droite (fonds et opacités, comme la carte); les fonds propres à la 3D restent offerts en mode fenêtre.
+  rev527     2026-12-14  Mesure dynamique, vue 3D du relief (tracé, superficie, lot) : texte d'aide retiré sous la vue (gestes, contour, carreau, lignes d'altitude, nombre de bâtiments et source).
+  rev528     2026-12-14  Carte dynamique, mode fenêtre : même cadre gris que les fenêtres du site (verre dépoli, coins arrondis, ombre); la 3D est encastrée sous la barre, qui fait partie du cadre.
+  rev529     2026-12-14  Carte dynamique, mode fenêtre : titre « Carte dynamique » en haut à gauche du cadre (même police que les autres fenêtres), boutons à droite; fenêtre étroite : le titre se masque et les boutons se recentrent.
+  rev530     2026-12-14  Carte dynamique : moteur 3D MapLibre GL passé de 4.7.1 à 5.24.1 (mêmes sources unpkg et jsDelivr, contrôle d'intégrité mis à jour) : corrige l'erreur « Cannot read properties of undefined (reading 'clearFadeHold') » de la 4.7.1 avec les tuiles d'images sur le relief.
+  rev531     2026-12-14  Mesure dynamique, vue 3D du relief (tracé, superficie, lot) : même cadre et même taille que la fenêtre de la Carte dynamique (560 px de large, marge de 14 px autour de la vue, titre de 20 px, × de 28 px); elle se déplace et se redimensionne comme avant.
 -->
 <html lang="fr-CA">
 <head>
@@ -910,11 +916,19 @@
   .dynfbtn[aria-expanded="true"] .dynfch{transform:rotate(180deg)}
   .dynbar .dynfpop.lyrpanel{position:absolute;left:50%;right:auto;top:calc(100% + 10px);bottom:auto;transform:translateX(-50%);width:250px;max-height:none;overflow:visible;opacity:1;pointer-events:auto;z-index:20;cursor:default;text-align:left;font-size:13px;white-space:normal}
   .dynbar .dynfpop.lyrpanel[hidden]{display:none}
-  .dyn3d:not(.dynwin) .dynbar .dynfpop.lyrpanel{top:auto;bottom:calc(100% + 10px)}
+  .dyn3d:not(.dynwin) .dynfwrap{display:none}
   .dynfpop label.dyndim{opacity:.6}
   .dynfpop .dynfnote{margin-top:8px;font-size:11px;line-height:1.35;color:rgba(var(--fg,255,255,255),.6)}
   .dyn3d.dynwin{overflow:visible}
-  .dyn3d.dynwin .dynmap{border-radius:inherit;overflow:hidden}
+  /* fenêtre : même cadre que les fenêtres du site (verre dépoli gris), la carte 3D encastrée */
+  .dyn3d.dynwin{background:rgba(var(--glass,16,26,22),.7);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(var(--fg,255,255,255),.4);border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .dyn3d.dynwin .dynmap{inset:54px 14px 14px 14px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25)}
+  .dyn3d.dynwin .dynfoot{padding:9px 14px 9px 22px;justify-content:flex-start}
+  .dyntitle{display:none}
+  .dyn3d.dynwin .dyntitle{display:block;margin:0 auto 0 10px;padding-right:10px;font:500 20px/1.1 "Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.015em;color:var(--fgc,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  @container (max-width:500px){.dyn3d.dynwin .dyntitle{display:none}.dyn3d.dynwin .dynfoot{justify-content:center;padding-left:14px}}
+  .dyn3d.dynwin .dynbar{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dyn3d.dynwin .dynrose{box-shadow:none}
   .dynic{flex:none;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);cursor:pointer;transition:background-color .2s,border-color .2s}
   .dynic:hover{background:rgba(var(--fg,255,255,255),.14);border-color:rgba(var(--fg,255,255,255),.55)}
   .dynic.on{color:var(--acc2,#bfe6cc);border-color:rgba(var(--accr,159,211,176),.7)}
@@ -924,7 +938,7 @@
   .dyn3d.dynwin .dynbar .dynx{display:inline-flex}
   .dyn3d.dynwin .dynback{display:none}
   .dynbar .dynsep{width:1px;align-self:stretch;margin:4px 2px;background:rgba(var(--fg,255,255,255),.25)}
-  .dyn3d.dynwin{inset:auto;right:96px;bottom:110px;width:min(560px,calc(100% - 120px));height:min(380px,55vh);min-width:260px;min-height:200px;z-index:1100;border-radius:16px;overflow:hidden;border:1px solid rgba(var(--fg,255,255,255),.45);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .dyn3d.dynwin{inset:auto;right:96px;bottom:110px;width:min(560px,calc(100% - 120px));height:min(430px,60vh);min-width:260px;min-height:200px;z-index:1100;border-radius:24px;overflow:visible;border:1px solid rgba(var(--fg,255,255,255),.4);box-shadow:0 12px 40px rgba(0,0,0,.35)}
   .dyn3d.dynwin .dynfoot{top:0;bottom:auto;left:0;right:0;padding:6px;justify-content:center;transform:none;max-width:none;cursor:move;touch-action:none}
   .dyn3d.dynwin .dynbar{flex:none;min-width:0;gap:6px;padding:5px 5px 5px 4px}
   .dynbar .dyngrip{display:none}
@@ -1034,6 +1048,12 @@
   .infomodal.m3dfree .infobox{pointer-events:auto}
   .infobox .m3drz{position:absolute;right:7px;bottom:7px;width:16px;height:16px;cursor:nwse-resize;opacity:.55;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.9) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.9) 66% 74%,transparent 74%)}
   .infobox .m3drz:hover{opacity:.95}
+  /* fenêtre du relief (tracé, superficie, lot) : même cadre et même taille que la fenêtre de la Carte dynamique */
+  .infobox.m3dbox{--ipt:14px;--ipr:14px;padding:14px 14px 12px;border-radius:24px}
+  .infobox.m3dbox h2{font-size:20px!important;line-height:1.1;margin:6px 44px 14px 8px}
+  .infobox.m3dbox .m3d{height:min(48vh,362px)}
+  .infobox.m3dbox>.infoclose{width:28px;height:28px}
+  .infobox.m3dbox .m3dbar,.infobox.m3dbox .measnote{margin-left:4px;margin-right:4px}
   html.m3ddrag,html.m3ddrag *{-webkit-user-select:none!important;user-select:none!important}
   .m3dbar{flex-wrap:wrap;row-gap:8px}
   .m3dbar>span,.m3dbar>b{white-space:nowrap;flex:none}
@@ -2956,9 +2976,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const el = document.createElement("div"); el.className = "infomodal";
     // ordinateur : fenêtre flottante, la carte reste utilisable autour (déplacer, zoomer, ajouter ou glisser des points)
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) el.classList.add("m3dfree");
-    el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div>
-      <div class="measnote">${isLine ? LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
+    el.innerHTML = `<div class="infobox m3dbox" style="width:min(560px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
     el.addEventListener("click", e => { if (el.dataset.drag === "1" && !e.target.closest(".infoclose")) return; if (e.target === el || e.target.closest(".infoclose")) close3d(); });   // un glisser qui finit hors de la fenêtre ne la ferme pas
@@ -3479,8 +3498,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
 // Tout le reste fonctionne comme en 2D (recherche, panneau, couches, fenêtres, + et −, clic = analyse ou fiche); la carte 2D suit la vue 3D en arrière-plan.
 (function () {
   const btn = document.getElementById("dynBtn"); if (!btn) return;
-  const CDN = ["https://unpkg.com/maplibre-gl@4.7.1/dist/", "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/"];
-  const SRI = { css: "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V", js: "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" };
+  const CDN = ["https://unpkg.com/maplibre-gl@5.24.1/dist/", "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/"];   // 5.24.1 : corrige l'erreur « clearFadeHold » de la 4.7.1 (tuiles d'images avec le relief)
+  const SRI = { css: "sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK", js: "sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" };
   const DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";   // Terrain Tiles (Mapzen, AWS Open Data), encodage Terrarium
   const BATI = "https://tiles.openfreemap.org/planet";   // OpenFreeMap (OpenStreetMap), couche « building » avec hauteurs
   let loading = null, ml = null, box = null, rose = null, ready = false, sync = false, popT = 0, pm = null, att = "", dragMv = null, dragUp = null, syncT = 0, dragAt = 0, selMk = [], selT = 0, lyrOff = [], lyrNote = null;
@@ -3508,7 +3527,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   let f3close = null, f3ui = null;
   document.addEventListener("pointerdown", e => { if (f3close && !(e.target.closest && e.target.closest(".dynfwrap"))) f3close(); }, true);
   const state = () => {
-    if (!F3.same) { const ord = ORDER(), show = ord.filter(k => F3.on[k]); return { show, top: ord.find(k => show.includes(k)) || "", op: k => F3.op[k] ?? 1 }; }
+    // fonds propres : en mode fenêtre seulement; en plein écran, la 3D suit le menu Couches
+    if (WIN && !F3.same) { const ord = ORDER(), show = ord.filter(k => F3.on[k]); return { show, top: ord.find(k => show.includes(k)) || "", op: k => F3.op[k] ?? 1 }; }
     const ord = ORDER(), on = ord.filter(k => { const i = document.querySelector(`input[name="fond"][value="${k}"]`); return i && i.checked; });
     const show = on.length ? on : ["plan"];
     return { show, top: ord.find(k => show.includes(k)) || "plan", op: k => OPAC["fond:" + k] ?? 1 };
@@ -3615,6 +3635,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (on) { ungrey(); popOut(true); } else { if (SEP && ml) { const c = map.getCenter(); ml.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1) }); } grey(); try { if (map._popup && map._popup.isOpen()) popIn(map._popup); } catch (e) { /* rien */ } }
     const md = box.querySelector(".dynmode"); if (md) { md.innerHTML = on ? IC.big : IC.win; md.title = on ? LG("Agrandir : la 3D remplace la carte", "Expand: the 3D view replaces the map") : LG("Mode fenêtre : petite fenêtre 3D, la carte 2D reste normale avec toutes ses couches", "Window mode: small 3D window, the 2D map stays normal with all its layers"); md.setAttribute("aria-label", md.title); }
     const bk = box.querySelector(".dynback"); if (bk) { if (on) { bk.title = LG("Fermer la 3D", "Close the 3D view"); bk.setAttribute("aria-label", bk.title); } else { bk.removeAttribute("title"); bk.removeAttribute("aria-label"); } }
+    if (f3close) f3close(); paint(); if (f3ui) f3ui();
     setTimeout(() => { if (ml) ml.resize(); }, 30);
   };
   async function open() {
@@ -3625,7 +3646,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     finally { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
     const touch = matchMedia("(pointer:coarse)").matches;
     box = document.createElement("div"); box.className = "dyn3d";
-    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
+    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dyntitle">${LG("Carte dynamique", "Dynamic map")}</div><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
     (document.querySelector(".mapwrap") || document.body).appendChild(box);
     const c = map.getCenter();
     try {
@@ -3641,7 +3662,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     rose = document.createElement("button"); rose.type = "button"; rose.className = "dynrose";
     rose.title = LG("Remettre le nord en haut", "Put north up"); rose.setAttribute("aria-label", rose.title);
     rose.innerHTML = `<span class="rosein" aria-hidden="true"><span class="rn">N</span><span class="re">E</span><span class="rs">S</span><span class="ro">${LG("O", "W")}</span><i class="needle"></i></span>`;
-    box.querySelector(".dynfoot").prepend(rose);   // à côté de la barre du bas, même hauteur
+    { const db = box.querySelector(".dynbar"); db.parentNode.insertBefore(rose, db); }   // à côté de la barre du bas, même hauteur
     rose.addEventListener("click", e => { e.stopPropagation(); if (ml) ml.easeTo({ bearing: 0, duration: 700 }); });
     ["mousedown", "dblclick", "touchstart"].forEach(ev => rose.addEventListener(ev, e => e.stopPropagation()));
     const turn = () => { if (!ml || !rose) return; rose.style.setProperty("--rb", (-ml.getBearing()) + "deg"); };
@@ -3686,7 +3707,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
           i.checked = st.show.includes(k); i.closest("label").classList.toggle("dyndim", F3.same); op.hidden = !i.checked;
           r.value = v; r.style.setProperty("--p", ((v - 5) / 95 * 100) + "%"); op.querySelector("span").textContent = v + " %";
         });
-        fb.querySelector(".dynft").textContent = F3.same ? LG("Comme la carte", "Same as map") : (ORDER().filter(k => F3.on[k]).map(k => NM[k] || k).join(" + ") || LG("Aucun fond", "No base map"));
+        same.checked = F3.same; fb.querySelector(".dynft").textContent = F3.same ? LG("Comme la carte", "Same as map") : (ORDER().filter(k => F3.on[k]).map(k => NM[k] || k).join(" + ") || LG("Aucun fond", "No base map"));
       };
       const own = () => { if (!F3.same) return; const st = state(); F3.same = false; F3.on = {}; st.show.forEach(k => { F3.on[k] = true; F3.op[k] = st.op(k); }); };   // passer à des fonds propres : on part de ceux de la carte
       fb.addEventListener("click", () => { pop.hidden = !pop.hidden; fb.setAttribute("aria-expanded", String(!pop.hidden)); if (!pop.hidden) syncUI(); });
