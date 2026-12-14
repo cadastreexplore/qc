@@ -505,7 +505,34 @@
   rev496     2026-12-11  Menu des couches : nouvelle section « Infrastructures et services » (remplace « Services ») : établissements de santé (MSSS), écoles, cégeps et universités (MEQ), casernes de pompiers, prises d'eau potable municipales et leurs aires de protection (MELCCFP), stations d'épuration (MELCCFP, Atlas de l'eau; nom, type, taille et population desservie au survol), barrages avec le niveau des conséquences d'une rupture (Répertoire des barrages), lignes et postes électriques (déplacés de « Nuisances et contraintes »). Symboles officiels, opacité, légende (même ordre que le menu) et glossaire.
   rev497     2026-12-11  Menu des couches : s'ouvre à gauche de la colonne de boutons, à la hauteur du bouton Couches, sans cacher Ma position, Mesure dynamique, Plein écran ni la légende; sa hauteur s'arrête au bas de l'écran ou au-dessus de la légende, et le contenu défile dans le menu au besoin (ordinateur, tablette et téléphone).
   rev498     2026-12-11  Légende au thème et la plus courte possible : descriptions retirées (glissements, érosion, titres miniers, lignes électriques, profondeur, stations d'épuration, feux répertoriés, terres publiques, prises d'eau, cadastre) et versées au glossaire; libellés courts; profondeur des eaux en barre de couleurs au thème; santé et barrages en symboles officiels par catégorie; écoles en un symbole par réseau (légende du ministère de l'Éducation); plus aucune image de légende sur fond blanc.
+  rev499     2026-12-13  Fenêtres qui défilent (Information, Glossaire, Détails et sources, Détail, Évalu+, signature, affichage dynamique) : le × de fermeture reste collé en haut à droite pendant le défilement, sur ordinateur, tablette, téléphone et dans l'application Windows; bulle de la Mesure dynamique sur téléphone : même chose. Légende : chiffres de la profondeur des eaux et sous-titre des barrages en blanc.
+  rev500     2026-12-13  Souris immobile depuis 2,5 s : les × de fermeture (fenêtres, bulle de la carte, Mesure dynamique, avis) et les barres de défilement s'effacent en douceur; ils reviennent dès que la souris bouge (ou au clic, à la molette, au clavier). Un × survolé reste visible. Rien ne change au toucher (téléphone, tablette).
+  rev501     2026-12-13  Menu des couches : bouton × de fermeture en haut à droite (reste en vue pendant le défilement, s'efface aussi quand la souris est immobile). Ordinateur aussi : quand un menu est ouvert, un clic sur la carte ferme le menu seulement, sans « Analyser ce lieu ? » (comme sur tablette et téléphone).
+  rev502     2026-12-13  Boutons × : même rond partout (contour blanc et teinte claire des fenêtres); les × qui restent en vue pendant le défilement (fenêtres, menu des couches, Mesure dynamique) ont seulement un léger flou derrière eux au lieu d'un fond foncé.
+  rev503     2026-12-13  Souris immobile : les × et les barres de défilement commencent à s'effacer après 1 seconde, en fondu progressif de 0,8 s; retour immédiat au moindre mouvement.
+  rev504     2026-12-13  Bulle de la Mesure dynamique : son × reste toujours visible (ne s'efface plus quand la souris est immobile).
+  rev505     2026-12-13  × du menu des couches, des fenêtres qui défilent et de la Mesure dynamique : flou d'arrière-plan retiré (il assombrissait le rond dans les fenêtres en verre); même teinte claire que tous les autres ×.
+  rev506     2026-12-13  Couches Infrastructures et services : un clic sur une icône (établissement de santé, école, caserne, barrage, station d'épuration, poste électrique) ouvre sa fiche au lieu de « Analyser ce lieu ? » : nom, adresse, coordonnées (un clic les copie), fiche officielle (Répertoire des barrages, profil de la station d'épuration, référentiel du MSSS, données du MEQ et du MSI, OpenStreetMap) et site Web de l'établissement quand la source le fournit. Ailleurs, le clic analyse le lieu comme avant.
+  rev507     2026-12-13  Coin bas droit de la carte : boutons + / − au-dessus de la légende, légende en bas. Échelle déplacée au centre, en bas : chiffre au-dessus d'un trait fin avec une marque à chaque bout, foncée avec un halo blanc.
   rev184     2026-12-04  Projets sur le site Web : menu « Projets » pour tous; projets (nom, client, emplacements, notes) gardés dans le compte (table Supabase « projets », voir cadastre_explore_comptes_v4.sql), connexion requise; bouton dossier de la bulle partout. Fenêtre Projets : titre et bouton + rond (halo, scintille sans projet), formulaire de création seulement après +, « Mes favoris » en bas à gauche avec + pour joindre au projet, deux zones défilantes et séparateur glissable. Application Windows : projets et documents toujours sur le poste. Avis « Cette page est en développement et n'est pas fonctionnelle pour le moment » dans la fenêtre Projets du site Web (pas dans l'application).
+  rev508     2026-12-13  Risques naturels : nouvelle carte « Sinistres passés » (Événements de sécurité civile du ministère de la Sécurité intérieure, depuis juin 2020) : événements localisés avec précision à moins de 1 km du lot ou du point (avec la distance), puis ceux de la municipalité (nombre, aléas, 5 plus récents); orange « À proximité » si un mouvement de terrain, une inondation, de l'érosion ou une submersion est consigné à moins de 300 m. Carte d'information : n'entre pas dans le bilan.
+  rev509     2026-12-13  Nouveau bouton « Carte dynamique » (cube, sous la Mesure dynamique) : vue 3D de la carte (MapLibre GL, chargée au premier clic) pour pivoter et incliner (clic droit et glisser; deux doigts sur écran tactile), avec le relief (Terrain Tiles de Mapzen sur AWS) et les bâtiments en volume (OpenStreetMap par OpenFreeMap). S'ouvre à l'endroit affiché avec le même fond; choix Plan, Relief (Plan avec ombrage marqué : le fond Relief du MSP refuse l'accès CORS exigé par la 3D), Photo et Topo; « Revenir à la carte » ou Échap ramène la carte 2D à l'endroit regardé. Bouton Plein écran descendu d'un cran. Confidentialité (services externes) et crédits complétés.
+  rev510     2026-12-14  Fiche d'un élément des couches (barrage, école, santé…) : le × ferme maintenant la bulle (il était intercepté et effaçait plutôt l'adresse analysée). Bulles de la carte (aperçu « Analyser » et fiches) : leur × reste toujours visible, même souris immobile.
+  rev511     2026-12-14  Carte dynamique : la vue 3D passe sous l'interface du site : panneau, recherche, menus, Couches (fonds de carte appliqués à la 3D), boutons, légende et fenêtres restent utilisables; un clic sur la 3D analyse le lieu ou ouvre la fiche de l'élément, et la bulle se pose sur la 3D; les + et − zooment la 3D; une recherche ou « Ma position » déplace la 3D. Rose des vents (N, E, S, O) sous les boutons, qui tourne avec la carte; un clic remet le nord en haut. Le bouton cube s'allume en 3D et ramène à la carte 2D, comme « Revenir à la carte 2D » (barre en bas). Sources du relief et des bâtiments dans la ligne de crédits de la carte.
+  rev512     2026-12-14  Carte dynamique : à la souris, le clic maintenu fait pivoter la carte (gauche-droite) et l'incline (haut-bas); le clic droit maintenu la déplace. Tactile inchangé (un doigt déplace, deux doigts pivotent et inclinent). Carte 2D resynchronisée 0,25 s après le dernier mouvement.
+  rev513     2026-12-14  Carte dynamique : rose des vents déplacée à gauche de la barre du bas, de la même hauteur qu'elle (40 px); relâcher le clic après une rotation ou un déplacement ne lance plus d'analyse.
+  rev514     2026-12-14  Mesure dynamique : distance de chaque segment affichée au milieu du segment (sauf s'il est trop court à l'écran); choix des unités m ou pi (pieds, milles, pi² et acres; altitudes toujours en mètres), gardé sur l'appareil. Carte dynamique : la mesure (tracé ou surface, points, distances des segments), le lot sélectionné et le point analysé sont dessinés sur la 3D; un clic sur la 3D ajoute un point quand la Mesure dynamique est ouverte.
+  rev515     2026-12-14  Mesure dynamique, vue 3D du relief (tracé, superficie, lot) : les couches actives de la carte sont drapées sur le relief (image de chaque service pour la zone, dans l'ordre de la carte, puis lignes, points et surfaces tracés); case « Couches » pour les cacher. Les services qui refusent l'accès CORS exigé par la 3D (ex. mines, patrimoine, grille des zones inondables, feux, aires protégées) sont comptés dans une note sous la barre.
+  rev516     2026-12-14  Carte dynamique : dans le menu Couches, tout ce qui ne s'applique pas à la 3D est grisé et inactif (seuls les fonds de carte et leur curseur d'opacité restent), avec une courte note sous « Fond de carte »; au retour en 2D, les couches redeviennent actives avec leur état coché d'avant.
+  rev517     2026-12-14  Menu des couches : « Profondeur des eaux » passe de « Fond de carte » à « Risques naturels », sous « Zone inondable possible »; même place dans la légende et dans le glossaire.
+  rev518     2026-12-14  Carte dynamique : nouveau « Mode fenêtre » : la 3D s'ouvre dans une petite fenêtre (déplaçable par sa barre, redimensionnable par son coin) synchronisée avec la carte, et la carte 2D reste normale avec toutes ses couches, ses bulles et ses + / −; « Agrandir » revient au mode plein (la 3D remplace la carte, couches autres que les fonds grisées). Le dernier mode choisi est gardé sur l'appareil. Crédits du relief et des bâtiments raccourcis dans la ligne de crédits de la carte.
+  rev519     2026-12-14  Carte dynamique, mode fenêtre : bouton « Liée / Séparée ». Liée (comme avant) : la 3D et la carte se suivent. Séparée : chacune se déplace, pivote et zoome de son côté; revenir à « Liée » ramène la 3D sur l'endroit de la carte. Choix gardé sur l'appareil; le mode plein reste toujours lié.
+  rev520     2026-12-14  Carte dynamique : liste « Fond » dans la barre (plein écran et fenêtre) : « comme la carte » (suit le menu Couches, comme avant) ou un fond propre à la 3D (Plan, Relief, Photo, Topo), indépendant de la carte 2D; choix gardé sur l'appareil. Barre étroite : le titre puis la consigne se masquent pour laisser la place aux boutons. Réglages de la 3D (fond, mesure, lot) appliqués dès que le style est prêt, même si un service de tuiles (ex. bâtiments) est lent ou en panne.
+  rev521     2026-12-14  Carte dynamique : la liste « Fond » prend le thème du site (verre dépoli, crochet sur le choix, clavier) au lieu de la liste blanche du navigateur; elle s'ouvre vers le haut quand la barre est en bas de l'écran.
+  rev522     2026-12-14  Carte dynamique : barre plus claire : liste « Fond » courte avec icône (Comme la carte, Plan, Relief, Photo aérienne, Topographique); boutons ronds au thème avec icône et bulle d'aide : lier / séparer les vues (chaîne, vert quand liées), mode fenêtre / agrandir, et × pour fermer en mode fenêtre (« Revenir à la carte 2D » reste en texte en plein écran).
+  rev523     2026-12-14  Carte dynamique, mode fenêtre : barre raccourcie à son contenu (rose, Fond, lier, agrandir, ×) en haut à gauche de la fenêtre, sans le titre; × de fermeture identique à celui du reste du site.
+  rev524     2026-12-14  Carte dynamique, mode fenêtre : barre centrée en haut de la fenêtre; poignée (six points) à gauche de la barre et toute la bande du haut pour déplacer la fenêtre (souris et toucher).
+  rev525     2026-12-14  Carte dynamique : le bouton « Fond » ouvre un petit menu au style du menu Couches : « Comme la carte » ou les fonds propres à la 3D (Plan, Relief, Photo aérienne, Topographique), plusieurs à la fois, chacun avec son curseur d'opacité (le plus haut dans la liste passe dessus); décocher « Comme la carte » part des fonds de la carte. Choix gardé sur l'appareil.
 -->
 <html lang="fr-CA">
 <head>
@@ -629,7 +656,7 @@
   .legend .lb{max-height:calc(55vh - 44px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px!important}
   .legend .lb::-webkit-scrollbar{width:8px;background:transparent}
   .legend .lb::-webkit-scrollbar-track{background:transparent;margin:6px 0}
-  .legend .lb::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),.32);border-radius:8px}
+  .legend .lb::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),calc(.32*var(--sbA,1)));border-radius:8px}
   .legend .lb::-webkit-scrollbar-thumb:hover{background:rgba(var(--fg,255,255,255),.5)}
   .legend .lb::-webkit-scrollbar-button{display:none;height:0}
   @media (max-width:760px){.legend .lb{max-height:calc(38vh - 44px)}}
@@ -845,31 +872,107 @@
   .acctbox .acctact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
   .acctbox .acctact button{padding:10px 18px;border-radius:24px;border:1px solid rgba(var(--fg,255,255,255),.4);background:rgba(var(--fg,255,255,255),.08);color:rgba(var(--fg,255,255,255),.6);font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:not-allowed}
   .locbtn{position:absolute;top:166px;right:14px;z-index:999;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);transition:background-color .3s,transform .3s}
-  .fsbtn{top:318px;display:none}
+  .fsbtn{top:394px;display:none}
+  .dynbtn{top:318px}
   .measbtn{top:242px}
   .measbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
-  @media (max-width:760px){.locbtn.measbtn{top:186px}.locbtn.fsbtn{top:244px}}   /* cellulaire : sous « Ma position », boutons de 50 px */
+  @media (max-width:760px){.locbtn.measbtn{top:186px}.locbtn.dynbtn{top:244px}.locbtn.fsbtn{top:302px}}   /* cellulaire : sous « Ma position », boutons de 50 px */
+  /* Carte dynamique : vue 3D (MapLibre) sous l'interface du site (panneau, recherche, boutons, légende et fenêtres restent dessus) */
+  .dyn3d{position:absolute;inset:0;z-index:750;background:rgb(var(--glass2,8,14,11))}
+  .dyn3d .dynmap{position:absolute;inset:0}
+  .dynfoot{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px)}
+  .dynbar{display:flex;align-items:center;gap:12px;min-width:0;height:40px;box-sizing:border-box;padding:5px 5px 5px 16px;border-radius:30px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);color:var(--fgc,#fff);font:12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .dynbar b{font-weight:650;white-space:nowrap}
+  .dynhint{color:rgba(var(--fg,255,255,255),.75);white-space:nowrap}
+  .dynback{border:0;border-radius:24px;height:28px;padding:0 14px;background:var(--accg,linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4));color:var(--acct,#10201a);font:650 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+  .dynback .dynshort{display:none}
+  .dynmode{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:24px;height:28px;padding:0 12px;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+  .dynmode:hover{background:rgba(var(--fg,255,255,255),.12)}
+  .dyn3d .dynrz{display:none}
+  .dyn3d{container-type:inline-size}
+  .dynfond{-webkit-appearance:none;appearance:none;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;height:28px;padding:0 26px 0 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:200px;text-overflow:ellipsis}
+  .dynfond:hover{background-color:rgba(var(--fg,255,255,255),.12)}
+  .dynbar .tsel{flex:none}
+  .dynbar .tsel .evselbtn{width:auto;height:28px;padding:0 10px 0 12px;gap:6px;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;background:none;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
+  .dynbar .tsel .evselbtn .evselt.ph{color:inherit}
+  .dynbar .tsel .evselbtn svg{width:14px;height:14px}
+  .dynbar .tsel .evlist{right:auto;min-width:190px}
+  .dynbar .tsel .evlist li{font-size:12.5px;white-space:nowrap}
+  .dyn3d:not(.dynwin) .dynbar .tsel .evlist{top:auto;bottom:calc(100% + 6px)}
+  @container (max-width:460px){.dynbar b{display:none}}
+  @container (max-width:560px){.dynhint{display:none}}
+  .dyn3d:not(.dynwin) .dynlink{display:none}
+  .dynfwrap{position:relative;flex:none}
+  .dynfbtn{display:inline-flex;align-items:center;gap:6px;height:28px;max-width:230px;padding:0 10px 0 12px;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;background:none;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+  .dynfbtn:hover,.dynfbtn[aria-expanded="true"]{background:rgba(var(--fg,255,255,255),.14);border-color:rgba(var(--fg,255,255,255),.55)}
+  .dynfbtn .dynft{overflow:hidden;text-overflow:ellipsis}
+  .dynfbtn .dynfch{flex:none;transition:transform .2s}
+  .dynfbtn[aria-expanded="true"] .dynfch{transform:rotate(180deg)}
+  .dynbar .dynfpop.lyrpanel{position:absolute;left:50%;right:auto;top:calc(100% + 10px);bottom:auto;transform:translateX(-50%);width:250px;max-height:none;overflow:visible;opacity:1;pointer-events:auto;z-index:20;cursor:default;text-align:left;font-size:13px;white-space:normal}
+  .dynbar .dynfpop.lyrpanel[hidden]{display:none}
+  .dyn3d:not(.dynwin) .dynbar .dynfpop.lyrpanel{top:auto;bottom:calc(100% + 10px)}
+  .dynfpop label.dyndim{opacity:.6}
+  .dynfpop .dynfnote{margin-top:8px;font-size:11px;line-height:1.35;color:rgba(var(--fg,255,255,255),.6)}
+  .dyn3d.dynwin{overflow:visible}
+  .dyn3d.dynwin .dynmap{border-radius:inherit;overflow:hidden}
+  .dynic{flex:none;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);cursor:pointer;transition:background-color .2s,border-color .2s}
+  .dynic:hover{background:rgba(var(--fg,255,255,255),.14);border-color:rgba(var(--fg,255,255,255),.55)}
+  .dynic.on{color:var(--acc2,#bfe6cc);border-color:rgba(var(--accr,159,211,176),.7)}
+  .dynback .dynxi,.dynbar .dynfi{display:none}
+  .dynbar .dynfi{display:inline-flex;opacity:.85}
+  .dynbar .dynx{display:none;width:28px;height:28px;flex:none}
+  .dyn3d.dynwin .dynbar .dynx{display:inline-flex}
+  .dyn3d.dynwin .dynback{display:none}
+  .dynbar .dynsep{width:1px;align-self:stretch;margin:4px 2px;background:rgba(var(--fg,255,255,255),.25)}
+  .dyn3d.dynwin{inset:auto;right:96px;bottom:110px;width:min(560px,calc(100% - 120px));height:min(380px,55vh);min-width:260px;min-height:200px;z-index:1100;border-radius:16px;overflow:hidden;border:1px solid rgba(var(--fg,255,255,255),.45);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+  .dyn3d.dynwin .dynfoot{top:0;bottom:auto;left:0;right:0;padding:6px;justify-content:center;transform:none;max-width:none;cursor:move;touch-action:none}
+  .dyn3d.dynwin .dynbar{flex:none;min-width:0;gap:6px;padding:5px 5px 5px 4px}
+  .dynbar .dyngrip{display:none}
+  .dyn3d.dynwin .dynbar .dyngrip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:28px;color:rgba(var(--fg,255,255,255),.6);cursor:move}
+  .dyn3d.dynwin .dynbar .dyngrip:hover{color:var(--fgc,#fff)}
+  .dyn3d.dynwin .dynbar b{display:none}
+  .dyn3d.dynwin .dynhint{display:none}
+  .dyn3d.dynwin .dynrz{display:block;position:absolute;right:5px;bottom:5px;width:16px;height:16px;z-index:6;cursor:nwse-resize;opacity:.75;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.95) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.95) 66% 74%,transparent 74%)}
+  .dynpop .leaflet-popup{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
+  .dynbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
+  .dynrose{position:relative;flex:none;width:40px;height:40px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
+  .dynrose .rosein{position:absolute;inset:1px;border-radius:50%;transform:rotate(var(--rb,0deg))}
+  .dynrose .rosein span{position:absolute;font:600 9.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:rgba(var(--fg,255,255,255),.85)}
+  .dynrose .rosein .rn{top:3px;left:50%;transform:translateX(-50%);color:var(--acc2,#bfe6cc);font-weight:800;font-size:11px}
+  .dynrose .rosein .rs{bottom:3px;left:50%;transform:translateX(-50%)}
+  .dynrose .rosein .re{right:4px;top:50%;transform:translateY(-50%)}
+  .dynrose .rosein .ro{left:4px;top:50%;transform:translateY(-50%)}
+  .dynrose .needle{position:absolute;left:50%;top:50%;width:6px;height:16px;transform:translate(-50%,-50%);background:linear-gradient(to bottom,var(--acc,#9fd3b0) 50%,rgba(var(--fg,255,255,255),.55) 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+  html.dyn3don .sccenter{display:none}
+  #lyrPanel .dynoff{opacity:.4;cursor:not-allowed}
+  #lyrPanel .dynoff *{cursor:not-allowed}
+  .dynlyrnote{margin:2px 0 6px;font-size:11.5px;line-height:1.35;color:rgba(var(--fg,255,255,255),.75)}
+  @media (max-width:760px){.dyn3d.dynwin{left:8px;right:8px;width:auto;bottom:110px;height:42vh}.dyn3d.dynwin .dynbar b{display:none}.dynfoot{bottom:104px}.dynbar{padding:5px 5px 5px 12px}.dynbar b{display:none}.dynhint{font-size:12px}.dynback .dynlong{display:none}.dynback .dynshort{display:inline}}
   .measbox{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);z-index:1002;width:min(620px,calc(100% - 800px));min-width:360px;padding:12px 14px 12px;border-radius:18px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .measbox[hidden]{display:none}
   @media (max-width:1100px){.measbox{left:14px;right:90px;width:auto;min-width:0;transform:none}}
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
   /* cellulaire : × en haut à droite, modes en haut à gauche, « Annuler le point » et « Effacer » en bas de la bulle */
   @media (max-width:760px){
-    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "ro ro ro ro" "res res res res" "save save save save" "undo clear . .";column-gap:6px;align-items:center}
+    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "ro ro ro ro" "res res res res" "save save save save" "undo clear unit .";column-gap:6px;align-items:center}
     .measbox[hidden]{display:none}
     .measbox .meashead{display:contents}
     .measbox .meassp{display:none}
     .measbox .measmodes{grid-area:modes;justify-self:start}
     .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
+    .measbox #measClose{grid-row:1 / -1;position:sticky;top:0;z-index:3;background:rgba(var(--fg,255,255,255),.1)}
     .measbox #measHint{grid-area:hint}
     .measbox #measRO{grid-area:ro}
     .measbox #measRes{grid-area:res}
     .measbox #measSave{grid-area:save}
     .measbox #measUndo{grid-area:undo;margin-top:10px}
     .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
+    .measbox .measunit{grid-area:unit;margin-top:10px;justify-self:end}
   }
   .meashead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .meashead .measmodes{margin:0}
+  .meashead .measmodes,.meashead .measunit{margin:0}
+  .measseg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:2px 7px;border-radius:10px;background:rgba(var(--glass,16,26,22),.72);border:1px solid rgba(var(--fg,255,255,255),.4);color:var(--fgc,#fff);font:600 11px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .dynmk .dynpt{width:14px;height:14px;border-radius:50%;background:#1f5f8b;border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4)}
   .meassp{flex:1}
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
@@ -976,6 +1079,13 @@
   .tappop .tapmeta{margin:2px -6px 0;font-size:10.5px;line-height:1.35;opacity:.72}
   .tappop .tapmeta:hover{opacity:.95}
   .tappop .tapxy{border:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:0;cursor:copy}
+  .tappop.featpop .leaflet-popup-content{text-align:left}
+  .tappop.featpop .featk{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-right:20px}
+  .tappop.featpop .featn{font-weight:650;font-size:13px;line-height:1.25;margin:2px 20px 3px 0}
+  .tappop.featpop .featsub{font-size:12px;opacity:.85;line-height:1.35;margin-bottom:3px}
+  .tappop.featpop .featxy{display:block;margin:3px 0 0;font-size:12px;opacity:.9}
+  .tappop.featpop .featl{display:flex;flex-direction:column;gap:3px;margin-top:7px}
+  .tappop.featpop .featl a{color:var(--acc2,#bfe6cc);text-decoration-color:rgba(var(--accr2,191,230,204),.5);text-underline-offset:2px;font-size:12.5px}
   .tappop .tapwx{margin-top:3px}
   .tappop .tapwx a{display:block;color:inherit;text-decoration:none}
   .tappop .tapwx a:hover{text-decoration:underline}
@@ -1004,7 +1114,7 @@
   .legend .li{display:flex;align-items:center;gap:7px;margin:3px 0;line-height:1.25}
   .legend .li img{width:18px;height:18px;flex:none}
   .legend .li img.lgfull{width:auto;height:auto;max-width:100%}
-  .legend .lgramp{display:block}.legend .lgbar{display:block;height:9px;border-radius:5px;border:1px solid rgba(var(--fg,255,255,255),.45)}.legend .lgticks{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .legend .lgramp{display:block}.legend .lgbar{display:block;height:9px;border-radius:5px;border:1px solid rgba(var(--fg,255,255,255),.45)}.legend .lgticks{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--fgc,#fff)}
   .legend .ic{width:18px;height:14px;flex:none;display:inline-block}
   @media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 55vh;height:auto}aside{border-right:0}#map{height:55vh}}
   @media print{.app{display:block;height:auto}#map,.mapwrap,.actions{display:none}aside{border:0}}
@@ -1106,9 +1216,18 @@
   .lyr.open .lyrpanel{opacity:1;transform:none;pointer-events:auto}
   .lyrpanel .lh2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin:6px 0 4px}
   .lyrpanel .lh2:not(:first-child){margin-top:12px}
+  .lyrpanel .lyrx+.lh2{margin-top:6px}
+  /* × du menu des couches : 8 px du haut et de la droite, collé pendant le défilement (marges intérieures du menu : 12 px en haut, 16 px à droite) */
+  .lyrpanel .infoclose.lyrx{position:sticky;top:-4px;right:auto;float:right;width:28px;height:28px;margin:-4px -8px 0 8px;z-index:3;background:rgba(var(--fg,255,255,255),.1)}
+  .lyrpanel .infoclose.lyrx:hover{background:rgba(var(--fg,255,255,255),.22)}
   .tsel .evlist li[hidden]{display:none}
   .leaflet-container .leaflet-control-attribution{background:transparent;box-shadow:none}
   .leaflet-control-scale{margin-bottom:4px!important}
+  /* échelle centrée en bas : chiffre au-dessus du trait, marques aux deux bouts; foncée avec un halo blanc, lisible sur tous les fonds */
+  .leaflet-control-scale.sccenter{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0!important;z-index:800;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 2px rgba(255,255,255,.8))}
+  .leaflet-control-scale.sccenter .leaflet-control-scale-line{position:relative;background:none!important;backdrop-filter:none!important;border:0!important;border-bottom:1.5px solid #1d2428!important;margin:0!important;padding:0 0 2px!important;color:#1d2428!important;text-align:center;font:600 11px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;line-height:1.15;box-sizing:content-box}
+  .leaflet-control-scale.sccenter .leaflet-control-scale-line::before,.leaflet-control-scale.sccenter .leaflet-control-scale-line::after{content:"";position:absolute;bottom:-1.5px;width:1.5px;height:7px;background:#1d2428}
+  .leaflet-control-scale.sccenter .leaflet-control-scale-line::before{left:0}.leaflet-control-scale.sccenter .leaflet-control-scale-line::after{right:0}
   .leaflet-control-scale-line{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.6);border-top:none;backdrop-filter:blur(6px);font:600 10.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:1px 6px 0;text-shadow:none}
   .leaflet-control-scale-line:not(:first-child){border-top:1px solid rgba(var(--fg,255,255,255),.6);border-bottom:none;margin-top:-1px}
   .lyrpanel .lyrop{display:flex;align-items:center;gap:8px;margin:-3px 0 7px 38px;font-size:11.5px;color:rgba(var(--fg,255,255,255),.55)}
@@ -1553,6 +1672,12 @@
   .infobox::-webkit-scrollbar{width:8px} .infobox::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),.25);border-radius:8px}
   .infoclose{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);font-size:22px;line-height:1;cursor:pointer;transition:background .3s}
   .infoclose:hover{background:rgba(var(--fg,255,255,255),.22)}
+  /* fenêtres qui défilent : le × reste en vue (collé en haut à droite); --ipt / --ipr = marges intérieures haut / droite de la fenêtre.
+     Fond de verre sous la teinte habituelle, pour rester lisible par-dessus le texte qui défile. Les fenêtres à zones internes (compte, dossiers, PDF) gardent leur × fixe. */
+  .infobox{--ipt:30px;--ipr:34px}
+  .infobox.dsbox{--ipt:24px;--ipr:26px}
+  .infobox:not(.acctbox):not(.pdfbox):not(.apbox)>.infoclose{position:sticky;top:calc(14px - var(--ipt));right:auto;float:right;margin:calc(14px - var(--ipt)) calc(16px - var(--ipr)) 0 12px;z-index:6;background:rgba(var(--fg,255,255,255),.1)}
+  .infobox:not(.acctbox):not(.pdfbox):not(.apbox)>.infoclose:hover{background:rgba(var(--fg,255,255,255),.22)}
   /* ---------- Logo ---------- */
   header h1.brand{display:flex;align-items:center;gap:10px;margin:0 0 8px}
   header h1.brand img{display:block;width:270px;max-width:78%;height:auto}
@@ -1560,10 +1685,18 @@
   #intro .intrologo{position:absolute;right:34px;bottom:30px;width:clamp(170px,18vw,270px);height:auto;opacity:0;animation:rise 2.4s 1.2s cubic-bezier(.22,.61,.36,1) forwards;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35));pointer-events:none}
   @media (prefers-reduced-motion:reduce){#intro .intrologo{animation:none;opacity:1}}
   /* ---------- Barres de défilement dans le thème translucide ---------- */
-  aside,.infobox,.lyrpanel,.msearch .sug,#intro .plist,.legend,.legend .lb,html,body{scrollbar-width:thin;scrollbar-color:rgba(var(--fg,255,255,255),.32) transparent}
+  aside,.infobox,.lyrpanel,.msearch .sug,#intro .plist,.legend,.legend .lb,html,body{scrollbar-width:thin;scrollbar-color:rgba(var(--fg,255,255,255),calc(.32*var(--sbA,1))) transparent}
+  /* souris immobile (classe idle sur <html>, posée par le script) : les × de fermeture et les barres de défilement s'effacent; ils reviennent au premier mouvement.
+     Un × survolé reste visible; une touche du clavier les fait revenir. Les barres ne changent que de couleur : aucune largeur ne bouge. */
+  html.idle .infoclose:not(:hover),html.idle .chkx:not(:hover),html.idle .msgx:not(:hover){opacity:0;transition:opacity .8s ease}
+  /* fondu des barres du thème : --sbA passe de 1 à 0 en 0,8 s (propriété enregistrée, donc animable); les autres barres s'effacent d'un coup */
+  @property --sbA{syntax:'<number>';inherits:true;initial-value:1}
+  html.idle{--sbA:0;transition:--sbA .8s ease}
+  html.idle :not(aside,.infobox,.lyrpanel,.sug,.plist,.legend,.lb){scrollbar-color:transparent transparent!important}
+  html.idle :not(aside,.infobox,.lyrpanel,.sug,.plist,.legend,.lb)::-webkit-scrollbar-thumb,html.idle :not(aside,.infobox,.lyrpanel,.sug,.plist,.legend,.lb)::-webkit-scrollbar-track{background:transparent!important}
   aside::-webkit-scrollbar,.infobox::-webkit-scrollbar,.lyrpanel::-webkit-scrollbar,.msearch .sug::-webkit-scrollbar,#intro .plist::-webkit-scrollbar,.legend::-webkit-scrollbar{width:8px;height:8px;background:transparent}
   aside::-webkit-scrollbar-track,.infobox::-webkit-scrollbar-track,.lyrpanel::-webkit-scrollbar-track,.msearch .sug::-webkit-scrollbar-track,#intro .plist::-webkit-scrollbar-track,.legend::-webkit-scrollbar-track{background:transparent;margin:14px 0}
-  aside::-webkit-scrollbar-thumb,.infobox::-webkit-scrollbar-thumb,.lyrpanel::-webkit-scrollbar-thumb,.msearch .sug::-webkit-scrollbar-thumb,#intro .plist::-webkit-scrollbar-thumb,.legend::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),.32);border-radius:8px}
+  aside::-webkit-scrollbar-thumb,.infobox::-webkit-scrollbar-thumb,.lyrpanel::-webkit-scrollbar-thumb,.msearch .sug::-webkit-scrollbar-thumb,#intro .plist::-webkit-scrollbar-thumb,.legend::-webkit-scrollbar-thumb{background:rgba(var(--fg,255,255,255),calc(.32*var(--sbA,1)));border-radius:8px}
   aside::-webkit-scrollbar-thumb:hover,.infobox::-webkit-scrollbar-thumb:hover,.legend::-webkit-scrollbar-thumb:hover{background:rgba(var(--fg,255,255,255),.5)}
   aside::-webkit-scrollbar-button,.infobox::-webkit-scrollbar-button,.legend::-webkit-scrollbar-button,.msearch .sug::-webkit-scrollbar-button{display:none;height:0}
   /* ---------- Bas du panneau : données couvertes ---------- */
@@ -1599,10 +1732,11 @@
     .sheetgrip{display:block}
     aside header{padding-top:2px}
     .leaflet-bottom{bottom:100px}
+    .leaflet-control-scale.sccenter{bottom:104px}
     .leaflet-control-zoom{display:none}
     .legend{max-width:230px;max-height:38vh}
     .infomodal{padding:12px}
-    .infobox{padding:24px 20px 20px;font-size:14px}
+    .infobox{padding:24px 20px 20px;font-size:14px;--ipt:24px;--ipr:20px}
     .infobox h2{font-size:26px}
     #intro .intrologo{right:18px;bottom:18px;width:150px}
     #intro .step3 .h2{font-size:28px}
@@ -1737,7 +1871,7 @@ Object.assign(I18N_EXACT, {
   "Géolocalisation.": "Geolocation.",
   "Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.": "Your location is requested only if you tap “My location”, with your browser's permission. It is used only to centre the map on your device and is neither recorded nor sent to Cadastre explore.",
   "Services externes.": "External services.",
-  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: Esri (United States), OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe, OpenStreetMap France) and the OSRM routing service. The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
+  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis) et OpenFreeMap (bâtiments). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: Esri (United States), OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe, OpenStreetMap France), the OSRM routing service and, for the dynamic map, Amazon Web Services (terrain, United States) and OpenFreeMap (buildings). The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
   "Vos droits.": "Your rights.",
   "Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.": "You can view and correct your information in My account, delete your account at any time, withdraw your consent, and request a copy of your information in a common format (portability) by writing to the person in charge below.",
   "Responsable.": "Person in charge.",
@@ -1829,7 +1963,7 @@ Object.assign(I18N_EXACT, { "Lignes électriques": "Power lines", "Postes élect
   "Carte topographique du Canada (CanVec) : lignes principales au 1/250 000 de loin, toutes les lignes cartographiées au 1/50 000 de près. Les lignes de distribution le long des rues n'y sont pas.": "Canada topographic map (CanVec): main lines at 1:250,000 from afar, all mapped lines at 1:50,000 close up. Distribution lines along streets are not included.",
   "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
   "Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.": "Depth in metres below chart datum (negative values dry at low tide). Navigable waters surveyed by the Canadian Hydrographic Service: St. Lawrence, large lakes and rivers; most small lakes are not covered. Not for navigation.",
-  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Mesure dynamique": "Dynamic measurement", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Carte dynamique (pivoter, incliner, relief et bâtiments 3D)": "Dynamic map (rotate, tilt, 3D terrain and buildings)", "Carte dynamique": "Dynamic map", "Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.": "Dynamic map: MapLibre GL JS (open-source software); terrain: Terrain Tiles (Mapzen, Amazon Web Services), which contain information licensed under the Open Government Licence – Canada and USGS SRTM and GMTED2010 data; buildings: OpenStreetMap contributors (ODbL licence), via OpenFreeMap.", "Mesure dynamique": "Dynamic measurement", "Unités": "Units", "Unités : mètres ou pieds": "Units: metres or feet", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Lignes électriques (OpenStreetMap, RNCan)": "Power lines (OpenStreetMap, NRCan)", "Postes électriques (OpenStreetMap, RNCan)": "Substations (OpenStreetMap, NRCan)", "300 kV et plus": "300 kV and over", "200 à 299 kV": "200 to 299 kV", "69 à 199 kV": "69 to 199 kV", "Moins de 69 kV (distribution, de près)": "Under 69 kV (distribution, close up)", "Tension non indiquée": "Voltage not given", "Ligne CanVec (vue éloignée ou secours)": "CanVec line (zoomed out or fallback)", "De près (niveau de zoom 10 et plus) : OpenStreetMap, cartographie bénévole; survolez une ligne pour sa tension, son exploitant et son nom. Lignes de distribution à partir du niveau 13, là où elles sont cartographiées. De loin, ou si OpenStreetMap ne répond pas : carte CanVec de Ressources naturelles Canada.": "Close up (zoom level 10 and over): OpenStreetMap, volunteer mapping; hover over a line for its voltage, operator and name. Distribution lines from level 13, where they are mapped. Zoomed out, or if OpenStreetMap does not respond: Natural Resources Canada's CanVec map.", "Poste satellite (départ des lignes de distribution)": "Distribution substation (feeds distribution lines)", "Poste de transport": "Transmission substation", "Poste privé ou type non indiqué": "Private substation or type not given", "Poste CanVec (vue éloignée ou secours)": "CanVec substation (zoomed out or fallback)", "Un clic sur l'eau donne la profondeur à cet endroit dans la bulle.": "Click on the water to see the depth at that spot in the bubble." });
 Object.assign(I18N_EXACT, { "Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore": "Public weather alerts from Environment and Climate Change Canada (MSC GeoMet), recorded every hour and archived by Cadastre explore" });
 Object.assign(I18N_EXACT, { "Infrastructures et services": "Infrastructure and services", "Établissements de santé": "Health facilities", "Écoles, cégeps et universités": "Schools, CEGEPs and universities", "Stations d'épuration": "Wastewater treatment plants", "Barrages": "Dams", "OSM, RNCan": "OSM, NRCan", "Prises d'eau potable municipales": "Municipal drinking water intakes", "Prises d'eau potable municipales : aires de protection (MELCCFP)": "Municipal drinking water intakes: protection areas (MELCCFP)", "Aires de protection des prélèvements municipaux d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation.": "Protection areas of municipal drinking water withdrawals (category 1). In the immediate area, any risky activity is prohibited except those needed to operate the facility.", "Établissements de santé (MSSS)": "Health facilities (MSSS)", "Écoles, cégeps et universités (MEQ)": "Schools, CEGEPs and universities (MEQ)", "Barrages (MELCCFP)": "Dams (MELCCFP)", "Stations d'épuration (MELCCFP)": "Wastewater treatment plants (MELCCFP)", "Station d'épuration municipale": "Municipal wastewater treatment plant", "Installation du réseau de la santé (hôpital, CLSC, CHSLD, centre de réadaptation…)": "Health network facility (hospital, CLSC, long-term care centre, rehabilitation centre…)", "Couleur selon l'ordre d'enseignement, forme selon le réseau (public francophone, anglophone, privé, statut particulier).": "Colour by level of education, shape by network (French public, English public, private, special status).", "Répertoire des barrages (1 m de hauteur et plus). Le cercle de couleur sous un barrage à forte contenance indique le niveau des conséquences d'une rupture, selon ce qui se trouve en aval.": "Dam register (1 m high and over). The coloured circle under a high-capacity dam shows the consequence level of a failure, based on what lies downstream.", "Survolez un point : nom, type de traitement, taille et population desservie (dernière année de suivi du ministère de l'Environnement).": "Hover over a point: name, treatment type, size and population served (latest monitoring year of the Ministère de l'Environnement)." });
@@ -2022,7 +2156,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
               <li><b>Hébergement et accès.</b> Les comptes sont hébergés par Supabase, une entreprise américaine, sur des serveurs situés au Canada. Seuls les responsables de Cadastre explore y ont accès, et des règles de sécurité limitent chaque utilisateur à ses propres données.</li>
               <li><b>Conservation.</b> Vos renseignements sont conservés tant que votre compte existe. La suppression du compte (Mon compte) efface immédiatement votre profil, votre carnet d'adresses synchronisé et vos avis.</li>
               <li><b>Géolocalisation.</b> Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.</li>
-              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France) et le service d'itinéraires OSRM. L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
+              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : Esri (États-Unis), OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis) et OpenFreeMap (bâtiments). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
               <li><b>Vos droits.</b> Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.</li>
               <li><b>Responsable.</b> Responsable de la protection des renseignements personnels, Cadastre explore : <a href="mailto:cadastre.explore@outlook.com">cadastre.explore@outlook.com</a>. Vous pouvez aussi porter plainte auprès de la <a href="https://www.cai.gouv.qc.ca/" target="_blank" rel="noopener">Commission d'accès à l'information du Québec</a>.</li>
             </ul></li>
@@ -2086,6 +2220,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <p>Cadastre explore couvre l'ensemble du Québec. Certaines données n'existent toutefois que pour une partie du territoire : la cartographie des zones inondables et des glissements de terrain, par exemple, n'a pas été réalisée partout. La fiche l'indique lorsque c'est le cas.</p>
         <h3>Crédits et licences</h3>
         <p>Les données du gouvernement du Québec (ministère de l'Environnement, ministère des Ressources naturelles et des Forêts, ministère des Transports et de la Mobilité durable, ministère de l'Éducation nationale, ministère de la Famille et de la Jeunesse, ministère de la Culture et des Communications et ministère de la Sécurité intérieure), ainsi que les fonds de carte et l'imagerie aérienne, sont réutilisées selon la licence indiquée dans la fiche de chaque jeu de données; pour les jeux publiés sur Données Québec, il s'agit de la licence <a href="https://www.donneesquebec.ca/licence/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>. Les données de Ressources naturelles Canada et de la Régie de l'énergie du Canada sont réutilisées selon la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada" target="_blank" rel="noopener">Licence du gouvernement ouvert – Canada</a>. Les arrêts de transport en commun et le réseau routier utilisé pour les distances en voiture (calcul d'itinéraire OSRM) proviennent des contributeurs d'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (licence ODbL). La recherche de commerces, le géocodage de secours et le géocodage inverse des adresses (quand le service d'adresses du Québec ne répond pas) utilisent le service de géocodage d'Esri (Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>). Cadastre explore a modifié la présentation de certaines données (couleurs, symboles, filtres, retrait d'étiquettes) et calcule des distances et des superficies; ces modifications n'engagent pas les producteurs des données. Chaque résultat de la fiche nomme sa source et y renvoie. Vidéo d'accueil : « Forêt brumeuse », Matthias_Groeneveld (Pixabay); photo de feuilles de bananier : winniwoods (Pixabay); photo de feuille séchée du thème Cuivre : <a href="https://pixabay.com/fr/photos/feuille-nature-brown-tige-mod%C3%A8le-9987140/" target="_blank" rel="noopener">trek_jason (Pixabay)</a>; licence de contenu Pixabay. Police des titres : Inter (Rasmus Andersson), SIL Open Font License 1.1. Carte : <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>; PDF : jsPDF (logiciels libres).</p>
+        <p>Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.</p>
         <h3>À savoir</h3>
         <p>Cadastre explore est un outil informatif. L'absence de signalement ne garantit pas l'absence de risque : certains secteurs n'ont jamais été cartographiés. L'outil ne remplace ni un certificat de localisation, ni une évaluation environnementale de site, ni l'avis d'un professionnel. Pour toute décision, vérifiez auprès de votre municipalité et de votre MRC.</p>
         <p><a href="#" id="termsLink">Lire les conditions d'utilisation</a></p>
@@ -2094,9 +2229,10 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     <button type="button" class="acctbtn" id="acctBtn" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.3 4-5 7.2-5s5.9 1.7 7.2 5"/></svg></button>
     <button type="button" class="locbtn" id="locBtn" aria-label="Centrer la carte sur ma position" title="Ma position"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
     <button type="button" class="locbtn measbtn" id="measBtn" aria-label="Mesure dynamique" title="Mesure dynamique (distance, superficie, lot, relief)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M6.5 16l3-5 3 2.5 3-6 3 4"/></svg></button>
+    <button type="button" class="locbtn dynbtn" id="dynBtn" aria-label="Carte dynamique" title="Carte dynamique (pivoter, incliner, relief et bâtiments 3D)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg></button>
     <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
     <div class="measbox" id="measBox" hidden role="dialog" aria-label="Mesure dynamique">
-      <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div>
+      <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
       <div class="measro" id="measRO" hidden></div>
@@ -2106,15 +2242,16 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     <div class="lyr" id="lyr">
       <button type="button" id="lyrBtn" class="lyrbtn" aria-expanded="false" aria-label="Couches affichées sur la carte" title="Couches"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg></button>
       <div class="layers lyrpanel" id="lyrPanel">
+        <button type="button" class="infoclose lyrx" id="lyrClose" aria-label="Fermer" title="Fermer">&times;</button>
         <div class="lh2">Fond de carte</div>
         <label><input type="checkbox" name="fond" value="plan" checked>Plan</label>
         <label><input type="checkbox" name="fond" value="relief">Relief</label>
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
-        <label><input type="checkbox" id="bathchk"><span>Profondeur des eaux<small class="lsrc">SHC</small></span></label>
         <div class="lh2">Risques naturels</div>
 <label><input type="checkbox" data-l="22"><span>Zones inondables 0-20 / 20-100 ans<small class="lsrc">BDZI</small></span></label>
 <label><input type="checkbox" id="zichk"><span>Zone inondable possible<small class="lsrc">MRNF</small></span></label>
+<label><input type="checkbox" id="bathchk"><span>Profondeur des eaux<small class="lsrc">SHC</small></span></label>
 <label><input type="checkbox" id="glchk"><span>Glissements de terrain<small class="lsrc">MTMD</small></span></label>
 <label><input type="checkbox" id="erochk"><span>Érosion côtière<small class="lsrc">MSI</small></span></label>
 <label><input type="checkbox" id="mhchk"><span>Milieux humides potentiels<small class="lsrc">CMHPQ 2023</small></span></label>
@@ -2178,6 +2315,18 @@ window.addEventListener("error", function (e) {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
+// Souris immobile 1 s : × et barres de défilement effacés (classe idle); ils reviennent au moindre mouvement, clic, molette ou touche.
+// Seulement avec une souris : au toucher ou au stylet, rien ne s'efface.
+(function () {
+  const root = document.documentElement; let tm = null, mouse = false;
+  const wake = e => {
+    if (e && e.pointerType) mouse = e.pointerType === "mouse";
+    root.classList.remove("idle"); clearTimeout(tm);
+    if (mouse) tm = setTimeout(() => root.classList.add("idle"), 1000);
+  };
+  ["pointermove", "pointerdown", "wheel", "keydown"].forEach(ev => window.addEventListener(ev, wake, { passive: true, capture: true }));
+  window.addEventListener("touchstart", () => { mouse = false; root.classList.remove("idle"); clearTimeout(tm); }, { passive: true, capture: true });
+})();
 /* ---------- Services ---------- */
 const SVC = {
   themes:   "https://www.servicesgeo.enviroweb.gouv.qc.ca/donnees/rest/services/Public/Themes_publics/MapServer",
@@ -2202,6 +2351,7 @@ const SVC = {
   osrm:     "https://router.project-osrm.org",
   zemt:     "https://geoegl.msp.gouv.qc.ca/apis/wss/aleas.fcgi",
   incendie: "https://geoegl.msp.gouv.qc.ca/apis/wss/incendie.fcgi",
+  sinistres: "https://geoegl.msp.gouv.qc.ca/apis/wss/historiquesc.fcgi",   // événements de sécurité civile (sinistres passés)
   msiWms:   "https://geoegl.msp.gouv.qc.ca/apis/wss/complet.fcgi",
   mccWms:   "https://geoegl.msp.gouv.qc.ca/ws/igo_gouvouvert.fcgi",
   nonna:    "https://nonna-geoserver.data.chs-shc.ca/geoserver/wms",  // Service hydrographique du Canada, bathymétrie NONNA (10 m et 100 m)
@@ -2210,6 +2360,7 @@ const SVC = {
 const FAMILLE_RES = "89af3537-4506-488c-8d0e-6d85b4033a0e";
 const SRC = {
   zemt: ["Zones de contraintes relatives à l'érosion côtière et aux mouvements de terrain (ZEMT), ministère de la Sécurité intérieure", "https://www.donneesquebec.ca/recherche/dataset/zones-contraintes-erosion-et-mouvements-de-terrain-zemt"],
+  sinistres: ["Événements de sécurité civile, ministère de la Sécurité intérieure", "https://www.donneesquebec.ca/recherche/dataset/evenements-de-securite-civile"],
   hafa: ["Habitats fauniques protégés (Registre des aires protégées), ministère de l'Environnement", "https://www.donneesquebec.ca/recherche/dataset/habitats-fauniques"],
   alertes: ["Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore", "https://api.weather.gc.ca/collections/weather-alerts?lang=fr"],
   mcc: ["Répertoire du patrimoine culturel du Québec, ministère de la Culture et des Communications", "https://www.patrimoine-culturel.gouv.qc.ca/rpcq/accueil.do?methode=afficher"],
@@ -2524,9 +2675,9 @@ topo.eachLayer(l => { l._busyHooked = true; });
 const relief = L.tileLayer("https://geoegl.msp.gouv.qc.ca/carto/wmts/1.0.0/carte_relief/default/EPSG_3857/{z}/{y}/{x}.png", { maxZoom: 19, maxNativeZoom: 18, attribution: "Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)" });
 relief._busyHooked = true;
 L.control.zoom({ position: "bottomright" }).addTo(map);
-// Échelle graphique, juste au-dessus des crédits (pieds aussi en anglais)
-{ const sc = L.control.scale({ position: "bottomright", metric: true, imperial: LANG === "en", maxWidth: 110 }).addTo(map).getContainer();
-  const att = map.getContainer().querySelector(".leaflet-control-attribution"); if (att) att.parentNode.insertBefore(sc, att); }
+// Échelle graphique, centrée en bas de la carte (pieds aussi en anglais)
+{ const sc = L.control.scale({ position: "bottomright", metric: true, imperial: LANG === "en", maxWidth: 130 }).addTo(map).getContainer();
+  sc.classList.add("sccenter"); map.getContainer().appendChild(sc); }
 // Ma position : centre la carte sur l'appareil, sans lancer d'analyse
 let posMark = null, GEO_BUSY = false;
 document.getElementById("locBtn").addEventListener("click", e => { e.stopPropagation(); goMyPosition(); });
@@ -2540,8 +2691,10 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   const grp = L.layerGroup();
   const accent = () => (getComputedStyle(document.documentElement).getPropertyValue("--acc") || "#9fd3b0").trim() || "#9fd3b0";
   const nf = (v, d = 0) => v.toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
-  const fmtLen = m => m < 1000 ? nf(m) + " m" : nf(m / 1000, m < 10000 ? 2 : 1) + " km";
-  const fmtArea = a => a < 10000 ? nf(a) + " m²" : nf(a / 10000, a < 1e6 ? 2 : 0) + " ha";
+  // Unités des distances et superficies : mètres ou pieds (choix gardé sur l'appareil); les altitudes restent en mètres
+  let UNIT = (() => { try { return localStorage.getItem("cadastreExplore.measUnit") === "pi" ? "pi" : "m"; } catch (e) { return "m"; } })();
+  const fmtLen = m => UNIT === "pi" ? (m * 3.28084 < 10000 ? nf(m * 3.28084) + " " + LG("pi", "ft") : nf(m / 1609.344, 2) + " mi") : (m < 1000 ? nf(m) + " m" : nf(m / 1000, m < 10000 ? 2 : 1) + " km");
+  const fmtArea = a => UNIT === "pi" ? (a * 10.7639 < 43560 ? nf(a * 10.7639) + " " + LG("pi²", "sq ft") : nf(a / 4046.856, 2) + " acres") : (a < 10000 ? nf(a) + " m²" : nf(a / 10000, a < 1e6 ? 2 : 0) + " ha");
   const kxy = lat => [111320 * Math.cos(lat * Math.PI / 180), 110540];
   const lineLen = pts => pts.slice(1).reduce((s, p, i) => s + haversine([pts[i].lat, pts[i].lng], [p.lat, p.lng]), 0);
   function polyArea(pts) {
@@ -2558,7 +2711,25 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const ll = M.pts.map(p => [p.lat, p.lng]), col = accent();
     if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
     M.marks.forEach(m => m.bringToFront && m.bringToFront());
+    segLabels();
   }
+  // Distance de chaque segment, au milieu du segment (segments trop courts à l'écran : sans étiquette)
+  let SEG = [];
+  function segLabels() {
+    SEG.forEach(m => grp.removeLayer(m)); SEG = [];
+    const P = M.pts, n = P.length; if (n < 2 || !map.hasLayer(grp)) return;
+    const pairs = []; for (let i = 1; i < n; i++) pairs.push([P[i - 1], P[i]]);
+    if (M.mode !== "line" && n >= 3) pairs.push([P[n - 1], P[0]]);
+    if (pairs.length > 40) return;
+    pairs.forEach(([a, b]) => {
+      if (map.latLngToContainerPoint([a.lat, a.lng]).distanceTo(map.latLngToContainerPoint([b.lat, b.lng])) < 48) return;
+      SEG.push(L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<div class="measseg">${fmtLen(haversine([a.lat, a.lng], [b.lat, b.lng]))}</div>`, iconSize: null }) }).addTo(grp));
+    });
+  }
+  map.on("zoomend", () => { if (window.MEAS_ON) segLabels(); });
+  // pour la Carte dynamique : la mesure en cours et le format des distances
+  window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent() } : null;
+  window.MEAS_LEN = m => fmtLen(m);
   function addPt(latlng) {
     // double-clic : le deuxième clic au même endroit est ignoré
     const last = M.pts[M.pts.length - 1]; if (last && map.latLngToContainerPoint([last.lat, last.lng]).distanceTo(map.latLngToContainerPoint(latlng)) < 5) return;
@@ -2571,7 +2742,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }
   function clearAll(keepPts) {
     M.run++; clearTimeout(M.timer); M.prof = null; M.grid = null; M.counted = false; hideHov();
-    if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; }
+    if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; SEG = []; }
     $("measRes").innerHTML = ""; summary();
   }
   // « Enregistrer dans un dossier » : visible dès qu'il y a un tracé (2 points) ou une zone (3 points)
@@ -2587,7 +2758,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!M.pts.length) { R.innerHTML = ""; return; }
     if (!top) { R.innerHTML = '<div class="measmain"></div><div class="measbody"></div>'; top = R.querySelector(".measmain"); }
     if (M.mode === "line") top.innerHTML = `${LG("Distance", "Distance")} : ${fmtLen(lineLen(M.pts))}<small>${M.pts.length} ${LG("points", "points")}</small>`;
-    else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${M.mode === "lot" ? LG("Lot sélectionné", "Selected lot") : LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 && polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : ""}</small>`; }
+    else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${M.mode === "lot" ? LG("Lot sélectionné", "Selected lot") : LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 ? (UNIT === "pi" ? " · " + (polyArea(M.pts) < 10000 ? nf(polyArea(M.pts)) + " m²" : nf(polyArea(M.pts) / 10000, 2) + " ha") : polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : "") : ""}</small>`; }
   }
   // Version de base : 2 affichages dynamiques par jour (« Voir tracé / superficie / lot dynamique »); mesurer, le profil et l'enregistrement restent libres.
   // Version Pro : sans limite. Revoir l'affichage dynamique d'une même mesure ne compte pas deux fois; Effacer, un autre mode ou un autre lot en commence une nouvelle.
@@ -2786,7 +2957,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     // ordinateur : fenêtre flottante, la carte reste utilisable autour (déplacer, zoomer, ajouter ou glisser des points)
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) el.classList.add("m3dfree");
     el.innerHTML = `<div class="infobox" style="width:min(900px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div>
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div>
       <div class="measnote">${isLine ? LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le tracé est dessiné sur le relief (point blanc : départ).", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The path is drawn on the relief (white dot: start).") : LG("Glissez pour tourner, molette pour zoomer, Ctrl + molette pour zoomer sur un endroit précis. Tablette et téléphone : un doigt pour tourner, deux doigts pour se déplacer et pincer pour zoomer. Le contour de la zone est tracé sur le relief.", "Drag to rotate, scroll to zoom, Ctrl + scroll to zoom on a precise spot. Tablet and phone: one finger to rotate, two fingers to move and pinch to zoom. The area outline is drawn on the relief.")} <span class="m3dstep"></span></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
@@ -2952,6 +3123,52 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       lotLines = new T.LineSegments(new T.BufferGeometry().setFromPoints(v), lMat); lotLines.renderOrder = 3; lotLines.visible = lChk.checked; scene.add(lotLines);
     };
     lChk.addEventListener("change", () => { if (lotLines) lotLines.visible = lChk.checked; place(); });
+    // Couches actives de la carte drapées sur le relief : image de chaque service pour la zone affichée, dans l'ordre de la carte, puis les tracés (lignes, points, surfaces).
+    // WebGL exige que le service autorise l'accès CORS : une couche refusée est absente et signalée sous la barre.
+    const yChk = el.querySelector(".m3dlyr input"), yLbl = el.querySelector(".m3dlyr");
+    let yMesh = null;
+    { const yN = document.createElement("div"); yN.className = "measnote m3dlyrnote"; el.querySelector(".m3dbar").after(yN);
+      const SZ = 1536, pr = (lat, lng) => L.CRS.EPSG3857.project(L.latLng(lat, lng)), p0 = pr(s0, w0), p1 = pr(n0, e0), bb = [p0.x, p0.y, p1.x, p1.y].join(",");
+      const box3 = L.latLngBounds([s0, w0], [n0, e0]), fondSet = new Set(); Object.keys(FONDS).forEach(k => fondEach(k, l => fondSet.add(l)));
+      const imgs = [], paths = [];
+      map.eachLayer(l => {
+        if (fondSet.has(l) || grp.hasLayer(l) || l === lotShape || l === marker) return;
+        if (l instanceof L.TileLayer.WMS) { const up = l.options.uppercase; imgs.push({ z: l.options.zIndex || 0, op: l.options.opacity ?? 1, u: l._url + L.Util.getParamString(Object.assign({}, l.wmsParams, { width: SZ, height: SZ }), l._url, up) + (up ? "&BBOX=" : "&bbox=") + bb }); }
+        else if (l instanceof L.ImageOverlay && l._url) { try { const u = new URL(l._url); if (!u.searchParams.has("bbox")) return; u.searchParams.set("bbox", bb); u.searchParams.set("bboxSR", "3857"); u.searchParams.set("imageSR", "3857"); u.searchParams.set("size", SZ + "," + SZ); imgs.push({ z: 100, op: l.options.opacity ?? 1, u: u.toString() }); } catch (e) { /* adresse inattendue */ } }
+        else if (l instanceof L.Path) { try { if (l instanceof L.CircleMarker ? box3.contains(l.getLatLng()) : l.getBounds().intersects(box3)) paths.push(l); } catch (e) { /* rien */ } }
+      });
+      imgs.sort((a, b) => a.z - b.z);
+      if (!imgs.length && !paths.length) yLbl.classList.add("off");
+      else {
+        yN.textContent = LG("Couches : chargement…", "Layers: loading…");
+        const get = u => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; const t = setTimeout(() => ok(null), 15000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ok(null); }; i.src = u; });
+        Promise.all(imgs.map(x => get(x.u))).then(res => {
+          if (!m3 || m3.el !== el) return;
+          const cv = document.createElement("canvas"); cv.width = cv.height = SZ; const g = cv.getContext("2d");
+          let ok = 0, ko = 0;
+          res.forEach((im, i) => { if (!im) { ko++; return; } g.globalAlpha = imgs[i].op; g.drawImage(im, 0, 0, SZ, SZ); ok++; });
+          const X = lng => (lng - w0) / (e0 - w0) * SZ, Y = lat => (n0 - lat) / (n0 - s0) * SZ, f = SZ / 700;
+          const flat = a => a.length && a[0] instanceof L.LatLng ? [a] : a.flatMap(flat);
+          paths.forEach(l => {
+            const o = l.options || {}; g.beginPath();
+            if (l instanceof L.CircleMarker) { const c = l.getLatLng(); g.arc(X(c.lng), Y(c.lat), Math.max(2, l.getRadius() * f), 0, 2 * Math.PI); }
+            else flat(l.getLatLngs()).forEach(r => { r.forEach((q, i) => i ? g.lineTo(X(q.lng), Y(q.lat)) : g.moveTo(X(q.lng), Y(q.lat))); if (l instanceof L.Polygon) g.closePath(); });
+            if (o.fill) { g.globalAlpha = o.fillOpacity ?? 0.2; g.fillStyle = o.fillColor || o.color || "#3388ff"; g.fill("evenodd"); }
+            if (o.stroke !== false) { g.globalAlpha = o.opacity ?? 1; g.strokeStyle = o.color || "#3388ff"; g.lineWidth = Math.max(1, (o.weight ?? 3) * f); g.setLineDash(o.dashArray ? String(o.dashArray).split(/[ ,]+/).map(v => +v * f) : []); g.lineJoin = g.lineCap = "round"; g.stroke(); }
+          });
+          if (!ok && !paths.length) { yLbl.classList.add("off"); }
+          else {
+            const tex = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+            yMesh = new T.Mesh(geo, new T.MeshLambertMaterial(Object.assign({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, mtex ? { alphaMap: mtex } : {})));
+            yMesh.rotation.x = -Math.PI / 2; yMesh.renderOrder = 2; yMesh.visible = yChk.checked; scene.add(yMesh); place();
+          }
+          const n = ok + (paths.length ? 1 : 0);
+          yN.textContent = (n ? LG(`Couches de la carte drapées sur le relief : ${ok} image${ok > 1 ? "s" : ""}${paths.length ? " et les tracés" : ""}.`, `Map layers draped on the terrain: ${ok} image${ok > 1 ? "s" : ""}${paths.length ? " and the drawn features" : ""}.`) : "")
+            + (ko ? " " + LG(`${ko} couche${ko > 1 ? "s" : ""} non affichée${ko > 1 ? "s" : ""} : son service refuse l'accès exigé par la 3D (CORS).`, `${ko} layer${ko > 1 ? "s" : ""} not shown: the service refuses the access 3D requires (CORS).`) : "");
+        });
+      }
+      yChk.addEventListener("change", () => { if (yMesh) yMesh.visible = yChk.checked; place(); });
+    }
     if (Wm * Hm > 9e6) lLbl.classList.add("off");   // plus de 3 km × 3 km : trop de lots pour la vue
     else arcgis(`${SVC.cadastre}/0/query`, { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015 })
       .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { lLbl.classList.add("off"); return; } buildLots(); place(); })
@@ -3010,7 +3227,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       e.stopPropagation();
       ex = 2; rg.value = "2"; rb.textContent = nf(2) + " ×"; tgt.set(0, zr * ex / 3, 0); setExag(ex); buildAxes(ex); placeB(); buildLots();
       az = D0.az; el2 = D0.el2; dist = D0.dist;
-      bChk.checked = true; bGrp.visible = true; lChk.checked = true; if (lotLines) lotLines.visible = true;
+      bChk.checked = true; bGrp.visible = true; lChk.checked = true; if (lotLines) lotLines.visible = true; yChk.checked = true; if (yMesh) yMesh.visible = true;
       place();
     });
     // Ordinateur : la fenêtre se déplace par son titre et se redimensionne par son coin inférieur droit
@@ -3195,6 +3412,9 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.documentElement.classList.add("m3ddrag");
     });
   }
+  { const us = box.querySelectorAll(".measunit button"), paintU = () => us.forEach(b => { b.setAttribute("aria-checked", String(b.dataset.u === UNIT)); if (b.dataset.u === "pi") b.textContent = LG("pi", "ft"); });
+    paintU();
+    us.forEach(b => b.addEventListener("click", e => { e.stopPropagation(); if (UNIT === b.dataset.u) return; UNIT = b.dataset.u; try { localStorage.setItem("cadastreExplore.measUnit", UNIT); } catch (x) { /* rien */ } paintU(); draw(); summary(); if (M.pts.length >= 2) schedule(); document.dispatchEvent(new Event("measunit")); })); }
   box.querySelectorAll(".measmodes button").forEach(b => b.addEventListener("click", () => {
     if (M.mode === b.dataset.m && b.dataset.m !== "lot") return;
     const was = M.mode; M.mode = b.dataset.m; M.counted = false;
@@ -3254,6 +3474,259 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   b.addEventListener("click", e => { e.stopPropagation(); try { const r = cur() ? exit.call(d) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (x) { /* refusé par le navigateur */ } });
   ["mousedown", "dblclick", "touchstart"].forEach(ev => b.addEventListener(ev, e => e.stopPropagation()));
   d.addEventListener("fullscreenchange", paint); d.addEventListener("webkitfullscreenchange", paint); paint();
+})();
+// Carte dynamique : vue 3D (MapLibre GL, chargée au premier clic) sous l'interface du site : pivoter et incliner, relief et bâtiments en volume, rose des vents.
+// Tout le reste fonctionne comme en 2D (recherche, panneau, couches, fenêtres, + et −, clic = analyse ou fiche); la carte 2D suit la vue 3D en arrière-plan.
+(function () {
+  const btn = document.getElementById("dynBtn"); if (!btn) return;
+  const CDN = ["https://unpkg.com/maplibre-gl@4.7.1/dist/", "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/"];
+  const SRI = { css: "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V", js: "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" };
+  const DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";   // Terrain Tiles (Mapzen, AWS Open Data), encodage Terrarium
+  const BATI = "https://tiles.openfreemap.org/planet";   // OpenFreeMap (OpenStreetMap), couche « building » avec hauteurs
+  let loading = null, ml = null, box = null, rose = null, ready = false, sync = false, popT = 0, pm = null, att = "", dragMv = null, dragUp = null, syncT = 0, dragAt = 0, selMk = [], selT = 0, lyrOff = [], lyrNote = null;
+  const tag = (kind, url, sri) => new Promise((ok, ko) => {
+    const n = document.createElement(kind);
+    if (kind === "link") { n.rel = "stylesheet"; n.href = url; } else n.src = url;
+    n.integrity = sri; n.crossOrigin = "anonymous";
+    n.onload = ok; n.onerror = () => { n.remove(); ko(new Error(url)); };
+    document.head.appendChild(n);
+  });
+  const load = () => window.maplibregl ? Promise.resolve() : (loading = loading || (async () => {
+    for (const b of CDN) { try { await tag("link", b + "maplibre-gl.css", SRI.css); await tag("script", b + "maplibre-gl.js", SRI.js); if (window.maplibregl) return; } catch (e) { /* source suivante */ } }
+    loading = null; throw new Error("MapLibre injoignable");
+  })());
+  // Fonds : ceux cochés dans le menu Couches, mêmes tuiles qu'en 2D (tuiles de 256 px : zoom 2D = zoom 3D + 1); le plus haut dans la liste est dessus
+  const ORDER = () => [...document.querySelectorAll('input[name="fond"]')].map(i => i.value).filter(k => FONDS[k]);
+  // Le fond Relief du MSP refuse l'accès CORS exigé par WebGL : en 3D, tuiles du Plan avec un ombrage du relief plus marqué
+  const tiles = k => { const a = []; fondEach(k === "relief" ? "plan" : k, l => a.push(l)); return a.map((l, i) => ({ id: "f-" + k + i, url: l._url, min: l.options.minZoom || 0, max: l.options.maxNativeZoom || l.options.maxZoom || 18 })); };
+  // Fond de la 3D : le même que la carte (vide) ou un fond choisi pour la 3D seulement; choix gardé sur l'appareil
+  // Fonds de la 3D : « comme la carte » (suit le menu Couches) ou ses propres fonds, superposables, chacun avec son opacité; gardé sur l'appareil
+  const F3 = (() => { let o = null; try { o = JSON.parse(localStorage.getItem("cadastreExplore.dyn3dFonds") || "null"); } catch (e) { /* rien */ }
+    if (!o || typeof o !== "object") { o = { same: true, on: {}, op: {} }; try { const v = localStorage.getItem("cadastreExplore.dynFond"); if (v && FONDS[v]) { o.same = false; o.on[v] = true; } } catch (e) { /* rien */ } }
+    o.same = o.same !== false; o.on = o.on || {}; o.op = o.op || {}; return o; })();
+  const f3save = () => { try { localStorage.setItem("cadastreExplore.dyn3dFonds", JSON.stringify(F3)); } catch (e) { /* rien */ } };
+  let f3close = null, f3ui = null;
+  document.addEventListener("pointerdown", e => { if (f3close && !(e.target.closest && e.target.closest(".dynfwrap"))) f3close(); }, true);
+  const state = () => {
+    if (!F3.same) { const ord = ORDER(), show = ord.filter(k => F3.on[k]); return { show, top: ord.find(k => show.includes(k)) || "", op: k => F3.op[k] ?? 1 }; }
+    const ord = ORDER(), on = ord.filter(k => { const i = document.querySelector(`input[name="fond"][value="${k}"]`); return i && i.checked; });
+    const show = on.length ? on : ["plan"];
+    return { show, top: ord.find(k => show.includes(k)) || "plan", op: k => OPAC["fond:" + k] ?? 1 };
+  };
+  const style = st => {
+    const src = { dem: { type: "raster-dem", tiles: [DEM], encoding: "terrarium", tileSize: 256, maxzoom: 15 }, ombre: { type: "raster-dem", tiles: [DEM], encoding: "terrarium", tileSize: 256, maxzoom: 15 }, bati: { type: "vector", url: BATI } };
+    const layers = [{ id: "fond", type: "background", paint: { "background-color": "#e8ebe6" } }];
+    ORDER().reverse().forEach(k => tiles(k).forEach(t => {
+      src[t.id] = { type: "raster", tiles: [t.url], tileSize: 256, minzoom: t.min, maxzoom: t.max };
+      layers.push({ id: t.id, type: "raster", source: t.id, layout: { visibility: st.show.includes(k) ? "visible" : "none" }, paint: { "raster-opacity": st.op(k), "raster-fade-duration": 200 } });
+    }));
+    layers.push({ id: "ombre", type: "hillshade", source: "ombre", layout: { visibility: /^(plan|relief)$/.test(st.top) ? "visible" : "none" }, paint: { "hillshade-exaggeration": st.top === "relief" ? 0.6 : 0.35, "hillshade-shadow-color": "#3a4a44" } });
+    src.sel = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+    layers.push({ id: "sel-fill", type: "fill", source: "sel", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": ["get", "c"], "fill-opacity": ["get", "o"] } });
+    layers.push({ id: "sel-line", type: "line", source: "sel", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "c"], "line-width": ["get", "w"] } });
+    layers.push({ id: "bati", type: "fill-extrusion", source: "bati", "source-layer": "building", minzoom: 13, paint: { "fill-extrusion-color": "#e3ddd0", "fill-extrusion-opacity": st.top === "photo" ? 0.78 : 0.9, "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0] } });
+    return { version: 8, sources: src, layers, terrain: { source: "dem", exaggeration: 1.5 }, sky: { "sky-color": "#bcd3e0", "horizon-color": "#e9eff1", "fog-color": "#e9eff1", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.75 } };
+  };
+  const paint = () => {
+    if (!ml || !ready) return;
+    const st = state();
+    ORDER().forEach(k => tiles(k).forEach(t => { ml.setLayoutProperty(t.id, "visibility", st.show.includes(k) ? "visible" : "none"); ml.setPaintProperty(t.id, "raster-opacity", st.op(k)); }));
+    ml.setLayoutProperty("ombre", "visibility", /^(plan|relief)$/.test(st.top) ? "visible" : "none"); ml.setPaintProperty("ombre", "hillshade-exaggeration", st.top === "relief" ? 0.6 : 0.35);
+    ml.setPaintProperty("bati", "fill-extrusion-opacity", st.top === "photo" ? 0.78 : 0.9);
+  };
+  // Lot sélectionné, point analysé et Mesure dynamique (tracé, surface, points, distance de chaque segment) dessinés sur la 3D
+  const selPaint = () => {
+    if (!ml || !ready) return;
+    const F = [], mk = [];
+    try { if (lotShape && map.hasLayer(lotShape)) { const g = lotShape.toGeoJSON(); (g.type === "FeatureCollection" ? g.features : [g]).forEach(f => F.push({ type: "Feature", geometry: f.geometry, properties: { c: "#1f5f8b", w: 3, o: 0.08 } })); } } catch (e) { /* rien */ }
+    try { if (marker && map.hasLayer(marker)) mk.push([marker.getLatLng(), '<div class="dynpt"></div>']); } catch (e) { /* rien */ }
+    const G = window.MEAS_GEO && window.MEAS_GEO();
+    if (G) {
+      const ll = G.pts.map(p => [p[1], p[0]]), poly = G.mode !== "line" && ll.length >= 3;
+      if (ll.length >= 2) F.push({ type: "Feature", geometry: poly ? { type: "Polygon", coordinates: [[...ll, ll[0]]] } : { type: "LineString", coordinates: ll }, properties: { c: G.col, w: 3, o: 0.15 } });
+      G.pts.forEach(p => mk.push([{ lat: p[0], lng: p[1] }, '<div class="measpt"></div>']));
+      const pairs = []; for (let i = 1; i < G.pts.length; i++) pairs.push([G.pts[i - 1], G.pts[i]]); if (poly) pairs.push([G.pts[G.pts.length - 1], G.pts[0]]);
+      if (pairs.length <= 40) pairs.forEach(([a, b]) => { const pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]); if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 48) return; mk.push([{ lat: (a[0] + b[0]) / 2, lng: (a[1] + b[1]) / 2 }, `<div class="measseg">${window.MEAS_LEN(haversine(a, b))}</div>`]); });
+    }
+    const src = ml.getSource("sel"); if (src) src.setData({ type: "FeatureCollection", features: F });
+    selMk.forEach(m => m.remove());
+    selMk = mk.map(([p, h]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h; return new maplibregl.Marker({ element: e, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(ml); });
+  };
+  const selLater = () => { if (!ml) return; cancelAnimationFrame(selT); selT = requestAnimationFrame(selPaint); };
+  map.on("layeradd layerremove", selLater);
+  document.addEventListener("measunit", selLater);
+  { const lp = document.getElementById("lyrPanel"); if (lp) ["change", "input"].forEach(t => lp.addEventListener(t, () => setTimeout(() => { paint(); if (f3ui) f3ui(); }, 0))); }
+  // Carte 2D ↔ 3D : même centre; zoom 2D = zoom 3D + 1
+  // Mode fenêtre : vues liées (chacune suit l'autre) ou séparées (on navigue dans chacune librement); le mode plein est toujours lié
+  let SEP = (() => { try { return localStorage.getItem("cadastreExplore.dynSep") === "1"; } catch (e) { return false; } })();
+  const linked = () => !WIN || !SEP;
+  const to2d = () => { if (!ml || !linked()) return; const c = ml.getCenter(); sync = true; try { map.setView([c.lat, c.lng], Math.round(ml.getZoom() + 1), { animate: false }); } catch (e) { /* rien */ } sync = false; };
+  map.on("moveend", () => { if (!ml || sync || !linked() || Date.now() - popT < 1200) return; const c = map.getCenter(); ml.easeTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), duration: 600 }); });
+  // Bulles de la carte (aperçu « Analyser », fiches) : la même bulle, posée sur la vue 3D à son point
+  const popOut = back => {
+    if (!pm) return;
+    const p = pm._pop, c = p.getElement && p.getElement(); p.options.autoPan = pm._ap;
+    if (back && c && p.isOpen && p.isOpen()) { const pane = map.getPane("popupPane"); if (pane) pane.appendChild(c); try { p.update(); } catch (e) { /* rien */ } }
+    pm.remove(); pm = null;
+  };
+  const popIn = p => {
+    const c = p && p.getElement && p.getElement(); if (!ml || WIN || !c) return;
+    popOut(false);
+    const w = document.createElement("div"); w.className = "dynpop"; w.appendChild(c);
+    ["mousedown", "pointerdown", "touchstart", "dblclick", "wheel", "click", "contextmenu"].forEach(t => w.addEventListener(t, e => e.stopPropagation()));
+    const ll = p.getLatLng();
+    pm = new maplibregl.Marker({ element: w, anchor: "bottom" }).setLngLat([ll.lng, ll.lat]).addTo(ml); pm._pop = p; pm._ap = p.options.autoPan; p.options.autoPan = false;
+  };
+  map.on("popupopen", e => { if (ml && !WIN) { popT = Date.now(); popIn(e.popup); } });
+  map.on("popupclose", e => { if (pm && pm._pop === e.popup) popOut(false); });
+  // Boutons + et − de la carte : zoom de la vue 3D quand elle est ouverte
+  document.addEventListener("click", e => {
+    if (!ml || WIN) return; const z = e.target.closest && e.target.closest(".leaflet-control-zoom-in, .leaflet-control-zoom-out"); if (!z) return;
+    e.preventDefault(); e.stopPropagation(); if (z.classList.contains("leaflet-control-zoom-in")) ml.zoomIn(); else ml.zoomOut();
+  }, true);
+  // Deux modes : plein (la 3D remplace la carte; les couches autres que les fonds sont grisées) ou fenêtre (petite fenêtre 3D déplaçable
+  // et redimensionnable, synchronisée avec la carte; la carte 2D reste normale avec toutes ses couches et ses bulles). Le dernier choix est gardé sur l'appareil.
+  const IC = {
+    lie: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>',
+    sep: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 12.5l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M8.5 11.5l-3 3a4 4 0 0 0 5.66 5.66l1-1"/><path d="M4 4l16 16"/></svg>',
+    win: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="5" rx="1"/></svg>',
+    big: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    fond: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  let WIN = (() => { try { return localStorage.getItem("cadastreExplore.dynWin") === "1"; } catch (e) { return false; } })();
+  const grey = () => {
+    if (lyrOff.length || lyrNote) return;
+    // Menu Couches : seuls les fonds de carte s'appliquent à la 3D; le reste est grisé (l'état coché est gardé pour le retour en 2D)
+    const isFond = i => i.name === "fond" || (() => { const o = i.closest(".lyrop"), pv = o && o.previousElementSibling; return !!(pv && pv.querySelector && pv.querySelector('input[name="fond"]')); })();   // case d'un fond ou son curseur d'opacité
+    lyrOff = [...document.querySelectorAll("#lyrPanel input, #lyrPanel select")].filter(i => !isFond(i) && !i.disabled);
+    lyrOff.forEach(i => { i.disabled = true; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.add("dynoff"); lb.dataset.dynT = lb.getAttribute("title") || ""; lb.title = LG("Non disponible en carte dynamique", "Not available in the dynamic map"); } });
+    { const h = document.querySelector("#lyrPanel .lh2"); if (h) { lyrNote = document.createElement("div"); lyrNote.className = "dynlyrnote"; lyrNote.textContent = LG("Carte dynamique : seuls les fonds de carte s'appliquent à la 3D; les autres couches sont grisées. En mode fenêtre, la carte 2D garde toutes ses couches.", "Dynamic map: only base maps apply to the 3D view; other layers are greyed out. In window mode, the 2D map keeps all its layers."); h.after(lyrNote); } }
+  };
+  const ungrey = () => {
+    lyrOff.forEach(i => { i.disabled = false; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.remove("dynoff"); if (lb.dataset.dynT) lb.title = lb.dataset.dynT; else lb.removeAttribute("title"); delete lb.dataset.dynT; } }); lyrOff = [];
+    if (lyrNote) { lyrNote.remove(); lyrNote = null; }
+  };
+  const setWin = on => {
+    WIN = on; try { localStorage.setItem("cadastreExplore.dynWin", on ? "1" : "0"); } catch (e) { /* rien */ }
+    if (!box) return;
+    box.classList.toggle("dynwin", on); ["left", "top", "right", "bottom", "width", "height"].forEach(k => { box.style[k] = ""; });
+    document.documentElement.classList.toggle("dyn3don", !on);
+    if (on) { ungrey(); popOut(true); } else { if (SEP && ml) { const c = map.getCenter(); ml.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1) }); } grey(); try { if (map._popup && map._popup.isOpen()) popIn(map._popup); } catch (e) { /* rien */ } }
+    const md = box.querySelector(".dynmode"); if (md) { md.innerHTML = on ? IC.big : IC.win; md.title = on ? LG("Agrandir : la 3D remplace la carte", "Expand: the 3D view replaces the map") : LG("Mode fenêtre : petite fenêtre 3D, la carte 2D reste normale avec toutes ses couches", "Window mode: small 3D window, the 2D map stays normal with all its layers"); md.setAttribute("aria-label", md.title); }
+    const bk = box.querySelector(".dynback"); if (bk) { if (on) { bk.title = LG("Fermer la 3D", "Close the 3D view"); bk.setAttribute("aria-label", bk.title); } else { bk.removeAttribute("title"); bk.removeAttribute("aria-label"); } }
+    setTimeout(() => { if (ml) ml.resize(); }, 30);
+  };
+  async function open() {
+    if (box || btn.classList.contains("busy")) return;
+    btn.classList.add("busy"); btn.setAttribute("aria-busy", "true");
+    try { await load(); }
+    catch (e) { setMsg(LG("La carte dynamique n'a pas pu être chargée. Vérifiez la connexion Internet et réessayez.", "The dynamic map could not be loaded. Check the Internet connection and try again."), true); return; }
+    finally { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
+    const touch = matchMedia("(pointer:coarse)").matches;
+    box = document.createElement("div"); box.className = "dyn3d";
+    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
+    (document.querySelector(".mapwrap") || document.body).appendChild(box);
+    const c = map.getCenter();
+    try {
+      ml = new maplibregl.Map({ container: box.querySelector(".dynmap"), style: style(state()), center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), maxZoom: 18, maxPitch: 75, attributionControl: false });
+    } catch (e) {
+      box.remove(); box = null; ml = null;
+      return setMsg(LG("La carte dynamique demande WebGL, que ce navigateur ou cet appareil n'offre pas.", "The dynamic map needs WebGL, which this browser or device does not offer."), true);
+    }
+    btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+    att = LG("Relief 3D : Terrain Tiles (Mapzen, AWS; Licence du gouvernement ouvert – Canada; USGS) | Bâtiments : OpenFreeMap, © contributeurs d'OpenStreetMap", "3D terrain: Terrain Tiles (Mapzen, AWS; Open Government Licence – Canada; USGS) | Buildings: OpenFreeMap, © OpenStreetMap contributors");
+    try { map.attributionControl.addAttribution(att); } catch (e) { /* rien */ }
+    // Rose des vents (à gauche de la barre du bas) : N, E, S, O tournent avec la carte; un clic remet le nord en haut
+    rose = document.createElement("button"); rose.type = "button"; rose.className = "dynrose";
+    rose.title = LG("Remettre le nord en haut", "Put north up"); rose.setAttribute("aria-label", rose.title);
+    rose.innerHTML = `<span class="rosein" aria-hidden="true"><span class="rn">N</span><span class="re">E</span><span class="rs">S</span><span class="ro">${LG("O", "W")}</span><i class="needle"></i></span>`;
+    box.querySelector(".dynfoot").prepend(rose);   // à côté de la barre du bas, même hauteur
+    rose.addEventListener("click", e => { e.stopPropagation(); if (ml) ml.easeTo({ bearing: 0, duration: 700 }); });
+    ["mousedown", "dblclick", "touchstart"].forEach(ev => rose.addEventListener(ev, e => e.stopPropagation()));
+    const turn = () => { if (!ml || !rose) return; rose.style.setProperty("--rb", (-ml.getBearing()) + "deg"); };
+    ml.on("rotate", turn); turn();
+    ml.on("error", () => { /* tuile ou service manquant : la vue reste utilisable */ });
+    // Souris : clic maintenu et glisser = pivoter (gauche-droite) et incliner (haut-bas); clic droit maintenu = déplacer la carte. Tactile : gestes habituels.
+    ml.dragRotate.disable();
+    { const host = box.querySelector(".dynmap"), cv = ml.getCanvas(); let d = null;
+      host.addEventListener("mousedown", e => {
+        if (!ml || (e.button !== 0 && e.button !== 2) || (e.target.closest && e.target.closest(".dynpop"))) return;
+        if (e.button === 0) ml.dragPan.disable();
+        d = { b: e.button, x: e.clientX, y: e.clientY }; cv.style.cursor = e.button === 0 ? "grabbing" : "move";
+      }, true);
+      host.addEventListener("contextmenu", e => e.preventDefault());
+      dragMv = e => {
+        if (!d || !ml) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; if (dx || dy) dragAt = Date.now();
+        if (d.b === 0) ml.jumpTo({ bearing: ml.getBearing() + dx * 0.5, pitch: Math.max(0, Math.min(75, ml.getPitch() - dy * 0.4)) });
+        else ml.panBy([-dx, -dy], { duration: 0 });
+      };
+      dragUp = () => { if (!d) return; d = null; cv.style.cursor = ""; if (ml) ml.dragPan.enable(); };
+      document.addEventListener("mousemove", dragMv); document.addEventListener("mouseup", dragUp); }
+    ml.on("moveend", () => { clearTimeout(syncT); syncT = setTimeout(to2d, 250); });
+    ml.on("click", e => {   // clic sur la vue 3D : comme un clic sur la carte (analyse du lieu ou fiche de l'élément); un menu ouvert se ferme seulement
+      const t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest(".dynpop")) return;
+      if (Date.now() - dragAt < 350) return;   // fin d'une rotation ou d'un déplacement : pas d'analyse
+      if (menusOpen()) { closeMenus(); return; }
+      const ll = L.latLng(e.lngLat.lat, e.lngLat.lng);
+      map.fire("preclick", { latlng: ll, originalEvent: e.originalEvent }); map.fire("click", { latlng: ll, originalEvent: e.originalEvent });
+    });
+    ml.on("moveend", selLater);
+    ml.once("style.load", () => { ready = true; paint(); selPaint();   // dès que le style est prêt (sans attendre les tuiles : un service lent ou en panne ne bloque rien)
+    if (ml) ml.easeTo({ pitch: 60, bearing: -20, duration: 1600 }); });
+    box.querySelector(".dynback").addEventListener("click", close);
+    box.querySelector(".dynx").addEventListener("click", e => { e.stopPropagation(); close(); });
+    box.querySelector(".dynmode").addEventListener("click", e => { e.stopPropagation(); setWin(!WIN); });
+    { const wr = box.querySelector(".dynfwrap"), fb = wr.querySelector(".dynfbtn"), pop = wr.querySelector(".dynfpop"), same = pop.querySelector("[data-same]");
+      const NM = { plan: LG("Plan", "Map"), relief: "Relief", photo: "Photo", topo: "Topo" };
+      const syncUI = () => {
+        const st = state(); same.checked = F3.same;
+        pop.querySelectorAll('input[type="checkbox"][data-f]').forEach(i => {
+          const k = i.dataset.f, op = pop.querySelector(`.lyrop[data-f="${k}"]`), r = op.querySelector("input"), v = Math.round(st.op(k) * 100);
+          i.checked = st.show.includes(k); i.closest("label").classList.toggle("dyndim", F3.same); op.hidden = !i.checked;
+          r.value = v; r.style.setProperty("--p", ((v - 5) / 95 * 100) + "%"); op.querySelector("span").textContent = v + " %";
+        });
+        fb.querySelector(".dynft").textContent = F3.same ? LG("Comme la carte", "Same as map") : (ORDER().filter(k => F3.on[k]).map(k => NM[k] || k).join(" + ") || LG("Aucun fond", "No base map"));
+      };
+      const own = () => { if (!F3.same) return; const st = state(); F3.same = false; F3.on = {}; st.show.forEach(k => { F3.on[k] = true; F3.op[k] = st.op(k); }); };   // passer à des fonds propres : on part de ceux de la carte
+      fb.addEventListener("click", () => { pop.hidden = !pop.hidden; fb.setAttribute("aria-expanded", String(!pop.hidden)); if (!pop.hidden) syncUI(); });
+      same.addEventListener("change", () => { if (same.checked) F3.same = true; else own(); f3save(); paint(); syncUI(); });
+      pop.querySelectorAll('input[type="checkbox"][data-f]').forEach(i => i.addEventListener("change", () => { own(); F3.on[i.dataset.f] = i.checked; f3save(); paint(); syncUI(); }));
+      pop.querySelectorAll('input[type="range"]').forEach(r => r.addEventListener("input", () => { own(); F3.op[r.dataset.f] = +r.value / 100; f3save(); paint(); syncUI(); }));
+      ["pointerdown", "mousedown", "touchstart", "click", "wheel", "dblclick"].forEach(t => wr.addEventListener(t, e => e.stopPropagation()));
+      f3close = () => { if (!pop.hidden) { pop.hidden = true; fb.setAttribute("aria-expanded", "false"); } };
+      f3ui = syncUI; syncUI(); }
+    { const lk = box.querySelector(".dynlink");
+      const paintLk = () => { lk.innerHTML = SEP ? IC.sep : IC.lie; lk.classList.toggle("on", !SEP); lk.setAttribute("aria-pressed", String(!SEP)); lk.title = SEP ? LG("Vues séparées : la 3D et la carte se déplacent chacune de leur côté. Cliquer pour les lier.", "Separate views: the 3D view and the map move independently. Click to link them.") : LG("Vues liées : la 3D suit la carte et la carte suit la 3D. Cliquer pour les séparer.", "Linked views: the 3D view follows the map and the map follows the 3D view. Click to separate them."); lk.setAttribute("aria-label", lk.title); };
+      paintLk();
+      lk.addEventListener("click", e => { e.stopPropagation(); SEP = !SEP; try { localStorage.setItem("cadastreExplore.dynSep", SEP ? "1" : "0"); } catch (x) { /* rien */ } paintLk(); if (!SEP && ml) { const c = map.getCenter(); ml.easeTo({ center: [c.lng, c.lat], zoom: Math.max(0, map.getZoom() - 1), duration: 700 }); } }); }
+    // Mode fenêtre : la barre du haut déplace la fenêtre, la poignée du coin la redimensionne
+    { const rz = document.createElement("i"); rz.className = "dynrz"; box.appendChild(rz);
+      const drag = (e, kind) => {
+        if (!WIN || e.button > 0) return; e.preventDefault(); e.stopPropagation();
+        const r = box.getBoundingClientRect(), op = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, x0 = e.clientX, y0 = e.clientY, L0 = r.left - op.left, T0 = r.top - op.top;
+        Object.assign(box.style, { right: "auto", bottom: "auto", left: L0 + "px", top: T0 + "px", width: r.width + "px", height: r.height + "px" });
+        const mv = ev => { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (kind === "move") Object.assign(box.style, { left: (L0 + dx) + "px", top: (T0 + dy) + "px" }); else { Object.assign(box.style, { width: Math.max(260, r.width + dx) + "px", height: Math.max(200, r.height + dy) + "px" }); if (ml) ml.resize(); } };
+        const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); if (ml) ml.resize(); };
+        window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+      };
+      box.querySelector(".dynfoot").addEventListener("pointerdown", e => { if (e.target.closest("button, .tsel, .dynfwrap")) return; drag(e, "move"); });
+      rz.addEventListener("pointerdown", e => drag(e, "size")); }
+    setWin(WIN);
+  }
+  function close() {
+    if (!box) return;
+    clearTimeout(syncT); if (dragMv) document.removeEventListener("mousemove", dragMv); if (dragUp) document.removeEventListener("mouseup", dragUp); dragMv = dragUp = null;
+    selMk.forEach(m => m.remove()); selMk = []; cancelAnimationFrame(selT);
+    if (ml) { to2d(); popOut(true); try { ml.remove(); } catch (e) { /* rien */ } }
+    try { if (att) map.attributionControl.removeAttribution(att); } catch (e) { /* rien */ }
+    if (rose) rose.remove();
+    ml = null; ready = false; rose = null; att = ""; f3close = f3ui = null; box.remove(); box = null;
+    document.documentElement.classList.remove("dyn3don"); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
+    ungrey();
+  }
+  btn.addEventListener("click", e => { e.stopPropagation(); if (box) close(); else open(); });
+  ["mousedown", "dblclick", "touchstart"].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation()));
 })();
 function goMyPosition() {
   const b = document.getElementById("locBtn");
@@ -3359,6 +3832,7 @@ applyFonds();
   const lyr = document.getElementById("lyr"), btn = document.getElementById("lyrBtn");
   btn.addEventListener("click", e => { e.stopPropagation(); const o = !lyr.classList.contains("open"); lyr.classList.toggle("open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); });
   document.getElementById("lyrPanel").addEventListener("click", e => e.stopPropagation());
+  document.getElementById("lyrClose").addEventListener("click", () => { lyr.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); });
   // Hauteur du menu : du bouton Couches jusqu'au bas de l'écran, ou jusqu'au-dessus de la légende si elle est dessous; le menu défile au besoin
   const pan = document.getElementById("lyrPanel");
   let lgObs = null;   // la légende est créée plus tard : observée dès qu'elle existe
@@ -3479,14 +3953,16 @@ function stepSync() {
     .then(j => {
       const at = j && j.features && j.features[0] && j.features[0].attributes, an = at && (at.A ?? at.a);
       if (!an) throw new Error("année");
-      return fetch(F + new URLSearchParams({ where: "ANNEE=" + (+an), outFields: "NOM_ID_OMAEU,TYPE_STATION,TAILLE_STATION,NB_PERS_DESERV,DATE_SERVICE,ANNEE", outSR: 4326, resultRecordCount: 2000, f: "geojson" }), { signal: sig() }).then(r => r.json());
+      return fetch(F + new URLSearchParams({ where: "ANNEE=" + (+an), outFields: "NOM_ID_OMAEU,TYPE_STATION,TAILLE_STATION,NB_PERS_DESERV,DATE_SERVICE,ANNEE,LIEN_PROFIL,LIEN_RAPPORT_AN", outSR: 4326, resultRecordCount: 2000, f: "geojson" }), { signal: sig() }).then(r => r.json());
     })
     .then(g => {
       const loc = LANG === "en" ? "en-CA" : "fr-CA";
       stepLayer = L.layerGroup((g.features || []).filter(f => f.geometry && f.geometry.coordinates).map(f => {
         const q = f.properties || {}, [x, y] = f.geometry.coordinates, nom = String(q.NOM_ID_OMAEU || "").replace(/\s*-\s*\([^)]*\)\s*$/, "");
         const an = q.DATE_SERVICE ? new Date(q.DATE_SERVICE).getFullYear() : null, tl = q.TAILLE_STATION ? String(q.TAILLE_STATION).toLowerCase() : "";
-        return L.circleMarker([y, x], { radius: 5, color: "#fff", weight: 1.5, fillColor: "#8a5a2b", fillOpacity: 0.95 })
+        return L.circleMarker([y, x], { radius: 5, color: "#fff", weight: 1.5, fillColor: "#8a5a2b", fillOpacity: 0.95, bubblingMouseEvents: false })
+          .on("click", () => featPopup({ kind: LG("Station d'épuration", "Wastewater treatment plant"), name: nom, sub: [q.TYPE_STATION, q.NB_PERS_DESERV ? (+q.NB_PERS_DESERV).toLocaleString(loc) + " " + LG("personnes desservies", "people served") : ""].filter(Boolean).map(esc).join("<br>"), lat: y, lng: x,
+            links: [[LG("Profil officiel de la station (MELCCFP)", "Official plant profile (MELCCFP)"), q.LIEN_PROFIL], [LG("Rapport annuel", "Annual report"), q.LIEN_RAPPORT_AN]] }))
           .bindTooltip(`<b>${esc(LG("Station d'épuration", "Wastewater treatment plant"))}${nom ? " · " + esc(nom) : ""}</b>`
             + `${q.TYPE_STATION ? "<br>" + esc(q.TYPE_STATION) : ""}${tl ? " · " + esc(LG("taille " + tl, tl + " size")) : ""}`
             + `${q.NB_PERS_DESERV ? "<br>" + (+q.NB_PERS_DESERV).toLocaleString(loc) + " " + LG("personnes desservies", "people served") : ""}${an ? " · " + LG("en service depuis", "in service since") + " " + an : ""}`, { className: "maplabel pwrtip" });
@@ -3534,8 +4010,10 @@ function pwrDraw(els) {
       if (la == null || lo == null) return;
       const ind = /industri/i.test(t.substation || ""), sat = !ind && kv.some(v => KV_MT.includes(v)), trp = !ind && !sat && kv.some(v => v >= 69000);
       const ty = ind ? LG("Poste privé (industriel)", "Private (industrial) substation") : sat ? LG("Poste satellite : départ des lignes de distribution", "Distribution substation: feeds distribution lines") : trp ? LG("Poste de transport", "Transmission substation") : LG("Poste, type non indiqué", "Substation, type not given");
-      L.marker([la, lo], { pane: "pstO", keyboard: false, icon: L.divIcon({ className: "", html: `<div class="pwrsq pwrsq-${sat ? "sat" : trp ? "tr" : "nd"}"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] }) })
+      const pm = L.marker([la, lo], { pane: "pstO", keyboard: false, icon: L.divIcon({ className: "", html: `<div class="pwrsq pwrsq-${sat ? "sat" : trp ? "tr" : "nd"}"></div>`, iconSize: [14, 14], iconAnchor: [7, 7] }) })
         .bindTooltip(`<b>${esc(t.name || LG("Poste sans nom", "Unnamed substation"))}</b><br>${esc(kvS(kv))}${op}<br>${ty}`, { direction: "top", offset: [0, -6], className: "maplabel pwrtip" }).addTo(pstG);
+      pm.on("click", () => featPopup({ kind: ty, name: t.name || LG("Poste sans nom", "Unnamed substation"), sub: [kvS(kv), t.operator].filter(Boolean).map(esc).join(" · "), lat: la, lng: lo,
+        links: [[LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/${e.type}/${e.id}`], [LG("Site Web", "Website"), t.website || t["contact:website"]]] }));
     } else if (e.geometry && e.geometry.length > 1) {
       const what = t.power === "cable" ? LG("Câble souterrain ou sous-marin", "Underground or submarine cable") : t.power === "minor_line" ? LG("Ligne de distribution", "Distribution line") : LG("Ligne de transport", "Transmission line");
       L.polyline(e.geometry.filter(g => g).map(g => [g.lat, g.lon]), pwrStyle(kv))
@@ -3796,6 +4274,8 @@ legendCtl.onAdd = () => {
   return d;
 };
 legendCtl.addTo(map);
+// boutons + / − au-dessus de la légende; la légende reste en bas à droite
+{ const z = map.getContainer().querySelector(".leaflet-control-zoom"), lg = legendCtl.getContainer(); if (z && lg && lg.parentNode) lg.parentNode.insertBefore(z, lg); }
 const isMobile = () => window.matchMedia("(max-width:760px)").matches;
 function setSheet(st) {
   const a = document.querySelector("aside");
@@ -3869,7 +4349,7 @@ function renderLegend() {
       h += ents || `<div class="li" style="color:var(--muted)">${MEQ_LG === null ? "Chargement…" : "Symbole non disponible"}</div>`;
       return;
     }
-    h += w.rules.map(([l, r, t]) => l ? `<div class="li"><img src="${RL(l, r)}" alt="" onerror="this.parentNode.remove()"><span>${t || r}</span></div>` : `<div class="li" style="color:var(--muted)">${r}</div>`).join("");
+    h += w.rules.map(([l, r, t]) => l ? `<div class="li"><img src="${RL(l, r)}" alt="" onerror="this.parentNode.remove()"><span>${t || r}</span></div>` : `<div class="li" style="color:var(--fgc,#fff);opacity:.8">${r}</div>`).join("");
   });
   if ($("stepchk").checked) h += `<div class="lg">Stations d'épuration (MELCCFP)</div><div class="li"><span class="ic" style="box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:#8a5a2b;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)"></span><span>Station d'épuration</span></div>`;
   const lgList = (arr, ids) => { const ok = (arr || []).filter(l => ids.includes(l.layerId) && l.legend && l.legend.length); return ok.length ? ok.map(l => l.legend.map(e => `<div class="li">${img(e)}<span>${esc(e.label || l.layerName)}</span></div>`).join("")).join("") : `<div class="li" style="color:var(--muted)">${arr === null ? "Chargement…" : "Symbole non disponible"}</div>`; };
@@ -3906,7 +4386,7 @@ function renderLegend() {
   }
   box.innerHTML = h;
   // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, territoires, cadastre)
-  { const ORD = ["Analyse", "Profondeur des eaux (SHC)", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
+  { const ORD = ["Analyse", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Profondeur des eaux (SHC)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
       "Potentiel d'intensité et de propagation des feux (MRNF)", "Feux de forêt répertoriés (MRNF)", "Terrains contaminés – points", "Terrains contaminés – lignes", "Terrains contaminés – surfaces", "Émetteurs de contaminants atmosphériques",
       "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Établissements de santé (MSSS)", "Écoles, cégeps et universités (MEQ)", "Casernes de pompiers (MSI)", ...XTRA.filter(x => x.sec === "infra").map(x => x.lg || x.label),
       "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
@@ -3975,7 +4455,8 @@ map.fitBounds([[45.0, -79.6], [49.2, -64.2]]); // sud du Québec habité
 // Un clic (ordinateur) ou un toucher (téléphone) demande d'abord « Analyser ce terrain ? »
 // (évite qu'un clic accidentel remplace la fiche ou compte une recherche).
 let tapPop = null, PREV = null;
-// Tablette et téléphone : si un menu est ouvert, un toucher sur la carte le ferme seulement (pas de « Analyser ce terrain ? »)
+// Si un menu est ouvert (couches, menu du haut, favoris, suggestions), un clic ou un toucher sur la carte le ferme seulement (pas de « Analyser ce lieu ? »);
+// tablette et téléphone : aussi quand le clavier de la recherche est ouvert
 const touchUI = () => window.matchMedia("(max-width:1180px)").matches || window.matchMedia("(pointer: coarse)").matches;
 let MENU_TAP = 0;
 function menusOpen() {
@@ -3995,15 +4476,75 @@ function closeMenus() {
   try { const q = $("q"); if (q && document.activeElement === q) q.blur(); } catch (e) { /* rien */ }
 }
 document.addEventListener("pointerdown", e => {
-  if (!touchUI() || !e.target.closest || !e.target.closest("#map") || e.target.closest(".leaflet-control,.leaflet-popup")) return;
-  if (menusOpen() || document.activeElement === $("q")) MENU_TAP = Date.now();
+  if (!e.target.closest || !e.target.closest("#map") || e.target.closest(".leaflet-control,.leaflet-popup")) return;
+  if (menusOpen() || (touchUI() && document.activeElement === $("q"))) MENU_TAP = Date.now();
 }, true);
+// ---------- Fiche d'un élément des couches : clic sur une icône (santé, écoles, casernes, barrages, stations d'épuration, postes électriques) ----------
+// Nom, coordonnées (un clic les copie), fiche officielle et site de l'établissement quand la source le fournit.
+const FEAT_TOL = 12;   // tolérance du clic, en pixels de l'écran
+const featUrl = u => { u = String(u || "").trim(); if (!u) return ""; if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\//i.test(u) ? u : ""; };
+function featBox(ll) { const p = map.latLngToContainerPoint(ll), a = map.containerPointToLatLng([p.x - FEAT_TOL, p.y + FEAT_TOL]), b = map.containerPointToLatLng([p.x + FEAT_TOL, p.y - FEAT_TOL]); return { s: a.lat, w: a.lng, n: b.lat, e: b.lng }; }
+// GetFeatureInfo (GML) du service WMS du ministère de la Sécurité intérieure, autour du point cliqué
+function wmsFeat(layer, ll) {
+  const b = featBox(ll);
+  const u = SVC.msiWms + "?" + new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetFeatureInfo", LAYERS: layer, QUERY_LAYERS: layer, STYLES: "", CRS: "EPSG:4326", BBOX: [b.s, b.w, b.n, b.e].join(","), WIDTH: 5, HEIGHT: 5, I: 2, J: 2, INFO_FORMAT: "application/vnd.ogc.gml", FEATURE_COUNT: 1 });
+  return fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }).then(r => r.text()).then(t => {
+    const d = new DOMParser().parseFromString(t, "text/xml"), f = [...d.getElementsByTagName("*")].find(el => /_feature$/.test(el.localName)); if (!f) return null;
+    const o = {}; [...f.children].forEach(c => { if (!c.children.length) o[c.localName] = (c.textContent || "").trim(); });
+    const pt = f.getElementsByTagNameNS("*", "coordinates")[0]; if (pt) { const [x, y] = pt.textContent.trim().split(/[ ,]+/).map(Number); o._lng = x; o._lat = y; }
+    return o;
+  }).catch(() => null);
+}
+const FEAT = {
+  santechk: ll => wmsFeat("MSSS_INSTALLATIONS_P", ll).then(o => o && { kind: LG("Établissement de santé", "Health facility"), name: o.instal_nom, sub: [o.etab_nom, [o.adresse, o.mun_nom].filter(Boolean).join(", "), o.telephone].filter(Boolean).map(esc).join("<br>"),
+    lat: +o.latitude || o._lat, lng: +o.longitude || o._lng, links: [[LG("Fiche officielle (MSSS)", "Official record (MSSS)"), "https://m02.pub.msss.rtss.qc.ca/"]], note: o.instal_cod ? LG("Code d'installation ", "Facility code ") + o.instal_cod : "" }),
+  ecolechk: ll => {
+    const b = map.getBounds(), z = map.getSize();
+    return fetch(SVC.meq + "/identify?" + new URLSearchParams({ geometry: `${ll.lng},${ll.lat}`, geometryType: "esriGeometryPoint", sr: 4326, layers: "all:3,5,7,9,10,11,12", tolerance: FEAT_TOL, mapExtent: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(","), imageDisplay: `${z.x},${z.y},96`, returnGeometry: true, f: "json" }), { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })
+      .then(r => r.json()).then(j => {
+        const r0 = j && j.results && j.results[0]; if (!r0) return null;
+        const a = r0.attributes || {}, g = r0.geometry || {}, v = k => (a[k] && a[k] !== "Null" ? a[k] : "");
+        return { kind: r0.layerName || LG("École", "School"), name: v("NOM_OFFCL_ORGNS") || v("NOM_OFFCL") || v("NOM_IMM"), sub: [v("ADRS_GEO_L1_GDUNO_IMM") || v("ADRS_GEO_L1_GDUNO"), v("NOM_MUNCP"), v("NOM_CS") || v("NOM_ORGNS_RESP"), v("NO_TEL")].filter(Boolean).map(esc).join("<br>"),
+          lat: g.y, lng: g.x, links: [[LG("Site de l'établissement", "Institution website"), featUrl(v("SITE_WEB_ORGNS") || v("SITE_WEB"))], [LG("Données officielles (MEQ)", "Official data (MEQ)"), SRC.meq[1]]] };
+      }).catch(() => null);
+  },
+  caschk: ll => wmsFeat("MSP_CASERNE_PUBLIC", ll).then(o => o && { kind: LG("Caserne de pompiers", "Fire station"), name: [o.nom_ssi, o.no_caserne ? LG("caserne ", "station ") + o.no_caserne : ""].filter(Boolean).join(" · "), sub: esc(o.adresse || ""),
+    lat: o._lat, lng: o._lng, links: [[LG("Données officielles (MSI)", "Official data (MSI)"), SRC.caserne[1]]] }),
+  barchk: ll => wmsFeat("CEHQ_BARRAGES_P", ll).then(o => o && { kind: LG("Barrage", "Dam"), name: o.nom_barrage || LG("Barrage ", "Dam ") + o.num_barrage,
+    sub: [[o.municipalite, o.mrc].filter(Boolean).join(", "), [o.lac || o.cours_d_eau, o.categorie_admin].filter(Boolean).join(" · "), o.niveau_conseq ? LG("Conséquences d'une rupture : ", "Failure consequences: ") + o.niveau_conseq : ""].filter(Boolean).map(esc).join("<br>"),
+    lat: +o.lat_nad83 || o._lat, lng: +o.lon_nad83 || o._lng, links: [[LG("Fiche officielle du Répertoire des barrages", "Official Dam Register record"), o.num_barrage ? "https://www.cehq.gouv.qc.ca/barrages/detail.asp?no_mef_lieu=" + encodeURIComponent(o.num_barrage) : ""]], note: o.num_barrage ? LG("Numéro ", "Number ") + o.num_barrage : "" })
+};
+let featPop = null;
+function featPopup(f) {
+  if (!f || f.lat == null || f.lng == null || !isFinite(f.lat)) return false;
+  if (featPop) map.closePopup(featPop);
+  const c = `${(+f.lat).toFixed(5)}, ${(+f.lng).toFixed(5)}`, links = (f.links || []).filter(l => featUrl(l[1]));
+  const el = document.createElement("div");
+  el.innerHTML = `<button type="button" class="tapx featx" aria-label="${LG("Fermer", "Close")}" title="${LG("Fermer", "Close")}">&times;</button><div class="featk">${esc(f.kind || "")}</div><div class="featn">${esc(f.name || LG("Sans nom", "Unnamed"))}</div>`
+    + (f.sub ? `<div class="featsub">${f.sub}</div>` : "") + (f.note ? `<div class="featsub">${esc(f.note)}</div>` : "")
+    + `<button type="button" class="tapxy featxy" data-c="${c}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${c}</button>`
+    + (links.length ? `<div class="featl">${links.map(([t, u]) => `<a href="${esc(featUrl(u))}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>` : "");
+  featPop = L.popup({ className: "tappop featpop", closeButton: false, autoPanPadding: [20, 90], minWidth: 180, maxWidth: 280 }).setLatLng([f.lat, f.lng]).setContent(el).openOn(map);
+  el.querySelector(".featx").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); map.closePopup(featPop); featPop = null; });
+  const xy = el.querySelector(".featxy");
+  xy.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); const ok = () => { xy.textContent = LG("Coordonnées copiées", "Coordinates copied"); setTimeout(() => { xy.textContent = c; }, 1400); }; try { navigator.clipboard.writeText(c).then(ok, () => {}); } catch (err) { /* rien */ } });
+  return true;
+}
+// clic sur la carte : élément d'une couche active sous le curseur ? (sinon : « Analyser ce lieu ? »)
+function featAt(ll) {
+  const qs = Object.keys(FEAT).filter(id => $(id) && $(id).checked).map(id => FEAT[id](ll).catch(() => null));
+  if (!qs.length) return null;
+  busy("feat", true);
+  return Promise.all(qs).then(rs => rs.find(r => r && r.name) || null).finally(() => busy("feat", false));
+}
 map.on("click", e => {
   if (GEO_BUSY) return;   // recherche de position en cours : la carte ne réagit pas aux clics
   if (window.MEAS_ON && !window.MEAS_FROZEN && !window.MEAS_RO) return;   // outil de mesure actif : le clic ajoute un point (vue dynamique ouverte : la mesure est figée et le clic analyse le terrain)
   if (Date.now() - MENU_TAP < 1000) { MENU_TAP = 0; closeMenus(); return; }   // le toucher sert à fermer le menu
   if (amenMark) { hideAmen(); return; }   // un lieu d'intérêt est affiché : le clic le retire seulement, l'adresse analysée reste
   const { lat, lng } = e.latlng;
+  const fq = featAt(e.latlng);   // icône d'une couche active sous le clic : sa fiche au lieu de l'analyse
+  if (fq) { fq.then(f => { if (!featPopup(f)) previewAt(lat, lng, { origin: "Point choisi sur la carte", reverse: true }); }); return; }
   previewAt(lat, lng, { origin: "Point choisi sur la carte", reverse: true });   // adresse, lot, superficie, ville, MRC
 });
 // Survol d'un lot à la souris (ordinateur seulement) : numéro de lot et adresse civique dans une petite étiquette
@@ -4258,6 +4799,7 @@ function clearSelection() {
 }
 document.addEventListener("click", e => {
   const x = e.target.closest && e.target.closest(".tapx");
+  if (x && x.classList.contains("featx")) return;   // × de la fiche d'un élément des couches : géré par la fiche (ferme la bulle seulement)
   if (x) { e.preventDefault(); e.stopPropagation(); clearSelection(); return; }
   const b = e.target.closest && e.target.closest(".tapgo"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -4589,7 +5131,7 @@ async function analyse(lat, lng, ctx) {
     ${secH("portrait", "Portrait du secteur")}
     <div id="c-portrait"></div>
     ${secH("risques", "Risques naturels")}
-    <div id="c-inond"></div><div id="c-gliss"></div><div id="c-mh"></div><div id="c-relief"></div><div id="c-feu"></div><div id="c-erosion"></div><div id="c-faune"></div><div id="c-meteo"></div>
+    <div id="c-inond"></div><div id="c-gliss"></div><div id="c-mh"></div><div id="c-relief"></div><div id="c-feu"></div><div id="c-erosion"></div><div id="c-faune"></div><div id="c-meteo"></div><div id="c-sinistres"></div>
     ${secH("nuisances", "Nuisances humaines")}
     <div id="c-gtc"></div><div id="c-rail"></div><div id="c-airport"></div><div id="c-road"></div><div id="c-ht"></div><div id="c-quarry"></div><div id="c-pipe"></div><div id="c-air"></div><div id="c-mines"></div><div id="c-cptaq"></div><div id="c-patrim"></div>
     ${secH("avantages", "Avantages du secteur")}
@@ -4647,7 +5189,7 @@ async function analyse(lat, lng, ctx) {
     }
     lotP.then(l => { if (my === runId && l && ctx.reverse) $("origin").textContent = "Lot " + String(l.attributes.NO_LOT).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " – aucune adresse civique"; });
   });
-  ["c-inond", "c-gliss", "c-mh", "c-gtc", "c-rail", "c-airport", "c-road", "c-ht", "c-quarry", "c-pipe", "c-air", "c-epic", "c-garage", "c-gas", "c-garderie", "c-ecole", "c-transit", "c-mall", "c-park", "c-dogpark", "c-plein", "c-local", "c-portrait", "c-role", "c-cptaq", "c-net", "c-relief", "c-feu", "c-eau", "c-sante", "c-mines", "c-sentiers", "c-erosion", "c-faune", "c-meteo", "c-patrim", "c-caserne"].forEach(id => $(id).innerHTML = card("wait", "…", "Analyse en cours", "<p>Interrogation du service…</p>"));
+  ["c-inond", "c-gliss", "c-mh", "c-gtc", "c-rail", "c-airport", "c-road", "c-ht", "c-quarry", "c-pipe", "c-air", "c-epic", "c-garage", "c-gas", "c-garderie", "c-ecole", "c-transit", "c-mall", "c-park", "c-dogpark", "c-plein", "c-local", "c-portrait", "c-role", "c-cptaq", "c-net", "c-relief", "c-feu", "c-eau", "c-sante", "c-mines", "c-sentiers", "c-erosion", "c-faune", "c-meteo", "c-sinistres", "c-patrim", "c-caserne"].forEach(id => $(id).innerHTML = card("wait", "…", "Analyse en cours", "<p>Interrogation du service…</p>"));
 
   paintFavBtn();
   const status = {};
@@ -4702,6 +5244,59 @@ async function analyse(lat, lng, ctx) {
   const S = T ? { est: "Le lot touche", le: "le lot", du: "du lot" } : { est: "Le point est dans", le: "le point", du: "du point" };
   const tq = (base, layer, dist = 0) => T ? polyQuery(base, layer, T, dist) : pointQuery(base, layer, lat, lng, dist);
   const S3 = T ? LG("Le lot touche", "The lot touches") : LG("Le point est dans", "The point is in");
+  // Sinistres passés (ministère de la Sécurité intérieure, Événements de sécurité civile, depuis juin 2020) :
+  // événements de la municipalité du terrain, et ceux localisés avec précision à moins de 1 km du lot ou du point.
+  // Carte d'information : elle n'entre pas dans le bilan.
+  {
+    const SIT = LG("Sinistres passés", "Past disasters"), loc = LANG === "en" ? "en-CA" : "fr-CA";
+    const putS = (st, lab, body) => { if (my === runId) $("c-sinistres").innerHTML = card(st, lab, SIT, body); };
+    const ring = T ? T.rings[0] : null, R_KM = 1000;
+    const q = p => wfsJson(SVC.sinistres, { typename: "risc_evenement_igo_public_dq", propertyname: "alea,code_municipalite,municipalite,precision_localisation,severite,date_signalement,dossier", ...p }, 20000);
+    const xmlEsc = s => String(s).replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+    const fD = s => { const d = new Date(String(s).slice(0, 10) + "T12:00:00"); if (isNaN(d)) return esc(s || ""); const t = d.toLocaleDateString(loc, { day: "numeric", month: "long", year: "numeric" }); return LANG === "en" ? t : t.replace(/^1 /, "1er "); };
+    const evW = n => LG(n > 1 ? "événements" : "événement", n === 1 ? "event" : "events");
+    // Aléas qui touchent le sol ou l'eau du terrain : signalés en orange quand ils sont tout près
+    const TERRAIN = /mouvement de terrain|inondation|érosion|submersion|effondrement|ouvrage de contrôle des eaux|glissement/i;
+    (async () => {
+      const m = await muniP.catch(() => null);
+      const nom = m && m.MUS_NM_MUN ? String(m.MUS_NM_MUN) : "", code = m && m.MUS_CO_GEO != null ? String(m.MUS_CO_GEO).padStart(5, "0") : "";
+      const [rm, rp] = await Promise.allSettled([
+        nom ? q({ FILTER: `<Filter><PropertyIsEqualTo><PropertyName>municipalite</PropertyName><Literal>${xmlEsc(nom)}</Literal></PropertyIsEqualTo></Filter>` }) : Promise.resolve({ features: [] }),
+        q({ bbox: wfsBox(ring, lat, lng, R_KM) })
+      ]);
+      if (my !== runId) return;
+      if (rm.status === "rejected" && rp.status === "rejected") throw rm.reason;
+      const ev = f => { const p = f.properties || {}, c = f.geometry && f.geometry.coordinates; return { ...p, lng: c ? +c[0] : null, lat: c ? +c[1] : null }; };
+      const key = e => [e.date_signalement, e.alea, e.lat, e.lng, e.dossier].join("|");
+      const gap = e => e.lat == null ? Infinity : polyGap(ring, lat, lng, { type: "Polygon", coordinates: [[[e.lng - 1e-5, e.lat - 1e-5], [e.lng + 1e-5, e.lat - 1e-5], [e.lng + 1e-5, e.lat + 1e-5], [e.lng - 1e-5, e.lat + 1e-5], [e.lng - 1e-5, e.lat - 1e-5]]] });
+      let mun = rm.status === "fulfilled" ? (rm.value.features || []).map(ev) : [];
+      if (code) mun = mun.filter(e => !e.code_municipalite || String(e.code_municipalite).padStart(5, "0") === code);
+      mun.sort((a, b) => String(b.date_signalement).localeCompare(String(a.date_signalement)));
+      const seen = new Set();
+      const near = (rp.status === "fulfilled" ? (rp.value.features || []).map(ev) : [])
+        .filter(e => e.precision_localisation && e.precision_localisation !== "Imprécise")
+        .map(e => ({ ...e, d: gap(e) })).filter(e => e.d <= R_KM).sort((a, b) => a.d - b.d)
+        .filter(e => !seen.has(key(e)) && seen.add(key(e)));
+      const sev = e => e.severite && e.severite !== "Mineure" ? ` (${LG("sévérité", "severity")} ${esc(String(e.severite).toLowerCase())})` : "";
+      const line = (e, withD) => `${fD(e.date_signalement)} · <b>${esc(e.alea || LG("Événement", "Event"))}</b>${sev(e)}${e.dossier ? ` · ${esc(e.dossier)}` : ""}${withD ? ` · ${e.d === 0 ? LG("sur le lot", "on the lot") : `${LG("à", "")} ${fmtM(e.d)}${LG("", " away")}`}${e.municipalite && nom && e.municipalite !== nom ? ` (${esc(e.municipalite)})` : ""}` : ""}`;
+      let body = "";
+      if (near.length) body += `<p><b>${near.length} ${evW(near.length)} ${LG(near.length > 1 ? "localisés" : "localisé", "located")} ${LG("à moins de 1 km", "within 1 km")} ${ring ? LG("du lot", "of the lot") : LG("du point", "of the point")}</b>${LG(" :", ":")}<br>${near.slice(0, 6).map(e => line(e, true)).join("<br>")}${near.length > 6 ? `<br>${LG("et", "and")} ${near.length - 6} ${LG("autres", "more")}` : ""}</p>`;
+      if (mun.length) {
+        const by = {}; mun.forEach(e => { by[e.alea] = (by[e.alea] || 0) + 1; });
+        const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
+        const grave = mun.filter(e => e.severite && !/^(Mineure|En surveillance)$/.test(e.severite)).length;
+        body += `<p>${esc(nom)}${LG(" :", ":")} <b>${mun.length} ${evW(mun.length)}</b> ${LG("de sécurité civile", "of civil security")} ${LG(mun.length > 1 ? "consignés" : "consigné", "recorded")} ${LG("depuis juin 2020", "since June 2020")}${grave ? `, ${LG("dont", "including")} ${grave} ${LG("de sévérité modérée ou plus", "of moderate severity or more")}` : `, ${LG(mun.length > 1 ? "tous de sévérité mineure" : "de sévérité mineure", "all of minor severity")}`}.</p>`
+          + `<p>${top.slice(0, 6).map(([a, n]) => `${esc(a)} (${n})`).join(" · ")}</p>`
+          + `<p>${LG("Les plus récents", "Most recent")}${LG(" :", ":")}<br>${mun.slice(0, 5).map(e => line(e, false)).join("<br>")}</p>`;
+      } else if (nom) body += `<p>${LG("Aucun événement de sécurité civile consigné pour", "No civil security event recorded for")} ${esc(nom)} ${LG("depuis juin 2020.", "since June 2020.")}</p>`;
+      if (!near.length && !mun.length && !nom) body += `<p>${LG("Aucun événement de sécurité civile consigné à moins de 1 km depuis juin 2020.", "No civil security event recorded within 1 km since June 2020.")}</p>`;
+      body += `<p style="font-size:12px;color:var(--muted)">${LG("Événements ayant eu des conséquences sur les citoyens, les biens ou les services (inondations, glissements de terrain, érosion, pannes, tempêtes, feux…), consignés par le ministère depuis juin 2020. Une partie des événements n'est située qu'à l'échelle de la municipalité : seuls ceux localisés avec précision sont comparés au terrain. Aucun événement consigné ne veut pas dire aucun risque.", "Events that affected people, property or services (floods, landslides, erosion, outages, storms, fires…), recorded by the ministry since June 2020. Some events are located only at the municipal level: only precisely located ones are compared to the property. No recorded event does not mean no risk.")}</p>`;
+      const close = near.filter(e => e.d <= 300 && TERRAIN.test(e.alea || ""));
+      if (close.length) return putS("orange", LG("À proximité", "Nearby"), body + srcLine("sinistres"));
+      if (near.length || mun.length) return putS("info", LG("Historique", "History"), body + srcLine("sinistres"));
+      putS("green", LG("Aucun signalé", "None recorded"), body + srcLine("sinistres"));
+    })().catch(e => putS("grey", "Non vérifié", `<p>${LG("Le service n'a pas répondu", "The service did not respond")} (${esc(e && e.message || "")}).</p>` + srcLine("sinistres")));
+  }
   // Érosion côtière et mouvements de terrain (ZEMT, ministère de la Sécurité intérieure) : zones de contraintes et feuillet de la carte officielle
   const ET = LG("Érosion côtière", "Coastal erosion");
   (async () => {
@@ -6081,9 +6676,11 @@ const GLOSS = [
     ["Plan", "Carte de base du gouvernement du Québec : routes, noms de lieux, cours d'eau et limites.", "Plan", "Government of Québec base map: roads, place names, waterways and boundaries."],
     ["Relief", "Carte de base du gouvernement du Québec posée sur un relief ombré, qui fait ressortir les collines et les vallées.", "Relief", "Government of Québec base map over shaded relief, which brings out hills and valleys."],
     ["Topographique", "Cartes topographiques du ministère des Ressources naturelles et des Forêts : carte générale de loin, 1/250 000 à moyenne échelle, 1/20 000 de près (courbes de niveau, relief, végétation, noms de lieux).", "Topographic", "Topographic maps from the Ministère des Ressources naturelles et des Forêts: general map when zoomed out, 1:250,000 at medium scale, 1:20,000 up close (contour lines, relief, vegetation, place names)."],
-    ["Profondeur des eaux (SHC)", "Bathymétrie non destinée à la navigation (NONNA) du Service hydrographique du Canada : profondeur en mètres sous le zéro des cartes, en grilles de 10 m et de 100 m. Couvre les eaux navigables relevées (fleuve, grands lacs et rivières); la plupart des petits lacs n'y sont pas. Ne pas utiliser pour la navigation.", "Water depth (CHS)", "Non-navigational bathymetry (NONNA) from the Canadian Hydrographic Service: depth in metres below chart datum, on 10 m and 100 m grids. Covers surveyed navigable waters (St. Lawrence, large lakes and rivers); most small lakes are not included. Not for navigation."],
     ["Photo aérienne", "Imagerie aérienne du gouvernement du Québec. La date de prise de vue varie selon le secteur.", "Aerial photo", "Government of Québec aerial imagery. The date of the photos varies by area."],
     ["Plusieurs fonds", "Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus. La barre sous chaque fond coché règle son opacité.", "Several base maps", "Check several base maps to layer them: the highest in the list is on top. The bar under each checked base map sets its opacity."]]), null);
+  put(A("Profondeur des eaux", "Water depth", [
+    ["Profondeur des eaux (SHC)", "Bathymétrie non destinée à la navigation (NONNA) du Service hydrographique du Canada : profondeur en mètres sous le zéro des cartes, en grilles de 10 m et de 100 m. Couvre les eaux navigables relevées (fleuve, grands lacs et rivières); la plupart des petits lacs n'y sont pas. Ne pas utiliser pour la navigation.", "Water depth (CHS)", "Non-navigational bathymetry (NONNA) from the Canadian Hydrographic Service: depth in metres below chart datum, on 10 m and 100 m grids. Covers surveyed navigable waters (St. Lawrence, large lakes and rivers); most small lakes are not included. Not for navigation."]
+  ]), "Zones inondables (MRNF)");
   put(A("Zones inondables (BDZI)", "Flood zones (BDZI)", [
     ["Zone de grand courant (0-20 ans)", "Partie de la zone inondable qui a plus d'une chance sur 20 (5 %) d'être inondée chaque année.", "High-velocity zone (0-20 years)", "Part of the flood zone with more than a 1-in-20 (5%) chance of flooding each year."],
     ["Zone de faible courant (20-100 ans)", "Partie de la zone inondable qui a entre une chance sur 20 et une chance sur 100 (5 % à 1 %) d'être inondée chaque année.", "Low-velocity zone (20-100 years)", "Part of the flood zone with between a 1-in-20 and a 1-in-100 (5% to 1%) chance of flooding each year."],
