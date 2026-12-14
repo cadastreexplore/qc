@@ -561,6 +561,8 @@
   rev551     2026-12-14  Mon compte : changer de thème, de profil ou de couches dans Personnalisation ne redessine plus la fenêtre; l'onglet Personnalisation reste en surbrillance (il revenait sur Profil).
   rev552     2026-12-14  Patrimoine culturel (MCC) reclassé : section Points d'intérêt du menu Couches (au lieu de Nuisances et contraintes), section Avantages du secteur de la fiche (au lieu de Nuisances humaines); légende, glossaire et choix des critères suivent.
   rev553     2026-12-14  Points d'intérêt : nouvelle catégorie « Bibliothèques » (OpenStreetMap; secours Esri). Téléphone et tablette : icônes de la carte plus faciles à toucher — zone d'environ 44 px autour des points d'intérêt, postes électriques et points de mesure; tolérance agrandie pour les stations d'épuration, terrains contaminés, émetteurs et couches de services (santé, écoles, casernes, barrages…).
+  rev554     2026-12-14  Patrimoine culturel : un clic (ou un toucher) sur un bien de la couche ouvre sa fiche — type, nom, statut, municipalité, autres biens au même endroit, lien vers le Répertoire du patrimoine culturel — au lieu d'analyser le terrain (même source que la fiche du lot).
+  rev555     2026-12-14  Carte : les couches cochées (fonds compris) et leurs opacités sont gardées sur l'appareil; à la visite suivante, la carte s'ouvre comme on l'a laissée. Première visite : inchangée (plan et lots du cadastre).
 -->
 <html lang="fr-CA">
 <head>
@@ -4708,6 +4710,32 @@ const PROF_COUCHES = { "": ["fond", "risques", "nuisances", "infra", "poi", "ple
   window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
 })();
 
+/* Couches cochées et opacités gardées sur l'appareil : à la visite suivante, la carte s'ouvre comme on l'a laissée. Première visite : réglages par défaut (plan et lots du cadastre). */
+(function () {
+  const pan = document.getElementById("lyrPanel"), KEY = "cadastreExplore.couches"; if (!pan || !window.lyrKey) return;
+  const boxes = () => [...pan.querySelectorAll('label input[type="checkbox"]')];
+  let ready = false, tm = 0;
+  const save = () => { if (!ready) return; clearTimeout(tm); tm = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify({ on: boxes().filter(i => i.checked).map(window.lyrKey), op: OPAC })); } catch (e) { /* stockage indisponible */ } }, 250); };
+  pan.addEventListener("change", save); pan.addEventListener("input", save);
+  setTimeout(() => {   // après le chargement complet du script (toutes les couches et leurs réactions sont prêtes)
+    let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { st = null; }
+    if (st && Array.isArray(st.on)) {
+      if (st.op && typeof st.op === "object") Object.entries(st.op).forEach(([k, v]) => { if (isFinite(+v) && +v > 0 && +v <= 1) OPAC[k] = +v; });
+      pan.querySelectorAll(".lyrop").forEach(d => {   // curseurs d'opacité à la valeur gardée
+        const i = d.previousElementSibling && d.previousElementSibling.querySelector('input[type="checkbox"]'), r = d.querySelector('input[type="range"]'); if (!i || !r) return;
+        const k = window.lyrKey(i); if (k in OPAC) { r.value = Math.round(OPAC[k] * 100); r.dispatchEvent(new Event("input", { bubbles: true })); }
+      });
+      const want = new Set(st.on), fondOk = boxes().some(i => i.name === "fond" && want.has(window.lyrKey(i)));
+      boxes().forEach(i => {
+        if (i.name === "fond" && !fondOk) return;   // jamais sans fond de carte
+        const on = want.has(window.lyrKey(i)); if (i.checked === on || i.disabled) return;
+        i.checked = on; i.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+    ready = true;
+  }, 0);
+})();
+
 /* ---------- Légende (symboles officiels lus dans les services) ---------- */
 const NAMES = { 22: "Zones inondables (BDZI)", 2: "Milieux humides potentiels", 12: "Terrains contaminés – points", 14: "Terrains contaminés – lignes", 15: "Terrains contaminés – surfaces", 16: "Terrains contaminés – multipoints", 125: "Émetteurs de contaminants atmosphériques" };
 let legendData = null, cadLegend = null, mhLegend = null, fpLegend = null, fxLegend = null;
@@ -4961,6 +4989,26 @@ const FEAT = {
     sub: [[o.municipalite, o.mrc].filter(Boolean).join(", "), [o.lac || o.cours_d_eau, o.categorie_admin].filter(Boolean).join(" · "), o.niveau_conseq ? LG("Conséquences d'une rupture : ", "Failure consequences: ") + o.niveau_conseq : ""].filter(Boolean).map(esc).join("<br>"),
     lat: +o.lat_nad83 || o._lat, lng: +o.lon_nad83 || o._lng, links: [[LG("Fiche officielle du Répertoire des barrages", "Official Dam Register record"), o.num_barrage ? "https://www.cehq.gouv.qc.ca/barrages/detail.asp?no_mef_lieu=" + encodeURIComponent(o.num_barrage) : ""]], note: o.num_barrage ? LG("Numéro ", "Number ") + o.num_barrage : "" })
 };
+// Patrimoine culturel : même source que la fiche du lot (fonction Supabase « patrimoine »; le service du gouvernement refuse les lectures directes d'une page Web)
+FEAT.patchk = ll => (async () => {
+  let j = null;
+  for (const name of ["patrimoine", "Patrimoine"]) {
+    const r = await fetch(`${SB_URL}/functions/v1/${name}`, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ lat: ll.lat, lng: ll.lng, ring: null }), signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+    if (r.status === 404) continue; j = await r.json(); break;
+  }
+  if (!j || !j.ok) return null;
+  const p = map.latLngToContainerPoint(ll), tol = Math.max(10, ll.distanceTo(map.containerPointToLatLng([p.x + FEAT_TOL, p.y])));   // tolérance du clic en mètres
+  const RK = { immeuble_classe: 0, immeuble_cite: 0, terrain_protege: 0, site_cite: 1, site_classe: 2, site_declare: 2, site_national: 2, aire_protection: 3 };   // le bien le plus précis d'abord
+  const TYP = { site_national: LG("Site patrimonial national", "National heritage site"), site_declare: LG("Site patrimonial déclaré", "Declared heritage site"), site_classe: LG("Site patrimonial classé", "Classified heritage site"),
+    terrain_protege: LG("Immeuble patrimonial classé", "Classified heritage building"), immeuble_classe: LG("Immeuble patrimonial classé", "Classified heritage building"), immeuble_cite: LG("Immeuble patrimonial cité", "Cited heritage building"),
+    site_cite: LG("Site patrimonial cité", "Cited heritage site"), aire_protection: LG("Aire de protection d'un immeuble classé", "Protection area of a classified building") };
+  const its = (j.items || []).filter(x => x && x.nom && (+x.distance || 0) <= tol).sort((a, b) => ((RK[a.type] ?? 4) - (RK[b.type] ?? 4)) || ((+a.distance || 0) - (+b.distance || 0)));
+  if (!its.length) return null;
+  const x = its[0], oth = [...new Set(its.slice(1).map(y => y.nom).filter(n => n !== x.nom))].slice(0, 3);
+  return { kind: TYP[x.type] || LG("Patrimoine culturel", "Cultural heritage"), name: x.nom, lat: ll.lat, lng: ll.lng,
+    sub: [[x.statut, x.autorite].filter(Boolean).map(esc).join(" · "), x.municipalite ? esc(x.municipalite) : "", oth.length ? LG("Aussi à cet endroit : ", "Also here: ") + oth.map(esc).join(", ") : ""].filter(Boolean).join("<br>"),
+    links: [[LG("Fiche du Répertoire du patrimoine culturel", "Cultural Heritage Directory record"), x.url]], note: LG("Source : ministère de la Culture et des Communications", "Source: Ministère de la Culture et des Communications") };
+})().catch(() => null);
 let featPop = null;
 function featPopup(f) {
   if (!f || f.lat == null || f.lng == null || !isFinite(f.lat)) return false;
