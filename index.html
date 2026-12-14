@@ -559,6 +559,7 @@
   rev549     2026-12-14  Personnalisation, couches du menu : présentation épurée — une ligne par section (nombre de couches affichées, flèche pour déplier) et les mêmes interrupteurs que le menu Couches, au lieu des pastilles.
   rev550     2026-12-14  Bulles de tout le site (boutons arrondis, onglets, pastilles, FR/EN, Pro/Base, boutons de la carte dynamique, de la mesure et des dossiers) : texte centré sur la hauteur des lettres, quelle que soit la police (sous Windows, Segoe UI le plaçait un peu bas); taille des bulles inchangée.
   rev551     2026-12-14  Mon compte : changer de thème, de profil ou de couches dans Personnalisation ne redessine plus la fenêtre; l'onglet Personnalisation reste en surbrillance (il revenait sur Profil).
+  rev552     2026-12-14  Patrimoine culturel (MCC) reclassé : section Points d'intérêt du menu Couches (au lieu de Nuisances et contraintes), section Avantages du secteur de la fiche (au lieu de Nuisances humaines); légende, glossaire et choix des critères suivent.
 -->
 <html lang="fr-CA">
 <head>
@@ -2373,7 +2374,6 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <label><input type="checkbox" data-l="12,14,15,16"><span>Terrains contaminés<small class="lsrc">GTC</small></span></label>
 <label><input type="checkbox" data-l="125"><span>Émetteurs atmosphériques<small class="lsrc">RECAA</small></span></label>
 <label><input type="checkbox" id="minchk"><span>Titres miniers et exploration<small class="lsrc">GESTIM</small></span></label>
-<label><input type="checkbox" id="patchk"><span>Patrimoine culturel<small class="lsrc">MCC</small></span></label>
 <div class="lh2">Infrastructures et services</div>
 <label><input type="checkbox" id="santechk"><span>Établissements de santé<small class="lsrc">MSSS</small></span></label>
 <label><input type="checkbox" id="ecolechk"><span>Écoles, cégeps et universités<small class="lsrc">MEQ</small></span></label>
@@ -2397,6 +2397,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <label><input type="checkbox" id="poisaq"><span>SAQ et alcool<small class="lsrc">OSM</small></span></label>
 <label><input type="checkbox" id="poiposte"><span>Bureaux de poste<small class="lsrc">OSM</small></span></label>
 <label><input type="checkbox" id="poigarage"><span>Garages<small class="lsrc">OSM</small></span></label>
+<label><input type="checkbox" id="patchk"><span>Patrimoine culturel<small class="lsrc">MCC</small></span></label>
 <div class="lh2">Territoires et plein air</div>
 <div id="xtraLyr"></div>
 <div class="lh2">Référence</div>
@@ -4821,11 +4822,11 @@ function renderLegend() {
   }
   try { h += poiLegend(); } catch (e) { /* rien */ }
   box.innerHTML = h;
-  // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, territoires, cadastre)
+  // même ordre que le menu des couches (Analyse, risques naturels, nuisances et contraintes, services, points d'intérêt et patrimoine, territoires, cadastre)
   { const ORD = ["Analyse", "Zones inondables (BDZI)", "Zones inondables (MRNF)", "Profondeur des eaux (SHC)", "Glissements de terrain (MTMD)", "Érosion côtière et mouvements de terrain (MSI)", "Milieux humides potentiels (CMHPQ 2023)",
       "Potentiel d'intensité et de propagation des feux (MRNF)", "Feux de forêt répertoriés (MRNF)", "Terrains contaminés – points", "Terrains contaminés – lignes", "Terrains contaminés – surfaces", "Émetteurs de contaminants atmosphériques",
-      "Titres miniers et travaux d'exploration (GESTIM)", "Patrimoine culturel (MCC)", "Établissements de santé (MSSS)", "Écoles, cégeps et universités (MEQ)", "Casernes de pompiers (MSI)", ...XTRA.filter(x => x.sec === "infra").map(x => x.lg || x.label),
-      "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", "Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
+      "Titres miniers et travaux d'exploration (GESTIM)", "Établissements de santé (MSSS)", "Écoles, cégeps et universités (MEQ)", "Casernes de pompiers (MSI)", ...XTRA.filter(x => x.sec === "infra").map(x => x.lg || x.label),
+      "Stations d'épuration (MELCCFP)", "Barrages (MELCCFP)", "Lignes électriques (OpenStreetMap, RNCan)", "Postes électriques (OpenStreetMap, RNCan)", "Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", "Patrimoine culturel (MCC)", ...XTRA.filter(x => !x.sec).map(x => x.lg || x.label), "Cadastre"];
     const groups = []; let cur = null;
     [...box.children].forEach(el => { if (el.classList.contains("lg")) { cur = { r: ORD.indexOf(el.textContent.trim()), els: [] }; if (cur.r < 0) cur.r = ORD.length - 1.5; groups.push(cur); } if (cur) cur.els.push(el); });
     groups.sort((a, b) => a.r - b.r).forEach(g => g.els.forEach(el => box.appendChild(el))); }
@@ -5632,9 +5633,9 @@ async function analyse(lat, lng, ctx) {
     ${secH("risques", "Risques naturels")}
     <div id="c-inond"></div><div id="c-gliss"></div><div id="c-mh"></div><div id="c-relief"></div><div id="c-feu"></div><div id="c-erosion"></div><div id="c-faune"></div><div id="c-meteo"></div><div id="c-sinistres"></div>
     ${secH("nuisances", "Nuisances humaines")}
-    <div id="c-gtc"></div><div id="c-rail"></div><div id="c-airport"></div><div id="c-road"></div><div id="c-ht"></div><div id="c-quarry"></div><div id="c-pipe"></div><div id="c-air"></div><div id="c-mines"></div><div id="c-cptaq"></div><div id="c-patrim"></div>
+    <div id="c-gtc"></div><div id="c-rail"></div><div id="c-airport"></div><div id="c-road"></div><div id="c-ht"></div><div id="c-quarry"></div><div id="c-pipe"></div><div id="c-air"></div><div id="c-mines"></div><div id="c-cptaq"></div>
     ${secH("avantages", "Avantages du secteur")}
-    <div id="c-net"></div><div id="c-eau"></div><div id="c-epic"></div><div id="c-garage"></div><div id="c-gas"></div><div id="c-garderie"></div><div id="c-ecole"></div><div id="c-sante"></div><div id="c-caserne"></div><div id="c-transit"></div><div id="c-mall"></div><div id="c-park"></div><div id="c-dogpark"></div><div id="c-plein"></div><div id="c-sentiers"></div><div id="c-local"></div>
+    <div id="c-net"></div><div id="c-eau"></div><div id="c-epic"></div><div id="c-garage"></div><div id="c-gas"></div><div id="c-garderie"></div><div id="c-ecole"></div><div id="c-sante"></div><div id="c-caserne"></div><div id="c-transit"></div><div id="c-mall"></div><div id="c-park"></div><div id="c-dogpark"></div><div id="c-plein"></div><div id="c-sentiers"></div><div id="c-local"></div><div id="c-patrim"></div>
     <div class="actions"><button onclick="exportPDF(this)">Aperçu de la fiche en PDF</button><button type="button" class="sharebtn" onclick="shareFiche()">Partager le lien de la fiche</button></div>
     <div class="disclaimer">Version bêta, à titre informatif seulement. Fiche produite le <span id="discl-date">${(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })()}</span> à partir de données publiques telles que diffusées par leurs producteurs, sans vérification sur le terrain; elles peuvent avoir changé depuis. Elle ne remplace ni un certificat de localisation, ni une évaluation environnementale de site (phase I ou II), ni l'avis d'un professionnel. L'absence d'un signalement ne prouve pas l'absence de risque : plusieurs cours d'eau et terrains ne sont pas cartographiés, et une source peut ne pas avoir répondu au moment de la recherche. La source officielle prévaut toujours. Pour toute décision, vérifiez auprès de <span id="discl-muni">la municipalité</span>, <span id="discl-mrc">de sa MRC</span> et des sources citées. Conditions d'utilisation : <a class="termsopen" href="https://cadastreexplore.github.io/qc/#conditions" target="_blank" rel="noopener">cadastreexplore.github.io/qc/#conditions</a>.</div>`;
   // Aperçu (clic sur la carte, avant « Analyser ») : seulement l'identification du terrain
@@ -7199,13 +7200,8 @@ const GLOSS = [
     ["Claim", "Droit exclusif de rechercher des substances minérales sur un territoire. Il ne donne pas la propriété du terrain; sur une terre privée, le titulaire doit obtenir l'autorisation du propriétaire pour y accéder.", "Claim", "Exclusive right to search for mineral substances in an area. It does not confer ownership of the land; on private land, the holder must obtain the owner's permission to access it."],
     ["Bail minier, concession minière", "Titres qui permettent d'exploiter un gisement.", "Mining lease, mining concession", "Titles that allow a deposit to be mined."],
     ["Travaux d'exploration à impact", "Travaux autorisés par le ministère : forage, décapage, excavation.", "High-impact exploration work", "Work authorized by the department: drilling, stripping, excavation."]]), "Émetteurs de contaminants atmosphériques");
-  put(A("Patrimoine culturel (MCC)", "Cultural heritage (MCC)", [
-    ["Classement", "Statut accordé par le ministre de la Culture et des Communications à un immeuble ou à un site patrimonial. La plupart des travaux exigent son autorisation.", "Classification", "Status granted by the Minister of Culture and Communications to a heritage building or site. Most work requires the Minister's authorization."],
-    ["Aire de protection", "Territoire autour d'un immeuble classé, délimité par le ministre, où certains travaux sont soumis à son autorisation.", "Protection area", "Area around a classified building, delimited by the Minister, where some work requires the Minister's authorization."],
-    ["Déclaration", "Statut accordé par le gouvernement à un site patrimonial, comme le Vieux-Québec. Le site patrimonial national est déclaré par la loi elle-même.", "Declaration", "Status granted by the government to a heritage site, such as Old Québec. The national heritage site is declared by the Act itself."],
-    ["Citation", "Statut accordé par une municipalité ou une communauté autochtone. Les travaux suivent les conditions qu'elle fixe.", "Citation", "Status granted by a municipality or an Indigenous community. Work must meet the conditions it sets."]]), "Titres miniers (GESTIM)");
   put(A("Casernes de pompiers (MSI)", "Fire stations (MSI)", [
-    ["Caserne de pompiers", "Casernes des services de sécurité incendie du Québec, répertoriées par le ministère de la Sécurité intérieure.", "Fire station", "Stations of Québec's fire safety services, listed by the Ministère de la Sécurité intérieure."]]), "Patrimoine culturel (MCC)");
+    ["Caserne de pompiers", "Casernes des services de sécurité incendie du Québec, répertoriées par le ministère de la Sécurité intérieure.", "Fire station", "Stations of Québec's fire safety services, listed by the Ministère de la Sécurité intérieure."]]), "Titres miniers (GESTIM)");
   put(A("Infrastructures et services", "Infrastructure and services", [
     ["Établissement de santé", "Installation du réseau de la santé et des services sociaux (hôpital, CLSC, CHSLD, centre de réadaptation, etc.), répertoriée par le ministère de la Santé et des Services sociaux.", "Health facility", "Facility of the health and social services network (hospital, CLSC, long-term care centre, rehabilitation centre, etc.), listed by the Ministère de la Santé et des Services sociaux."],
     ["École, cégep, université", "Établissements d'enseignement publics et privés, du préscolaire à l'université, localisés par le ministère de l'Éducation.", "School, CEGEP, university", "Public and private educational institutions, from preschool to university, located by the Ministère de l'Éducation."],
@@ -7220,6 +7216,11 @@ const GLOSS = [
   put(A("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", [
     ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste et garages, tirés d'OpenStreetMap et affichés à partir de l'échelle d'une ville (pastilles plus grandes à l'échelle d'un quartier, noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier. Si les serveurs d'OpenStreetMap ne répondent pas, le répertoire de commerces d'Esri sert de secours (sans les heures).", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices and car repair shops from OpenStreetMap, shown from town level (larger at neighbourhood level, names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked. If the OpenStreetMap servers do not respond, the Esri business directory is used as a fallback (without hours)."]
   ]), "Lignes et postes électriques (OpenStreetMap, RNCan)");
+  put(A("Patrimoine culturel (MCC)", "Cultural heritage (MCC)", [
+    ["Classement", "Statut accordé par le ministre de la Culture et des Communications à un immeuble ou à un site patrimonial. La plupart des travaux exigent son autorisation.", "Classification", "Status granted by the Minister of Culture and Communications to a heritage building or site. Most work requires the Minister's authorization."],
+    ["Aire de protection", "Territoire autour d'un immeuble classé, délimité par le ministre, où certains travaux sont soumis à son autorisation.", "Protection area", "Area around a classified building, delimited by the Minister, where some work requires the Minister's authorization."],
+    ["Déclaration", "Statut accordé par le gouvernement à un site patrimonial, comme le Vieux-Québec. Le site patrimonial national est déclaré par la loi elle-même.", "Declaration", "Status granted by the government to a heritage site, such as Old Québec. The national heritage site is declared by the Act itself."],
+    ["Citation", "Statut accordé par une municipalité ou une communauté autochtone. Les travaux suivent les conditions qu'elle fixe.", "Citation", "Status granted by a municipality or an Indigenous community. Work must meet the conditions it sets."]]), "Points d'intérêt (OpenStreetMap)");
   put(A("Territoires et plein air", "Territories and outdoors", [
     ["Terres publiques et privées", "Domanialité : distingue les terres du domaine de l'État (publiques) des terres privées.", "Public and private land", "Land tenure: distinguishes State-owned (public) land from private land."],
     ["ZEC", "Zone d'exploitation contrôlée : territoire public de chasse et de pêche géré par un organisme sans but lucratif.", "ZEC", "Controlled harvesting zone: public hunting and fishing territory managed by a non-profit organization."],
@@ -8439,8 +8440,8 @@ const EV_ROWS = [
   ["Emplacement sélectionné", [["c-role", "Évaluation foncière"]]],
   ["Portrait du secteur", [["c-portrait", "Population et ménages"]]],
   ["Risques naturels", [["c-inond", "Zones inondables"], ["c-gliss", "Glissements de terrain"], ["c-mh", "Milieux humides"], ["c-relief", "Relief et drainage"], ["c-feu", "Feux de forêt"], ["c-erosion", "Érosion côtière"], ["c-faune", "Habitats fauniques"]]],
-  ["Nuisances humaines", [["c-gtc", "Terrains contaminés"], ["c-rail", "Voie ferrée"], ["c-airport", "Aéroports"], ["c-road", "Bruit routier et sentiers"], ["c-ht", "Lignes haute tension"], ["c-quarry", "Carrières et sablières"], ["c-pipe", "Pipelines et puits"], ["c-air", "Industries émettrices"], ["c-mines", "Titres miniers et exploration"], ["c-cptaq", "Zone agricole"], ["c-patrim", "Patrimoine culturel"]]],
-  ["Avantages du secteur", [["c-net", "Internet et cellulaire"], ["c-eau", "Eau potable et égouts"], ["c-epic", "Épicerie"], ["c-garage", "Garage automobile"], ["c-gas", "Station-service"], ["c-garderie", "Garderie"], ["c-ecole", "École"], ["c-sante", "Santé"], ["c-caserne", "Caserne de pompiers"], ["c-transit", "Transport en commun"], ["c-mall", "Centre d'achats"], ["c-park", "Parc"], ["c-dogpark", "Parc à chiens"], ["c-plein", "Plein air"], ["c-sentiers", "Sentiers de quad et motoneige"], ["c-local", "Produits locaux"]]]
+  ["Nuisances humaines", [["c-gtc", "Terrains contaminés"], ["c-rail", "Voie ferrée"], ["c-airport", "Aéroports"], ["c-road", "Bruit routier et sentiers"], ["c-ht", "Lignes haute tension"], ["c-quarry", "Carrières et sablières"], ["c-pipe", "Pipelines et puits"], ["c-air", "Industries émettrices"], ["c-mines", "Titres miniers et exploration"], ["c-cptaq", "Zone agricole"]]],
+  ["Avantages du secteur", [["c-net", "Internet et cellulaire"], ["c-eau", "Eau potable et égouts"], ["c-epic", "Épicerie"], ["c-garage", "Garage automobile"], ["c-gas", "Station-service"], ["c-garderie", "Garderie"], ["c-ecole", "École"], ["c-sante", "Santé"], ["c-caserne", "Caserne de pompiers"], ["c-transit", "Transport en commun"], ["c-mall", "Centre d'achats"], ["c-park", "Parc"], ["c-dogpark", "Parc à chiens"], ["c-plein", "Plein air"], ["c-sentiers", "Sentiers de quad et motoneige"], ["c-local", "Produits locaux"], ["c-patrim", "Patrimoine culturel"]]]
 ];
 let evBusy = false;
 const evVal = id => +$(id).dataset.value;
