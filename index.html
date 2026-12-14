@@ -539,6 +539,8 @@
   rev529     2026-12-14  Carte dynamique, mode fenêtre : titre « Carte dynamique » en haut à gauche du cadre (même police que les autres fenêtres), boutons à droite; fenêtre étroite : le titre se masque et les boutons se recentrent.
   rev530     2026-12-14  Carte dynamique : moteur 3D MapLibre GL passé de 4.7.1 à 5.24.1 (mêmes sources unpkg et jsDelivr, contrôle d'intégrité mis à jour) : corrige l'erreur « Cannot read properties of undefined (reading 'clearFadeHold') » de la 4.7.1 avec les tuiles d'images sur le relief.
   rev531     2026-12-14  Mesure dynamique, vue 3D du relief (tracé, superficie, lot) : même cadre et même taille que la fenêtre de la Carte dynamique (560 px de large, marge de 14 px autour de la vue, titre de 20 px, × de 28 px); elle se déplace et se redimensionne comme avant.
+  rev532     2026-12-14  Mesure dynamique, vue 3D du relief : les cases Bâtiments, Lots et Couches restent visibles; sans objet pour la zone (zone trop grande, rien dans la zone, aucune couche active, service indisponible), elles sont grisées avec la raison en bulle d'aide au lieu de disparaître. « Réinitialiser » ne recoche pas une case grisée.
+  rev533     2026-12-14  Anglais : crédits de la carte traduits (fond de carte, imagerie, cartes topographiques, bathymétrie), qui restaient en français.
 -->
 <html lang="fr-CA">
 <head>
@@ -1037,7 +1039,8 @@
   .m3dbar input{accent-color:var(--acc,#9fd3b0)}
   .m3dbar input[type=range]{flex:1}
   .m3dbar .m3dbld{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
-  .m3dbar .m3dbld.off{display:none}
+  .m3dbar .m3dbld.off{opacity:.4;cursor:not-allowed}
+  .m3dbar .m3dbld.off input{cursor:not-allowed}
   .m3dbar .m3dreset{flex:none;margin-left:2px}
   .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
   .measbox.measmove{cursor:move}
@@ -2677,14 +2680,14 @@ const RESTORE = (() => {
 const map = L.map("map", { zoomControl: false }).setView(MRCS[0].center, MRCS[0].zoom);
 // Fonds de carte du gouvernement du Québec (licence ouverte, sans compte ni clé)
 const plan = L.tileLayer("https://geoegl.msp.gouv.qc.ca/carto/wmts/1.0.0/carte_gouv_qc_public/default/EPSG_3857/{z}/{y}/{x}.png", {
-  maxZoom: 19, maxNativeZoom: 18, attribution: "Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)"
+  maxZoom: 19, maxNativeZoom: 18, attribution: LG("Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)", "Base map and data: © Gouvernement du Québec (CC BY 4.0)")
 }).addTo(map);
 const photo = L.tileLayer("https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Imagerie_Continue/Imagerie_GQ/default/GoogleMapsCompatibleExt2:epsg:3857/{z}/{y}/{x}.jpg", {
-  maxZoom: 19, attribution: "Imagerie et données : © Gouvernement du Québec (CC BY 4.0)"
+  maxZoom: 19, attribution: LG("Imagerie et données : © Gouvernement du Québec (CC BY 4.0)", "Imagery and data: © Gouvernement du Québec (CC BY 4.0)")
 });
 // Fond topographique (MRNF) : carte générale estompée (loin), BDTA 1/250 000 (moyen), BDTQ 1/20 000 avec courbes de niveau et relief (près)
 const TOPO_U = l => `https://servicesmatriciels.mern.gouv.qc.ca/erdas-iws/ogc/wmts/Cartes_Images/${l}/default/GoogleMapsCompatibleExt2:epsg:3857/{z}/{y}/{x}.jpg`;
-const TOPO_ATT = "Cartes topographiques : © Gouvernement du Québec, MRNF (CC BY 4.0)";
+const TOPO_ATT = LG("Cartes topographiques : © Gouvernement du Québec, MRNF (CC BY 4.0)", "Topographic maps: © Gouvernement du Québec, MRNF (CC BY 4.0)");
 const topo = L.layerGroup([
   L.tileLayer(TOPO_U("BDGA-1M_Carte_Generale_Couleur_Estompage"), { minZoom: 0, maxZoom: 8, attribution: TOPO_ATT }),
   L.tileLayer(TOPO_U("BDTA-250K"), { minZoom: 9, maxZoom: 12, attribution: TOPO_ATT }),
@@ -2692,7 +2695,7 @@ const topo = L.layerGroup([
 ]);
 topo.eachLayer(l => { l._busyHooked = true; });
 // Fond « Relief » : carte de base du gouvernement du Québec sur relief ombré
-const relief = L.tileLayer("https://geoegl.msp.gouv.qc.ca/carto/wmts/1.0.0/carte_relief/default/EPSG_3857/{z}/{y}/{x}.png", { maxZoom: 19, maxNativeZoom: 18, attribution: "Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)" });
+const relief = L.tileLayer("https://geoegl.msp.gouv.qc.ca/carto/wmts/1.0.0/carte_relief/default/EPSG_3857/{z}/{y}/{x}.png", { maxZoom: 19, maxNativeZoom: 18, attribution: LG("Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)", "Base map and data: © Gouvernement du Québec (CC BY 4.0)") });
 relief._busyHooked = true;
 L.control.zoom({ position: "bottomright" }).addTo(map);
 // Échelle graphique, centrée en bas de la carte (pieds aussi en anglais)
@@ -3097,6 +3100,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     let ex = 2; setExag(ex); buildAxes(ex);
     // bâtiments : empreinte extrudée à une hauteur indicative (remise 3,5 m, bâtiment 7 m, grand bâtiment de plus de 1 500 m² 10 m), à l'échelle réelle,
     // posée sur le relief (altitude du modèle au centre de l'empreinte, multipliée comme le relief par l'exagération)
+    // Case sans objet pour cette zone : grisée (pas masquée), avec la raison en bulle d'aide
+    const offL = (lb, why) => { if (!lb) return; lb.classList.add("off"); const i = lb.querySelector("input"); if (i) { i.checked = false; i.disabled = true; } lb.title = why; };
     const bGrp = new T.Group(), bMat = new T.MeshLambertMaterial({ color: 0xebe6dc }), bOut = new T.MeshLambertMaterial({ color: 0xebe6dc, transparent: true, opacity: 0.25, depthWrite: false }), bList = [];
     scene.add(bGrp);
     const placeB = () => bList.forEach(o => { o.m.position.y = (o.z - zlo) * ex - 0.8; });
@@ -3118,9 +3123,9 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         } catch (e) { /* empreinte illisible : ignorée */ }
       });
       placeB(); place();
-      if (!bList.length) { bLbl.classList.add("off"); bNote(LG("aucun dans la zone", "none in the area")); return; }
+      if (!bList.length) { offL(bLbl, LG("Aucun bâtiment dans la zone", "No buildings in the area")); bNote(LG("aucun dans la zone", "none in the area")); return; }
       bNote(`${bList.length.toLocaleString(LOC())}${j.partiel ? " " + LG("(les premiers)", "(first ones)") : ""}, ${LG("hauteur indicative; Référentiel québécois sur les bâtiments (MRNF)", "indicative height; Québec building reference (MRNF)")}`);
-    }).catch(e => { if (!m3 || m3.el !== el) return; bLbl.classList.add("off"); bNote(/trop grande/.test(e.message) ? LG("zone trop grande pour les afficher", "area too large to show them") : LG("non disponibles", "unavailable")); });
+    }).catch(e => { if (!m3 || m3.el !== el) return; offL(bLbl, /trop grande/.test(e.message) ? LG("Zone trop grande pour afficher les bâtiments", "Area too large to show buildings") : LG("Bâtiments non disponibles pour le moment", "Buildings unavailable for now")); bNote(/trop grande/.test(e.message) ? LG("zone trop grande pour les afficher", "area too large to show them") : LG("non disponibles", "unavailable")); });
     // limites des lots (cadastre allégé, MRNF) drapées sur le relief, dans la zone et autour (repère)
     const lMat = new T.LineBasicMaterial({ color: new T.Color(fgc), transparent: true, opacity: 0.6 });
     const lChk = el.querySelector(".m3dlot input"), lLbl = el.querySelector(".m3dlot");
@@ -3157,7 +3162,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         else if (l instanceof L.Path) { try { if (l instanceof L.CircleMarker ? box3.contains(l.getLatLng()) : l.getBounds().intersects(box3)) paths.push(l); } catch (e) { /* rien */ } }
       });
       imgs.sort((a, b) => a.z - b.z);
-      if (!imgs.length && !paths.length) yLbl.classList.add("off");
+      if (!imgs.length && !paths.length) offL(yLbl, LG("Aucune couche active sur la carte", "No active layer on the map"));
       else {
         yN.textContent = LG("Couches : chargement…", "Layers: loading…");
         const get = u => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; const t = setTimeout(() => ok(null), 15000); i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ok(null); }; i.src = u; });
@@ -3175,7 +3180,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
             if (o.fill) { g.globalAlpha = o.fillOpacity ?? 0.2; g.fillStyle = o.fillColor || o.color || "#3388ff"; g.fill("evenodd"); }
             if (o.stroke !== false) { g.globalAlpha = o.opacity ?? 1; g.strokeStyle = o.color || "#3388ff"; g.lineWidth = Math.max(1, (o.weight ?? 3) * f); g.setLineDash(o.dashArray ? String(o.dashArray).split(/[ ,]+/).map(v => +v * f) : []); g.lineJoin = g.lineCap = "round"; g.stroke(); }
           });
-          if (!ok && !paths.length) { yLbl.classList.add("off"); }
+          if (!ok && !paths.length) { offL(yLbl, LG("Les services des couches actives refusent l'accès exigé par la 3D (CORS)", "The services of the active layers refuse the access 3D requires (CORS)")); }
           else {
             const tex = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
             yMesh = new T.Mesh(geo, new T.MeshLambertMaterial(Object.assign({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, mtex ? { alphaMap: mtex } : {})));
@@ -3188,10 +3193,10 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       }
       yChk.addEventListener("change", () => { if (yMesh) yMesh.visible = yChk.checked; place(); });
     }
-    if (Wm * Hm > 9e6) lLbl.classList.add("off");   // plus de 3 km × 3 km : trop de lots pour la vue
+    if (Wm * Hm > 9e6) offL(lLbl, LG("Zone trop grande pour afficher les lots (plus de 3 km × 3 km)", "Area too large to show lots (over 3 km × 3 km)"));   // plus de 3 km × 3 km : trop de lots pour la vue
     else arcgis(`${SVC.cadastre}/0/query`, { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015 })
-      .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { lLbl.classList.add("off"); return; } buildLots(); place(); })
-      .catch(() => { if (m3 && m3.el === el) lLbl.classList.add("off"); });
+      .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { offL(lLbl, LG("Aucun lot dans la zone", "No lots in the area")); return; } buildLots(); place(); })
+      .catch(() => { if (m3 && m3.el === el) offL(lLbl, LG("Lots non disponibles pour le moment", "Lots unavailable for now")); });
     let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
     const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes(); rnd.render(scene, cam); };
     place();
@@ -3246,7 +3251,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       e.stopPropagation();
       ex = 2; rg.value = "2"; rb.textContent = nf(2) + " ×"; tgt.set(0, zr * ex / 3, 0); setExag(ex); buildAxes(ex); placeB(); buildLots();
       az = D0.az; el2 = D0.el2; dist = D0.dist;
-      bChk.checked = true; bGrp.visible = true; lChk.checked = true; if (lotLines) lotLines.visible = true; yChk.checked = true; if (yMesh) yMesh.visible = true;
+      bChk.checked = !bChk.disabled; bGrp.visible = true; lChk.checked = !lChk.disabled; if (lotLines) lotLines.visible = true; yChk.checked = !yChk.disabled; if (yMesh) yMesh.visible = true;
       place();
     });
     // Ordinateur : la fenêtre se déplace par son titre et se redimensionne par son coin inférieur droit
@@ -4122,7 +4127,7 @@ function refreshOverlays() {
   stepSync();
   pwrSync();   // lignes et postes électriques : OpenStreetMap de près, CanVec de loin ou en secours
   // profondeur des eaux (SHC, NONNA) : grille de 100 m sous la grille de 10 m, plus détaillée là où elle existe
-  if ($("bathchk").checked && !bathLayer) bathLayer = L.tileLayer.wms(SVC.nonna, { layers: "nonna:NONNA 100,nonna:NONNA 10", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.75, maxZoom: 19, attribution: "Bathymétrie : Service hydrographique du Canada (NONNA)" }).addTo(map);
+  if ($("bathchk").checked && !bathLayer) bathLayer = L.tileLayer.wms(SVC.nonna, { layers: "nonna:NONNA 100,nonna:NONNA 10", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.75, maxZoom: 19, attribution: LG("Bathymétrie : Service hydrographique du Canada (NONNA)", "Bathymetry: Canadian Hydrographic Service (NONNA)") }).addTo(map);
   if (!$("bathchk").checked && bathLayer) { map.removeLayer(bathLayer); bathLayer = null; }
   if ($("glchk").checked && !glLayer) glLayer = L.tileLayer.wms(SVC.swtq, { layers: "zpegt_cgt_s,zpegt_cgt_l", format: "image/png", transparent: true, version: "1.3.0", opacity: 0.7, maxZoom: 19 }).addTo(map);
   if (!$("glchk").checked && glLayer) { map.removeLayer(glLayer); glLayer = null; }
