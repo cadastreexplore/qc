@@ -551,6 +551,14 @@
   rev541     2026-12-14  Barre de recherche : plus de fond jaune (remplissage automatique de Safari et Chrome) : champ de recherche (type search) que le navigateur ne remplit pas avec les adresses enregistrées, et, s'il le fait quand même, couleurs du thème conservées. Affichage inchangé.
   rev542     2026-12-14  Barre de recherche remplie automatiquement par le navigateur : elle garde maintenant sa teinte de verre normale (translucide) au lieu de devenir foncée et opaque; le jaune reste invisible.
   rev543     2026-12-14  Nouvelle section « Points d'intérêt » dans le menu des couches (décochée à l'ouverture) : restaurants, cafés et boulangeries, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques et guichets, quincailleries, SAQ et alcool, bureaux de poste, garages (OpenStreetMap). Pastilles rondes de couleur par catégorie, à l'échelle d'un quartier, noms de plus près; un clic ouvre la fiche (adresse, téléphone, heures, site Web, itinéraire Google Maps, fiche OpenStreetMap). Curseur d'opacité, légende, glossaire et traduction; aussi dans la Carte dynamique (cliquables, non grisés).
+  rev544     2026-12-14  Points d'intérêt : visibles dès l'échelle d'une petite ville (pastilles plus petites tant qu'on n'est pas à l'échelle d'un quartier); secours automatique quand les serveurs d'OpenStreetMap ne répondent pas en 8 secondes : répertoire de commerces d'Esri (nom, adresse, téléphone, site Web; sans les heures; la fiche indique la source).
+  rev545     2026-12-14  Menu Couches : chaque titre de section se replie avec une flèche (comme les sections de la fiche; un petit compteur indique les couches cochées d'une section repliée) et les sections se réordonnent en glissant la poignée du titre (à la souris, tout le titre; au clavier, flèches haut et bas). Ordre et sections repliées gardés sur l'appareil.
+  rev546     2026-12-14  Profil (Personnalisation) : ordonne aussi les sections de la fiche et du menu Couches selon le métier (courtier, municipalité, assurance, notaire, arpenteur, particulier); tout le contenu reste affiché, seul l'ordre change. Un ordre glissé dans le menu Couches est gardé par profil.
+  rev547     2026-12-14  Menu Couches : « Fond de carte » reste toujours en haut et ouvert (ni flèche ni poignée); il reste visible pendant le déplacement des autres sections.
+  rev548     2026-12-14  Personnalisation : « Couches du menu » — choisir les couches affichées dans le menu Couches (par section, « Tout afficher »). Une couche retirée est cachée et éteinte; une section vide disparaît; le plan reste toujours offert. Gardé avec le compte, comme le thème.
+  rev549     2026-12-14  Personnalisation, couches du menu : présentation épurée — une ligne par section (nombre de couches affichées, flèche pour déplier) et les mêmes interrupteurs que le menu Couches, au lieu des pastilles.
+  rev550     2026-12-14  Bulles de tout le site (boutons arrondis, onglets, pastilles, FR/EN, Pro/Base, boutons de la carte dynamique, de la mesure et des dossiers) : texte centré sur la hauteur des lettres, quelle que soit la police (sous Windows, Segoe UI le plaçait un peu bas); taille des bulles inchangée.
+  rev551     2026-12-14  Mon compte : changer de thème, de profil ou de couches dans Personnalisation ne redessine plus la fenêtre; l'onglet Personnalisation reste en surbrillance (il revenait sur Profil).
 -->
 <html lang="fr-CA">
 <head>
@@ -913,6 +921,8 @@
   .poimk:hover .poi{transform:scale(1.15)}
   .poimk .poin{display:none;position:absolute;left:50%;top:25px;transform:translateX(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--c);filter:brightness(.8);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
   .leaflet-container.poilab .poimk .poin{display:block}
+  .leaflet-container.poismall .poimk .poi{transform:scale(.72);border-width:1.5px}
+  .leaflet-container.poismall .poimk:hover .poi{transform:scale(.9)}
   .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);border:1.5px solid #fff;box-sizing:border-box}
   .dyn3d{container-type:inline-size}
   .dynfond{-webkit-appearance:none;appearance:none;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;height:28px;padding:0 26px 0 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:200px;text-overflow:ellipsis}
@@ -1273,6 +1283,46 @@
   .lyrpanel .lh2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin:6px 0 4px}
   .lyrpanel .lh2:not(:first-child){margin-top:12px}
   .lyrpanel .lyrx+.lh2{margin-top:6px}
+  /* Sections du menu Couches : repliables (flèche) et réordonnables (poignée à glisser) */
+  .lyrpanel .lsec+.lsec{margin-top:6px}
+  .lyrpanel .lsec>.lh2{display:flex;align-items:center;gap:6px;margin:6px 0 4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:8px;transition:background-color .15s,box-shadow .15s}
+  .lyrpanel .lh2 .lht{flex:1;min-width:0}
+  .lyrpanel .lhgrip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:22px;margin-left:-5px;padding:0;border:0;border-radius:6px;background:none;color:rgba(var(--fg,255,255,255),.45);cursor:grab;touch-action:none;-webkit-appearance:none;appearance:none}
+  .lyrpanel .lhgrip:hover,.lyrpanel .lhgrip:focus-visible{color:var(--fgc,#fff);background:rgba(var(--fg,255,255,255),.1)}
+  .lyrpanel .lh2 .secbtn{width:22px;height:22px}
+  .lyrpanel .lh2 .secbtn svg{width:14px;height:14px}
+  .lyrpanel .lsec.plie>.lh2 .secbtn svg{transform:rotate(-90deg)}
+  .lyrpanel .lsec.plie>:not(.lh2),.lyrpanel.lsort .lsec:not(.lfix)>:not(.lh2){display:none!important}
+  .lyrpanel .lsec.lfix>.lh2{cursor:default}
+  .lyrpanel .lhid{display:none!important}
+  /* Texte des bulles centré sur la hauteur des lettres, quelle que soit la police (Windows : Segoe UI place le texte un peu bas). La bulle garde sa taille : le texte est rogné à la hauteur des majuscules puis recentré dans une hauteur de ligne. */
+  @supports (text-box: trim-both cap alphabetic) and (padding: calc((1lh - 1cap) / 2)) {
+    :where(.tx){display:inline-block;vertical-align:top;text-box:trim-both cap alphabetic;padding-block:calc((1lh - 1cap) / 2)}
+  }   /* couche retirée du menu (Personnalisation) */
+  /* Personnalisation, couches du menu : une ligne par section (nombre affiché, flèche), interrupteurs comme dans le menu Couches */
+  .pch4{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .pcall{background:none;border:0;padding:0;color:var(--acc2,#bfe6cc);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+  .pcall:hover{text-decoration:underline;text-underline-offset:2px}
+  .pcl{margin:4px 0 8px;border-top:1px solid rgba(var(--fg,255,255,255),.12)}
+  .pcsec{border-bottom:1px solid rgba(var(--fg,255,255,255),.12)}
+  .pcsh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;background:none;color:var(--fgc,#fff);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pcsh .pcst{flex:1;min-width:0}
+  .pcsh .pcsn{flex:none;font-size:12px;color:rgba(var(--fg,255,255,255),.55)}
+  .pcsh .secbtn{width:22px;height:22px} .pcsh .secbtn svg{width:14px;height:14px}
+  .pcsh[aria-expanded="false"] .secbtn svg{transform:rotate(-90deg)}
+  .pcsb{padding:0 0 8px 2px}
+  .pcrow{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px;line-height:1.3;cursor:pointer}
+  .pcl input[type="checkbox"]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:30px;height:17px;margin:0;border-radius:9px;background:rgba(var(--fg,255,255,255),.18);border:1px solid rgba(var(--fg,255,255,255),.3);cursor:pointer;transition:background-color .2s,border-color .2s}
+  .pcl input[type="checkbox"]::before{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:rgba(var(--fg,255,255,255),.75);transition:transform .2s,background-color .2s}
+  .pcl input[type="checkbox"]:checked{background:var(--acc,#9fd3b0);border-color:var(--acc,#9fd3b0)}
+  .pcl input[type="checkbox"]:checked::before{transform:translateX(13px);background:#fff}
+  .pcl input[type="checkbox"]:focus-visible{outline:2px solid var(--fgc,#fff);outline-offset:2px}
+  .pcl input[type="checkbox"]:disabled{opacity:.5;cursor:not-allowed}
+  .lyrpanel .lhn{flex:none;display:none;min-width:16px;height:16px;padding:0 5px;border-radius:8px;background:rgba(var(--fg,255,255,255),.18);color:var(--fgc,#fff);font-size:10px;line-height:16px;text-align:center;letter-spacing:0}
+  .lyrpanel .lsec.plie .lhn.on{display:inline-block}
+  .lyrpanel.lsort{user-select:none;-webkit-user-select:none}
+  .lyrpanel.lsort,.lyrpanel.lsort *{cursor:grabbing!important}
+  .lyrpanel .lsec.lsdrag>.lh2{background:rgba(var(--fg,255,255,255),.14);box-shadow:0 0 0 4px rgba(var(--fg,255,255,255),.14);color:var(--fgc,#fff)}
   /* × du menu des couches : 8 px du haut et de la droite, collé pendant le défilement (marges intérieures du menu : 12 px en haut, 16 px à droite) */
   .lyrpanel .infoclose.lyrx{position:sticky;top:-4px;right:auto;float:right;width:28px;height:28px;margin:-4px -8px 0 8px;z-index:3;background:rgba(var(--fg,255,255,255),.1)}
   .lyrpanel .infoclose.lyrx:hover{background:rgba(var(--fg,255,255,255),.22)}
@@ -3742,7 +3792,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const isFond = i => i.name === "fond" || /^poi/.test(i.id || "") || (() => { const o = i.closest(".lyrop"), pv = o && o.previousElementSibling; return !!(pv && pv.querySelector && pv.querySelector('input[name="fond"], input[id^="poi"]')); })();   // case d'un fond ou son curseur d'opacité
     lyrOff = [...document.querySelectorAll("#lyrPanel input, #lyrPanel select")].filter(i => !isFond(i) && !i.disabled);
     lyrOff.forEach(i => { i.disabled = true; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.add("dynoff"); lb.dataset.dynT = lb.getAttribute("title") || ""; lb.title = LG("Non disponible en carte dynamique", "Not available in the dynamic map"); } });
-    { const h = document.querySelector("#lyrPanel .lh2"); if (h) { lyrNote = document.createElement("div"); lyrNote.className = "dynlyrnote"; lyrNote.textContent = LG("Carte dynamique : seuls les fonds de carte s'appliquent à la 3D; les autres couches sont grisées. En mode fenêtre, la carte 2D garde toutes ses couches.", "Dynamic map: only base maps apply to the 3D view; other layers are greyed out. In window mode, the 2D map keeps all its layers."); h.after(lyrNote); } }
+    { const h = document.querySelector("#lyrPanel .lh2"); if (h) { lyrNote = document.createElement("div"); lyrNote.className = "dynlyrnote"; lyrNote.textContent = LG("Carte dynamique : seuls les fonds de carte s'appliquent à la 3D; les autres couches sont grisées. En mode fenêtre, la carte 2D garde toutes ses couches.", "Dynamic map: only base maps apply to the 3D view; other layers are greyed out. In window mode, the 2D map keeps all its layers."); { const sc = h.closest(".lsec"); if (sc) sc.before(lyrNote); else h.after(lyrNote); }; } }
   };
   const ungrey = () => {
     lyrOff.forEach(i => { i.disabled = false; const lb = i.closest("label") || i.closest(".lyrop"); if (lb) { lb.classList.remove("dynoff"); if (lb.dataset.dynT) lb.title = lb.dataset.dynT; else lb.removeAttribute("title"); delete lb.dataset.dynT; } }); lyrOff = [];
@@ -4105,7 +4155,7 @@ const INFRA_OV = {};
 /* ---------- Points d'intérêt (OpenStreetMap) : restaurants, stations-service, hébergement, épiceries, etc. ----------
    Pastilles rondes par catégorie, comme les cartes grand public; chargées pour la zone affichée à partir de l'échelle d'un quartier; noms de près.
    Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire et fiche OpenStreetMap. */
-const POI_Z = 15;
+const POI_Z = 12;   // affichés à partir de l'échelle d'une petite ville (pastilles plus petites tant qu'on n'est pas à l'échelle d'un quartier)
 { const pn = map.createPane("poiP"); pn.style.zIndex = 615; }
 const POI_IC = {
   resto: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5v4h3v9"/>',
@@ -4143,7 +4193,7 @@ let poiTimer = 0, poiCtrl = null;
 // Heures d'OpenStreetMap (« Mo-Fr 09:00-17:00 ») en français
 const hoursFr = h => LANG === "en" ? h : String(h).replace(/\bMo\b/g, "lun").replace(/\bTu\b/g, "mar").replace(/\bWe\b/g, "mer").replace(/\bTh\b/g, "jeu").replace(/\bFr\b/g, "ven").replace(/\bSa\b/g, "sam").replace(/\bSu\b/g, "dim").replace(/\bPH\b/g, "fériés").replace(/\boff\b/g, "fermé").replace(/24\/7/g, "24 h sur 24, 7 jours sur 7").replace(/;\s*/g, "; ");
 function poiCard(p, el, t, lat, lng) {
-  const adr = [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), t["addr:city"]].filter(Boolean).join(", ");
+  const adr = t._addr ? String(t._addr).replace(/,\s*Qu[ée]bec(,\s*[A-Z]\d[A-Z]\s?\d[A-Z]\d)?\s*$/i, "") : [[t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "), t["addr:city"]].filter(Boolean).join(", ");
   const tel = t.phone || t["contact:phone"] || "", web = t.website || t["contact:website"] || t.url || "";
   const CUI = { french: "française", regional: "régionale", italian: "italienne", pizza: "pizza", burger: "hamburgers", chinese: "chinoise", japanese: "japonaise", sushi: "sushis", mexican: "mexicaine", indian: "indienne", thai: "thaïlandaise", vietnamese: "vietnamienne", korean: "coréenne", asian: "asiatique", greek: "grecque", lebanese: "libanaise", portuguese: "portugaise", american: "américaine", canadian: "canadienne", seafood: "poissons et fruits de mer", steak_house: "grillades", chicken: "poulet", sandwich: "sandwichs", breakfast: "déjeuners", coffee_shop: "café", ice_cream: "crème glacée", donut: "beignes", bagel: "bagels", vegetarian: "végétarienne", vegan: "végane", poutine: "poutine", fish_and_chips: "fish and chips", bbq: "barbecue", middle_eastern: "moyen-orientale", african: "africaine", caribbean: "antillaise", spanish: "espagnole", german: "allemande", fine_dining: "gastronomique" };
   const cuisine = String(t.cuisine || "").split(";").map(x => x.trim()).filter(Boolean).map(x => LANG === "en" ? x.replace(/_/g, " ") : (CUI[x] || x.replace(/_/g, " "))).join(", ");
@@ -4151,8 +4201,8 @@ function poiCard(p, el, t, lat, lng) {
   const sub = [adr, tel && LG("Tél. ", "Tel. ") + tel, ...extra].filter(Boolean).map(esc).join("<br>");
   const links = []; if (web) links.push([LG("Site Web", "Website"), web]);
   links.push([LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`]);
-  links.push([LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/${el.type}/${el.id}`]);
-  featPopup({ kind: LG(p.s[0], p.s[1]), name: t.name || t.brand || t.operator || LG(p.s[0], p.s[1]), sub, note: t.opening_hours ? LG("Heures : ", "Hours: ") + hoursFr(t.opening_hours) + " " + LG("(saisies par les contributeurs d'OpenStreetMap, à vérifier)", "(entered by OpenStreetMap contributors, please check)") : "", lat, lng, links });
+  if (el.type !== "esri") links.push([LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/${el.type}/${el.id}`]);
+  featPopup({ kind: LG(p.s[0], p.s[1]), name: t.name || t.brand || t.operator || LG(p.s[0], p.s[1]), sub, note: el.type === "esri" ? LG("Source : répertoire de commerces d'Esri (secours : les serveurs d'OpenStreetMap ne répondaient pas).", "Source: Esri business directory (fallback: the OpenStreetMap servers were not responding).") : t.opening_hours ? LG("Heures : ", "Hours: ") + hoursFr(t.opening_hours) + " " + LG("(saisies par les contributeurs d'OpenStreetMap, à vérifier)", "(entered by OpenStreetMap contributors, please check)") : "", lat, lng, links });
 }
 function poiMarker(p, el, t, lat, lng) {
   const name = t.name || t.brand || "";
@@ -4162,8 +4212,21 @@ function poiMarker(p, el, t, lat, lng) {
   m.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); poiCard(p, el, t, lat, lng); });
   return m;
 }
-const poiLabels = () => map.getContainer().classList.toggle("poilab", map.getZoom() >= 17);
+const poiLabels = () => { const z = map.getZoom(), c = map.getContainer(); c.classList.toggle("poilab", z >= 17); c.classList.toggle("poismall", z < 15); };
 function poiOpac() { POI.forEach(p => { if (p.grp) { const v = opOf(p.id, 1); p.grp.eachLayer(m => m.setOpacity && m.setOpacity(v)); } }); }
+// Secours quand les serveurs d'OpenStreetMap ne répondent pas : répertoire de commerces d'Esri (nom, adresse, téléphone, site Web; sans les heures)
+const POI_ESRI = { poiresto: { c: "Food", no: /^(Coffee Shop|Bakery|Winery|Brewery)$/ }, poicafe: { c: "Coffee Shop,Bakery" }, poifuel: { c: "Gas Station" }, poicharge: { c: "Electric Vehicle Charging Station" },
+  poihotel: { c: "Hotel,Motel,Bed and Breakfast" }, poiepic: { c: "Grocery" }, poidep: { c: "Convenience Store" }, poipharma: { c: "Pharmacy" }, poibank: { c: "Bank,ATM" },
+  poiquinc: { c: "Home Improvement Store,Hardware Store" }, poisaq: { t: "SAQ", ok: /\bSAQ\b/i }, poiposte: { c: "Post Office" }, poigarage: { c: "Auto Maintenance,Auto Repair,Tire Shop" } };
+async function poiEsri(need, b) {
+  const c = b.getCenter(), ext = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(5)).join(",");
+  const res = await Promise.all(need.map(p => { const e = POI_ESRI[p.id]; if (!e) return [];
+    const q = { location: `${c.lng},${c.lat}`, searchExtent: ext, maxLocations: 50, outFields: "PlaceName,Place_addr,Phone,URL,Type", langCode: "fr", outSR: 4326 };
+    if (e.c) q.category = e.c; else q.SingleLine = e.t;
+    return arcgis(`${SVC.esri}/findAddressCandidates`, q).then(d => (d.candidates || []).filter(x => x.location && x.attributes && x.attributes.PlaceName && !(e.no && e.no.test(x.attributes.Type)) && (!e.ok || e.ok.test(x.attributes.PlaceName)))
+      .map((x, i) => ({ type: "esri", id: p.id + "-" + i, lat: x.location.y, lon: x.location.x, _p: p, tags: { name: x.attributes.PlaceName, _addr: x.attributes.Place_addr, phone: x.attributes.Phone, website: x.attributes.URL } }))).catch(() => []); }));
+  return res.flat();
+}
 async function poiLoad() {
   const on = poiOn(); if (!on.length) return;
   poiLabels();
@@ -4172,15 +4235,19 @@ async function poiLoad() {
   on.filter(p => !need.includes(p)).forEach(p => { if (!map.hasLayer(p.grp)) p.grp.addTo(map); });
   if (!need.length) return;
   if (poiCtrl) poiCtrl.abort(); const ctrl = poiCtrl = new AbortController();
-  const b = view.pad(0.3), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(5)).join(",");
-  const q = `[out:json][timeout:25];(${need.map(p => p.q.map(x => `${x}(${bb});`).join("")).join("")});out center tags 2000;`;
+  const b = view.pad(map.getZoom() < 14 ? 0.1 : 0.3), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(5)).join(",");
+  const q = `[out:json][timeout:25];(${need.map(p => p.q.map(x => `${x}(${bb});`).join("")).join("")});out center tags 2500;`;
   busy("poi", true);
-  let d; try { d = await overpass(q, ctrl); } catch (e) { if (ctrl === poiCtrl) busy("poi", false); return; }
+  // OpenStreetMap a 8 secondes pour répondre; sinon (serveurs lents ou en panne), secours Esri
+  const oc = new AbortController(), otm = setTimeout(() => oc.abort(), 8000); ctrl.signal.addEventListener("abort", () => oc.abort());
+  let els = null; try { const d = await overpass(q, oc); els = d.elements || []; } catch (e) { els = null; } clearTimeout(otm);
+  if (ctrl !== poiCtrl) return;
+  if (!els) els = await poiEsri(need, b).catch(() => []);   // serveurs d'OpenStreetMap en panne : secours Esri
   if (ctrl !== poiCtrl) return; busy("poi", false);
   need.forEach(p => { if (p.grp) map.removeLayer(p.grp); p.grp = L.layerGroup(); p.bnd = b; });
-  (d.elements || []).forEach(el => {
+  els.forEach(el => {
     const t = el.tags || {}, lat = el.lat != null ? el.lat : el.center && el.center.lat, lng = el.lon != null ? el.lon : el.center && el.center.lon; if (lat == null || lng == null) return;
-    const p = need.find(c => c.m(t)); if (p) p.grp.addLayer(poiMarker(p, el, t, lat, lng));
+    const p = el._p || need.find(c => c.m(t)); if (p) p.grp.addLayer(poiMarker(p, el, t, lat, lng));
   });
   poiOpac();
   need.forEach(p => { if ($(p.id).checked) p.grp.addTo(map); });
@@ -4194,7 +4261,7 @@ map.on("moveend", () => { if (poiOn().length) { clearTimeout(poiTimer); poiTimer
 function poiLegend() {
   const on = poiOn(); if (!on.length) return "";
   return `<div class="lg">${LG("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)")}</div>` + on.map(p => `<div class="li"><span class="ic poilg" style="--c:${p.c}">${poiSvg(p, 11)}</span>${esc(LG(...POI_NAMES[p.id]))}</div>`).join("")
-    + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'un quartier.", "Visible when zoomed in to neighbourhood level.")}</div>` : "");
+    + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'une ville.", "Visible when zoomed in to town level.")}</div>` : "");
 }
 const POI_NAMES = {poiresto: ["Restaurants", "Restaurants"], poicafe: ["Cafés et boulangeries", "Cafés and bakeries"], poifuel: ["Stations-service", "Gas stations"], poicharge: ["Bornes de recharge", "EV charging stations"], poihotel: ["Hébergement", "Lodging"], poiepic: ["Épiceries", "Grocery stores"], poidep: ["Dépanneurs", "Convenience stores"], poipharma: ["Pharmacies", "Pharmacies"], poibank: ["Banques et guichets", "Banks and ATMs"], poiquinc: ["Quincailleries", "Hardware stores"], poisaq: ["SAQ et alcool", "SAQ and liquor stores"], poiposte: ["Bureaux de poste", "Post offices"], poigarage: ["Garages", "Car repair shops"]};
 map.on("zoomend", () => { if (poiOn().length) { poiLabels(); try { renderLegend(); } catch (e) { /* rien */ } } });
@@ -4520,6 +4587,114 @@ function applyOpac() {
     r.addEventListener("input", () => { OPAC[key] = +r.value / 100; fill(); if (fond) applyFonds(); else applyOpac(); });
     i.addEventListener("change", () => { d.hidden = !i.checked; });
   });
+})();
+
+// Profil (Personnalisation) : ordre des sections de la fiche et du menu Couches selon le métier; tout le contenu reste affiché
+const PROF_FICHE = { "": ["portrait", "risques", "nuisances", "avantages"], courtier: ["portrait", "avantages", "risques", "nuisances"], municipalite: ["risques", "nuisances", "portrait", "avantages"],
+  assurance: ["risques", "nuisances", "avantages", "portrait"], notaire: ["nuisances", "risques", "portrait", "avantages"], arpenteur: ["risques", "nuisances", "portrait", "avantages"], particulier: ["risques", "avantages", "nuisances", "portrait"] };
+const PROF_COUCHES = { "": ["fond", "risques", "nuisances", "infra", "poi", "plein", "ref"], courtier: ["fond", "poi", "plein", "infra", "risques", "nuisances", "ref"], municipalite: ["fond", "infra", "risques", "nuisances", "ref", "plein", "poi"],
+  assurance: ["fond", "risques", "infra", "nuisances", "ref", "plein", "poi"], notaire: ["fond", "ref", "nuisances", "risques", "infra", "plein", "poi"], arpenteur: ["fond", "ref", "risques", "nuisances", "infra", "plein", "poi"], particulier: ["fond", "poi", "risques", "nuisances", "infra", "plein", "ref"] };
+/* Bulles (boutons arrondis) : leur texte est placé dans un <span class="tx"> centré sur la hauteur des lettres (voir le style .tx); les bulles ajoutées plus tard sont traitées aussi */
+(function () {
+  if (!(window.CSS && CSS.supports && CSS.supports("text-box", "trim-both cap alphabetic"))) return;
+  const PILL = ".acctbtn2, .acctdanger, .accttabs button, .vswitch button, .lswitch button, .evgo, .evselbtn, .measact, .tapgo, .retry, .rolego, .aptab, .apopen, .apback, .dynback, .dynmode, .dynfond, .dynfbtn, .termsact button, .pill, .dsbtn, .acctbeta, .acctsoon, .acctact button, .afproj, .apconf, .badge, .topmenu a, aside .actions button, .ptoggle, .secbtn";
+  const one = el => {
+    if (el.querySelector(":scope > .tx") || getComputedStyle(el).textOverflow === "ellipsis") return;
+    const tx = [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()), els = [...el.children].filter(c => c.textContent.trim());
+    if (tx.length === 1 && !els.length) { const sp = document.createElement("span"); sp.className = "tx"; tx[0].before(sp); sp.appendChild(tx[0]); }
+    else if (!tx.length && els.length === 1 && !els[0].children.length && !els[0].classList.contains("tx") && getComputedStyle(els[0]).textOverflow !== "ellipsis") els[0].classList.add("tx");
+  };
+  const scan = root => { if (root.nodeType !== 1) return; if (root.matches(PILL)) one(root); root.querySelectorAll(PILL).forEach(one); };
+  scan(document.body);
+  let q = new Set(), t = 0;
+  new MutationObserver(ms => {
+    ms.forEach(m => { if (m.target.nodeType === 1 && m.target.matches(PILL)) q.add(m.target); m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.matches(PILL) || n.firstElementChild)) q.add(n); }); });
+    if (!t && q.size) t = requestAnimationFrame(() => { const L = q; q = new Set(); t = 0; L.forEach(n => { if (n.isConnected) scan(n); }); });
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* Menu Couches : chaque titre replie ses couches (flèche) et se déplace en le glissant (poignée; à la souris, tout le titre). Ordre et sections repliées gardés sur l'appareil. */
+(function () {
+  const pan = document.getElementById("lyrPanel"); if (!pan) return;
+  const KEYS = ["fond", "risques", "nuisances", "infra", "poi", "plein", "ref"], LS_O = "cadastreExplore.lyrSecOrdres", LS_P = "cadastreExplore.lyrSecPlies";
+  const rd = k => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+  const GRIP = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>`;
+  const CHEV = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  [...pan.querySelectorAll(":scope > .lh2")].forEach((h, n) => {
+    const grp = []; for (let el = h; el && (el === h || !el.classList.contains("lh2")); el = el.nextElementSibling) grp.push(el);
+    const fix = KEYS[n] === "fond";   // Fond de carte : toujours en haut et ouvert (ni flèche ni poignée)
+    const sec = document.createElement("div"); sec.className = "lsec" + (fix ? " lfix" : ""); sec.dataset.sec = KEYS[n] || "s" + n; h.before(sec); sec.append(...grp);
+    const t = document.createElement("span"); t.className = "lht"; while (h.firstChild) t.appendChild(h.firstChild); h.appendChild(t);
+    if (fix) return;
+    h.insertAdjacentHTML("afterbegin", `<button type="button" class="lhgrip" aria-label="${esc(LG("Déplacer la section (glisser, ou flèches haut et bas)", "Move the section (drag, or up and down arrows)"))}" title="${esc(LG("Glisser pour déplacer", "Drag to move"))}">${GRIP}</button>`);
+    h.insertAdjacentHTML("beforeend", `<span class="lhn" aria-hidden="true"></span><button type="button" class="secbtn lhfold" aria-expanded="true" aria-label="${esc(LG("Replier ou déplier la section", "Collapse or expand the section"))}" title="${esc(LG("Replier ou déplier", "Collapse or expand"))}">${CHEV}</button>`);
+  });
+  const secs = () => [...pan.querySelectorAll(":scope > .lsec")], mov = () => secs().filter(sc => !sc.classList.contains("lfix"));
+  const count = () => secs().forEach(sc => { const b = sc.querySelector(".lhn"), k = sc.querySelectorAll('input[type="checkbox"]:checked').length; if (b) { b.textContent = k; b.classList.toggle("on", k > 0); b.title = LG(k + " couche(s) affichée(s)", k + " layer(s) shown"); } });
+  const setPlie = (sc, off) => { sc.classList.toggle("plie", off); const b = sc.querySelector(".lhfold"); if (b) b.setAttribute("aria-expanded", String(!off)); };
+  const rdo = () => { try { const v = JSON.parse(localStorage.getItem(LS_O) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const saveP = () => wr(LS_P, secs().filter(sc => sc.classList.contains("plie")).map(sc => sc.dataset.sec)), saveO = () => { const o = rdo(); o[profCur()] = secs().map(sc => sc.dataset.sec); wr(LS_O, o); };
+  // ordre : celui glissé pour ce profil, sinon celui du profil (Personnalisation)
+  window.lyrSecProf = () => {
+    const pf = profCur(), sv = rdo()[pf], ord = Array.isArray(sv) && sv.length ? sv : (PROF_COUCHES[pf] || KEYS), all = secs(), rk = sc => { const i = ord.indexOf(sc.dataset.sec); return sc.classList.contains("lfix") ? -1 : i >= 0 ? i : 1000 + KEYS.indexOf(sc.dataset.sec); };
+    if (all.length) { const ph = document.createComment(""); all[0].before(ph); all.slice().sort((a, b) => rk(a) - rk(b)).forEach(sc => ph.before(sc)); ph.remove(); }
+  };
+  window.lyrSecProf();
+  // Couches retirées du menu (Personnalisation, une fois connecté) : cachées et éteintes; une section vide disparaît; le plan reste toujours offert
+  const lkey = i => i.name === "fond" ? "fond:" + i.value : (i.id || "l:" + i.dataset.l);
+  window.lyrKey = lkey;
+  window.lyrHideApply = () => {
+    let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }
+    pan.querySelectorAll("label").forEach(lab => {
+      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && H.includes(k);
+      lab.classList.toggle("lhid", off); const op = lab.nextElementSibling; if (op && op.classList.contains("lyrop")) op.classList.toggle("lhid", off);
+      if (off && i.checked) i.click();
+    });
+    const fp = pan.querySelector('input[name="fond"][value="plan"]'); if (fp && !pan.querySelector('input[name="fond"]:checked')) fp.click();
+    secs().forEach(sc => sc.classList.toggle("lhid", !sc.querySelector("label:not(.lhid)")));
+  };
+  window.lyrHideApply();
+  { const pl = rd(LS_P); mov().forEach(sc => setPlie(sc, pl.includes(sc.dataset.sec))); }
+  count(); pan.addEventListener("change", () => setTimeout(count, 0));
+  let drag = null, noClick = 0;
+  pan.addEventListener("click", e => {
+    const h = e.target.closest(".lsec:not(.lfix) > .lh2"); if (!h || e.target.closest(".lhgrip") || Date.now() < noClick) return;
+    const sc = h.parentElement; setPlie(sc, !sc.classList.contains("plie")); saveP(); count();
+  });
+  pan.addEventListener("keydown", e => {   // clavier : flèches haut et bas sur la poignée
+    const g = e.target.closest && e.target.closest(".lhgrip"); if (!g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault(); const sc = g.closest(".lsec"), L = mov(), i = L.indexOf(sc);
+    if (e.key === "ArrowUp" && i > 0) L[i - 1].before(sc); else if (e.key === "ArrowDown" && i < L.length - 1) L[i + 1].after(sc); else return;
+    g.focus(); saveO();
+  });
+  pan.addEventListener("pointerdown", e => {
+    const h = e.target.closest(".lsec:not(.lfix) > .lh2"); if (!h || e.button || e.target.closest(".lhfold")) return;
+    const g = e.target.closest(".lhgrip"); if (!g && e.pointerType !== "mouse") return;   // au doigt : la poignée seulement (le reste du titre laisse défiler le menu)
+    drag = { sc: h.parentElement, y: e.clientY, id: e.pointerId, on: false };
+    if (g || e.pointerType === "mouse") e.preventDefault();
+  });
+  const keep = (h, f) => { const t0 = h.getBoundingClientRect().top; f(); pan.scrollTop += h.getBoundingClientRect().top - t0; };   // le titre reste sous le pointeur
+  window.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (Math.abs(e.clientY - drag.y) < 5) return; drag.on = true;
+      keep(drag.sc.firstElementChild, () => { pan.classList.add("lsort"); drag.sc.classList.add("lsdrag"); });   // le temps du déplacement, seuls les titres restent
+      const L = mov(); drag.i0 = L.indexOf(drag.sc); drag.y = e.clientY;
+      drag.row = L.length > 1 ? Math.abs(L[1].getBoundingClientRect().top - L[0].getBoundingClientRect().top) || 30 : 30;
+    }
+    e.preventDefault();
+    // la section garde sa place au départ et monte ou descend d'un rang par hauteur de titre parcourue
+    const others = mov().filter(sc => sc !== drag.sc), i = Math.max(0, Math.min(others.length, drag.i0 + Math.round((e.clientY - drag.y) / drag.row)));
+    const ref = others[i];
+    if (ref) { if (drag.sc.nextElementSibling !== ref) ref.before(drag.sc); } else if (others.length && others[others.length - 1].nextElementSibling !== drag.sc) others[others.length - 1].after(drag.sc);
+  }, { passive: false });
+  const end = e => {
+    if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.on) return;
+    keep(d.sc.firstElementChild, () => { pan.classList.remove("lsort"); d.sc.classList.remove("lsdrag"); });
+    noClick = Date.now() + 350; saveO();
+  };
+  window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
 })();
 
 /* ---------- Légende (symboles officiels lus dans les services) ---------- */
@@ -4949,8 +5124,16 @@ function tapMeta(pop, lat, lng, tok) {
 let SEC_OPEN = new Set(["adresse"]);
 const secHidden = () => new Set(["adresse", "portrait", "risques", "nuisances", "avantages"].filter(k => !SEC_OPEN.has(k)));
 const secH = (k, t) => `<h2 class="sect" data-sec="${k}"><span>${t}</span><button type="button" class="secbtn" aria-expanded="true" aria-label="Masquer ou afficher la section" title="Masquer ou afficher"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>`;
+function profCur() { try { return SB_USER ? (persoGet().profil || "") : ""; } catch (e) { return ""; } }   // comme le thème : appliqué une fois connecté
+function ficheOrder(R) {
+  const ord = PROF_FICHE[profCur()] || PROF_FICHE[""], hs = [...R.children].filter(el => el.matches("h2.sect") && ord.includes(el.dataset.sec)); if (hs.length < 2) return;
+  const grp = {}; hs.forEach(h => { const g = [h]; for (let el = h.nextElementSibling; el && !el.matches("h2.sect, .summary, .actions, .disclaimer, .prevhint"); el = el.nextElementSibling) g.push(el); grp[h.dataset.sec] = g; });
+  const ph = document.createComment(""); hs[0].before(ph); ord.forEach(k => (grp[k] || []).forEach(el => ph.before(el))); ph.remove();
+}
+function profApply() { try { if (window.lyrSecProf) window.lyrSecProf(); if (window.lyrHideApply) window.lyrHideApply(); const R = document.getElementById("result"); if (R) ficheOrder(R); } catch (e) { /* rien */ } }
 function applySections(R, reset) {
   if (!R) return;
+  try { ficheOrder(R); } catch (e) { /* ordre par défaut */ }
   if (reset) SEC_OPEN = new Set(["adresse"]);
   const hid = secHidden(); let cur = null;
   for (const el of R.children) {
@@ -7035,7 +7218,7 @@ const GLOSS = [
     ["Tension (kV)", "Kilovolts : 1 kV = 1 000 volts. Une ligne dont la tension n'est pas inscrite dans OpenStreetMap est en pointillé gris; les lignes de distribution sont en rose, comme les postes satellites qui les alimentent.", "Voltage (kV)", "Kilovolts: 1 kV = 1,000 volts. A line whose voltage is not recorded in OpenStreetMap is shown as a grey dashed line; distribution lines are pink, like the distribution substations that feed them."],
     ["Poste de transport, poste satellite", "Le poste de transport élève ou abaisse la tension entre les grandes lignes; le poste satellite alimente les lignes de distribution. Les postes privés (industriels) et ceux dont la tension n'est pas indiquée sont en blanc.", "Transmission substation, distribution substation", "A transmission substation raises or lowers the voltage between major lines; a distribution substation feeds the distribution lines. Private (industrial) substations and those with no voltage given are shown in white."]]), "Infrastructures et services");
   put(A("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", [
-    ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste et garages, tirés d'OpenStreetMap et affichés à l'échelle d'un quartier (noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier.", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices and car repair shops from OpenStreetMap, shown at neighbourhood level (names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked."]
+    ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste et garages, tirés d'OpenStreetMap et affichés à partir de l'échelle d'une ville (pastilles plus grandes à l'échelle d'un quartier, noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier. Si les serveurs d'OpenStreetMap ne répondent pas, le répertoire de commerces d'Esri sert de secours (sans les heures).", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices and car repair shops from OpenStreetMap, shown from town level (larger at neighbourhood level, names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked. If the OpenStreetMap servers do not respond, the Esri business directory is used as a fallback (without hours)."]
   ]), "Lignes et postes électriques (OpenStreetMap, RNCan)");
   put(A("Territoires et plein air", "Territories and outdoors", [
     ["Terres publiques et privées", "Domanialité : distingue les terres du domaine de l'État (publiques) des terres privées.", "Public and private land", "Land tenure: distinguishes State-owned (public) land from private land."],
@@ -7282,16 +7465,18 @@ const PERSO_KEY = "cadastreExplore.perso";
 function persoGet() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(PERSO_KEY) || "{}") || {}; } catch (e) { o = {}; }
   const m = (typeof SB_USER !== "undefined" && SB_USER && SB_USER.user_metadata) || {};
-  return { theme: m.ce_theme || o.theme || "foret", profil: m.ce_profil != null ? m.ce_profil : (o.profil || "") };
+  return { theme: m.ce_theme || o.theme || "foret", profil: m.ce_profil != null ? m.ce_profil : (o.profil || ""), couches: Array.isArray(m.ce_couches) ? m.ce_couches : (Array.isArray(o.couches) ? o.couches : []) };
 }
 function persoApply() {
   const t = (typeof SB_USER !== "undefined" && SB_USER) ? persoGet().theme : "foret";
   if (t && t !== "foret") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  profApply();
 }
+let PERSO_SAVING = 0;   // enregistrement de la Personnalisation en cours : la fenêtre Mon compte ne se redessine pas (l'onglet reste sur Personnalisation)
 async function persoSet(chg) {
-  const n = { ...persoGet(), ...chg };
+  const n = { ...persoGet(), ...chg }; ACCT_VIEW = "perso"; PERSO_SAVING++; setTimeout(() => { PERSO_SAVING = Math.max(0, PERSO_SAVING - 1); }, 3000);
   try { localStorage.setItem(PERSO_KEY, JSON.stringify(n)); } catch (e) { /* rien */ }
-  if (SB && SB_USER) { try { const r = await SB.auth.updateUser({ data: { ce_theme: n.theme, ce_profil: n.profil } }); if (r && r.data && r.data.user) SB_USER = r.data.user; } catch (e) { /* gardé sur l'appareil */ } }
+  if (SB && SB_USER) { try { const r = await SB.auth.updateUser({ data: { ce_theme: n.theme, ce_profil: n.profil, ce_couches: n.couches || [] } }); if (r && r.data && r.data.user) SB_USER = r.data.user; } catch (e) { /* gardé sur l'appareil */ } }
   persoApply();
 }
 try { const o = JSON.parse(localStorage.getItem(PERSO_KEY) || "{}"); if (o && o.theme && o.theme !== "foret") document.documentElement.dataset.theme = o.theme; } catch (e) { /* rien */ }
@@ -7335,7 +7520,7 @@ const sbReady = (async () => {
     // rien d'asynchrone directement ici (recommandation de Supabase) : on reporte d'un tour
     if (evt === "PASSWORD_RECOVERY") { ACCT_VIEW = "reset"; setTimeout(openAccount, 0); return; }
     if (evt === "SIGNED_IN") { setTimeout(syncFavsOnLogin, 0); setTimeout(prefsPull, 0); }
-    if (!$("acctModal").hidden && evt !== "TOKEN_REFRESHED") setTimeout(renderAccount, 0);
+    if (!$("acctModal").hidden && evt !== "TOKEN_REFRESHED" && !(evt === "USER_UPDATED" && PERSO_SAVING)) setTimeout(renderAccount, 0);
   });
   const { data } = await SB.auth.getSession();
   SB_USER = data.session ? data.session.user : null;
@@ -7495,13 +7680,41 @@ function acctOpenNext() {
 // Mon compte, section Projets : liste des projets (même ordre que Gestion des projets); un clic ouvre le projet
 const PERSO_THEMES = [["foret", "Forêt", "#1d2a24", "#9fd3b0"], ["ardoise", "Ardoise", "#17212d", "#9cc8ee"], ["sable", "Sable", "#f5f0e6", "#2e5d45"], ["graphite", "Cuivre", "#1c1b1d", "#c98f78"], ["brume", "Brume", "#ecf1f6", "#1f4d7a"]];
 const PERSO_PROFILS = [["", LG("Aucun", "None")], ["courtier", LG("Courtier", "Broker")], ["municipalite", LG("Municipalité", "Municipality")], ["assurance", LG("Assurance", "Insurance")], ["notaire", LG("Notaire", "Notary")], ["arpenteur", LG("Arpenteur", "Surveyor")], ["particulier", LG("Particulier", "Individual")]];
+function persoCouches(P, off) {
+  const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return "";
+  const H = P.couches || [], nm = lab => { const sp = lab.querySelector(":scope > span"); return (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("") : lab.textContent).trim(); };
+  const CHEV = `<span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`;
+  const rows = [...pan.querySelectorAll(":scope > .lsec")].map(sc => {
+    const L = [...sc.querySelectorAll("label")].map(lab => { const i = lab.querySelector('input[type="checkbox"]'); if (!i) return null; const k = window.lyrKey(i); return k === "fond:plan" ? null : { k, t: nm(lab), on: !H.includes(k) }; }).filter(Boolean);
+    if (!L.length) return ""; const t = sc.querySelector(".lht"), n = L.filter(x => x.on).length;
+    return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="false"><span class="pcst">${esc(t ? t.textContent.trim() : "")}</span><span class="pcsn">${n} / ${L.length}</span>${CHEV}</button>
+      <div class="pcsb" hidden>${L.map(x => `<label class="pcrow"><input type="checkbox" data-pcouche="${esc(x.k)}"${x.on ? " checked" : ""}${off ? " disabled" : ""}><span>${esc(x.t)}</span></label>`).join("")}</div></div>`;
+  }).join("");
+  return rows ? `<div class="pcl">${rows}</div>` : "";
+}
 function secPerso() {
   const off = !SB_USER, P = off ? { theme: "foret", profil: "" } : persoGet(), dis = off ? ' aria-disabled="true" tabindex="-1"' : "";
   return `<h3 class="acctsech">${LG("Personnalisation", "Personalization")}</h3><p class="acctsub">${off ? LG("Connectez-vous pour choisir votre thème et votre profil.", "Sign in to choose your theme and profile.") : LG("Le thème et le profil sont gardés avec votre compte.", "Theme and profile are kept with your account.")}</p>
     <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"${dis}><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
     <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}"${dis}>${t}</button>`).join("")}</div>
-    <p class="acctsub">${LG("Le profil place en premier vos choix dans les listes de la Gestion des dossiers (type de demande, rôle). Les autres choix restent disponibles plus bas.", "The profile puts your choices first in the Case management lists (request type, role). The other choices stay available further down.")}</p>`;
+    <p class="acctsub">${LG("Le profil adapte l'ordre des informations à votre métier : sections de la fiche, sections du menu Couches et listes de la Gestion des dossiers (type de demande, rôle). Tout le contenu reste affiché; seul l'ordre change. Un ordre glissé dans le menu Couches est gardé pour ce profil.", "The profile adapts the order of information to your trade: record sections, Layers menu sections and Case management lists (request type, role). All content stays shown; only the order changes. An order dragged in the Layers menu is kept for that profile.")}</p>
+    <h4 class="apsub pch4"><span>${LG("Couches du menu", "Layers in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu. The street map is always available.")}</p>${persoCouches(P, off)}`;
 }
+document.addEventListener("click", e => {   // couches du menu : déplier une section
+  const h = e.target.closest && e.target.closest("#acctModal .pcsh"); if (!h) return;
+  e.preventDefault(); const o = h.getAttribute("aria-expanded") !== "true"; h.setAttribute("aria-expanded", String(o)); h.nextElementSibling.hidden = !o;
+}, true);
+const pcSave = async () => {   // couches du menu : état lu dans les interrupteurs, sur place (sans redessiner la section)
+  const H = [...document.querySelectorAll("#acctModal input[data-pcouche]")].filter(i => !i.checked).map(i => i.dataset.pcouche);
+  document.querySelectorAll("#acctModal .pcsec").forEach(sc => { const I = sc.querySelectorAll("input[data-pcouche]"), n = sc.querySelector(".pcsn"); if (n) n.textContent = [...I].filter(i => i.checked).length + " / " + I.length; });
+  await persoSet({ couches: H });
+};
+document.addEventListener("change", e => { if (SB_USER && e.target.matches && e.target.matches("#acctModal input[data-pcouche]")) pcSave(); }, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#acctModal [data-pcall]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); if (!SB_USER) return;
+  document.querySelectorAll("#acctModal input[data-pcouche]").forEach(i => { i.checked = true; }); pcSave();
+}, true);
 document.addEventListener("click", async e => {
   const b = e.target.closest && e.target.closest("#acctModal [data-ptheme], #acctModal [data-pprof]"); if (!b) return;
   e.preventDefault(); e.stopPropagation();
