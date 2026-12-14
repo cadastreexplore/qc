@@ -548,6 +548,7 @@
   rev538     2026-12-14  Carte dynamique, onglet 3D : mêmes options que la fenêtre (rose, fonds, chaîne, mode fenêtre, remplacer la carte, ×). « Mode fenêtre » et « Remplacer la carte » ramènent la 3D dans l'onglet de la carte, dans ce mode, au même endroit, sous le même angle et avec les mêmes fonds, et ferment l'onglet 3D.
   rev539     2026-12-14  Carte dynamique, fenêtre étroite (cellulaire) : la barre tient dans la fenêtre (la rose et le × ne débordent plus) : poignée masquée, bouton « Fond » réduit à son icône, rose et espaces plus petits; le menu des fonds s'ouvre sous le bouton sans sortir de l'écran.
   rev540     2026-12-14  Recherche d'adresse plus tolérante (affichage inchangé) : abréviations comprises (boul, bd, ch, av, rte, mtée, st, ste, pl…), points cardinaux abrégés (O, E, N, S), code postal, « QC », appartement ou bureau et virgules ignorés; type de voie manquant essayé (rue, chemin, boulevard, avenue, rang, route); dernier recours : Esri interprète la saisie et sa réponse est revérifiée dans le Référentiel québécois des adresses; les adresses de la municipalité écrite passent en tête. Code postal seul : carte centrée sur son secteur. Coordonnées (lat, long) : point ouvert directement.
+  rev541     2026-12-14  Barre de recherche : plus de fond jaune (remplissage automatique de Safari et Chrome) : champ de recherche (type search) que le navigateur ne remplit pas avec les adresses enregistrées, et, s'il le fait quand même, couleurs du thème conservées. Affichage inchangé.
 -->
 <html lang="fr-CA">
 <head>
@@ -1237,6 +1238,11 @@
   .msearch input{display:block;width:100%;padding:13px 22px;font:300 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fgc,#fff);background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:40px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);outline:none;transition:background .4s,border-color .4s}
   .msearch input:hover,.msearch input:focus{background:rgba(var(--glass,16,26,22),.68);border-color:var(--fgc,#fff)}
   .msearch input::placeholder{color:rgba(var(--fg,255,255,255),.75)}
+  /* barre de recherche : jamais de jaune de remplissage automatique (Safari, Chrome), ni de décor de champ de recherche du navigateur */
+  .msearch input[type=search]{-webkit-appearance:none;appearance:none}
+  .msearch input::-webkit-search-cancel-button,.msearch input::-webkit-search-decoration,.msearch input::-webkit-search-results-button{-webkit-appearance:none;display:none}
+  .msearch input:-webkit-autofill,.msearch input:-webkit-autofill:hover,.msearch input:-webkit-autofill:focus,.msearch input:-webkit-autofill:active,#addrPick input:-webkit-autofill,#addrPick input:-webkit-autofill:hover,#addrPick input:-webkit-autofill:focus{-webkit-text-fill-color:var(--fgc,#fff)!important;caret-color:var(--fgc,#fff);-webkit-box-shadow:0 0 0 1000px rgb(var(--glass,16,26,22)) inset!important;box-shadow:0 0 0 1000px rgb(var(--glass,16,26,22)) inset!important;transition:background-color 100000s 0s,color 100000s 0s}
+  .msearch input:autofill,#addrPick input:autofill{background:rgb(var(--glass,16,26,22))!important;color:var(--fgc,#fff)!important}
   .msearch .sug{position:absolute;top:calc(100% + 8px);left:0;right:0;margin:0;padding:6px;background:rgba(var(--glass,16,26,22),.55);border:1px solid rgba(var(--fg,255,255,255),.4);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 22px rgba(0,0,0,.2);max-height:320px;overflow-y:auto}
   .msearch .sug div{padding:10px 16px;border:0;border-radius:14px;color:var(--fgc,#fff);font:300 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;transition:background .2s}
   .msearch .sug div.on,.msearch .sug div:hover{background:rgba(var(--fg,255,255,255),.18)}
@@ -2165,7 +2171,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     <div id="map"></div>
     <div class="msearch">
       <form id="f" autocomplete="off">
-        <input id="q" placeholder="Ex. : 123 rue des Érables, Saint-Exemple" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-label="Adresse ou numéro de lot">
+        <input id="q" type="search" name="cx-recherche" enterkeyhint="search" placeholder="Ex. : 123 rue des Érables, Saint-Exemple" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore role="combobox" aria-autocomplete="list" aria-controls="sug" aria-label="Adresse ou numéro de lot">
         <button type="button" class="qclear" id="qClear" aria-label="Effacer l'adresse" title="Effacer">&times;</button>
         <div id="sug" class="sug" role="listbox" hidden></div>
       </form>
