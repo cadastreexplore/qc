@@ -569,6 +569,9 @@
   rev559     2026-12-14  Points d'intérêt fiables : servis par les tuiles OpenFreeMap (données OpenStreetMap, réseau de cache, sans compte) au lieu des serveurs Overpass publics, en panne ou surchargés; fiche détaillée (adresse, téléphone, site Web, heures) par Nominatim au clic. Vue très dézoomée : Overpass puis tuiles en secours. Overpass : jusqu'à 3 essais. Lieux proches de la fiche : secours par tuiles (4 km) si Overpass ne répond pas. Confidentialité et glossaire à jour.
   rev560     2026-12-15  Visionneur de données complet : fonds Relief LiDAR et Satellite; environ 200 couches publiques (IGO, Forêt ouverte, partenaires) classées par catégorie (vigilance et alertes, sécurité publique, eau et bassins versants, relief et LiDAR, forêt, faune, agriculture, sols, aménagement et zonage, limites, bâtiments et lieux, transport, population, occupation du sol, référence), avec opacité, légende officielle, fiche au clic des points et indication « zoomez »; zonage municipal des villes qui le publient (fiche de la zone et lien vers sa grille); industries et lieux à risque, lieux d'enfouissement et usines d'eau potable (MELCCFP); nouvelles sections repliées au départ. Personnalisation : profils de couches (créer, nommer, glisser des couches); choix du profil en haut du menu Couches, qui n'affiche alors que ses couches.
   rev561     2026-12-15  Personnalisation : « Couches du menu » de retour (interrupteurs par section, Tout afficher), au-dessus des profils de couches. Menu Couches en deux parties : « Fond de carte », puis « Couches » (profils de couches, bouton « + Profil de couches », puis toutes les catégories; toucher de nouveau le profil choisi revient à toutes les couches). À l'ouverture du site, toutes les catégories sont fermées. Une couche retirée du menu l'est pour tous les profils et n'est plus offerte dans l'éditeur de profils. L'ancienne liste n'est plus convertie en profil.
+  rev562     2026-12-15  Barres d'opacité au téléphone et à la tablette : zone de toucher et poignée plus grandes; un toucher n'importe où sur la barre place la valeur, un glissement horizontal la règle, un glissement vertical fait défiler le menu (menu Couches et fonds de la Carte dynamique). Mesure dynamique au téléphone : bulle réduite au départ (modes, résultat principal, Annuler le point et Effacer) pour voir la carte en traçant; la flèche à côté du × montre ou cache les détails (profil, pentes, boutons).
+  rev563     2026-12-15  Légendes vérifiées couche par couche : nom affiché à côté des symboles seuls (bassins versants, cours d'eau, limites, réserves, réseau routier, etc.); légendes propres pour les courbes de niveau LiDAR, ponts et structures, limites de charge, ZGIE et services de sécurité incendie; radar météo servi par Environnement Canada (GeoMet, légende officielle des taux de précipitation); espèces exotiques envahissantes servies par le MELCCFP (l'ancien service ne répondait plus); « Terres publiques et privées » (serveur maintenant fermé) remplacée par « Terres publiques (affectations) » du MRNF; « Inclusions et exclusions (CPTAQ) » retirée (service hors d'usage).
+  rev564     2026-12-15  Personnalisation : nouveau profil « Plein air ». Menu Couches ordonné pour la chasse, la pêche et la randonnée (Territoires et plein air, Faune, Relief, Eau, Forêt, Vigilance, Points d'intérêt, Transport, Limites… puis le reste); fiche ouverte sur les avantages du secteur; Gestion des dossiers : section Particulier en premier.
 -->
 <html lang="fr-CA">
 <head>
@@ -1035,7 +1038,16 @@
     .measbox #measUndo{grid-area:undo;margin-top:10px}
     .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
     .measbox .measunit{grid-area:unit;margin-top:10px;justify-self:end}
+    /* bulle réduite (flèche à côté du ×) : modes, résultat principal, Annuler le point et Effacer; la carte reste visible pour tracer */
+    .measbox{grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"modes modes modes fold x" "hint hint hint hint hint" "ro ro ro ro ro" "res res res res res" "save save save save save" "undo clear unit unit ."}
+    .measbox #measFold{display:inline-flex;grid-area:fold;align-self:start;margin-right:6px;position:sticky;top:0;z-index:3}
+    .measbox.mini{max-height:none;overflow:visible;padding-top:10px;padding-bottom:10px}
+    .measbox.mini #measRO,.measbox.mini .measbody,.measbox.mini #measSave{display:none!important}
+    .measbox.mini:has(#measRes:not(:empty)) #measHint{display:none}
+    .measbox.mini #measRes{margin-top:6px}
+    .measbox.mini #measFold svg{transform:rotate(180deg)}
   }
+  #measFold{display:none}
   .meashead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .meashead .measmodes,.meashead .measunit{margin:0}
   .measseg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:2px 7px;border-radius:10px;background:rgba(var(--glass,16,26,22),.72);border:1px solid rgba(var(--fg,255,255,255),.4);color:var(--fgc,#fff);font:600 11px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
@@ -1416,6 +1428,13 @@
   .lyrpanel .lyrop input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
   .lyrpanel .lyrop input:focus-visible::-moz-range-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
   .lyrpanel .lyrop span{min-width:34px;text-align:right}
+  /* téléphone et tablette : barre plus haute (zone de toucher) et poignée plus grande; le glissement vertical reste au défilement du menu */
+  @media (pointer:coarse){
+    .lyrpanel .lyrop{margin:-4px 0 5px 38px}
+    .lyrpanel .lyrop input{height:32px;touch-action:pan-y}
+    .lyrpanel .lyrop input::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
+    .lyrpanel .lyrop input::-moz-range-thumb{width:22px;height:22px}
+  }
   .lyrpanel .lsrc{margin-left:6px;font-size:11.5px;font-weight:400;color:rgba(var(--fg,255,255,255),.5);white-space:nowrap}
   .lyrpanel label{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer;line-height:1.3}
   .lyrpanel input{accent-color:var(--acc,#9fd3b0)}
@@ -2095,6 +2114,7 @@ Object.assign(I18N_EXACT, {
   "Profil du recensement de 2021, Statistique Canada (Licence du gouvernement ouvert – Canada)": "2021 Census Profile, Statistics Canada (Open Government Licence – Canada)"
 });
 Object.assign(I18N_EXACT, { "Voir sur la carte": "Show on map" });
+Object.assign(I18N_EXACT, { "Terres publiques (affectations)": "Public land (land-use designations)", "Terres publiques : affectations du territoire public (MRNF)": "Public land: land-use designations (MRNF)", "Espèces exotiques envahissantes (MELCCFP)": "Invasive alien species (MELCCFP)" });
 Object.assign(I18N_EXACT, { "Couches": "Layers", "Vigilance et alertes": "Alerts and monitoring", "Sécurité publique": "Public safety", "Aménagement et zonage": "Planning and zoning", "Eau et bassins versants": "Water and watersheds",
   "Relief et LiDAR": "Terrain and LiDAR", "Forêt": "Forest", "Faune et biodiversité": "Wildlife and biodiversity", "Agriculture": "Agriculture", "Sols et mines": "Soils and mines", "Limites administratives": "Administrative boundaries",
   "Bâtiments, adresses et lieux": "Buildings, addresses and places", "Transport": "Transportation", "Population et télécommunications": "Population and telecommunications", "Occupation du sol et imagerie": "Land cover and imagery",
@@ -2411,7 +2431,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
     <div class="measbox" id="measBox" hidden role="dialog" aria-label="Mesure dynamique">
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
-        <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
+        <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
@@ -3671,6 +3691,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   btn.addEventListener("click", e => { e.stopPropagation(); setOn(!window.MEAS_ON); });
   ["mousedown", "dblclick", "touchstart"].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation()));
   ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(ev => box.addEventListener(ev, e => e.stopPropagation()));
+  // Téléphone : bulle réduite au départ (modes, résultat principal, Annuler le point, Effacer) pour voir où l'on trace; la flèche montre ou cache les détails (choix gardé pour la visite)
+  { const fb = $("measFold"), mq = window.matchMedia ? window.matchMedia("(max-width:760px)") : null;
+    let mini = true; try { mini = sessionStorage.getItem("cadastreExplore.measMini") !== "0"; } catch (e) { /* rien */ }
+    const paint = () => { const on = mini && !!(mq && mq.matches); box.classList.toggle("mini", on); fb.setAttribute("aria-expanded", String(!on)); const t = on ? LG("Afficher les détails", "Show details") : LG("Réduire", "Collapse"); fb.title = t; fb.setAttribute("aria-label", t); };
+    fb.addEventListener("click", e => { e.preventDefault(); mini = !box.classList.contains("mini"); try { sessionStorage.setItem("cadastreExplore.measMini", mini ? "1" : "0"); } catch (err) { /* rien */ } paint(); });
+    paint(); if (mq && mq.addEventListener) mq.addEventListener("change", paint); }
   // Ordinateur : la bulle se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut
   if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) {
     box.classList.add("measmove");
@@ -4250,9 +4276,11 @@ let ziLayer = null, glLayer = null, fpOverlay = null, fxOverlay = null;
 // Territoires et plein air : couches officielles (MRNF, MELCCFP), dessinées par les serveurs du gouvernement
 const XTRA_TRQ = "https://servicescarto.mern.gouv.qc.ca/pes/rest/services/Territoire/TRQ_WMS/MapServer",
   XTRA_AP = "https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer",
-  XTRA_DOM = "https://peche.faune.gouv.qc.ca/arcgiswa/rest/services/PRODC-E/DOMANIALITE/MapServer";   // (l'autre adresse du même serveur refuse les images)
+  XTRA_PATP = "https://servicescarto.mern.gouv.qc.ca/pes/rest/services/Territoire/PATP_prov_WMS/MapServer",   // Plan d'affectation du territoire public (le serveur de la domanialité refuse maintenant images et légende)
+  XTRA_EEE = "https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/EEE/MapServer";   // Sentinelle, espèces exotiques envahissantes
 const XTRA = [
-  { id: "xdom", label: "Terres publiques et privées", src: "MRNF", lg: "Terres publiques et privées (domanialité)", base: XTRA_DOM, layers: [0], op: 0.45, note: "Visible en zoomant (carte d'environ 50 km de large ou moins). Jaune : privée; vert : publique." },
+  { id: "xdom", label: "Terres publiques (affectations)", src: "MRNF", lg: "Terres publiques : affectations du territoire public (MRNF)", base: XTRA_PATP, layers: [1, 0], op: 0.5, note: "Plan d'affectation du territoire public : toute zone colorée est une terre du domaine de l'État; ailleurs, la terre est privée." },
+  { id: "xeee", sec: "faune", label: "Espèces exotiques envahissantes", src: "MELCCFP", lg: "Espèces exotiques envahissantes (MELCCFP)", base: XTRA_EEE, layers: [0], op: 1 },   // ligne du menu : catalogue (section Faune)
   { id: "xzec", label: "ZEC", src: "MRNF", lg: "ZEC (zones d'exploitation contrôlée)", base: XTRA_TRQ, layers: [16] },
   { id: "xrf", label: "Réserves fauniques", src: "MRNF", base: XTRA_TRQ, layers: [11] },
   { id: "xpourv", label: "Pourvoiries à droits exclusifs", src: "MRNF", base: XTRA_TRQ, layers: [8] },
@@ -4276,10 +4304,10 @@ const XTRA_OV = {}, XTRA_LG = {};
    Couches officielles des services cartographiques du gouvernement du Québec (IGO : Sécurité intérieure, Forêt ouverte) et de leurs partenaires,
    classées par catégorie dans le menu Couches. Images dessinées par leurs serveurs (WMS), avec opacité, légende officielle et fiche au clic des points.
    [id, section, nom, name, source, service (c : complet MSI, g : IGO gouvernement ouvert, f : Forêt ouverte, x : dessinée par la page), couches, opacité, zoom minimal, couches interrogées au clic (1 : les mêmes)] */
-const CAT_SVC = { c: SVC.msiWms, g: SVC.mccWms, f: ECOFOR_WMS };
+const CAT_SVC = { c: SVC.msiWms, g: SVC.mccWms, f: ECOFOR_WMS, e: "https://geo.weather.gc.ca/geomet" };   // e : GeoMet d'Environnement et Changement climatique Canada
 const CAT = [
   ["k_alerte", "vigil", "Alertes météo", "Weather alerts", "ECCC", "c", "masas_naad_adna_s_public", 0.55, 0, 0],
-  ["k_radar", "vigil", "Radar météo (précipitations)", "Weather radar (precipitation)", "ECCC", "c", "RADAR_1KM_RDBR", 0.7, 0, 0],
+  ["k_radar", "vigil", "Radar météo (précipitations)", "Weather radar (precipitation)", "ECCC", "e", "RADAR_1KM_RRAI", 0.7, 0, 0],
   ["k_crue", "vigil", "Vigilance crues : signalements", "Flood watch: reports", "MSI", "g", "msp_vigilance_crue_publique_v", 0.9, 0, 0],
   ["k_hydst", "vigil", "Niveaux des rivières : seuils", "River levels: thresholds", "MSI", "g", "adn_station_max_public_v", 1, 0, 0],
   ["k_bvsurv", "vigil", "Bassins versants à surveiller", "Watersheds under watch", "MSI", "g", "adn_bassin_n1_public_v", 0.5, 0, 0],
@@ -4396,7 +4424,7 @@ const CAT = [
   ["k_rnf", "faune", "Réserves nationales de faune", "National wildlife areas", "ECCC", "c", "RESERVE_FAUNE", 0.7, 0, 0],
   ["k_rom", "faune", "Refuges d'oiseaux migrateurs", "Migratory bird sanctuaries", "ECCC", "c", "WMS_MRNF_REFUGE_D_OISEAUX_MIGRATEURS", 0.7, 0, 0],
   ["k_occ", "faune", "Espèces menacées ou vulnérables", "Threatened or vulnerable species", "CDPNQ", "c", "OCCURRENCES_TOUTES", 0.7, 0, 0],
-  ["k_eee", "faune", "Espèces exotiques envahissantes", "Invasive alien species", "MELCCFP", "c", "WMS_MDDELCC_ESPECES_EXOTIQUES_ENVAHISSANTES_P", 1, 0, 1],
+  ["xeee", "faune", "Espèces exotiques envahissantes", "Invasive alien species", "MELCCFP", "x", null, 1, 0, 0],
   ["k_bpf", "faune", "Bureaux de la Protection de la faune", "Wildlife protection offices", "MELCCFP", "c", "Bureaux_protection_faune", 1, 0, 1],
   ["k_parcelles", "agri", "Parcelles agricoles déclarées", "Declared farm plots", "FADQ", "c", "fadq_parcelles_et_productions_agricoles_declarees", 0.6, 0, 0],
   ["k_elevage", "agri", "Élevages", "Livestock farms", "REQ", "c", "REQ_ELEVAGE_BETAIL_P", 1, 0, 1],
@@ -4413,7 +4441,6 @@ const CAT = [
   ["k_solero", "geol", "Sensibilité du sol à l'érosion", "Soil erosion sensitivity", "MRNF", "f", "con_erosio", 0.6, 13, 0],
   ["k_zonage", "amenag", "Zonage municipal (villes participantes)", "Municipal zoning (participating cities)", "Villes", "x", null, 1, 13, 0],
   ["k_zagri", "amenag", "Zone agricole (CPTAQ)", "Agricultural zone (CPTAQ)", "CPTAQ", "c", "Zone_agricole_Qc", 0.45, 0, 0],
-  ["k_inclexcl", "amenag", "Inclusions et exclusions (CPTAQ)", "Inclusions and exclusions (CPTAQ)", "CPTAQ", "g", "incl_excl", 0.7, 13, 0],
   ["k_decision", "amenag", "Décisions de la CPTAQ", "CPTAQ decisions", "CPTAQ", "c", "decision", 0.7, 13, 0],
   ["k_parcind", "amenag", "Parcs industriels", "Industrial parks", "MSI", "c", "MSP_911_PARCS_INDUSTRIELS_S,CTOP_PARC_INDUSTRIEL_P", 0.7, 0, "CTOP_PARC_INDUSTRIEL_P"],
   ["k_espverts", "amenag", "Espaces verts", "Green spaces", "MSI", "c", "REG_ADM_ESPACES_VERTS_S", 0.6, 0, 0],
@@ -4487,6 +4514,23 @@ const catT = c => LG(c.fr, c.en), catLg = c => { const t = catT(c); return /\)$/
   });
 })();
 // « zoomez » : couche cochée qui n'apparaît qu'à partir d'un zoom plus rapproché
+// Légendes : style des couches au besoin; légendes dessinées par la page quand celle du service est vide, illisible ou absente
+const CAT_STY = { k_radar: LG("Radar-Rain_Dis-14colors_Fr", "Radar-Rain_Dis-14colors") };
+const CAT_SUB = { WMS_MEQ_CS_FRANCO: ["Centres de services scolaires francophones", "French-language school service centres"], WMS_MEQ_CS_ANGLO: ["Commissions scolaires anglophones", "English-language school boards"],
+  WMS_MEQ_CS_STATUT: ["Centres de services scolaires à statut particulier", "Special-status school service centres"] };
+const lgLine = (col, t) => `<div class="li"><span class="ic" style="width:22px;height:0;border:0;border-top:2.5px solid ${col};border-radius:0"></span><span>${esc(t)}</span></div>`;
+const CAT_LGX = {
+  k_radar: () => `<div class="lgscroll lgcat"><div class="li"><img src="${CAT_SVC.e}?version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=RADAR_1KM_RRAI&amp;format=image/png&amp;STYLE=${CAT_STY.k_radar}" alt="" onerror="this.parentNode.remove()"></div></div>`,
+  k_c1: () => lgLine("#dc9864", LG("Courbe de niveau (équidistance de 1 m)", "Contour line (1 m interval)")),
+  k_c5: () => lgLine("#dc9864", LG("Courbe de niveau (équidistance de 5 m)", "Contour line (5 m interval)")),
+  k_c10: () => lgLine("#dc9864", LG("Courbe de niveau (équidistance de 10 m)", "Contour line (10 m interval)")),
+  k_ponts: () => `<div class="li"><span class="ic" style="box-sizing:border-box;width:11px;height:11px;border-radius:1px;background:#000;border:0"></span><span>${LG("Structure (pont, viaduc, ponceau, tunnel), avec son numéro", "Structure (bridge, overpass, culvert, tunnel), with its number")}</span></div>`,
+  k_charge: () => `<div class="li"><span class="ic" style="box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #e82828"></span><span>${LG("Limite de charge (panneau de signalisation)", "Load limit (road sign)")}</span></div>`,
+  k_zgie: () => `<div class="li"><span class="ic" style="box-sizing:border-box;width:14px;height:12px;border-radius:2px;background:transparent;border:2px solid #0098f8"></span><span>${LG("Limite d'une zone de gestion intégrée de l'eau", "Integrated water management zone boundary")}</span></div>`,
+  k_ssi: () => `<div class="li"><img src="${SVC.msiWms}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=msp_si_services_securite_incendie_p&amp;RULE=Point&amp;WIDTH=18&amp;HEIGHT=18&amp;SLD_VERSION=1.1.0" alt="" onerror="this.remove()"><span>${LG("Service de sécurité incendie", "Fire department")}</span></div>`
+};
+// symbole seul (sans texte) reçu du service : le nom de la couche s'affiche à côté
+function catLgImg(im) { if (im.naturalHeight <= 24 && im.naturalWidth <= 40) { const t = im.nextElementSibling; if (t) t.hidden = false; } }
 function catZoomHint() {
   const z = map.getZoom();
   document.querySelectorAll("#lyrPanel label[data-cz]").forEach(lab => { const i = lab.querySelector("input"); lab.classList.toggle("lzm", !!(i && i.checked) && z < +lab.dataset.cz); });
@@ -4495,7 +4539,7 @@ function catSync() {
   CAT.forEach(c => {
     if (c.v === "x") return;
     const i = document.getElementById(c.id), on = !!(i && i.checked);
-    if (on && !CAT_OV[c.id]) CAT_OV[c.id] = L.tileLayer.wms(CAT_SVC[c.v], Object.assign({ layers: c.l, format: "image/png", transparent: true, version: "1.3.0", tileSize: 512, opacity: opOf(c.id, c.op), maxZoom: 20 }, c.z ? { minZoom: c.z } : {})).addTo(map);
+    if (on && !CAT_OV[c.id]) CAT_OV[c.id] = L.tileLayer.wms(CAT_SVC[c.v], Object.assign({ layers: c.l, styles: CAT_STY[c.id] || "", format: "image/png", transparent: true, version: "1.3.0", tileSize: 512, opacity: opOf(c.id, c.op), maxZoom: 20 }, c.z ? { minZoom: c.z } : {})).addTo(map);
     else if (!on && CAT_OV[c.id]) { map.removeLayer(CAT_OV[c.id]); CAT_OV[c.id] = null; }
   });
   try { zonSync(); } catch (e) { /* rien */ }
@@ -5173,10 +5217,35 @@ function applyOpac() {
     i.addEventListener("change", () => { d.hidden = !i.checked; });
   });
 })();
+/* Barres d'opacité au doigt : un toucher n'importe où sur la barre place la valeur; un glissement horizontal la règle en continu;
+   un glissement vertical laisse défiler le menu (le navigateur annule alors le geste). Souris : comportement normal. */
+(function () {
+  let g = null;
+  const put = (r, x) => {
+    const b = r.getBoundingClientRect(), pad = 11, t = Math.min(1, Math.max(0, (x - b.left - pad) / Math.max(1, b.width - 2 * pad)));
+    const mn = +r.min || 0, mx = +r.max || 100, st = +r.step || 1, v = Math.min(mx, Math.max(mn, Math.round((mn + t * (mx - mn)) / st) * st));
+    if (+r.value !== v) { r.value = v; r.dispatchEvent(new Event("input", { bubbles: true })); }
+  };
+  document.addEventListener("pointerdown", e => {
+    const r = e.target.closest && e.target.closest('.lyrop input[type="range"]'); if (!r || e.pointerType === "mouse" || r.disabled) return;
+    g = { r, id: e.pointerId, x: e.clientX, y: e.clientY, h: false };
+  }, true);
+  window.addEventListener("pointermove", e => {
+    if (!g || e.pointerId !== g.id) return;
+    const dx = Math.abs(e.clientX - g.x), dy = Math.abs(e.clientY - g.y);
+    if (!g.h) { if (dy > 8 && dy > dx) { g = null; return; } if (dx > 6 && dx >= dy) g.h = true; }
+    if (g.h) put(g.r, e.clientX);
+  }, { passive: true });
+  window.addEventListener("pointerup", e => {
+    if (!g || e.pointerId !== g.id) return; const x = g; g = null;
+    put(x.r, e.clientX); x.r.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  window.addEventListener("pointercancel", e => { if (g && e.pointerId === g.id) g = null; });
+})();
 
 // Profil (Personnalisation) : ordre des sections de la fiche et du menu Couches selon le métier; tout le contenu reste affiché
 const PROF_FICHE = { "": ["portrait", "risques", "nuisances", "avantages"], courtier: ["portrait", "avantages", "risques", "nuisances"], municipalite: ["risques", "nuisances", "portrait", "avantages"],
-  assurance: ["risques", "nuisances", "avantages", "portrait"], notaire: ["nuisances", "risques", "portrait", "avantages"], arpenteur: ["risques", "nuisances", "portrait", "avantages"], particulier: ["risques", "avantages", "nuisances", "portrait"] };
+  assurance: ["risques", "nuisances", "avantages", "portrait"], notaire: ["nuisances", "risques", "portrait", "avantages"], arpenteur: ["risques", "nuisances", "portrait", "avantages"], particulier: ["risques", "avantages", "nuisances", "portrait"], pleinair: ["avantages", "portrait", "risques", "nuisances"] };
 const PROF_COUCHES = {
   "": ["fond", "risques", "vigil", "nuisances", "infra", "secur", "poi", "plein", "amenag", "eau", "relief", "foret", "faune", "agri", "geol", "limites", "batim", "transport", "societe", "occup", "ref"],
   courtier: ["fond", "poi", "plein", "infra", "amenag", "risques", "nuisances", "vigil", "societe", "transport", "batim", "limites", "eau", "relief", "secur", "agri", "foret", "faune", "geol", "occup", "ref"],
@@ -5184,7 +5253,8 @@ const PROF_COUCHES = {
   assurance: ["fond", "risques", "vigil", "infra", "secur", "nuisances", "amenag", "eau", "relief", "ref", "batim", "transport", "limites", "societe", "geol", "plein", "poi", "agri", "foret", "faune", "occup"],
   notaire: ["fond", "ref", "amenag", "nuisances", "risques", "limites", "batim", "infra", "agri", "eau", "vigil", "secur", "transport", "plein", "poi", "relief", "foret", "faune", "geol", "societe", "occup"],
   arpenteur: ["fond", "ref", "relief", "amenag", "limites", "batim", "risques", "eau", "nuisances", "infra", "agri", "geol", "foret", "transport", "vigil", "secur", "plein", "poi", "faune", "societe", "occup"],
-  particulier: ["fond", "poi", "risques", "vigil", "nuisances", "infra", "plein", "amenag", "transport", "societe", "secur", "eau", "relief", "batim", "limites", "agri", "foret", "faune", "geol", "occup", "ref"] };
+  particulier: ["fond", "poi", "risques", "vigil", "nuisances", "infra", "plein", "amenag", "transport", "societe", "secur", "eau", "relief", "batim", "limites", "agri", "foret", "faune", "geol", "occup", "ref"],
+  pleinair: ["fond", "plein", "faune", "relief", "eau", "foret", "vigil", "poi", "transport", "limites", "risques", "secur", "nuisances", "geol", "amenag", "agri", "societe", "infra", "batim", "occup", "ref"] };
 /* Bulles (boutons arrondis) : leur texte est placé dans un <span class="tx"> centré sur la hauteur des lettres (voir le style .tx); les bulles ajoutées plus tard sont traitées aussi */
 (function () {
   if (!(window.CSS && CSS.supports && CSS.supports("text-box", "trim-both cap alphabetic"))) return;
@@ -5567,7 +5637,8 @@ function renderLegend() {
   });
   CAT.forEach(c => {
     if (c.v === "x") return; const i = $(c.id); if (!i || !i.checked) return;
-    h += `<div class="lg">${esc(catLg(c))}</div><div class="lgscroll lgcat">${c.l.split(",").map(l => `<div class="li"><img src="${WLG(CAT_SVC[c.v], l)}" alt="" onerror="this.parentNode.remove()"></div>`).join("")}</div>`
+    const X = CAT_LGX[c.id], L1 = c.l.split(",");
+    h += `<div class="lg">${esc(catLg(c))}</div>` + (X ? X() : `<div class="lgscroll lgcat">${L1.map(l => `<div class="li"><img src="${WLG(CAT_SVC[c.v], l)}" alt="" onload="catLgImg(this)" onerror="this.parentNode.remove()"><span hidden>${esc(L1.length > 1 && CAT_SUB[l] ? LG(...CAT_SUB[l]) : catT(c))}</span></div>`).join("")}</div>`)
       + (c.z && map.getZoom() < c.z ? `<div class="li dimnote">${LG("Visible en zoomant davantage.", "Visible when zoomed in further.")}</div>` : "");
   });
   try { h += zonLegend() + geoLegend(); } catch (e) { /* rien */ }
@@ -8043,7 +8114,7 @@ const GLOSS = [
     ["Déclaration", "Statut accordé par le gouvernement à un site patrimonial, comme le Vieux-Québec. Le site patrimonial national est déclaré par la loi elle-même.", "Declaration", "Status granted by the government to a heritage site, such as Old Québec. The national heritage site is declared by the Act itself."],
     ["Citation", "Statut accordé par une municipalité ou une communauté autochtone. Les travaux suivent les conditions qu'elle fixe.", "Citation", "Status granted by a municipality or an Indigenous community. Work must meet the conditions it sets."]]), "Points d'intérêt (OpenStreetMap)");
   put(A("Territoires et plein air", "Territories and outdoors", [
-    ["Terres publiques et privées", "Domanialité : distingue les terres du domaine de l'État (publiques) des terres privées.", "Public and private land", "Land tenure: distinguishes State-owned (public) land from private land."],
+    ["Terres publiques (affectations)", "Plan d'affectation du territoire public (MRNF) : vocation des terres du domaine de l'État (protection, utilisation multiple, etc.). Toute zone colorée est une terre publique; ailleurs, la terre est privée.", "Public land (land-use designations)", "Public land-use plan (MRNF): designation of State-owned land (protection, multiple use, etc.). Any coloured area is public land; elsewhere, the land is private."],
     ["ZEC", "Zone d'exploitation contrôlée : territoire public de chasse et de pêche géré par un organisme sans but lucratif.", "ZEC", "Controlled harvesting zone: public hunting and fishing territory managed by a non-profit organization."],
     ["Réserve faunique", "Territoire public voué à la conservation, à la mise en valeur et à l'utilisation de la faune.", "Wildlife reserve", "Public territory dedicated to the conservation, development and use of wildlife."],
     ["Pourvoirie à droits exclusifs", "Territoire où une entreprise détient l'exclusivité de la chasse, de la pêche ou du piégeage.", "Outfitter with exclusive rights", "Territory where a business holds exclusive hunting, fishing or trapping rights."],
@@ -8075,7 +8146,7 @@ const GLOSS = [
   add("Émetteurs de contaminants atmosphériques", [
     ["Au survol (émetteurs)", "Le nom de l'établissement s'affiche au survol du point.", "On hover (emitters)", "The facility name appears when hovering over the point."]]);
   add("Territoires et plein air", [
-    ["Terres publiques et privées : affichage", "Visibles en zoomant (carte d'environ 50 km de large ou moins). Jaune : terre privée; vert : terre publique.", "Public and private land: display", "Visible when zoomed in (map about 50 km wide or less). Yellow: private land; green: public land."]]);
+    ["Terres publiques : affichage", "Zones colorées selon l'affectation (protection, protection stricte, utilisation multiple, affectation différée…); les terres privées ne sont pas colorées.", "Public land: display", "Areas coloured by designation (protection, strict protection, multiple use, deferred designation…); private land is not coloured."]]);
 })();
 // rev560 : fonds LiDAR et satellite, catalogue de couches, zonage municipal, profils de couches (traduction anglaise incluse)
 (function () {
@@ -8527,7 +8598,7 @@ function acctOpenNext() {
 })();
 // Mon compte, section Projets : liste des projets (même ordre que Gestion des projets); un clic ouvre le projet
 const PERSO_THEMES = [["foret", "Forêt", "#1d2a24", "#9fd3b0"], ["ardoise", "Ardoise", "#17212d", "#9cc8ee"], ["sable", "Sable", "#f5f0e6", "#2e5d45"], ["graphite", "Cuivre", "#1c1b1d", "#c98f78"], ["brume", "Brume", "#ecf1f6", "#1f4d7a"]];
-const PERSO_PROFILS = [["", LG("Aucun", "None")], ["courtier", LG("Courtier", "Broker")], ["municipalite", LG("Municipalité", "Municipality")], ["assurance", LG("Assurance", "Insurance")], ["notaire", LG("Notaire", "Notary")], ["arpenteur", LG("Arpenteur", "Surveyor")], ["particulier", LG("Particulier", "Individual")]];
+const PERSO_PROFILS = [["", LG("Aucun", "None")], ["courtier", LG("Courtier", "Broker")], ["municipalite", LG("Municipalité", "Municipality")], ["assurance", LG("Assurance", "Insurance")], ["notaire", LG("Notaire", "Notary")], ["arpenteur", LG("Arpenteur", "Surveyor")], ["particulier", LG("Particulier", "Individual")], ["pleinair", LG("Plein air", "Outdoors")]];
 function persoCouches(P, off) {
   const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return "";
   const H = P.couches || [], nm = lab => { const sp = lab.querySelector(":scope > span"); return (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("") : lab.textContent).trim(); };
@@ -10339,7 +10410,7 @@ function apRender() {
     const TYPES_G = [["n_certificat", LG("Certificat de localisation", "Location certificate")], ["n_bornage", LG("Bornage ou piquetage", "Boundary marking or staking")], ["g_cadastre", LG("Opération cadastrale", "Cadastral operation")], ["g_implantation", LG("Implantation", "Building layout")]];
     const ROLES_G = [["g_client", LG("Client", "Client")], ["n_arpenteur", LG("Arpenteur-géomètre", "Land surveyor")], ["g_notaire", LG("Notaire", "Notary")], ["g_voisin", LG("Propriétaire voisin", "Neighbouring owner")]];
     const GR = { courtier: [LG("Courtage immobilier", "Real estate brokerage"), TYPES_C, ROLES_C], municipalite: [LG("Municipalité", "Municipality"), TYPES.slice(1), ROLES.slice(1)], assurance: [LG("Assurance", "Insurance"), TYPES_A, ROLES_A], notaire: [LG("Notaire", "Notary"), TYPES_N, ROLES_N], arpenteur: [LG("Arpentage", "Surveying"), TYPES_G, ROLES_G], particulier: [LG("Particulier", "Individual"), TYPES_P, ROLES_P] };
-    const prof = persoGet().profil, ORD = [...(GR[prof] ? [prof] : []), ...Object.keys(GR).filter(k => k !== prof)];
+    const prof = persoGet().profil === "pleinair" ? "particulier" : persoGet().profil, ORD = [...(GR[prof] ? [prof] : []), ...Object.keys(GR).filter(k => k !== prof)];   // plein air : listes du particulier en premier
     const K = p.contact || {}, o1 = ([k, t], v) => `<option value="${k}"${(v || "") === k ? " selected" : ""}>${t}</option>`;
     const opt = (kind, v) => o1((kind === "t" ? TYPES : ROLES)[0], v) + ORD.map(g => `<optgroup label="${esc(GR[g][0])}">${GR[g][kind === "t" ? 1 : 2].map(x => o1(x, v)).join("")}</optgroup>`).join("") + o1(["autre", LG("Autre", "Other")], v);
     const dos = `<h4 class="apsub">${LG("Dossier", "Case")}</h4><div class="apdet apdos">
