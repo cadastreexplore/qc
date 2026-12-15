@@ -580,6 +580,8 @@
   rev570     2026-12-15  Analyse et rapports personnalisables. Mon compte › nouvel onglet « Analyse et rapports » : modèles d'analyse (4 modèles offerts : Analyse complète, Risques et nuisances, Résidentiel en ville, Chalet et plein air; « + Nouveau modèle » ou « Personnaliser une copie » pour cocher soi-même les vérifications, section par section) et distance de recherche des services (courte, normale, étendue); présentation par défaut du PDF (complet ou résumé, page couverture, sources) et du rapport Evalu+ (seulement les différences). Fiche : liste « Modèle d'analyse » sous le bilan, changement immédiat sans nouvelle recherche; le bilan ne compte que les vérifications du modèle. « Aperçu de la fiche en PDF » et « Aperçu du rapport Evalu+ » ouvrent d'abord une petite fenêtre : modèle, présentation, préparé pour, référence, note (fiche) ou titre, commentaires par adresse et conclusion (Evalu+). Modèle de départ selon le profil de métier (Plein air : Chalet et plein air; Assurance : Risques et nuisances).
   rev571     2026-12-15  Analyse et rapports : la distance de recherche et les vérifications d'un modèle offert se modifient directement (elles étaient grisées); la première modification crée automatiquement « Nom du modèle (personnalisé) », choisi d'office, et le modèle offert reste intact.
   rev572     2026-12-15  « + Nouveau modèle » placé à la suite des modèles. Distance de recherche des services : rayons précis et affichés sous les boutons (Courte : épicerie, garage et station-service 3 km, centre d'achats 5 km, parc 1,5 km, parc à chiens 5 km; Normale : 5, 10, 3 et 10 km; Étendue : 10, 20, 5 et 20 km), avec le rayon élargi en région quand rien n'est trouvé.
+  rev573     2026-12-15  Rapports PDF : la page couverture est retirée (option enlevée de la fenêtre du rapport et de Mon compte); « Préparé pour » et « Référence » restent sous le titre de la fiche, et dans l'en-tête du rapport Evalu+.
+  rev574     2026-12-15  Analyse et rapports : le bouton « Supprimer » d'un modèle est neutre (il n'est plus rouge dès la création du modèle); il ne devient rouge qu'au premier toucher, quand il affiche « Confirmer ».
 -->
 <html lang="fr-CA">
 <head>
@@ -8016,7 +8018,7 @@ function secAnalyse() {
   const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}">${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
   if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : modifiez la distance ou les vérifications ci-dessous et votre propre version est créée automatiquement; celui-ci reste intact.", "Provided template: change the distance or the checks below and your own version is created automatically; this one stays intact.")}</p>
       <p><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser une copie", "Customize a copy")}</button></p>`;
-  else h += `<div class="amed"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="acctbtn2 acctdanger" data-amdel>${LG("Supprimer", "Delete")}</button></div>`;
+  else h += `<div class="amed"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>`;
   h += ray + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
     const n = rows.filter(([k]) => !off.has(k)).length, open = AM_OPEN.has(sk);
     return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="${open}" data-amsec="${sk}"><span class="pcst">${esc(st)}</span><span class="pcsn">${n} / ${rows.length}</span><span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -8026,8 +8028,7 @@ function secAnalyse() {
   h += `<h4 class="apsub">${LG("Rapport PDF de la fiche", "Report PDF")}</h4>
     <div class="pchips">${[["complet", LG("Complet", "Full")], ["resume", LG("Résumé", "Summary")]].map(([k, t]) => `<button type="button" class="acctbtn2 pchip${p.fmt === k ? " on" : ""}" data-amfmt="${k}">${t}</button>`).join("")}</div>
     <p class="acctsub">${p.fmt === "resume" ? LG("Résumé : les points signalés ou à surveiller avec leur explication; ce qui est sans signalement tient sur une ligne par section.", "Summary: flagged or watch items with their explanation; items with nothing reported fit on one line per section.") : LG("Complet : chaque vérification avec son explication, comme à l'écran.", "Full: every check with its explanation, as on screen.")}</p>
-    <div class="acctform amform"><label class="acctchk"><input type="checkbox" data-ampdf="cover"${p.cover ? " checked" : ""}> <span>${LG("Page couverture (client, référence, préparé par)", "Cover page (client, reference, prepared by)")}</span></label>
-    <label class="acctchk"><input type="checkbox" data-ampdf="src"${p.src ? " checked" : ""}> <span>${LG("Sources et liens vers les documents officiels", "Sources and links to official documents")}</span></label></div>
+    <div class="acctform amform"><label class="acctchk"><input type="checkbox" data-ampdf="src"${p.src ? " checked" : ""}> <span>${LG("Sources et liens vers les documents officiels", "Sources and links to official documents")}</span></label></div>
     <p class="acctsub">${LG("Le nom du client, la référence du dossier et une note s'ajoutent au moment de créer le PDF. Votre logo, vos coordonnées et votre signature se règlent dans Profil › Fiche PDF à votre image.", "The client's name, file reference and a note are added when you create the PDF. Your logo, contact details and signature are set in Profile › Branded PDF.")}</p>
     <h4 class="apsub">${LG("Rapport Evalu+", "Evalu+ report")}</h4>
     <div class="acctform amform"><label class="acctchk"><input type="checkbox" data-amev="diff"${g.ev.diff ? " checked" : ""}> <span>${LG("Montrer seulement les lignes où les deux adresses diffèrent", "Show only the rows where the two addresses differ")}</span></label></div>
@@ -8057,7 +8058,7 @@ document.addEventListener("click", e => {
     const n = document.querySelector("#acctModal .amname"); if (n) { n.focus(); n.select(); } return;
   }
   if (t.dataset.amdel != null) {   // deux touchers : « Supprimer », puis « Confirmer »
-    if (Date.now() > amDelT) { amDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); setTimeout(() => { if (t.isConnected) t.textContent = LG("Supprimer", "Delete"); }, 3000); return; }
+    if (Date.now() > amDelT) { amDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("acctdanger"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("acctdanger"); } }, 3000); return; }
     amDelT = 0; const g = amodGet(), id = amodCur().id; g.list = g.list.filter(m => m.id !== id); g.act = ""; amodSave(g); amodApply(); return amRender();
   }
   if (t.dataset.amray != null) { amEdit(M => { M.rayon = t.dataset.amray; }); return amRender(); }
@@ -8101,7 +8102,6 @@ function rptOpen(kind, btn) {
       ${ev ? `<div class="acctduo">${ta("rptC1", LG("Commentaire sur l'adresse 1", "Comment on address 1"), RPT_MEM.c1)}${ta("rptC2", LG("Commentaire sur l'adresse 2", "Comment on address 2"), RPT_MEM.c2)}</div>${ta("rptConcl", LG("Conclusion", "Conclusion"), RPT_MEM.concl)}
         <label class="acctchk"><input type="checkbox" id="rptDiff"${g.ev.diff ? " checked" : ""}> <span>${LG("Montrer seulement les lignes où les deux adresses diffèrent", "Show only the rows where the two addresses differ")}</span></label>`
         : `${ta("rptNote", LG("Note à inclure", "Note to include"), RPT_MEM.note)}
-        <label class="acctchk"><input type="checkbox" id="rptCover"${g.pdf.cover ? " checked" : ""}> <span>${LG("Page couverture", "Cover page")}</span></label>
         <label class="acctchk"><input type="checkbox" id="rptSrc"${g.pdf.src ? " checked" : ""}> <span>${LG("Sources et liens vers les documents officiels", "Sources and links to official documents")}</span></label>`}
       <p class="acctsub">${LG("La présentation et les cases cochées sont gardées pour la prochaine fois (Mon compte › Analyse et rapports).", "The layout and checked boxes are kept for next time (My account › Analysis and reports).")}</p>
       <div class="acctact2"><button type="button" class="evgo" id="rptGo">${LG("Créer l'aperçu", "Create the preview")}</button><button type="button" class="acctbtn2" id="rptCancel">${LG("Annuler", "Cancel")}</button></div>
@@ -8113,7 +8113,7 @@ function rptOpen(kind, btn) {
     RPT_MEM = Object.assign(RPT_MEM, { pour: v("rptPour"), ref: v("rptRef") }, ev ? { titre: v("rptTitre"), c1: v("rptC1"), c2: v("rptC2"), concl: v("rptConcl") } : { note: v("rptNote") });
     const g2 = amodGet();
     if (ev) { g2.ev.diff = ck("rptDiff"); amodSave(g2); rptClose(); exportEvaluPDF(btn, { titre: RPT_MEM.titre, pour: RPT_MEM.pour, ref: RPT_MEM.ref, c1: RPT_MEM.c1, c2: RPT_MEM.c2, concl: RPT_MEM.concl, diff: g2.ev.diff }); }
-    else { const f = m.querySelector("[data-rfmt].on"); g2.pdf = { fmt: f ? f.dataset.rfmt : "complet", cover: ck("rptCover"), src: ck("rptSrc") }; amodSave(g2); rptClose(); exportPDF(btn, Object.assign({ pour: RPT_MEM.pour, ref: RPT_MEM.ref, note: RPT_MEM.note }, g2.pdf)); }
+    else { const f = m.querySelector("[data-rfmt].on"); g2.pdf = { fmt: f ? f.dataset.rfmt : "complet", cover: false, src: ck("rptSrc") }; amodSave(g2); rptClose(); exportPDF(btn, Object.assign({ pour: RPT_MEM.pour, ref: RPT_MEM.ref, note: RPT_MEM.note }, g2.pdf)); }
   });
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show"));
   setTimeout(() => { const f = $("rptGo"); if (f) f.focus(); }, 60);
@@ -8172,7 +8172,7 @@ async function exportPDF(btn, opts) {
     const RES = opts.fmt === "resume", M0 = amodCur(), DATE0 = new Date().toLocaleDateString(LOC(), { year: "numeric", month: "long", day: "numeric" });
     // Page couverture (facultative)
     const idC = document.querySelector("#result .id");
-    if (opts.cover && idC) {
+    if (false && opts.cover && idC) {   // page couverture retirée (rev573)
       const bc = pdfBrandDraw(doc, PW, M, y, clean);
       try { doc.addImage(LOGO_PDF, "PNG", M, y, 230, 230 * 167 / 900); } catch (e) { /* logo facultatif */ }
       y = Math.max(250, bc ? bc.bottom + 30 : 0);
