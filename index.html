@@ -568,6 +568,7 @@
   rev558     2026-12-14  Fiche, Santé : les cliniques privées marquées comme hôpital dans OpenStreetMap ne passent plus pour l'hôpital le plus proche (seuls les hôpitaux, CLSC et CISSS/CIUSSS comptent).
   rev559     2026-12-14  Points d'intérêt fiables : servis par les tuiles OpenFreeMap (données OpenStreetMap, réseau de cache, sans compte) au lieu des serveurs Overpass publics, en panne ou surchargés; fiche détaillée (adresse, téléphone, site Web, heures) par Nominatim au clic. Vue très dézoomée : Overpass puis tuiles en secours. Overpass : jusqu'à 3 essais. Lieux proches de la fiche : secours par tuiles (4 km) si Overpass ne répond pas. Confidentialité et glossaire à jour.
   rev560     2026-12-15  Visionneur de données complet : fonds Relief LiDAR et Satellite; environ 200 couches publiques (IGO, Forêt ouverte, partenaires) classées par catégorie (vigilance et alertes, sécurité publique, eau et bassins versants, relief et LiDAR, forêt, faune, agriculture, sols, aménagement et zonage, limites, bâtiments et lieux, transport, population, occupation du sol, référence), avec opacité, légende officielle, fiche au clic des points et indication « zoomez »; zonage municipal des villes qui le publient (fiche de la zone et lien vers sa grille); industries et lieux à risque, lieux d'enfouissement et usines d'eau potable (MELCCFP); nouvelles sections repliées au départ. Personnalisation : profils de couches (créer, nommer, glisser des couches); choix du profil en haut du menu Couches, qui n'affiche alors que ses couches.
+  rev561     2026-12-15  Personnalisation : « Couches du menu » de retour (interrupteurs par section, Tout afficher), au-dessus des profils de couches. Menu Couches en deux parties : « Fond de carte », puis « Couches » (profils de couches, bouton « + Profil de couches », puis toutes les catégories; toucher de nouveau le profil choisi revient à toutes les couches). À l'ouverture du site, toutes les catégories sont fermées. Une couche retirée du menu l'est pour tous les profils et n'est plus offerte dans l'éditeur de profils. L'ancienne liste n'est plus convertie en profil.
 -->
 <html lang="fr-CA">
 <head>
@@ -1314,6 +1315,11 @@
   /* profils de couches : pastilles en haut du menu */
   .lyrpanel .lprof{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 34px 10px 0}
   .lyrpanel .lprof[hidden]{display:none}
+  /* deux parties : « Fond de carte » puis « Couches » (titres principaux), les catégories dessous */
+  .lyrpanel .lsec.lfix>.lh2,.lyrpanel .lgrpt{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--fgc,#fff)}
+  .lyrpanel .lgrp{margin:14px 0 2px;padding-top:12px;border-top:1px solid rgba(var(--fg,255,255,255),.2)}
+  .lyrpanel .lgrpt{text-transform:uppercase;margin:0 0 8px}
+  .lyrpanel .lgrp .lprof{margin:0 0 6px}
   .lyrpanel .lprof .lpk{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin-right:2px}
   .lyrpanel .lprof button{border:1px solid rgba(var(--fg,255,255,255),.3);background:rgba(var(--fg,255,255,255),.08);color:var(--fgc,#fff);border-radius:14px;padding:4px 11px;font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:100%;-webkit-tap-highlight-color:transparent}
   .lyrpanel .lprof button:hover{background:rgba(var(--fg,255,255,255),.16)}
@@ -2089,7 +2095,7 @@ Object.assign(I18N_EXACT, {
   "Profil du recensement de 2021, Statistique Canada (Licence du gouvernement ouvert – Canada)": "2021 Census Profile, Statistics Canada (Open Government Licence – Canada)"
 });
 Object.assign(I18N_EXACT, { "Voir sur la carte": "Show on map" });
-Object.assign(I18N_EXACT, { "Vigilance et alertes": "Alerts and monitoring", "Sécurité publique": "Public safety", "Aménagement et zonage": "Planning and zoning", "Eau et bassins versants": "Water and watersheds",
+Object.assign(I18N_EXACT, { "Couches": "Layers", "Vigilance et alertes": "Alerts and monitoring", "Sécurité publique": "Public safety", "Aménagement et zonage": "Planning and zoning", "Eau et bassins versants": "Water and watersheds",
   "Relief et LiDAR": "Terrain and LiDAR", "Forêt": "Forest", "Faune et biodiversité": "Wildlife and biodiversity", "Agriculture": "Agriculture", "Sols et mines": "Soils and mines", "Limites administratives": "Administrative boundaries",
   "Bâtiments, adresses et lieux": "Buildings, addresses and places", "Transport": "Transportation", "Population et télécommunications": "Population and telecommunications", "Occupation du sol et imagerie": "Land cover and imagery",
   "Relief LiDAR": "LiDAR relief", "Satellite": "Satellite" });
@@ -2415,7 +2421,6 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <button type="button" id="lyrBtn" class="lyrbtn" aria-expanded="false" aria-label="Couches affichées sur la carte" title="Couches"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg></button>
       <div class="layers lyrpanel" id="lyrPanel">
         <button type="button" class="infoclose lyrx" id="lyrClose" aria-label="Fermer" title="Fermer">&times;</button>
-        <div class="lprof" id="lyrProf"></div>
         <div class="lh2" data-sec="fond">Fond de carte</div>
         <label><input type="checkbox" name="fond" value="plan" checked>Plan</label>
         <label><input type="checkbox" name="fond" value="relief">Relief</label>
@@ -2423,6 +2428,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="sat">Satellite</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
+        <div class="lgrp" id="lyrGrp"><div class="lgrpt">Couches</div><div class="lprof" id="lyrProf"></div></div>
         <div class="lh2" data-sec="risques">Risques naturels</div>
 <label><input type="checkbox" data-l="22"><span>Zones inondables 0-20 / 20-100 ans<small class="lsrc">BDZI</small></span></label>
 <label><input type="checkbox" id="zichk"><span>Zone inondable possible<small class="lsrc">MRNF</small></span></label>
@@ -5200,7 +5206,7 @@ const PROF_COUCHES = {
 
 /* ---------- Profils de couches ----------
    Un profil regroupe des couches choisies (Personnalisation, en les glissant). Choisi en haut du menu Couches, il n'y laisse que ses couches;
-   « Toutes les couches » les montre toutes. Rien ne s'allume tout seul. Gardés sur l'appareil et, une fois connecté, avec le compte. */
+   touchez-le de nouveau pour revoir toutes les couches. Rien ne s'allume tout seul. Gardés sur l'appareil et, une fois connecté, avec le compte. */
 const LPROF_KEY = "cadastreExplore.lprof", LPROF_ACT = "cadastreExplore.lprofActif";
 let LPED = "", LPROF_MEM = null;   // profil ouvert dans l'éditeur; dernière liste enregistrée (avant la réponse du compte)
 function lprofList() {
@@ -5218,8 +5224,8 @@ function lprofSetActif(id) {
 function lprofMenu() {
   const box = document.getElementById("lyrProf"); if (!box) return;
   const L0 = lprofList(), a = lprofActif(), cur = a ? a.id : "";
-  box.innerHTML = `<span class="lpk">${LG("Profil", "Profile")}</span>` + [{ id: "", nom: LG("Toutes les couches", "All layers") }, ...L0].map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join("")
-    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Personnalisation)", "Create or edit layer profiles (Personalization)"))}">${L0.length ? LG("Gérer", "Manage") : LG("+ Créer un profil", "+ Create a profile")}</button>`;
+  box.innerHTML = L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join("")
+    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Personnalisation)", "Create or edit layer profiles (Personalization)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`;
 }
 async function lprofSave(list) {
   try { LPROF_MEM = { uid: SB_USER ? SB_USER.id : "", list: JSON.parse(JSON.stringify(list)) }; } catch (e) { /* rien */ }
@@ -5240,14 +5246,15 @@ const LP_GRIP = `<svg viewBox="0 0 24 24" width="12" height="12" fill="currentCo
 function lprofSecs() {   // couches du menu (sauf les fonds), par section, dans l'ordre du menu
   const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return [];
   const nm = lab => { const sp = lab.querySelector(":scope > span"); return (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("") : lab.textContent).trim(); };
+  let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }   // retirées du menu : pas offertes
   return [...pan.querySelectorAll(":scope > .lsec")].filter(sc => sc.dataset.sec !== "fond").map(sc => { const t = sc.querySelector(".lht");
-    return { k: sc.dataset.sec, t: t ? t.textContent.trim() : "", L: [...sc.querySelectorAll("label")].map(lab => { const i = lab.querySelector('input[type="checkbox"]'); return i ? { k: window.lyrKey(i), t: nm(lab) } : null; }).filter(Boolean) }; }).filter(s => s.L.length);
+    return { k: sc.dataset.sec, t: t ? t.textContent.trim() : "", L: [...sc.querySelectorAll("label")].map(lab => { const i = lab.querySelector('input[type="checkbox"]'); return i && !H.includes(window.lyrKey(i)) ? { k: window.lyrKey(i), t: nm(lab) } : null; }).filter(Boolean) }; }).filter(s => s.L.length);
 }
 function lprofEditor(off) {
   const L0 = lprofList(); if (!L0.find(p => p.id === LPED)) LPED = L0[0] ? L0[0].id : "";
   const P = L0.find(p => p.id === LPED);
   let h = `<div class="lpwrap"><h4 class="apsub pch4"><span>${LG("Profils de couches", "Layer profiles")}</span>${off ? "" : `<button type="button" class="pcall" data-lpnew>${LG("+ Nouveau profil", "+ New profile")}</button>`}</h4>
-    <p class="acctsub">${off ? LG("Connectez-vous pour créer vos profils de couches.", "Sign in to create your layer profiles.") : LG("Créez des profils et glissez-y les couches voulues (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; « Toutes les couches » les montre toutes.", "Create profiles and drag the layers you want into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; \u201cAll layers\u201d shows them all.")}</p>`;
+    <p class="acctsub">${off ? LG("Connectez-vous pour créer vos profils de couches.", "Sign in to create your layer profiles.") : LG("Créez des profils et glissez-y les couches voulues (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches.", "Create profiles and drag the layers you want into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again.")}</p>`;
   if (off) return h + "</div>";
   if (!L0.length) return h + `<p class="acctsub lpnone">${LG("Aucun profil pour l'instant.", "No profile yet.")}</p></div>`;
   h += `<div class="pchips">${L0.map(p => `<button type="button" class="acctbtn2 pchip${p.id === LPED ? " on" : ""}" data-lped="${esc(p.id)}">${esc(p.nom || LG("Sans nom", "Unnamed"))}<span class="lpn">${p.couches.length}</span></button>`).join("")}</div>`;
@@ -5374,8 +5381,9 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
   window.lyrKey = lkey;
   window.lyrHideApply = () => {
     const P = lprofActif(), keep = P ? new Set(P.couches) : null;   // profil de couches choisi : seules ses couches restent au menu (les fonds, toujours)
+    let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }   // couches retirées du menu (Personnalisation), pour tous les profils
     pan.querySelectorAll("label").forEach(lab => {
-      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = !!keep && i.name !== "fond" && !keep.has(k);
+      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && (H.includes(k) || (!!keep && i.name !== "fond" && !keep.has(k)));
       lab.classList.toggle("lhid", off); const op = lab.nextElementSibling; if (op && op.classList.contains("lyrop")) op.classList.toggle("lhid", off);
       if (off && i.checked) i.click();
     });
@@ -5384,13 +5392,11 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     lprofMenu();
   };
   pan.addEventListener("click", e => {   // pastilles des profils de couches
-    const b = e.target.closest("#lyrProf [data-lpsel]"); if (b) { e.preventDefault(); lprofSetActif(b.dataset.lpsel); return; }
+    const b = e.target.closest("#lyrProf [data-lpsel]"); if (b) { e.preventDefault(); const a = lprofActif(); lprofSetActif(a && a.id === b.dataset.lpsel ? "" : b.dataset.lpsel); return; }   // profil choisi touché de nouveau : toutes les couches
     const g = e.target.closest("#lyrProf [data-lpgo]"); if (g) { e.preventDefault(); const ly = document.getElementById("lyr"); if (ly) ly.classList.remove("open"); LPED = ""; openAccount("perso"); setTimeout(() => { const w = document.querySelector("#acctModal .lpwrap"); if (w) w.scrollIntoView({ block: "start", behavior: "smooth" }); }, 350); }
   });
   window.lyrHideApply();
-  { const pl = rd(LS_P), vues = rd(LS_V);
-    mov().forEach(sc => { const k = sc.dataset.sec; if (NEUVES.includes(k) && !vues.includes(k) && !pl.includes(k)) pl.push(k); setPlie(sc, pl.includes(k)); });
-    wr(LS_P, pl); wr(LS_V, secs().map(sc => sc.dataset.sec)); }
+  mov().forEach(sc => setPlie(sc, true));   // à l'ouverture du site : toutes les catégories fermées (on les ouvre au besoin)
   count(); pan.addEventListener("change", () => setTimeout(count, 0));
   let drag = null, noClick = 0;
   pan.addEventListener("click", e => {
@@ -8086,7 +8092,7 @@ const GLOSS = [
     [T("Bassin versant", "Watershed"), T("Territoire dont toutes les eaux s'écoulent vers un même cours d'eau. « Grands bassins » : niveau 1 (le fleuve, les grandes rivières); « sous-bassins » : niveau 2. Les zones de gestion intégrée de l'eau (ZGIE) correspondent au territoire d'un organisme de bassin versant.", "Area whose waters all flow to the same watercourse. \u201cMajor basins\u201d: level 1 (the river, the large rivers); \u201csub-basins\u201d: level 2. Integrated water management zones (ZGIE) match the territory of a watershed organization.")],
     [T("Zonage municipal", "Municipal zoning"), T("Zones du règlement de zonage des villes qui le publient en données ouvertes : Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe et Rouyn-Noranda. Un clic dans une zone montre son numéro et, quand la ville la publie, le lien vers sa grille des spécifications (usages permis, normes). Les autres municipalités ne diffusent pas leur zonage dans un format réutilisable. Seul le règlement de la municipalité fait foi.", "Zoning by-law zones of the cities that publish it as open data: Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe and Rouyn-Noranda. A click in a zone shows its number and, when the city publishes it, the link to its specifications grid (permitted uses, standards). Other municipalities do not release their zoning in a reusable format. Only the municipality's by-law is authoritative.")],
     [T("Industries et lieux à risque", "Industries and hazardous sites"), T("Lieux répertoriés par le ministère de l'Environnement : industries, entreposage de matières dangereuses, traitement de déchets et de sols contaminés, mines, oléoducs et gazoducs. Avec les lieux d'enfouissement et les usines de production d'eau potable (population desservie), extraction de novembre 2026.", "Sites listed by the Ministère de l'Environnement: industries, hazardous materials storage, waste and contaminated soil treatment, mines, oil and gas pipelines. Along with landfills and drinking water plants (population served), November 2026 extract.")],
-    [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Personnalisation : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; « Toutes les couches » les montre toutes. Les fonds de carte restent toujours offerts.", "In My account, Personalization: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; \u201cAll layers\u201d shows them all. Base maps are always available.")]]]);
+    [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Personnalisation : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches. Les fonds de carte restent toujours offerts.", "In My account, Personalization: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again. Base maps are always available.")]]]);
 })();
 function openGloss() {
   const m = $("recModal");
@@ -8310,7 +8316,6 @@ function persoGet() {
   return { theme: m.ce_theme || o.theme || "foret", profil: m.ce_profil != null ? m.ce_profil : (o.profil || ""), couches: Array.isArray(m.ce_couches) ? m.ce_couches : (Array.isArray(o.couches) ? o.couches : []), lprof: lprofList() };
 }
 function persoApply() {
-  lprofMigrate();
   const t = (typeof SB_USER !== "undefined" && SB_USER) ? persoGet().theme : "foret";
   if (t && t !== "foret") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   profApply();
@@ -8541,6 +8546,7 @@ function secPerso() {
     <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"${dis}><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
     <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}"${dis}>${t}</button>`).join("")}</div>
     <p class="acctsub">${LG("Le profil adapte l'ordre des informations à votre métier : sections de la fiche, sections du menu Couches et listes de la Gestion des dossiers (type de demande, rôle). Tout le contenu reste affiché; seul l'ordre change. Un ordre glissé dans le menu Couches est gardé pour ce profil.", "The profile adapts the order of information to your trade: record sections, Layers menu sections and Case management lists (request type, role). All content stays shown; only the order changes. An order dragged in the Layers menu is kept for that profile.")}</p>
+    <h4 class="apsub pch4"><span>${LG("Couches du menu", "Layers in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu. The street map is always available.")}</p>${persoCouches(P, off)}
     ${lprofEditor(off)}`;
 }
 document.addEventListener("click", e => {   // couches du menu : déplier une section
@@ -8551,6 +8557,7 @@ const pcSave = async () => {   // couches du menu : état lu dans les interrupte
   const H = [...document.querySelectorAll("#acctModal input[data-pcouche]")].filter(i => !i.checked).map(i => i.dataset.pcouche);
   document.querySelectorAll("#acctModal .pcsec").forEach(sc => { const I = sc.querySelectorAll("input[data-pcouche]"), n = sc.querySelector(".pcsn"); if (n) n.textContent = [...I].filter(i => i.checked).length + " / " + I.length; });
   await persoSet({ couches: H });
+  try { lprofRender(); } catch (e) { /* rien */ }
 };
 document.addEventListener("change", e => { if (SB_USER && e.target.matches && e.target.matches("#acctModal input[data-pcouche]")) pcSave(); }, true);
 document.addEventListener("click", e => {
