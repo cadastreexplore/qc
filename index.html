@@ -572,6 +572,7 @@
   rev562     2026-12-15  Barres d'opacité au téléphone et à la tablette : zone de toucher et poignée plus grandes; un toucher n'importe où sur la barre place la valeur, un glissement horizontal la règle, un glissement vertical fait défiler le menu (menu Couches et fonds de la Carte dynamique). Mesure dynamique au téléphone : bulle réduite au départ (modes, résultat principal, Annuler le point et Effacer) pour voir la carte en traçant; la flèche à côté du × montre ou cache les détails (profil, pentes, boutons).
   rev563     2026-12-15  Légendes vérifiées couche par couche : nom affiché à côté des symboles seuls (bassins versants, cours d'eau, limites, réserves, réseau routier, etc.); légendes propres pour les courbes de niveau LiDAR, ponts et structures, limites de charge, ZGIE et services de sécurité incendie; radar météo servi par Environnement Canada (GeoMet, légende officielle des taux de précipitation); espèces exotiques envahissantes servies par le MELCCFP (l'ancien service ne répondait plus); « Terres publiques et privées » (serveur maintenant fermé) remplacée par « Terres publiques (affectations) » du MRNF; « Inclusions et exclusions (CPTAQ) » retirée (service hors d'usage).
   rev564     2026-12-15  Personnalisation : nouveau profil « Plein air ». Menu Couches ordonné pour la chasse, la pêche et la randonnée (Territoires et plein air, Faune, Relief, Eau, Forêt, Vigilance, Points d'intérêt, Transport, Limites… puis le reste); fiche ouverte sur les avantages du secteur; Gestion des dossiers : section Particulier en premier.
+  rev565     2026-12-15  Personnalisation : « Profils de couches » devient une sous-section de « Couches du menu » (titre plus petit, en retrait, filet à gauche).
 -->
 <html lang="fr-CA">
 <head>
@@ -1378,6 +1379,9 @@
   .pcall{background:none;border:0;padding:0;color:var(--acc2,#bfe6cc);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
   .pcall:hover{text-decoration:underline;text-underline-offset:2px}
   .pcl{margin:4px 0 8px;border-top:1px solid rgba(var(--fg,255,255,255),.12)}
+  /* « Profils de couches » : sous-section de « Couches du menu » */
+  .lpwrap{margin:10px 0 0 4px;padding-left:12px;border-left:2px solid rgba(var(--fg,255,255,255),.18)}
+  #acctModal .lpwrap > h4.apsub{margin:4px 0 4px;font-size:11px}
   .pcsec{border-bottom:1px solid rgba(var(--fg,255,255,255),.12)}
   .pcsh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;background:none;color:var(--fgc,#fff);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .pcsh .pcst{flex:1;min-width:0}
