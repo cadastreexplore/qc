@@ -578,6 +578,8 @@
   rev568     2026-12-15  Légende dans le thème du site : le texte des images de légende (altitude, pentes, forêt, alertes, etc.) prend la couleur du thème choisi (clair ou foncé) et le cartouche blanc derrière les images disparaît; les symboles gardent leurs couleurs officielles. Les légendes des services qui ne permettent pas la recoloration (forêt et LiDAR du MRNF, vigilance) sont copiées dans la page. Changement de thème : la légende suit.
   rev569     2026-12-15  Menu Couches : la catégorie « Relief et LiDAR » (altitude, pentes, hauteur des arbres, courbes de niveau, points cotés…) passe dans « Fond de carte », sous les fonds, avec son sous-titre. Comme les fonds, ces couches restent offertes quel que soit le profil de couches choisi.
   rev570     2026-12-15  Analyse et rapports personnalisables. Mon compte › nouvel onglet « Analyse et rapports » : modèles d'analyse (4 modèles offerts : Analyse complète, Risques et nuisances, Résidentiel en ville, Chalet et plein air; « + Nouveau modèle » ou « Personnaliser une copie » pour cocher soi-même les vérifications, section par section) et distance de recherche des services (courte, normale, étendue); présentation par défaut du PDF (complet ou résumé, page couverture, sources) et du rapport Evalu+ (seulement les différences). Fiche : liste « Modèle d'analyse » sous le bilan, changement immédiat sans nouvelle recherche; le bilan ne compte que les vérifications du modèle. « Aperçu de la fiche en PDF » et « Aperçu du rapport Evalu+ » ouvrent d'abord une petite fenêtre : modèle, présentation, préparé pour, référence, note (fiche) ou titre, commentaires par adresse et conclusion (Evalu+). Modèle de départ selon le profil de métier (Plein air : Chalet et plein air; Assurance : Risques et nuisances).
+  rev571     2026-12-15  Analyse et rapports : la distance de recherche et les vérifications d'un modèle offert se modifient directement (elles étaient grisées); la première modification crée automatiquement « Nom du modèle (personnalisé) », choisi d'office, et le modèle offert reste intact.
+  rev572     2026-12-15  « + Nouveau modèle » placé à la suite des modèles. Distance de recherche des services : rayons précis et affichés sous les boutons (Courte : épicerie, garage et station-service 3 km, centre d'achats 5 km, parc 1,5 km, parc à chiens 5 km; Normale : 5, 10, 3 et 10 km; Étendue : 10, 20, 5 et 20 km), avec le rayon élargi en région quand rien n'est trouvé.
 -->
 <html lang="fr-CA">
 <head>
@@ -1402,8 +1404,11 @@
   .amodbar .amodn{font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
   .amodbar .amodray{flex-basis:100%;font-size:12px;color:rgba(var(--fg,255,255,255),.75)}
   .amodlink{background:none;border:0;padding:0;color:var(--acc2,#bfe6cc);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .pchip.amnew{border-style:dashed;color:var(--acc2,#bfe6cc)}
   .amed{margin:2px 0 10px} .amed .lphead{max-width:460px}
   .amray{margin:6px 0 4px} .amray>span{display:block;font-size:13px;color:rgba(var(--fg,255,255,255),.85);margin-bottom:2px}
+  .amrays{margin:2px 0 4px;padding-left:18px;font-size:12.5px;line-height:1.6;color:rgba(var(--fg,255,255,255),.8)} .amrays b{color:var(--fgc,#fff)}
+  .amraynote{margin:0 0 8px;font-size:11.5px;color:rgba(var(--fg,255,255,255),.55)}
   .amray .pchip:disabled{cursor:default} .amray .pchip:disabled:not(.on){opacity:.55}
   .amlist .pcrow input:disabled{opacity:.6} .amall{margin:4px 0 2px}
   .amform{margin:2px 0 4px}
@@ -7102,14 +7107,14 @@ async function analyse(lat, lng, ctx) {
   const OSM_NOTE = `<p style="font-size:12px;color:var(--muted)">${LG("Données OpenStreetMap saisies par des contributeurs : un commerce récent ou fermé peut manquer ou y figurer encore.", "OpenStreetMap data entered by contributors: a recent or closed business may be missing or still listed.")}</p>`;
   // En milieu rural, rien dans le rayon de base : la recherche s'élargit automatiquement (rad2)
   const RURAL_NOTE = (r1, r2) => `<p style="font-size:12px;color:var(--muted)">${LG(`Rien à moins de ${fmtM(r1)} : recherche élargie à ${fmtM(r2)} (secteur rural).`, `Nothing within ${fmtM(r1)}: search widened to ${fmtM(r2)} (rural area).`)}</p>`;
-  [["c-epic", "Épicerie", "Grocery", 5000, null, 15000], ["c-garage", "Garage automobile", "Auto Maintenance", 5000, null, 15000], ["c-gas", "Station-service", "Gas Station", 5000, null, 15000], ["c-mall", "Centre d'achats", "Shopping Center", 10000, null, 25000], ["c-park", "Parc", "Park", 3000, null, 8000]].filter(([key]) => !LOCKED.has(key)).map(([k, t, c, r, kp, r2]) => [k, t, c, Math.round(r * RF), kp, r2 && Math.min(30000, Math.round(r2 * RF))]).forEach(([key, title, cat, rad, keep, rad2]) =>
+  [["c-epic", "Épicerie", "Grocery", 5000, null, 15000], ["c-garage", "Garage automobile", "Auto Maintenance", 5000, null, 15000], ["c-gas", "Station-service", "Gas Station", 5000, null, 15000], ["c-mall", "Centre d'achats", "Shopping Center", 10000, null, 25000], ["c-park", "Parc", "Park", 3000, null, 8000]].filter(([key]) => !LOCKED.has(key)).map(([k, t, c, r, kp, r2]) => { const a = (AM_RADS[RAYON] || AM_RADS.normal)[k] || [r, r2]; return [k, t, c, a[0], kp, a[1]]; }).forEach(([key, title, cat, rad, keep, rad2]) =>
     placesNear(cat, lat, lng, rad, 6, keep)
       .then(l => l.length || !rad2 ? [l, rad] : placesNear(cat, lat, lng, rad2, 6, keep).then(l2 => [l2, rad2]))
       .then(([l, r]) => amenCard(key, title, l, r, "osmp", OSM_NOTE + (r > rad && l.length ? RURAL_NOTE(rad, r) : "")))
       .catch(() => amenFail(key, title, "osmp")));
   // Parcs à chiens : peu répertoriés; on combine la catégorie « parc » et une recherche par nom
-  if (!LOCKED.has("c-dogpark")) placesNear("Dog Park", lat, lng, Math.round(10000 * RF), 10)
-    .then(all => amenCard("c-dogpark", "Parc à chiens", all, Math.round(10000 * RF), "osmp", `<p style="font-size:12px;color:var(--muted)">Les parcs à chiens sont peu répertoriés : vérifiez auprès de la municipalité, qui en tient la liste.</p>`))
+  if (!LOCKED.has("c-dogpark")) placesNear("Dog Park", lat, lng, (AM_RADS[RAYON] || AM_RADS.normal)["c-dogpark"][0], 10)
+    .then(all => amenCard("c-dogpark", "Parc à chiens", all, (AM_RADS[RAYON] || AM_RADS.normal)["c-dogpark"][0], "osmp", `<p style="font-size:12px;color:var(--muted)">Les parcs à chiens sont peu répertoriés : vérifiez auprès de la municipalité, qui en tient la liste.</p>`))
     .catch(() => amenFail("c-dogpark", "Parc à chiens", "osmp"));
   // Écoles : ministère de l'Éducation nationale
   if (!LOCKED.has("c-ecole")) (async () => {
@@ -7926,7 +7931,18 @@ function renderSummary(status, total = RISK_N) {
    Gardé sur l'appareil et, une fois connecté, avec le compte (préférences). */
 const AMOD_KEY = "cadastreExplore.amod";
 const RISK_KEYS = ["c-inond", "c-gliss", "c-mh", "c-relief", "c-feu", "c-erosion", "c-faune", "c-gtc", "c-rail", "c-airport", "c-road", "c-ht", "c-quarry", "c-pipe", "c-air", "c-mines"];
-const AM_RAY = { court: 0.6, normal: 1, etendu: 1.6 };
+const AM_RAY = { court: 1, normal: 1, etendu: 1 };   // (ancien facteur; les rayons sont dans AM_RADS)
+// Rayons de recherche des services selon la distance choisie : [rayon, rayon élargi si rien n'est trouvé (secteur rural)], en mètres
+const AM_RADS = {
+  court: { "c-epic": [3000, 8000], "c-garage": [3000, 8000], "c-gas": [3000, 8000], "c-mall": [5000, 12000], "c-park": [1500, 4000], "c-dogpark": [5000, 0] },
+  normal: { "c-epic": [5000, 15000], "c-garage": [5000, 15000], "c-gas": [5000, 15000], "c-mall": [10000, 25000], "c-park": [3000, 8000], "c-dogpark": [10000, 0] },
+  etendu: { "c-epic": [10000, 25000], "c-garage": [10000, 25000], "c-gas": [10000, 25000], "c-mall": [20000, 30000], "c-park": [5000, 12000], "c-dogpark": [20000, 0] } };
+const amKm = m => (m / 1000).toLocaleString(LOC(), { maximumFractionDigits: 1 }) + " km";
+function amRayTxt(k) {   // texte des rayons d'une distance
+  const T = AM_RADS[k] || AM_RADS.normal, el = (a) => a[1] ? ` (${LG("jusqu'à", "up to")} ${amKm(a[1])} ${LG("en région", "in rural areas")})` : "";
+  return [[LG("Épicerie, garage, station-service", "Grocery, garage, gas station"), T["c-epic"]], [LG("Centre d'achats", "Shopping centre"), T["c-mall"]], [LG("Parc", "Park"), T["c-park"]], [LG("Parc à chiens", "Dog park"), T["c-dogpark"]]]
+    .map(([t, a]) => `<li>${t} : <b>${amKm(a[0])}</b>${el(a)}</li>`).join("");
+}
 const AM_RAYT = () => [["court", LG("Courte", "Short")], ["normal", LG("Normale", "Normal")], ["etendu", LG("Étendue", "Wide")]];
 const AM_PROF = { pleinair: "s_chalet", assurance: "s_risques" };   // modèle de départ selon le profil de métier
 function anaSecs() {
@@ -7995,16 +8011,16 @@ function secAnalyse() {
     return `<button type="button" class="acctbtn2 pchip${m.id === M.id ? " on" : ""}" data-amsel="${esc(m.id)}" aria-pressed="${m.id === M.id}">${esc(m.nom)}<span class="lpn">${n}</span></button>`; };
   let h = `<h3 class="acctsech">${LG("Analyse et rapports", "Analysis and reports")}</h3>
     <p class="acctsub">${LG("Choisissez ce que la fiche vérifie et comment vos rapports PDF sont présentés. Le modèle choisi s'applique à la fiche, à son PDF et au rapport Evalu+; vous pouvez aussi en changer en haut de chaque fiche.", "Choose what the report checks and how your PDF reports look. The chosen template applies to the report, its PDF and the Evalu+ report; you can also switch it at the top of each report.")}</p>
-    <h4 class="apsub pch4"><span>${LG("Modèle d'analyse", "Analysis template")}</span><button type="button" class="pcall" data-amnew>${LG("+ Nouveau modèle", "+ New template")}</button></h4>
-    <div class="pchips">${A.map(chip).join("")}</div>`;
-  const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}"${ed.std ? ' disabled' : ""}>${t}</button>`).join("")}</div></div>`;
-  if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : faites-en une copie pour le modifier.", "Provided template: make a copy to change it.")}</p>
+    <h4 class="apsub">${LG("Modèle d'analyse", "Analysis template")}</h4>
+    <div class="pchips">${A.map(chip).join("")}<button type="button" class="acctbtn2 pchip amnew" data-amnew>${LG("+ Nouveau modèle", "+ New template")}</button></div>`;
+  const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}">${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
+  if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : modifiez la distance ou les vérifications ci-dessous et votre propre version est créée automatiquement; celui-ci reste intact.", "Provided template: change the distance or the checks below and your own version is created automatically; this one stays intact.")}</p>
       <p><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser une copie", "Customize a copy")}</button></p>`;
   else h += `<div class="amed"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="acctbtn2 acctdanger" data-amdel>${LG("Supprimer", "Delete")}</button></div>`;
   h += ray + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
     const n = rows.filter(([k]) => !off.has(k)).length, open = AM_OPEN.has(sk);
     return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="${open}" data-amsec="${sk}"><span class="pcst">${esc(st)}</span><span class="pcsn">${n} / ${rows.length}</span><span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
-      <div class="pcsb"${open ? "" : " hidden"}>${ed.std ? "" : `<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}${ed.std ? " disabled" : ""}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
+      <div class="pcsb"${open ? "" : " hidden"}>${`<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
   }).join("") + `</div></div>`;
   const p = g.pdf;
   h += `<h4 class="apsub">${LG("Rapport PDF de la fiche", "Report PDF")}</h4>
@@ -8025,7 +8041,11 @@ function amCount() {   // compteurs sur place, sans redessiner (sections ouverte
     if (n) n.textContent = on + " / " + I.length; if (b) b.textContent = on === I.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all"); });
   const ch = document.querySelector(`#acctModal [data-amsel="${CSS.escape(M.id)}"] .lpn`); if (ch) ch.textContent = anaKeys().filter(k => !off.has(k)).length;
 }
-function amEdit(fn) { const g = amodGet(), M = g.list.find(m => m.id === amodCur().id); if (!M) return; fn(M, g); amodSave(g); amodApply(); }
+function amEdit(fn) {
+  const g = amodGet(), C = amodCur(); let M = g.list.find(m => m.id === C.id), made = false;
+  if (!M) { M = { id: "m" + Date.now().toString(36), nom: (C.nom + LG(" (personnalisé)", " (custom)")).slice(0, 40), off: [...C.off], rayon: C.rayon }; g.list.push(M); g.act = M.id; made = true; }
+  fn(M, g); amodSave(g); amodApply(); return made;
+}
 document.addEventListener("click", e => {
   const t = e.target.closest && e.target.closest("#acctModal [data-amsel], #acctModal [data-amnew], #acctModal [data-amdup], #acctModal [data-amdel], #acctModal [data-amray], #acctModal [data-amall], #acctModal [data-amsec], #acctModal [data-amfmt]"); if (!t) return;
   e.preventDefault(); e.stopPropagation();
@@ -8043,14 +8063,14 @@ document.addEventListener("click", e => {
   if (t.dataset.amray != null) { amEdit(M => { M.rayon = t.dataset.amray; }); return amRender(); }
   if (t.dataset.amall != null) {
     const keys = (anaSecs().find(s => s[0] === t.dataset.amall) || [0, 0, []])[2].map(x => x[0]);
-    amEdit(M => { const all = keys.every(k => !M.off.includes(k)); M.off = all ? [...new Set([...M.off, ...keys])] : M.off.filter(k => !keys.includes(k)); });
+    if (amEdit(M => { const all = keys.every(k => !M.off.includes(k)); M.off = all ? [...new Set([...M.off, ...keys])] : M.off.filter(k => !keys.includes(k)); })) { AM_OPEN.add(t.dataset.amall); return amRender(); }
     const off = amodOff(); t.closest(".pcsb").querySelectorAll("input[data-amk]").forEach(i => { i.checked = !off.has(i.dataset.amk); }); return amCount();
   }
   if (t.dataset.amfmt != null) { const g = amodGet(); g.pdf.fmt = t.dataset.amfmt; amodSave(g); return amRender(); }
 }, true);
 document.addEventListener("change", e => {
   if (!e.target.matches) return;
-  if (e.target.matches("#acctModal input[data-amk]")) { const k = e.target.dataset.amk, on = e.target.checked; amEdit(M => { M.off = on ? M.off.filter(x => x !== k) : [...new Set([...M.off, k])]; }); return amCount(); }
+  if (e.target.matches("#acctModal input[data-amk]")) { const k = e.target.dataset.amk, on = e.target.checked; if (amEdit(M => { M.off = on ? M.off.filter(x => x !== k) : [...new Set([...M.off, k])]; })) { const sc = e.target.closest(".pcsec"), b = sc && sc.querySelector("[data-amsec]"); if (b) AM_OPEN.add(b.dataset.amsec); return amRender(); } return amCount(); }
   if (e.target.matches("#acctModal input[data-ampdf]")) { const g = amodGet(); g.pdf[e.target.dataset.ampdf] = e.target.checked; return amodSave(g); }
   if (e.target.matches("#acctModal input[data-amev]")) { const g = amodGet(); g.ev[e.target.dataset.amev] = e.target.checked; return amodSave(g); }
   if (e.target.matches("#acctModal .amname")) { const v = e.target.value.trim().slice(0, 40) || LG("Mon modèle", "My template"); amEdit(M => { M.nom = v; }); return amRender(); }
