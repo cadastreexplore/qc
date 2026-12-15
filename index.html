@@ -574,6 +574,7 @@
   rev564     2026-12-15  Personnalisation : nouveau profil « Plein air ». Menu Couches ordonné pour la chasse, la pêche et la randonnée (Territoires et plein air, Faune, Relief, Eau, Forêt, Vigilance, Points d'intérêt, Transport, Limites… puis le reste); fiche ouverte sur les avantages du secteur; Gestion des dossiers : section Particulier en premier.
   rev565     2026-12-15  Personnalisation : « Profils de couches » devient une sous-section de « Couches du menu » (titre plus petit, en retrait, filet à gauche).
   rev566     2026-12-15  Personnalisation : la sous-section « Profils de couches » passe en haut de « Couches du menu », avant la liste des couches.
+  rev567     2026-12-15  Légende : les légendes des couches du catalogue s'affichent en taille réelle (elles étaient réduites à une petite vignette de 18 px, illisible : altitude LiDAR, pentes, forêt, zonage agricole, etc.).
 -->
 <html lang="fr-CA">
 <head>
@@ -1339,7 +1340,7 @@
   .lyrpanel .lprof button:hover{background:rgba(var(--fg,255,255,255),.16)}
   .lyrpanel .lprof button.on{background:var(--accg,linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4));color:var(--acct,#10201a);border-color:transparent}
   .lyrpanel .lprof button.lpadd{background:none;border-style:dashed;color:rgba(var(--fg,255,255,255),.8)}
-  .lgcat img{max-width:100%;height:auto}
+  .lgcat img, .legend .lgcat .li img{width:auto;height:auto;max-width:100%}   /* taille réelle (la règle des pictos 18 px ne s'applique pas) */
   /* zonage municipal : numéro de zone au centre */
   .zonlbl{background:none;border:0}
   .zonlbl span{position:absolute;transform:translate(-50%,-50%);padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.85);color:#4a2470;font:600 10.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-shadow:0 0 0 1px rgba(106,51,150,.35);pointer-events:none}
