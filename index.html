@@ -585,6 +585,7 @@
   rev575     2026-12-15  Analyse et rapports : « Personnaliser une copie » (modèle offert choisi) est placé à côté de « + Nouveau modèle », avec le même contour pointillé.
   rev576     2026-12-15  Fiche : « Portrait du secteur » est toujours la première section, quel que soit le profil de métier (les autres sections gardent l'ordre du métier). Analyse et rapports : nouvel « Ordre des sections de la fiche » (flèches haut et bas, « Ordre par défaut »), gardé dans le modèle; un ordre personnalisé prime sur celui du métier, à l'écran comme dans le PDF.
   rev577     2026-12-15  Modèles d'analyse : boutons clairs. Un modèle à soi s'affiche avec « Modifier » et « Supprimer »; « Modifier » ouvre le nom, la distance, l'ordre et les vérifications, avec « Enregistrer » et « Annuler » (rien ne change avant d'enregistrer; « Modèle enregistré. » le confirme). « + Nouveau modèle », « Personnaliser une copie » et un changement sur un modèle offert ouvrent directement la modification; « Annuler » retire alors le nouveau modèle.
+  rev578     2026-12-15  Menu Couches : « Relief et LiDAR » garde sa place sous les fonds de carte, mais prend l'apparence des autres catégories (titre, compteur, flèche pour déplier), repliée à l'ouverture du site; elle ne se déplace pas et reste offerte quel que soit le profil de couches.
 -->
 <html lang="fr-CA">
 <head>
@@ -1333,6 +1334,7 @@
   .lyrpanel .lsec.plie>.lh2 .secbtn svg{transform:rotate(-90deg)}
   .lyrpanel .lsec.plie>:not(.lh2),.lyrpanel.lsort .lsec:not(.lfix)>:not(.lh2){display:none!important}
   .lyrpanel .lsec.lfix>.lh2{cursor:default}
+  .lyrpanel .lsec.lpin>.lh2{padding-left:2px}
   .lyrpanel .lhid{display:none!important}
   /* catalogue : rappel « zoomez » quand une couche cochée n'est visible que de plus près */
   .lyrpanel .lzt{display:none;margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(var(--fg,255,255,255),.14);color:rgba(var(--fg,255,255,255),.8);font-size:10.5px;font-style:normal;font-weight:500;white-space:nowrap;vertical-align:1px}
@@ -2496,7 +2498,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="sat">Satellite</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
-        <div class="lgrp lgrpfond"><div class="lgrpt">Relief et LiDAR</div></div>
+<div class="lh2" data-sec="relief">Relief et LiDAR</div>
 <div class="catlyr" data-cat="relief"></div>
         <div class="lgrp" id="lyrGrp"><div class="lgrpt">Couches</div><div class="lprof" id="lyrProf"></div></div>
         <div class="lh2" data-sec="risques">Risques naturels</div>
@@ -5367,7 +5369,7 @@ function lprofSecs() {   // couches du menu (sauf les fonds), par section, dans 
   const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return [];
   const nm = lab => { const sp = lab.querySelector(":scope > span"); return (sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("") : lab.textContent).trim(); };
   let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }   // retirées du menu : pas offertes
-  return [...pan.querySelectorAll(":scope > .lsec")].filter(sc => sc.dataset.sec !== "fond").map(sc => { const t = sc.querySelector(".lht");
+  return [...pan.querySelectorAll(":scope > .lsec")].filter(sc => sc.dataset.sec !== "fond" && sc.dataset.sec !== "relief").map(sc => { const t = sc.querySelector(".lht");
     return { k: sc.dataset.sec, t: t ? t.textContent.trim() : "", L: [...sc.querySelectorAll("label")].map(lab => { const i = lab.querySelector('input[type="checkbox"]'); return i && !H.includes(window.lyrKey(i)) ? { k: window.lyrKey(i), t: nm(lab) } : null; }).filter(Boolean) }; }).filter(s => s.L.length);
 }
 function lprofEditor(off) {
@@ -5478,22 +5480,23 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
   const CHEV = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   [...pan.querySelectorAll(":scope > .lh2")].forEach((h, n) => {
     const grp = []; for (let el = h; el && (el === h || !el.classList.contains("lh2")); el = el.nextElementSibling) grp.push(el);
-    const key = h.dataset.sec || KEYS[n] || "s" + n, fix = key === "fond";   // Fond de carte : toujours en haut et ouvert (ni flèche ni poignée)
-    const sec = document.createElement("div"); sec.className = "lsec" + (fix ? " lfix" : ""); sec.dataset.sec = key; h.before(sec); sec.append(...grp);
+    const key = h.dataset.sec || KEYS[n] || "s" + n, fix = key === "fond", pin = key === "relief";   // Relief et LiDAR : sous les fonds, repliable, non déplaçable   // Fond de carte : toujours en haut et ouvert (ni flèche ni poignée)
+    const sec = document.createElement("div"); sec.className = "lsec" + (fix ? " lfix" : "") + (pin ? " lpin" : ""); sec.dataset.sec = key; h.before(sec); sec.append(...grp);
     const t = document.createElement("span"); t.className = "lht"; while (h.firstChild) t.appendChild(h.firstChild); h.appendChild(t);
     if (fix) return;
-    h.insertAdjacentHTML("afterbegin", `<button type="button" class="lhgrip" aria-label="${esc(LG("Déplacer la section (glisser, ou flèches haut et bas)", "Move the section (drag, or up and down arrows)"))}" title="${esc(LG("Glisser pour déplacer", "Drag to move"))}">${GRIP}</button>`);
+    if (!pin) h.insertAdjacentHTML("afterbegin", `<button type="button" class="lhgrip" aria-label="${esc(LG("Déplacer la section (glisser, ou flèches haut et bas)", "Move the section (drag, or up and down arrows)"))}" title="${esc(LG("Glisser pour déplacer", "Drag to move"))}">${GRIP}</button>`);
     h.insertAdjacentHTML("beforeend", `<span class="lhn" aria-hidden="true"></span><button type="button" class="secbtn lhfold" aria-expanded="true" aria-label="${esc(LG("Replier ou déplier la section", "Collapse or expand the section"))}" title="${esc(LG("Replier ou déplier", "Collapse or expand"))}">${CHEV}</button>`);
   });
-  const secs = () => [...pan.querySelectorAll(":scope > .lsec")], mov = () => secs().filter(sc => !sc.classList.contains("lfix"));
+  const secs = () => [...pan.querySelectorAll(":scope > .lsec")], mov = () => secs().filter(sc => !sc.classList.contains("lfix") && !sc.classList.contains("lpin"));
   const count = () => secs().forEach(sc => { const b = sc.querySelector(".lhn"), k = sc.querySelectorAll('input[type="checkbox"]:checked').length; if (b) { b.textContent = k; b.classList.toggle("on", k > 0); b.title = LG(k + " couche(s) affichée(s)", k + " layer(s) shown"); } });
   const setPlie = (sc, off) => { sc.classList.toggle("plie", off); const b = sc.querySelector(".lhfold"); if (b) b.setAttribute("aria-expanded", String(!off)); };
   const rdo = () => { try { const v = JSON.parse(localStorage.getItem(LS_O) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
   const saveP = () => wr(LS_P, secs().filter(sc => sc.classList.contains("plie")).map(sc => sc.dataset.sec)), saveO = () => { const o = rdo(); o[profCur()] = secs().map(sc => sc.dataset.sec); wr(LS_O, o); };
   // ordre : celui glissé pour ce profil, sinon celui du profil (Personnalisation)
   window.lyrSecProf = () => {
-    const pf = profCur(), sv = rdo()[pf], ord = Array.isArray(sv) && sv.length ? sv : (PROF_COUCHES[pf] || KEYS), all = secs(), rk = sc => { const i = ord.indexOf(sc.dataset.sec); return sc.classList.contains("lfix") ? -1 : i >= 0 ? i : 1000 + KEYS.indexOf(sc.dataset.sec); };
+    const pf = profCur(), sv = rdo()[pf], ord = Array.isArray(sv) && sv.length ? sv : (PROF_COUCHES[pf] || KEYS), all = secs(), rk = sc => { const i = ord.indexOf(sc.dataset.sec); return sc.classList.contains("lfix") ? -2 : sc.classList.contains("lpin") ? -1 : i >= 0 ? i : 1000 + KEYS.indexOf(sc.dataset.sec); };
     if (all.length) { const ph = document.createComment(""); all[0].before(ph); all.slice().sort((a, b) => rk(a) - rk(b)).forEach(sc => ph.before(sc)); ph.remove(); }
+    { const lg = document.getElementById("lyrGrp"), pn = pan.querySelector(":scope > .lsec.lpin") || pan.querySelector(":scope > .lsec.lfix"); if (lg && pn) pn.after(lg); }   // « Couches » (profils) entre les fonds et les catégories
   };
   window.lyrSecProf();
   // Couches retirées du menu (Personnalisation, une fois connecté) : cachées et éteintes; une section vide disparaît; le plan reste toujours offert
@@ -5503,7 +5506,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     const P = lprofActif(), keep = P ? new Set(P.couches) : null;   // profil de couches choisi : seules ses couches restent au menu (les fonds, toujours)
     let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }   // couches retirées du menu (Personnalisation), pour tous les profils
     pan.querySelectorAll("label").forEach(lab => {
-      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && (H.includes(k) || (!!keep && i.name !== "fond" && !lab.closest('.lsec[data-sec="fond"]') && !keep.has(k)));   // fond de carte (relief et LiDAR compris) : toujours offert
+      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && (H.includes(k) || (!!keep && i.name !== "fond" && !lab.closest('.lsec[data-sec="fond"], .lsec[data-sec="relief"]') && !keep.has(k)));   // fond de carte (relief et LiDAR compris) : toujours offert
       lab.classList.toggle("lhid", off); const op = lab.nextElementSibling; if (op && op.classList.contains("lyrop")) op.classList.toggle("lhid", off);
       if (off && i.checked) i.click();
     });
@@ -5516,7 +5519,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     const g = e.target.closest("#lyrProf [data-lpgo]"); if (g) { e.preventDefault(); const ly = document.getElementById("lyr"); if (ly) ly.classList.remove("open"); LPED = ""; openAccount("perso"); setTimeout(() => { const w = document.querySelector("#acctModal .lpwrap"); if (w) w.scrollIntoView({ block: "start", behavior: "smooth" }); }, 350); }
   });
   window.lyrHideApply();
-  mov().forEach(sc => setPlie(sc, true));   // à l'ouverture du site : toutes les catégories fermées (on les ouvre au besoin)
+  mov().forEach(sc => setPlie(sc, true)); secs().filter(sc => sc.classList.contains("lpin")).forEach(sc => setPlie(sc, true));   // à l'ouverture du site : toutes les catégories fermées (on les ouvre au besoin)
   count(); pan.addEventListener("change", () => setTimeout(count, 0));
   let drag = null, noClick = 0;
   pan.addEventListener("click", e => {
@@ -5530,7 +5533,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     g.focus(); saveO();
   });
   pan.addEventListener("pointerdown", e => {
-    const h = e.target.closest(".lsec:not(.lfix) > .lh2"); if (!h || e.button || e.target.closest(".lhfold")) return;
+    const h = e.target.closest(".lsec:not(.lfix):not(.lpin) > .lh2"); if (!h || e.button || e.target.closest(".lhfold")) return;
     const g = e.target.closest(".lhgrip"); if (!g && e.pointerType !== "mouse") return;   // au doigt : la poignée seulement (le reste du titre laisse défiler le menu)
     drag = { sc: h.parentElement, y: e.clientY, id: e.pointerId, on: false };
     if (g || e.pointerType === "mouse") e.preventDefault();
