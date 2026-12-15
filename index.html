@@ -565,6 +565,8 @@
   rev555     2026-12-14  Carte : les couches cochées (fonds compris) et leurs opacités sont gardées sur l'appareil; à la visite suivante, la carte s'ouvre comme on l'a laissée. Première visite : inchangée (plan et lots du cadastre).
   rev556     2026-12-14  Esri retiré (accès sans clé non conforme à ses conditions) : lieux proches de la fiche (épicerie, garage, station-service, centre d'achats, parcs, parc à chiens, santé, gares, plein air, produits locaux) tirés d'OpenStreetMap en une seule requête par analyse; recherche d'adresses et codes postaux de secours par Photon (komoot) et Nominatim; adresse d'un point de secours par Nominatim (une demande par analyse); garderies localisées et régions du carnet par le service d'adresses du Québec; plus de secours Esri pour les points d'intérêt. Sources, état des services, conditions et confidentialité mis à jour. Tout est gratuit et sans compte.
   rev557     2026-12-14  Nouvelle adresse du site : https://www.cadastreexplore.ca (lien des conditions au bas de la fiche et du PDF, adresse de secours de l'application Windows). L'ancienne adresse cadastreexplore.github.io/qc redirige automatiquement.
+  rev558     2026-12-14  Fiche, Santé : les cliniques privées marquées comme hôpital dans OpenStreetMap ne passent plus pour l'hôpital le plus proche (seuls les hôpitaux, CLSC et CISSS/CIUSSS comptent).
+  rev559     2026-12-14  Points d'intérêt fiables : servis par les tuiles OpenFreeMap (données OpenStreetMap, réseau de cache, sans compte) au lieu des serveurs Overpass publics, en panne ou surchargés; fiche détaillée (adresse, téléphone, site Web, heures) par Nominatim au clic. Vue très dézoomée : Overpass puis tuiles en secours. Overpass : jusqu'à 3 essais. Lieux proches de la fiche : secours par tuiles (4 km) si Overpass ne répond pas. Confidentialité et glossaire à jour.
 -->
 <html lang="fr-CA">
 <head>
@@ -1993,7 +1995,7 @@ Object.assign(I18N_EXACT, {
   "Géolocalisation.": "Geolocation.",
   "Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.": "Your location is requested only if you tap “My location”, with your browser's permission. It is used only to centre the map on your device and is neither recorded nor sent to Cadastre explore.",
   "Services externes.": "External services.",
-  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), la recherche d'adresses de secours Photon (komoot, Allemagne) et Nominatim (fondation OpenStreetMap), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis) et OpenFreeMap (bâtiments). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe, OpenStreetMap France), the Photon backup address search (komoot, Germany) and Nominatim (OpenStreetMap Foundation), the OSRM routing service and, for the dynamic map, Amazon Web Services (terrain, United States) and OpenFreeMap (buildings). The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
+  "Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), la recherche d'adresses de secours Photon (komoot, Allemagne) et Nominatim (fondation OpenStreetMap), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis); OpenFreeMap (points d'intérêt de la carte et bâtiments de la Carte dynamique). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.": "To produce the report, the address or coordinates of the searched location are sent to the services listed in section 3 and to Données Québec, some of which are located outside Québec: OpenStreetMap and its mirrors (FOSSGIS in Germany, Private.coffee in Europe, OpenStreetMap France), the Photon backup address search (komoot, Germany) and Nominatim (OpenStreetMap Foundation), the OSRM routing service and, for the dynamic map, Amazon Web Services (terrain, United States); OpenFreeMap (points of interest on the map and buildings in the Dynamic map). The site's host (GitHub, United States) and the services that supply the map, PDF and account libraries (unpkg, jsDelivr and cdnjs) also receive the visitor's IP address. These services apply their own privacy policies. Do not enter any information other than an address or a lot number in the search.",
   "Vos droits.": "Your rights.",
   "Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.": "You can view and correct your information in My account, delete your account at any time, withdraw your consent, and request a copy of your information in a common format (portability) by writing to the person in charge below.",
   "Responsable.": "Person in charge.",
@@ -2278,7 +2280,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
               <li><b>Hébergement et accès.</b> Les comptes sont hébergés par Supabase, une entreprise américaine, sur des serveurs situés au Canada. Seuls les responsables de Cadastre explore y ont accès, et des règles de sécurité limitent chaque utilisateur à ses propres données.</li>
               <li><b>Conservation.</b> Vos renseignements sont conservés tant que votre compte existe. La suppression du compte (Mon compte) efface immédiatement votre profil, votre carnet d'adresses synchronisé et vos avis.</li>
               <li><b>Géolocalisation.</b> Votre position n'est demandée que si vous touchez « Ma position », avec l'autorisation de votre navigateur. Elle sert seulement à centrer la carte sur votre appareil et n'est ni enregistrée, ni transmise à Cadastre explore.</li>
-              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), la recherche d'adresses de secours Photon (komoot, Allemagne) et Nominatim (fondation OpenStreetMap), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis) et OpenFreeMap (bâtiments). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
+              <li><b>Services externes.</b> Pour produire la fiche, l'adresse ou les coordonnées du lieu recherché sont transmises aux services mentionnés à la section 3 et à Données Québec, dont certains sont situés hors du Québec : OpenStreetMap et ses miroirs (FOSSGIS en Allemagne, Private.coffee en Europe, OpenStreetMap France), la recherche d'adresses de secours Photon (komoot, Allemagne) et Nominatim (fondation OpenStreetMap), le service d'itinéraires OSRM et, pour la Carte dynamique, Amazon Web Services (relief, États-Unis); OpenFreeMap (points d'intérêt de la carte et bâtiments de la Carte dynamique). L'hébergeur du site (GitHub, États-Unis) et les services qui fournissent les bibliothèques de la carte, du PDF et des comptes (unpkg, jsDelivr et cdnjs) reçoivent aussi l'adresse IP du visiteur. Ces services appliquent leurs propres politiques de confidentialité. N'entrez pas de renseignements autres qu'une adresse ou un numéro de lot dans la recherche.</li>
               <li><b>Vos droits.</b> Vous pouvez consulter et corriger vos renseignements dans Mon compte, supprimer votre compte en tout temps, retirer votre consentement, et demander une copie de vos renseignements dans un format courant (portabilité) en écrivant au responsable ci-dessous.</li>
               <li><b>Responsable.</b> Responsable de la protection des renseignements personnels, Cadastre explore : <a href="mailto:cadastre.explore@outlook.com">cadastre.explore@outlook.com</a>. Vous pouvez aussi porter plainte auprès de la <a href="https://www.cai.gouv.qc.ca/" target="_blank" rel="noopener">Commission d'accès à l'information du Québec</a>.</li>
             </ul></li>
@@ -2725,6 +2727,12 @@ const OSM_CAT = {
   "Train Station": [['nwr["railway"="station"]["name"]'], t => t.railway === "station"],
   "Bus Station": [['nwr["amenity"="bus_station"]["name"]'], t => t.amenity === "bus_station"]
 };
+// éléments des tuiles OpenFreeMap autour d'un point, sous la forme des réponses Overpass (étiquettes reconstituées à partir de la sous-classe)
+async function ofmNear(lat, lng, r) {
+  const dy = r / 110540, dx = r / (111320 * Math.cos(lat * Math.PI / 180));
+  const { els } = await ofmPois(lat - dy, lng - dx, lat + dy, lng + dx);
+  return els.map(e => { const s = e.tags._sub, c = e.tags._cls; return { type: e.type, id: e.id, center: { lat: e.lat, lon: e.lon }, tags: { name: e.tags.name, shop: s, amenity: s, leisure: s, tourism: s, natural: s, railway: c === "railway" ? s : undefined } }; });
+}
 let PN_B = null;
 function placesNear(cat, lat, lng, radius, n = 6, keep = null) {
   const C = OSM_CAT[cat]; if (!C) return Promise.resolve([]);
@@ -2735,7 +2743,8 @@ function placesNear(cat, lat, lng, radius, n = 6, keep = null) {
       B.sent = true;
       const q = `[out:json][timeout:25];(${[...B.sel].map(([x, r]) => `${x}(around:${r},${lat},${lng});`).join("")});out center tags;`;
       const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 30000);
-      return overpass(q, ctrl).then(d => d.elements || []).finally(() => clearTimeout(t));
+      return overpass(q, ctrl).then(d => d.elements || []).finally(() => clearTimeout(t))
+        .catch(() => ofmNear(lat, lng, 4000));   // serveurs Overpass en panne : points d'intérêt des tuiles OpenFreeMap, à 4 km au plus
     });
   }
   C[0].forEach(x => PN_B.sel.set(x, Math.max(PN_B.sel.get(x) || 0, Math.round(radius))));
@@ -3732,7 +3741,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     selMk = mk.map(([p, h, lm]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
       if (lm && lm._poi) { e.classList.add("poimk"); e.style.pointerEvents = "auto"; e.style.cursor = "pointer"; e.title = lm.options.title || "";
         ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(t => e.addEventListener(t, ev => ev.stopPropagation()));
-        e.addEventListener("click", ev => { ev.stopPropagation(); const z = lm._poi; poiCard(z.p, z.el, z.t, p.lat, p.lng); }); }
+        e.addEventListener("click", ev => { ev.stopPropagation(); const z = lm._poi; poiOpen(z.p, z.el, z.t, p.lat, p.lng); }); }
       return new maplibregl.Marker({ element: e, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(ml); });
   };
   const selLater = () => { if (!ml) return; cancelAnimationFrame(selT); selT = requestAnimationFrame(selPaint); };
@@ -4214,21 +4223,88 @@ const POI_IC = {
   car: '<path d="M5 16l1.5-5h11L19 16M4 16h16v3H4zM7 19v1M17 19v1"/>'
 };
 const POI = [
-  { id: "poiresto", s: ["Restaurant", "Restaurant"], c: "#e8710a", ic: "resto", q: ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], m: t => /^(restaurant|fast_food|food_court)$/.test(t.amenity) },
-  { id: "poicafe", s: ["Café ou boulangerie", "Café or bakery"], c: "#a0522d", ic: "cafe", q: ['nwr["amenity"="cafe"]', 'nwr["shop"~"^(bakery|pastry)$"]'], m: t => t.amenity === "cafe" || /^(bakery|pastry)$/.test(t.shop) },
-  { id: "poifuel", s: ["Station-service", "Gas station"], c: "#1a73e8", ic: "fuel", q: ['nwr["amenity"="fuel"]'], m: t => t.amenity === "fuel" },
-  { id: "poicharge", s: ["Borne de recharge", "EV charging station"], c: "#188038", ic: "plug", q: ['nwr["amenity"="charging_station"]'], m: t => t.amenity === "charging_station" },
-  { id: "poihotel", s: ["Hébergement", "Lodging"], c: "#c2185b", ic: "bed", q: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|chalet|apartment)$"]'], m: t => /^(hotel|motel|guest_house|hostel|chalet|apartment)$/.test(t.tourism) },
-  { id: "poiepic", s: ["Épicerie", "Grocery store"], c: "#00897b", ic: "cart", q: ['nwr["shop"~"^(supermarket|greengrocer|butcher|deli|grocery|farm)$"]'], m: t => /^(supermarket|greengrocer|butcher|deli|grocery|farm)$/.test(t.shop) },
-  { id: "poidep", s: ["Dépanneur", "Convenience store"], c: "#26a69a", ic: "shop", q: ['nwr["shop"="convenience"]'], m: t => t.shop === "convenience" },
-  { id: "poipharma", s: ["Pharmacie", "Pharmacy"], c: "#d93025", ic: "cross", q: ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], m: t => t.amenity === "pharmacy" || t.shop === "chemist" },
-  { id: "poibank", s: ["Banque ou guichet", "Bank or ATM"], c: "#3949ab", ic: "bank", q: ['nwr["amenity"~"^(bank|atm)$"]'], m: t => /^(bank|atm)$/.test(t.amenity) },
-  { id: "poiquinc", s: ["Quincaillerie", "Hardware store"], c: "#795548", ic: "tool", q: ['nwr["shop"~"^(hardware|doityourself)$"]'], m: t => /^(hardware|doityourself)$/.test(t.shop) },
-  { id: "poisaq", s: ["SAQ ou boutique d'alcool", "SAQ or liquor store"], c: "#8e24aa", ic: "bottle", q: ['nwr["shop"~"^(alcohol|wine)$"]'], m: t => /^(alcohol|wine)$/.test(t.shop) },
-  { id: "poiposte", s: ["Bureau de poste", "Post office"], c: "#b8860b", ic: "mail", q: ['nwr["amenity"="post_office"]'], m: t => t.amenity === "post_office" },
-  { id: "poibiblio", s: ["Bibliothèque", "Library"], c: "#827717", ic: "book", q: ['nwr["amenity"="library"]'], m: t => t.amenity === "library" },
-  { id: "poigarage", s: ["Garage", "Car repair shop"], c: "#546e7a", ic: "car", q: ['nwr["shop"~"^(car_repair|tyres)$"]'], m: t => /^(car_repair|tyres)$/.test(t.shop) }
+  { id: "poiresto", v: ["restaurant", "fast_food", "food_court"], s: ["Restaurant", "Restaurant"], c: "#e8710a", ic: "resto", q: ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], m: t => /^(restaurant|fast_food|food_court)$/.test(t.amenity) },
+  { id: "poicafe", v: ["cafe", "bakery", "pastry"], s: ["Café ou boulangerie", "Café or bakery"], c: "#a0522d", ic: "cafe", q: ['nwr["amenity"="cafe"]', 'nwr["shop"~"^(bakery|pastry)$"]'], m: t => t.amenity === "cafe" || /^(bakery|pastry)$/.test(t.shop) },
+  { id: "poifuel", v: ["fuel"], s: ["Station-service", "Gas station"], c: "#1a73e8", ic: "fuel", q: ['nwr["amenity"="fuel"]'], m: t => t.amenity === "fuel" },
+  { id: "poicharge", v: ["charging_station"], s: ["Borne de recharge", "EV charging station"], c: "#188038", ic: "plug", q: ['nwr["amenity"="charging_station"]'], m: t => t.amenity === "charging_station" },
+  { id: "poihotel", v: ["hotel", "motel", "guest_house", "hostel", "chalet", "apartment"], s: ["Hébergement", "Lodging"], c: "#c2185b", ic: "bed", q: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|chalet|apartment)$"]'], m: t => /^(hotel|motel|guest_house|hostel|chalet|apartment)$/.test(t.tourism) },
+  { id: "poiepic", v: ["supermarket", "greengrocer", "butcher", "deli", "grocery", "farm"], s: ["Épicerie", "Grocery store"], c: "#00897b", ic: "cart", q: ['nwr["shop"~"^(supermarket|greengrocer|butcher|deli|grocery|farm)$"]'], m: t => /^(supermarket|greengrocer|butcher|deli|grocery|farm)$/.test(t.shop) },
+  { id: "poidep", v: ["convenience"], s: ["Dépanneur", "Convenience store"], c: "#26a69a", ic: "shop", q: ['nwr["shop"="convenience"]'], m: t => t.shop === "convenience" },
+  { id: "poipharma", v: ["pharmacy", "chemist"], s: ["Pharmacie", "Pharmacy"], c: "#d93025", ic: "cross", q: ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], m: t => t.amenity === "pharmacy" || t.shop === "chemist" },
+  { id: "poibank", v: ["bank", "atm"], s: ["Banque ou guichet", "Bank or ATM"], c: "#3949ab", ic: "bank", q: ['nwr["amenity"~"^(bank|atm)$"]'], m: t => /^(bank|atm)$/.test(t.amenity) },
+  { id: "poiquinc", v: ["hardware", "doityourself"], s: ["Quincaillerie", "Hardware store"], c: "#795548", ic: "tool", q: ['nwr["shop"~"^(hardware|doityourself)$"]'], m: t => /^(hardware|doityourself)$/.test(t.shop) },
+  { id: "poisaq", v: ["alcohol", "wine"], s: ["SAQ ou boutique d'alcool", "SAQ or liquor store"], c: "#8e24aa", ic: "bottle", q: ['nwr["shop"~"^(alcohol|wine)$"]'], m: t => /^(alcohol|wine)$/.test(t.shop) },
+  { id: "poiposte", v: ["post_office"], s: ["Bureau de poste", "Post office"], c: "#b8860b", ic: "mail", q: ['nwr["amenity"="post_office"]'], m: t => t.amenity === "post_office" },
+  { id: "poibiblio", v: ["library"], s: ["Bibliothèque", "Library"], c: "#827717", ic: "book", q: ['nwr["amenity"="library"]'], m: t => t.amenity === "library" },
+  { id: "poigarage", v: ["car_repair", "tyres"], s: ["Garage", "Car repair shop"], c: "#546e7a", ic: "car", q: ['nwr["shop"~"^(car_repair|tyres)$"]'], m: t => /^(car_repair|tyres)$/.test(t.shop) }
 ];
+/* Points d'intérêt : tuiles vectorielles OpenFreeMap (données OpenStreetMap, gratuites, sans compte, servies par un réseau de cache).
+   Les tuiles du niveau 14 contiennent tous les points d'intérêt; la fiche détaillée (adresse, téléphone, heures) vient de Nominatim au clic. */
+const OFM_Z = 14, OFM_MAX = 160;
+let OFM_URL = null; const OFM_T = new Map();
+const ofmUrl = () => OFM_URL || (OFM_URL = fetch("https://tiles.openfreemap.org/planet").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => j.tiles[0]).catch(e => { OFM_URL = null; throw e; }));
+function mvtPoi(buf, tx, ty) {   // lecteur minimal du format Mapbox Vector Tile : couche « poi », points seulement
+  const b = new Uint8Array(buf), out = []; let p = 0;
+  const vi = () => { let r = 0, s = 0, x; do { x = b[p++]; r += (x & 0x7f) * Math.pow(2, s); s += 7; } while (x & 0x80); return r; };
+  const each = (end, cb) => { while (p < end) { const k = vi(), f = Math.floor(k / 8), w = k & 7;
+    if (w === 2) { const l = vi(), e = p + l; cb(f, w, e); p = e; } else if (w === 0) cb(f, w, vi()); else if (w === 1) { cb(f, w, null); p += 8; } else if (w === 5) { cb(f, w, null); p += 4; } else return; } };
+  const str = e => new TextDecoder().decode(b.subarray(p, e));
+  const packed = e => { const a = []; const s0 = p; while (p < e) a.push(vi()); p = s0; return a; };
+  each(b.length, (f, w, e) => { if (f !== 3 || w !== 2) return;
+    const keys = [], vals = [], feats = []; let name = "", ext = 4096;
+    each(e, (f2, w2, e2) => {
+      if (f2 === 1) name = str(e2); else if (f2 === 3) keys.push(str(e2)); else if (f2 === 5 && w2 === 0) ext = e2;
+      else if (f2 === 4) { let v = null; each(e2, (f3, w3, x) => { v = w3 === 2 ? str(x) : x; }); vals.push(v); }
+      else if (f2 === 2) { const F = { tags: [], g: [] }; each(e2, (f3, w3, x) => { if (f3 === 1) F.id = x; else if (f3 === 2) F.tags = packed(x); else if (f3 === 4) F.g = packed(x); }); feats.push(F); } });
+    if (name !== "poi") return;
+    const n = Math.pow(2, OFM_Z);
+    feats.forEach(F => { if (F.g.length < 3 || (F.g[0] & 7) !== 1) return;
+      const zz = v => (v >>> 1) ^ -(v & 1), px = zz(F.g[1]), py = zz(F.g[2]), o = {};
+      for (let i = 0; i + 1 < F.tags.length; i += 2) o[keys[F.tags[i]]] = vals[F.tags[i + 1]];
+      const gx = (tx + px / ext) / n, gy = (ty + py / ext) / n, lng = gx * 360 - 180, lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * gy))) * 180 / Math.PI;
+      const id = F.id || 0, ty2 = ["node", "node", "way", "relation"][id % 10] || "node";
+      out.push({ type: ty2, id: Math.floor(id / 10), lat, lon: lng, _ofm: true, tags: { name: o["name:fr"] || o.name || o.name_int || "", _sub: o.subclass || "", _cls: o.class || "" } }); });
+  });
+  return out;
+}
+function ofmTile(x, y) {
+  const k = x + "/" + y;
+  if (!OFM_T.has(k)) {
+    const pr = ofmUrl().then(u => fetch(u.replace("{z}", OFM_Z).replace("{x}", x).replace("{y}", y))).then(r => { if (r.status === 204 || r.status === 404) return null; if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(bf => bf ? mvtPoi(bf, x, y) : []);
+    OFM_T.set(k, pr); pr.catch(() => OFM_T.delete(k));
+    if (OFM_T.size > 800) OFM_T.delete(OFM_T.keys().next().value);
+  }
+  return OFM_T.get(k);
+}
+// points d'intérêt dans un rectangle (au plus OFM_MAX tuiles, celles du centre d'abord; partial = rectangle pas entièrement couvert)
+async function ofmPois(s0, w0, n0, e0) {
+  const n = Math.pow(2, OFM_Z), tX = lng => Math.floor((lng + 180) / 360 * n), tY = lat => Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * n);
+  const x0 = tX(w0), x1 = tX(e0), y0 = tY(n0), y1 = tY(s0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, all = [];
+  for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) all.push([x, y]);
+  all.sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy));
+  const use = all.slice(0, OFM_MAX), seen = new Set();
+  const res = await Promise.allSettled(use.map(([x, y]) => ofmTile(x, y)));
+  if (!res.some(r => r.status === "fulfilled")) throw new Error("tuiles injoignables");
+  const els = res.filter(r => r.status === "fulfilled").flatMap(r => r.value).filter(e => { const k = e.type + e.id + e.tags._sub; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { els, partial: all.length > use.length };
+}
+// fiche complète d'un point d'intérêt tiré des tuiles : Nominatim, une seule demande au clic
+async function poiOpen(p, el, t, lat, lng) {
+  if (el._ofm && !el._full && el.id) {
+    busy("poi", true);
+    try {
+      const j = await fetch(`${SVC.nominatim}/lookup?` + new URLSearchParams({ osm_ids: el.type[0].toUpperCase() + el.id, format: "jsonv2", addressdetails: 1, extratags: 1, "accept-language": LANG === "en" ? "en" : "fr" }), { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => r.json());
+      const x = j && j[0];
+      if (x) { const a = x.address || {}, e = x.extratags || {};
+        Object.assign(t, { "addr:housenumber": a.house_number, "addr:street": a.road, "addr:city": a.city || a.town || a.village || a.municipality, phone: e.phone || e["contact:phone"], website: e.website || e["contact:website"], opening_hours: e.opening_hours, cuisine: e.cuisine, brand: e.brand });
+        if (!t.name && x.name) t.name = x.name; }
+      el._full = true;
+    } catch (e) { /* fiche sans les détails */ } finally { busy("poi", false); }
+  }
+  poiCard(p, el, t, lat, lng);
+}
+let poiPartial = false;
 const poiSvg = (p, w) => `<svg viewBox="0 0 24 24" width="${w || 14}" height="${w || 14}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POI_IC[p.ic]}</svg>`;
 const poiOn = () => POI.filter(p => $(p.id) && $(p.id).checked);
 let poiTimer = 0, poiCtrl = null;
@@ -4251,7 +4327,7 @@ function poiMarker(p, el, t, lat, lng) {
   const m = L.marker([lat, lng], { pane: "poiP", keyboard: false, riseOnHover: true, title: name || LG(p.s[0], p.s[1]),
     icon: L.divIcon({ className: "poimk", html: `<span class="poi" style="--c:${p.c}">${poiSvg(p)}</span>${name ? `<span class="poin" style="--c:${p.c}">${esc(name)}</span>` : ""}`, iconSize: [24, 24], iconAnchor: [12, 12] }) });
   m._poi = { p, el, t };
-  m.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); poiCard(p, el, t, lat, lng); });
+  m.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); poiOpen(p, el, t, lat, lng); });
   return m;
 }
 const poiLabels = () => { const z = map.getZoom(), c = map.getContainer(); c.classList.toggle("poilab", z >= 17); c.classList.toggle("poismall", z < 15); };
@@ -4267,13 +4343,21 @@ async function poiLoad() {
   const b = view.pad(map.getZoom() < 14 ? 0.1 : 0.3), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(v => v.toFixed(5)).join(",");
   const q = `[out:json][timeout:25];(${need.map(p => p.q.map(x => `${x}(${bb});`).join("")).join("")});out center tags 2500;`;
   busy("poi", true);
-  let els = null; try { const d = await overpass(q, ctrl); els = d.elements || []; } catch (e) { els = null; }
+  // vue très dézoomée : Overpass (10 s au plus); sinon, ou s'il ne répond pas : tuiles OpenFreeMap
+  let els = null, partial = false;
+  if (map.getZoom() < 13) {
+    const oc = new AbortController(), ot = setTimeout(() => oc.abort(), 10000); ctrl.signal.addEventListener("abort", () => oc.abort());
+    try { const d = await overpass(q, oc); els = d.elements || []; } catch (e) { els = null; } clearTimeout(ot);
+    if (ctrl !== poiCtrl) return;
+  }
+  if (!els) { try { const r = await ofmPois(b.getSouth(), b.getWest(), b.getNorth(), b.getEast()); els = r.els; partial = r.partial; } catch (e) { els = null; } }
   if (ctrl !== poiCtrl) return; busy("poi", false);
-  if (!els) return;   // serveurs d'OpenStreetMap en panne : on réessaiera au prochain déplacement de la carte
-  need.forEach(p => { if (p.grp) map.removeLayer(p.grp); p.grp = L.layerGroup(); p.bnd = b; });
+  if (!els) return;   // sources injoignables : on réessaiera au prochain déplacement de la carte
+  if (poiPartial !== partial) { poiPartial = partial; try { renderLegend(); } catch (e) { /* rien */ } }
+  need.forEach(p => { if (p.grp) map.removeLayer(p.grp); p.grp = L.layerGroup(); p.bnd = partial ? null : b; });
   els.forEach(el => {
     const t = el.tags || {}, lat = el.lat != null ? el.lat : el.center && el.center.lat, lng = el.lon != null ? el.lon : el.center && el.center.lon; if (lat == null || lng == null) return;
-    const p = need.find(c => c.m(t)); if (p) p.grp.addLayer(poiMarker(p, el, t, lat, lng));
+    const p = el._ofm ? need.find(c => c.v.includes(t._sub)) : need.find(c => c.m(t)); if (p) p.grp.addLayer(poiMarker(p, el, t, lat, lng));
   });
   poiOpac();
   need.forEach(p => { if ($(p.id).checked) p.grp.addTo(map); });
@@ -4287,7 +4371,7 @@ map.on("moveend", () => { if (poiOn().length) { clearTimeout(poiTimer); poiTimer
 function poiLegend() {
   const on = poiOn(); if (!on.length) return "";
   return `<div class="lg">${LG("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)")}</div>` + on.map(p => `<div class="li"><span class="ic poilg" style="--c:${p.c}">${poiSvg(p, 11)}</span>${esc(LG(...POI_NAMES[p.id]))}</div>`).join("")
-    + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'une ville.", "Visible when zoomed in to town level.")}</div>` : "");
+    + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'une ville.", "Visible when zoomed in to town level.")}</div>` : poiPartial ? `<div class="li dimnote">${LG("Zoomez pour les voir sur toute la carte.", "Zoom in to see them across the whole map.")}</div>` : "");
 }
 const POI_NAMES = {poibiblio: ["Bibliothèques", "Libraries"], poiresto: ["Restaurants", "Restaurants"], poicafe: ["Cafés et boulangeries", "Cafés and bakeries"], poifuel: ["Stations-service", "Gas stations"], poicharge: ["Bornes de recharge", "EV charging stations"], poihotel: ["Hébergement", "Lodging"], poiepic: ["Épiceries", "Grocery stores"], poidep: ["Dépanneurs", "Convenience stores"], poipharma: ["Pharmacies", "Pharmacies"], poibank: ["Banques et guichets", "Banks and ATMs"], poiquinc: ["Quincailleries", "Hardware stores"], poisaq: ["SAQ et alcool", "SAQ and liquor stores"], poiposte: ["Bureaux de poste", "Post offices"], poigarage: ["Garages", "Car repair shops"]};
 map.on("zoomend", () => { if (poiOn().length) { poiLabels(); try { renderLegend(); } catch (e) { /* rien */ } } });
@@ -6689,7 +6773,7 @@ async function analyse(lat, lng, ctx) {
   // Santé : hôpital ou CLSC et pharmacie les plus proches (OpenStreetMap), distances par la route
   (async () => {
     const HOSP_OK = /(h[ôo]pital|hospital|\bchu|ciusss|cisss|csss|clsc|urgence|centre de sant|health cent)/i, HOSP_NO = /(chsld|h[ée]bergement|v[ée]t[ée]rinaire|animal)/i;
-    const [h, p] = await Promise.allSettled([placesNear("Hospital", lat, lng, 30000, 4, n => !HOSP_NO.test(n)), placesNear("Pharmacy", lat, lng, 15000, 3)]);
+    const [h, p] = await Promise.allSettled([placesNear("Hospital", lat, lng, 30000, 4, n => !HOSP_NO.test(n) && (!/clini(que|c)|\bgmf\b|m[ée]dical|urbain/i.test(n) || /h[ôo]pital|hospital|hospitalier|clsc|cisss|ciusss|csss/i.test(n))), placesNear("Pharmacy", lat, lng, 15000, 3)]);
     if (h.status === "rejected" && p.status === "rejected") throw new Error("injoignable");
     const H = h.status === "fulfilled" ? uniqNear(h.value).map(x => ({ ...x, extra: /clsc/i.test(x.nom) ? "CLSC" : "" })) : [], P = p.status === "fulfilled" ? uniqNear(p.value) : [];
     const pick = [...H.slice(0, 2), ...P.slice(0, 2)];
@@ -7285,7 +7369,7 @@ const GLOSS = [
     ["Tension (kV)", "Kilovolts : 1 kV = 1 000 volts. Une ligne dont la tension n'est pas inscrite dans OpenStreetMap est en pointillé gris; les lignes de distribution sont en rose, comme les postes satellites qui les alimentent.", "Voltage (kV)", "Kilovolts: 1 kV = 1,000 volts. A line whose voltage is not recorded in OpenStreetMap is shown as a grey dashed line; distribution lines are pink, like the distribution substations that feed them."],
     ["Poste de transport, poste satellite", "Le poste de transport élève ou abaisse la tension entre les grandes lignes; le poste satellite alimente les lignes de distribution. Les postes privés (industriels) et ceux dont la tension n'est pas indiquée sont en blanc.", "Transmission substation, distribution substation", "A transmission substation raises or lowers the voltage between major lines; a distribution substation feeds the distribution lines. Private (industrial) substations and those with no voltage given are shown in white."]]), "Infrastructures et services");
   put(A("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)", [
-    ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste, bibliothèques et garages, tirés d'OpenStreetMap et affichés à partir de l'échelle d'une ville (pastilles plus grandes à l'échelle d'un quartier, noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier.", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices, libraries and car repair shops from OpenStreetMap, shown from town level (larger at neighbourhood level, names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked."]
+    ["Points d'intérêt", "Restaurants, cafés, stations-service, bornes de recharge, hébergement, épiceries, dépanneurs, pharmacies, banques, quincailleries, SAQ, bureaux de poste, bibliothèques et garages, tirés d'OpenStreetMap (tuiles OpenFreeMap; détails de la fiche par Nominatim) et affichés à partir de l'échelle d'une ville (pastilles plus grandes à l'échelle d'un quartier, noms de plus près). Un clic ouvre la fiche : adresse, téléphone, heures, site Web, itinéraire. Données saisies par des contributeurs : un commerce récent ou en région peut manquer, et les heures sont à vérifier.", "Points of interest", "Restaurants, cafés, gas stations, EV chargers, lodging, grocery and convenience stores, pharmacies, banks, hardware stores, SAQ, post offices, libraries and car repair shops from OpenStreetMap (OpenFreeMap tiles; record details from Nominatim), shown from town level (larger at neighbourhood level, names when closer). A click opens the record: address, phone, hours, website, directions. Data entered by contributors: a recent or rural business may be missing, and hours should be checked."]
   ]), "Lignes et postes électriques (OpenStreetMap, RNCan)");
   put(A("Patrimoine culturel (MCC)", "Cultural heritage (MCC)", [
     ["Classement", "Statut accordé par le ministre de la Culture et des Communications à un immeuble ou à un site patrimonial. La plupart des travaux exigent son autorisation.", "Classification", "Status granted by the Minister of Culture and Communications to a heritage building or site. Most work requires the Minister's authorization."],
@@ -7390,7 +7474,16 @@ function showTerms(force) {
 /* ---------- OpenStreetMap (Overpass) : serveur principal et miroirs bénévoles interrogés en même temps;
    le premier qui répond l'emporte et les autres demandes sont annulées ---------- */
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter"];
-function overpass(q, ctrl) {
+// Les serveurs Overpass publics échouent souvent d'un coup (502, base de données indisponible) : jusqu'à 3 essais espacés
+async function overpass(q, ctrl) {
+  let err;
+  for (let k = 0; k < 3; k++) {
+    if (ctrl && ctrl.signal.aborted) throw new Error("annulé");
+    try { return await overpassOnce(q, ctrl); } catch (e) { err = e; if (ctrl && ctrl.signal.aborted) throw e; if (k < 2) await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+  }
+  throw err;
+}
+function overpassOnce(q, ctrl) {
   const subs = OVERPASS.map(() => new AbortController());
   if (ctrl) ctrl.signal.addEventListener("abort", () => subs.forEach(c => c.abort()));
   return Promise.any(OVERPASS.map((u, i) => fetch(u + "?" + new URLSearchParams({ data: q }), { signal: subs[i].signal })
