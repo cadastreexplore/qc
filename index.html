@@ -583,6 +583,8 @@
   rev573     2026-12-15  Rapports PDF : la page couverture est retirée (option enlevée de la fenêtre du rapport et de Mon compte); « Préparé pour » et « Référence » restent sous le titre de la fiche, et dans l'en-tête du rapport Evalu+.
   rev574     2026-12-15  Analyse et rapports : le bouton « Supprimer » d'un modèle est neutre (il n'est plus rouge dès la création du modèle); il ne devient rouge qu'au premier toucher, quand il affiche « Confirmer ».
   rev575     2026-12-15  Analyse et rapports : « Personnaliser une copie » (modèle offert choisi) est placé à côté de « + Nouveau modèle », avec le même contour pointillé.
+  rev576     2026-12-15  Fiche : « Portrait du secteur » est toujours la première section, quel que soit le profil de métier (les autres sections gardent l'ordre du métier). Analyse et rapports : nouvel « Ordre des sections de la fiche » (flèches haut et bas, « Ordre par défaut »), gardé dans le modèle; un ordre personnalisé prime sur celui du métier, à l'écran comme dans le PDF.
+  rev577     2026-12-15  Modèles d'analyse : boutons clairs. Un modèle à soi s'affiche avec « Modifier » et « Supprimer »; « Modifier » ouvre le nom, la distance, l'ordre et les vérifications, avec « Enregistrer » et « Annuler » (rien ne change avant d'enregistrer; « Modèle enregistré. » le confirme). « + Nouveau modèle », « Personnaliser une copie » et un changement sur un modèle offert ouvrent directement la modification; « Annuler » retire alors le nouveau modèle.
 -->
 <html lang="fr-CA">
 <head>
@@ -1408,6 +1410,16 @@
   .amodbar .amodray{flex-basis:100%;font-size:12px;color:rgba(var(--fg,255,255,255),.75)}
   .amodlink{background:none;border:0;padding:0;color:var(--acc2,#bfe6cc);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
   .pchip.amnew{border-style:dashed;color:var(--acc2,#bfe6cc)}
+  .amordw{margin:6px 0 6px} .amordw>span{display:block;font-size:13px;color:rgba(var(--fg,255,255,255),.85);margin-bottom:4px}
+  .amord{margin:0;padding:0;list-style:none;max-width:420px;counter-reset:amo}
+  .amord li{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(var(--fg,255,255,255),.12);font-size:13px;counter-increment:amo}
+  .amord li::before{content:counter(amo) ".";width:18px;color:rgba(var(--fg,255,255,255),.55)} .amord li span{flex:1}
+  .amob{width:26px;height:26px;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.4);background:rgba(var(--fg,255,255,255),.08);color:var(--fgc,#fff);font-size:10px;line-height:1;cursor:pointer}
+  .amob:disabled{opacity:.3;cursor:default}
+  .amtitle{flex:1;min-width:0;font-size:15px;color:var(--fgc,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .amstate{margin:0 0 6px;font-size:12px;color:rgba(var(--fg,255,255,255),.6)} .amstate.ok{color:var(--acc2,#bfe6cc)}
+  .amediting .amstate{color:var(--acc2,#bfe6cc)}
+  .amlist .pcrow input:disabled+span,.amray .pchip:disabled:not(.on){opacity:.6}
   .amed{margin:2px 0 10px} .amed .lphead{max-width:460px}
   .amray{margin:6px 0 4px} .amray>span{display:block;font-size:13px;color:rgba(var(--fg,255,255,255),.85);margin-bottom:2px}
   .amrays{margin:2px 0 4px;padding-left:18px;font-size:12.5px;line-height:1.6;color:rgba(var(--fg,255,255,255),.8)} .amrays b{color:var(--fgc,#fff)}
@@ -5280,8 +5292,10 @@ function applyOpac() {
 })();
 
 // Profil (Personnalisation) : ordre des sections de la fiche et du menu Couches selon le métier; tout le contenu reste affiché
-const PROF_FICHE = { "": ["portrait", "risques", "nuisances", "avantages"], courtier: ["portrait", "avantages", "risques", "nuisances"], municipalite: ["risques", "nuisances", "portrait", "avantages"],
-  assurance: ["risques", "nuisances", "avantages", "portrait"], notaire: ["nuisances", "risques", "portrait", "avantages"], arpenteur: ["risques", "nuisances", "portrait", "avantages"], particulier: ["risques", "avantages", "nuisances", "portrait"], pleinair: ["avantages", "portrait", "risques", "nuisances"] };
+const PROF_FICHE = { "": ["portrait", "risques", "nuisances", "avantages"], courtier: ["portrait", "avantages", "risques", "nuisances"], municipalite: ["portrait", "risques", "nuisances", "avantages"],
+  assurance: ["portrait", "risques", "nuisances", "avantages"], notaire: ["portrait", "nuisances", "risques", "avantages"], arpenteur: ["portrait", "risques", "nuisances", "avantages"], particulier: ["portrait", "risques", "avantages", "nuisances"], pleinair: ["portrait", "avantages", "risques", "nuisances"] };   // Portrait du secteur toujours en tête (sauf ordre personnalisé dans le modèle d'analyse)
+const FICHE_SECS = ["portrait", "risques", "nuisances", "avantages"];
+function ficheOrd() { let o = null; try { o = amodCur().ord; } catch (e) { o = null; } return Array.isArray(o) && o.length === 4 && FICHE_SECS.every(k => o.includes(k)) ? o : (PROF_FICHE[profCur()] || PROF_FICHE[""]); }
 const PROF_COUCHES = {
   "": ["fond", "risques", "vigil", "nuisances", "infra", "secur", "poi", "plein", "amenag", "eau", "relief", "foret", "faune", "agri", "geol", "limites", "batim", "transport", "societe", "occup", "ref"],
   courtier: ["fond", "poi", "plein", "infra", "amenag", "risques", "nuisances", "vigil", "societe", "transport", "batim", "limites", "eau", "relief", "secur", "agri", "foret", "faune", "geol", "occup", "ref"],
@@ -6122,7 +6136,7 @@ const secHidden = () => new Set(["adresse", "portrait", "risques", "nuisances", 
 const secH = (k, t) => `<h2 class="sect" data-sec="${k}"><span>${t}</span><button type="button" class="secbtn" aria-expanded="true" aria-label="Masquer ou afficher la section" title="Masquer ou afficher"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>`;
 function profCur() { try { return SB_USER ? (persoGet().profil || "") : ""; } catch (e) { return ""; } }   // comme le thème : appliqué une fois connecté
 function ficheOrder(R) {
-  const ord = PROF_FICHE[profCur()] || PROF_FICHE[""], hs = [...R.children].filter(el => el.matches("h2.sect") && ord.includes(el.dataset.sec)); if (hs.length < 2) return;
+  const ord = ficheOrd(), hs = [...R.children].filter(el => el.matches("h2.sect") && ord.includes(el.dataset.sec)); if (hs.length < 2) return;
   const grp = {}; hs.forEach(h => { const g = [h]; for (let el = h.nextElementSibling; el && !el.matches("h2.sect, .summary, .actions, .disclaimer, .prevhint, .amodbar"); el = el.nextElementSibling) g.push(el); grp[h.dataset.sec] = g; });
   const ph = document.createComment(""); hs[0].before(ph); ord.forEach(k => (grp[k] || []).forEach(el => ph.before(el))); ph.remove();
 }
@@ -7965,7 +7979,7 @@ function amodStd() {
 }
 function amodGet() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(AMOD_KEY) || "{}") || {}; } catch (e) { o = {}; }
-  const list = (Array.isArray(o.list) ? o.list : []).filter(m => m && m.id && Array.isArray(m.off)).map(m => ({ id: String(m.id), nom: String(m.nom || "").slice(0, 40) || LG("Mon modèle", "My template"), off: m.off.filter(k => typeof k === "string"), rayon: AM_RAY[m.rayon] ? m.rayon : "normal" }));
+  const list = (Array.isArray(o.list) ? o.list : []).filter(m => m && m.id && Array.isArray(m.off)).map(m => ({ id: String(m.id), nom: String(m.nom || "").slice(0, 40) || LG("Mon modèle", "My template"), off: m.off.filter(k => typeof k === "string"), rayon: AM_RAY[m.rayon] ? m.rayon : "normal", ...(Array.isArray(m.ord) && m.ord.length === 4 ? { ord: m.ord.filter(k => typeof k === "string") } : {}) }));
   return { list, act: typeof o.act === "string" ? o.act : "", pdf: Object.assign({ fmt: "complet", cover: false, src: true }, o.pdf || {}), ev: Object.assign({ diff: false }, o.ev || {}) };
 }
 function amodSave(o) { try { localStorage.setItem(AMOD_KEY, JSON.stringify({ list: o.list, act: o.act, pdf: o.pdf, ev: o.ev })); } catch (e) { /* stockage plein */ } }
@@ -8007,22 +8021,33 @@ document.addEventListener("click", e => {
 }, true);
 
 /* Mon compte › Analyse et rapports */
-let AM_ED = "", AM_OPEN = new Set(), amDelT = 0;
+let AM_ED = "", AM_OPEN = new Set(), amDelT = 0, AM_DRAFT = null, AM_MSG = "";
+// Modèle en cours de modification : brouillon (rien n'est changé avant « Enregistrer »)
+const amEditing = () => !!(AM_DRAFT && AM_DRAFT.id === amodCur().id);
+const amOrdOf = m => Array.isArray(m.ord) && m.ord.length === 4 && FICHE_SECS.every(k => m.ord.includes(k)) ? m.ord : (PROF_FICHE[profCur()] || PROF_FICHE[""]);
 function secAnalyse() {
-  const g = amodGet(), A = amodAll(), M = amodCur(), off = new Set(M.off), keys = anaKeys(), ed = M;
+  const g = amodGet(), A = amodAll(), M = amodCur(), keys = anaKeys(), editing = amEditing(), ed = editing ? AM_DRAFT : M, off = new Set(ed.off);
+  const ro = !ed.std && !editing, dis = ro ? " disabled" : "";   // un modèle à soi se modifie après « Modifier »
   const chip = m => { const n = keys.filter(k => !m.off.includes(k)).length;
     return `<button type="button" class="acctbtn2 pchip${m.id === M.id ? " on" : ""}" data-amsel="${esc(m.id)}" aria-pressed="${m.id === M.id}">${esc(m.nom)}<span class="lpn">${n}</span></button>`; };
   let h = `<h3 class="acctsech">${LG("Analyse et rapports", "Analysis and reports")}</h3>
     <p class="acctsub">${LG("Choisissez ce que la fiche vérifie et comment vos rapports PDF sont présentés. Le modèle choisi s'applique à la fiche, à son PDF et au rapport Evalu+; vous pouvez aussi en changer en haut de chaque fiche.", "Choose what the report checks and how your PDF reports look. The chosen template applies to the report, its PDF and the Evalu+ report; you can also switch it at the top of each report.")}</p>
     <h4 class="apsub">${LG("Modèle d'analyse", "Analysis template")}</h4>
     <div class="pchips">${A.map(chip).join("")}<button type="button" class="acctbtn2 pchip amnew" data-amnew>${LG("+ Nouveau modèle", "+ New template")}</button>${M.std ? `<button type="button" class="acctbtn2 pchip amnew" data-amdup>${LG("Personnaliser une copie", "Customize a copy")}</button>` : ""}</div>`;
-  const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}">${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
-  if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : modifiez la distance ou les vérifications ci-dessous et votre propre version est créée automatiquement; celui-ci reste intact.", "Provided template: change the distance or the checks below and your own version is created automatically; this one stays intact.")}</p>`;
-  else h += `<div class="amed"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>`;
-  h += ray + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
+  const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}"${dis}>${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
+  if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : modifiez la distance ou les vérifications ci-dessous et votre propre version est créée; celui-ci reste intact.", "Provided template: change the distance or the checks below and your own version is created; this one stays intact.")}</p>`;
+  else if (editing) h += `<div class="amed amediting"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="evgo" data-amsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-amcancel>${LG("Annuler", "Cancel")}</button></div>
+      <p class="amstate">${LG("Modification en cours : vos changements s'appliquent après « Enregistrer ».", "Editing: your changes apply after “Save”.")}</p>`;
+  else h += `<div class="amed"><div class="lphead"><b class="amtitle">${esc(ed.nom)}</b><button type="button" class="acctbtn2" data-amedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>
+      ${AM_MSG ? `<p class="amstate ok">${esc(AM_MSG)}</p>` : `<p class="amstate">${LG("Touchez « Modifier » pour changer le nom, la distance, l'ordre ou les vérifications.", "Tap “Edit” to change the name, distance, order or checks.")}</p>`}`;
+  AM_MSG = "";
+  const ord = amOrdOf(ed), SN = Object.fromEntries(anaSecs().map(x => [x[0], x[1]])), own = !!(ed.ord && ed.ord.length === 4);
+  const ordH = `<div class="amordw"><span>${LG("Ordre des sections de la fiche", "Order of report sections")}</span><ol class="amord">${ord.map((k, i) => `<li><span>${esc(SN[k] || k)}</span><button type="button" class="amob" data-amord="${i}:-1"${i && !ro ? "" : " disabled"} aria-label="${esc(LG("Monter", "Move up"))}" title="${esc(LG("Monter", "Move up"))}">▲</button><button type="button" class="amob" data-amord="${i}:1"${i < 3 && !ro ? "" : " disabled"} aria-label="${esc(LG("Descendre", "Move down"))}" title="${esc(LG("Descendre", "Move down"))}">▼</button></li>`).join("")}</ol>`
+    + `<p class="amraynote">${own ? `${LG("Ordre personnalisé pour ce modèle.", "Custom order for this template.")}${ro ? "" : ` <button type="button" class="pcall" data-amordreset>${LG("Ordre par défaut", "Default order")}</button>`}` : LG("Ordre par défaut : Portrait du secteur en premier, puis l'ordre de votre profil de métier.", "Default order: Area profile first, then the order of your trade profile.")}</p></div>`;
+  h += ray + ordH + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
     const n = rows.filter(([k]) => !off.has(k)).length, open = AM_OPEN.has(sk);
     return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="${open}" data-amsec="${sk}"><span class="pcst">${esc(st)}</span><span class="pcsn">${n} / ${rows.length}</span><span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
-      <div class="pcsb"${open ? "" : " hidden"}>${`<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
+      <div class="pcsb"${open ? "" : " hidden"}>${ro ? "" : `<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}${dis}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
   }).join("") + `</div></div>`;
   const p = g.pdf;
   h += `<h4 class="apsub">${LG("Rapport PDF de la fiche", "Report PDF")}</h4>
@@ -8036,47 +8061,70 @@ function secAnalyse() {
   return h;
 }
 function amRender() { const el = $("acs-analyse"); if (el) el.innerHTML = secAnalyse(); }
-function amCount() {   // compteurs sur place, sans redessiner (sections ouvertes gardées)
-  const M = amodCur(), off = new Set(M.off);
-  document.querySelectorAll("#acctModal .amlist .pcsec").forEach(sc => { const I = [...sc.querySelectorAll("input[data-amk]")], n = sc.querySelector(".pcsn"), b = sc.querySelector("[data-amall]"), on = I.filter(i => !off.has(i.dataset.amk)).length;
-    if (n) n.textContent = on + " / " + I.length; if (b) b.textContent = on === I.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all"); });
-  const ch = document.querySelector(`#acctModal [data-amsel="${CSS.escape(M.id)}"] .lpn`); if (ch) ch.textContent = anaKeys().filter(k => !off.has(k)).length;
+// Nouveau modèle (copie du modèle choisi), créé tout de suite et ouvert en modification; « Annuler » le retire
+function amNew(nom, extra) {
+  const g = amodGet(), C = amodCur(), m = { id: "m" + Date.now().toString(36), nom: nom.slice(0, 40), off: [...C.off], rayon: C.rayon, ...(C.ord ? { ord: [...C.ord] } : {}) };
+  g.list.push(m); g.act = m.id; amodSave(g); amodApply();
+  AM_DRAFT = JSON.parse(JSON.stringify(m)); AM_DRAFT.isNew = true; if (extra) extra(AM_DRAFT);
 }
+// Changement dans l'éditeur : dans le brouillon (un modèle offert devient d'abord votre version)
 function amEdit(fn) {
-  const g = amodGet(), C = amodCur(); let M = g.list.find(m => m.id === C.id), made = false;
-  if (!M) { M = { id: "m" + Date.now().toString(36), nom: (C.nom + LG(" (personnalisé)", " (custom)")).slice(0, 40), off: [...C.off], rayon: C.rayon }; g.list.push(M); g.act = M.id; made = true; }
-  fn(M, g); amodSave(g); amodApply(); return made;
+  const C = amodCur();
+  if (!amEditing()) { if (!C.std) return false; amNew(C.nom + LG(" (personnalisé)", " (custom)")); }
+  fn(AM_DRAFT); return true;
+}
+function amSaveDraft() {
+  if (!amEditing()) return; const g = amodGet(), d = AM_DRAFT, i = g.list.findIndex(m => m.id === d.id); if (i < 0) { AM_DRAFT = null; return; }
+  const nm = document.querySelector("#acctModal .amname"); if (nm) d.nom = nm.value.trim().slice(0, 40) || LG("Mon modèle", "My template");
+  g.list[i] = { id: d.id, nom: d.nom, off: d.off, rayon: d.rayon, ...(d.ord ? { ord: d.ord } : {}) }; g.act = d.id;
+  AM_DRAFT = null; amodSave(g); amodApply(); AM_MSG = LG("Modèle enregistré.", "Template saved.");
+  try { const R0 = $("result"); if (R0) applySections(R0); } catch (e) { /* rien */ }
+}
+function amCancelDraft() {
+  if (AM_DRAFT && AM_DRAFT.isNew) { const g = amodGet(); g.list = g.list.filter(m => m.id !== AM_DRAFT.id); if (g.act === AM_DRAFT.id) g.act = ""; amodSave(g); amodApply(); }
+  AM_DRAFT = null;
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("#acctModal [data-amsel], #acctModal [data-amnew], #acctModal [data-amdup], #acctModal [data-amdel], #acctModal [data-amray], #acctModal [data-amall], #acctModal [data-amsec], #acctModal [data-amfmt]"); if (!t) return;
+  const t = e.target.closest && e.target.closest("#acctModal [data-amsel], #acctModal [data-amord], #acctModal [data-amordreset], #acctModal [data-amnew], #acctModal [data-amdup], #acctModal [data-amdel], #acctModal [data-amedit], #acctModal [data-amsave], #acctModal [data-amcancel], #acctModal [data-amray], #acctModal [data-amall], #acctModal [data-amsec], #acctModal [data-amfmt]"); if (!t) return;
   e.preventDefault(); e.stopPropagation();
+  if (t.disabled) return;
   if (t.dataset.amsec != null) { const k = t.dataset.amsec, o = !AM_OPEN.has(k); o ? AM_OPEN.add(k) : AM_OPEN.delete(k); t.setAttribute("aria-expanded", String(o)); t.nextElementSibling.hidden = !o; return; }
-  if (t.dataset.amsel != null) { amodSet({ act: t.dataset.amsel }); return amRender(); }
+  if (t.dataset.amsel != null) { if (AM_DRAFT && t.dataset.amsel !== AM_DRAFT.id) amCancelDraft(); amodSet({ act: t.dataset.amsel }); return amRender(); }
   if (t.dataset.amnew != null || t.dataset.amdup != null) {
-    const g = amodGet(), C = amodCur(), m = { id: "m" + Date.now().toString(36), nom: t.dataset.amdup != null ? LG("Copie de ", "Copy of ") + C.nom : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""), off: [...C.off], rayon: C.rayon };
-    g.list.push(m); g.act = m.id; amodSave(g); amodApply(); amRender();
-    const n = document.querySelector("#acctModal .amname"); if (n) { n.focus(); n.select(); } return;
+    amCancelDraft(); const g = amodGet(), C = amodCur();
+    amNew(t.dataset.amdup != null ? LG("Copie de ", "Copy of ") + C.nom : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""));
+    amRender(); const n = document.querySelector("#acctModal .amname"); if (n) { n.focus(); n.select(); } return;
   }
+  if (t.dataset.amedit != null) { const C = amodCur(); if (!C.std) AM_DRAFT = JSON.parse(JSON.stringify(C)); amRender(); const n = document.querySelector("#acctModal .amname"); if (n) n.focus(); return; }
+  if (t.dataset.amsave != null) { amSaveDraft(); return amRender(); }
+  if (t.dataset.amcancel != null) { amCancelDraft(); return amRender(); }
   if (t.dataset.amdel != null) {   // deux touchers : « Supprimer », puis « Confirmer »
     if (Date.now() > amDelT) { amDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("acctdanger"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("acctdanger"); } }, 3000); return; }
-    amDelT = 0; const g = amodGet(), id = amodCur().id; g.list = g.list.filter(m => m.id !== id); g.act = ""; amodSave(g); amodApply(); return amRender();
+    amDelT = 0; AM_DRAFT = null; const g = amodGet(), id = amodCur().id; g.list = g.list.filter(m => m.id !== id); g.act = ""; amodSave(g); amodApply();
+    try { const R0 = $("result"); if (R0) applySections(R0); } catch (err) { /* rien */ }
+    return amRender();
   }
-  if (t.dataset.amray != null) { amEdit(M => { M.rayon = t.dataset.amray; }); return amRender(); }
+  if (t.dataset.amord != null || t.dataset.amordreset != null) {
+    if (t.dataset.amord != null) { const [i, d] = t.dataset.amord.split(":").map(Number), j = i + d; if (j < 0 || j > 3) return; amEdit(D => { const o = [...amOrdOf(D)]; [o[i], o[j]] = [o[j], o[i]]; D.ord = o; }); }
+    else amEdit(D => { delete D.ord; });
+    return amRender();
+  }
+  if (t.dataset.amray != null) { amEdit(D => { D.rayon = t.dataset.amray; }); return amRender(); }
   if (t.dataset.amall != null) {
     const keys = (anaSecs().find(s => s[0] === t.dataset.amall) || [0, 0, []])[2].map(x => x[0]);
-    if (amEdit(M => { const all = keys.every(k => !M.off.includes(k)); M.off = all ? [...new Set([...M.off, ...keys])] : M.off.filter(k => !keys.includes(k)); })) { AM_OPEN.add(t.dataset.amall); return amRender(); }
-    const off = amodOff(); t.closest(".pcsb").querySelectorAll("input[data-amk]").forEach(i => { i.checked = !off.has(i.dataset.amk); }); return amCount();
+    amEdit(D => { const all = keys.every(k => !D.off.includes(k)); D.off = all ? [...new Set([...D.off, ...keys])] : D.off.filter(k => !keys.includes(k)); });
+    AM_OPEN.add(t.dataset.amall); return amRender();
   }
   if (t.dataset.amfmt != null) { const g = amodGet(); g.pdf.fmt = t.dataset.amfmt; amodSave(g); return amRender(); }
 }, true);
 document.addEventListener("change", e => {
   if (!e.target.matches) return;
-  if (e.target.matches("#acctModal input[data-amk]")) { const k = e.target.dataset.amk, on = e.target.checked; if (amEdit(M => { M.off = on ? M.off.filter(x => x !== k) : [...new Set([...M.off, k])]; })) { const sc = e.target.closest(".pcsec"), b = sc && sc.querySelector("[data-amsec]"); if (b) AM_OPEN.add(b.dataset.amsec); return amRender(); } return amCount(); }
+  if (e.target.matches("#acctModal input[data-amk]")) { const k = e.target.dataset.amk, on = e.target.checked; amEdit(D => { D.off = on ? D.off.filter(x => x !== k) : [...new Set([...D.off, k])]; }); const sc = e.target.closest(".pcsec"), b = sc && sc.querySelector("[data-amsec]"); if (b) AM_OPEN.add(b.dataset.amsec); return amRender(); }
   if (e.target.matches("#acctModal input[data-ampdf]")) { const g = amodGet(); g.pdf[e.target.dataset.ampdf] = e.target.checked; return amodSave(g); }
   if (e.target.matches("#acctModal input[data-amev]")) { const g = amodGet(); g.ev[e.target.dataset.amev] = e.target.checked; return amodSave(g); }
-  if (e.target.matches("#acctModal .amname")) { const v = e.target.value.trim().slice(0, 40) || LG("Mon modèle", "My template"); amEdit(M => { M.nom = v; }); return amRender(); }
+  if (e.target.matches("#acctModal .amname") && AM_DRAFT) { AM_DRAFT.nom = e.target.value.trim().slice(0, 40) || LG("Mon modèle", "My template"); }
 }, true);
-document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("#acctModal .amname")) { e.preventDefault(); e.target.blur(); } }, true);
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("#acctModal .amname")) { e.preventDefault(); amSaveDraft(); amRender(); } }, true);
 
 /* Fenêtre « Créer le rapport » : options choisies au moment de créer le PDF (fiche ou Evalu+) */
 let RPT_MEM = { pour: "", ref: "", note: "", titre: "", c1: "", c2: "", concl: "" };
