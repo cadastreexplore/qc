@@ -586,6 +586,7 @@
   rev576     2026-12-15  Fiche : « Portrait du secteur » est toujours la première section, quel que soit le profil de métier (les autres sections gardent l'ordre du métier). Analyse et rapports : nouvel « Ordre des sections de la fiche » (flèches haut et bas, « Ordre par défaut »), gardé dans le modèle; un ordre personnalisé prime sur celui du métier, à l'écran comme dans le PDF.
   rev577     2026-12-15  Modèles d'analyse : boutons clairs. Un modèle à soi s'affiche avec « Modifier » et « Supprimer »; « Modifier » ouvre le nom, la distance, l'ordre et les vérifications, avec « Enregistrer » et « Annuler » (rien ne change avant d'enregistrer; « Modèle enregistré. » le confirme). « + Nouveau modèle », « Personnaliser une copie » et un changement sur un modèle offert ouvrent directement la modification; « Annuler » retire alors le nouveau modèle.
   rev578     2026-12-15  Menu Couches : « Relief et LiDAR » garde sa place sous les fonds de carte, mais prend l'apparence des autres catégories (titre, compteur, flèche pour déplier), repliée à l'ouverture du site; elle ne se déplace pas et reste offerte quel que soit le profil de couches.
+  rev579     2026-12-15  Menu Couches : les fonds « Relief » et « Relief LiDAR » passent en haut de la catégorie « Relief et LiDAR » (ce sont toujours des fonds de carte, avec leur barre d'opacité).
 -->
 <html lang="fr-CA">
 <head>
@@ -2493,12 +2494,12 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <button type="button" class="infoclose lyrx" id="lyrClose" aria-label="Fermer" title="Fermer">&times;</button>
         <div class="lh2" data-sec="fond">Fond de carte</div>
         <label><input type="checkbox" name="fond" value="plan" checked>Plan</label>
-        <label><input type="checkbox" name="fond" value="relief">Relief</label>
-        <label><input type="checkbox" name="fond" value="lidar">Relief LiDAR</label>
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="sat">Satellite</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
 <div class="lh2" data-sec="relief">Relief et LiDAR</div>
+        <label><input type="checkbox" name="fond" value="relief">Relief</label>
+        <label><input type="checkbox" name="fond" value="lidar">Relief LiDAR</label>
 <div class="catlyr" data-cat="relief"></div>
         <div class="lgrp" id="lyrGrp"><div class="lgrpt">Couches</div><div class="lprof" id="lyrProf"></div></div>
         <div class="lh2" data-sec="risques">Risques naturels</div>
