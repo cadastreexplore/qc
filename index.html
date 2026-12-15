@@ -573,6 +573,7 @@
   rev563     2026-12-15  Légendes vérifiées couche par couche : nom affiché à côté des symboles seuls (bassins versants, cours d'eau, limites, réserves, réseau routier, etc.); légendes propres pour les courbes de niveau LiDAR, ponts et structures, limites de charge, ZGIE et services de sécurité incendie; radar météo servi par Environnement Canada (GeoMet, légende officielle des taux de précipitation); espèces exotiques envahissantes servies par le MELCCFP (l'ancien service ne répondait plus); « Terres publiques et privées » (serveur maintenant fermé) remplacée par « Terres publiques (affectations) » du MRNF; « Inclusions et exclusions (CPTAQ) » retirée (service hors d'usage).
   rev564     2026-12-15  Personnalisation : nouveau profil « Plein air ». Menu Couches ordonné pour la chasse, la pêche et la randonnée (Territoires et plein air, Faune, Relief, Eau, Forêt, Vigilance, Points d'intérêt, Transport, Limites… puis le reste); fiche ouverte sur les avantages du secteur; Gestion des dossiers : section Particulier en premier.
   rev565     2026-12-15  Personnalisation : « Profils de couches » devient une sous-section de « Couches du menu » (titre plus petit, en retrait, filet à gauche).
+  rev566     2026-12-15  Personnalisation : la sous-section « Profils de couches » passe en haut de « Couches du menu », avant la liste des couches.
 -->
 <html lang="fr-CA">
 <head>
@@ -1380,7 +1381,7 @@
   .pcall:hover{text-decoration:underline;text-underline-offset:2px}
   .pcl{margin:4px 0 8px;border-top:1px solid rgba(var(--fg,255,255,255),.12)}
   /* « Profils de couches » : sous-section de « Couches du menu » */
-  .lpwrap{margin:10px 0 0 4px;padding-left:12px;border-left:2px solid rgba(var(--fg,255,255,255),.18)}
+  .lpwrap{margin:6px 0 12px 4px;padding-left:12px;border-left:2px solid rgba(var(--fg,255,255,255),.18)}
   #acctModal .lpwrap > h4.apsub{margin:4px 0 4px;font-size:11px}
   .pcsec{border-bottom:1px solid rgba(var(--fg,255,255,255),.12)}
   .pcsh{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;background:none;color:var(--fgc,#fff);font:500 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -8621,8 +8622,7 @@ function secPerso() {
     <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"${dis}><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
     <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}"${dis}>${t}</button>`).join("")}</div>
     <p class="acctsub">${LG("Le profil adapte l'ordre des informations à votre métier : sections de la fiche, sections du menu Couches et listes de la Gestion des dossiers (type de demande, rôle). Tout le contenu reste affiché; seul l'ordre change. Un ordre glissé dans le menu Couches est gardé pour ce profil.", "The profile adapts the order of information to your trade: record sections, Layers menu sections and Case management lists (request type, role). All content stays shown; only the order changes. An order dragged in the Layers menu is kept for that profile.")}</p>
-    <h4 class="apsub pch4"><span>${LG("Couches du menu", "Layers in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu. The street map is always available.")}</p>${persoCouches(P, off)}
-    ${lprofEditor(off)}`;
+    <h4 class="apsub pch4"><span>${LG("Couches du menu", "Layers in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu. The street map is always available.")}</p>${lprofEditor(off)}${persoCouches(P, off)}`;
 }
 document.addEventListener("click", e => {   // couches du menu : déplier une section
   const h = e.target.closest && e.target.closest("#acctModal .pcsh"); if (!h) return;
