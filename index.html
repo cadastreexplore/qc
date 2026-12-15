@@ -576,6 +576,7 @@
   rev566     2026-12-15  Personnalisation : la sous-section « Profils de couches » passe en haut de « Couches du menu », avant la liste des couches.
   rev567     2026-12-15  Légende : les légendes des couches du catalogue s'affichent en taille réelle (elles étaient réduites à une petite vignette de 18 px, illisible : altitude LiDAR, pentes, forêt, zonage agricole, etc.).
   rev568     2026-12-15  Légende dans le thème du site : le texte des images de légende (altitude, pentes, forêt, alertes, etc.) prend la couleur du thème choisi (clair ou foncé) et le cartouche blanc derrière les images disparaît; les symboles gardent leurs couleurs officielles. Les légendes des services qui ne permettent pas la recoloration (forêt et LiDAR du MRNF, vigilance) sont copiées dans la page. Changement de thème : la légende suit.
+  rev569     2026-12-15  Menu Couches : la catégorie « Relief et LiDAR » (altitude, pentes, hauteur des arbres, courbes de niveau, points cotés…) passe dans « Fond de carte », sous les fonds, avec son sous-titre. Comme les fonds, ces couches restent offertes quel que soit le profil de couches choisi.
 -->
 <html lang="fr-CA">
 <head>
@@ -2457,6 +2458,8 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
         <label><input type="checkbox" name="fond" value="photo">Photo aérienne</label>
         <label><input type="checkbox" name="fond" value="sat">Satellite</label>
         <label><input type="checkbox" name="fond" value="topo">Topographique</label>
+        <div class="lgrp lgrpfond"><div class="lgrpt">Relief et LiDAR</div></div>
+<div class="catlyr" data-cat="relief"></div>
         <div class="lgrp" id="lyrGrp"><div class="lgrpt">Couches</div><div class="lprof" id="lyrProf"></div></div>
         <div class="lh2" data-sec="risques">Risques naturels</div>
 <label><input type="checkbox" data-l="22"><span>Zones inondables 0-20 / 20-100 ans<small class="lsrc">BDZI</small></span></label>
@@ -2510,8 +2513,6 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <div class="catlyr" data-cat="amenag"></div>
 <div class="lh2" data-sec="eau">Eau et bassins versants</div>
 <div class="catlyr" data-cat="eau"></div>
-<div class="lh2" data-sec="relief">Relief et LiDAR</div>
-<div class="catlyr" data-cat="relief"></div>
 <div class="lh2" data-sec="foret">Forêt</div>
 <div class="catlyr" data-cat="foret"></div>
 <div class="lh2" data-sec="faune">Faune et biodiversité</div>
@@ -5462,7 +5463,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     const P = lprofActif(), keep = P ? new Set(P.couches) : null;   // profil de couches choisi : seules ses couches restent au menu (les fonds, toujours)
     let H = []; try { H = SB_USER ? (persoGet().couches || []) : []; } catch (e) { H = []; }   // couches retirées du menu (Personnalisation), pour tous les profils
     pan.querySelectorAll("label").forEach(lab => {
-      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && (H.includes(k) || (!!keep && i.name !== "fond" && !keep.has(k)));
+      const i = lab.querySelector('input[type="checkbox"]'); if (!i) return; const k = lkey(i), off = k !== "fond:plan" && (H.includes(k) || (!!keep && i.name !== "fond" && !lab.closest('.lsec[data-sec="fond"]') && !keep.has(k)));   // fond de carte (relief et LiDAR compris) : toujours offert
       lab.classList.toggle("lhid", off); const op = lab.nextElementSibling; if (op && op.classList.contains("lyrop")) op.classList.toggle("lhid", off);
       if (off && i.checked) i.click();
     });
