@@ -587,6 +587,7 @@
   rev577     2026-12-15  Modèles d'analyse : boutons clairs. Un modèle à soi s'affiche avec « Modifier » et « Supprimer »; « Modifier » ouvre le nom, la distance, l'ordre et les vérifications, avec « Enregistrer » et « Annuler » (rien ne change avant d'enregistrer; « Modèle enregistré. » le confirme). « + Nouveau modèle », « Personnaliser une copie » et un changement sur un modèle offert ouvrent directement la modification; « Annuler » retire alors le nouveau modèle.
   rev578     2026-12-15  Menu Couches : « Relief et LiDAR » garde sa place sous les fonds de carte, mais prend l'apparence des autres catégories (titre, compteur, flèche pour déplier), repliée à l'ouverture du site; elle ne se déplace pas et reste offerte quel que soit le profil de couches.
   rev579     2026-12-15  Menu Couches : les fonds « Relief » et « Relief LiDAR » passent en haut de la catégorie « Relief et LiDAR » (ce sont toujours des fonds de carte, avec leur barre d'opacité).
+  rev580     2026-12-15  PDF de la fiche : la barre de couleur à gauche de chaque vérification est dessinée partout, y compris quand la vérification se poursuit sur la page suivante (un morceau de barre sur chaque page).
 -->
 <html lang="fr-CA">
 <head>
@@ -8259,6 +8260,11 @@ async function exportPDF(btn, opts) {
     if (opts.note) { y += 4; write(tr("Note"), { size: 10, bold: true, gap: 2 }); write(opts.note, { size: 9.5, gap: 4 }); }
     rule();
     let greens = [];
+    const sideBar = (st, top, pg0) => {   // liseré de couleur : un morceau sur chaque page occupée par la carte
+      const pN = doc.getNumberOfPages(); doc.setDrawColor(...COL[st]); doc.setLineWidth(2.5);
+      for (let p = pg0; p <= pN; p++) { doc.setPage(p); const a = p === pg0 ? top + 2 : M, b = p === pN ? y - 2 : PH - M; if (b > a) doc.line(M, a, M, b); }
+      doc.setPage(pN); doc.setLineWidth(0.5);
+    };
     const flushG = () => { if (!greens.length) return; write(tr("Sans signalement :") + " " + greens.join(", "), { size: 9, color: COL.green, indent: 10, gap: 5 }); greens = []; };
 
     // Sections et cartes, dans l'ordre de la fiche
@@ -8280,7 +8286,7 @@ async function exportPDF(btn, opts) {
         if (status) { doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...COL[st]); doc.text(clean(sl.toUpperCase()), PW - M, top1 + 11, { align: "right" }); }
         const p0 = card.querySelector(":scope > p:not(.lockfake):not(.rolelink)");
         if (p0) { let t = p0.innerText.replace(/\s+/g, " ").trim(); if (t.length > 260) t = t.slice(0, 257).replace(/\s\S*$/, "") + "…"; write(t, { size: 9, indent: 10, gap: 2 }); }
-        doc.setDrawColor(...COL[st]); doc.setLineWidth(2.5); if (doc.getNumberOfPages() === pg1 && y > top1) doc.line(M, top1 + 2, M, y - 2); doc.setLineWidth(0.5); y += 6;
+        sideBar(st, top1, pg1); y += 6;
         continue;
       }
       room(40); y += 2;
@@ -8303,9 +8309,7 @@ async function exportPDF(btn, opts) {
         }
       }
       // Liseré de couleur à gauche de la carte, comme à l'écran
-      doc.setDrawColor(...COL[st]); doc.setLineWidth(2.5);
-      if (doc.getNumberOfPages() === page0 && y > top) doc.line(M, top + 2, M, y - 2);
-      doc.setLineWidth(0.5); y += 8;
+      sideBar(st, top, page0); y += 8;
     }
 
     flushG();
