@@ -614,6 +614,8 @@
   rev604     2026-12-16  Menu Couches : « Hauteur des arbres (LiDAR) » passe dans Forêt (après Volume de bois marchand) et « Humidité du sol selon le relief (LiDAR) » dans Eau et bassins versants (après Écoulements potentiels).
   rev605     2026-12-16  Bulles d'aide : elles disparaissent dès qu'on clique, aussi sur les poignées à glisser (ex. séparateur dossiers / carnet d'adresses), qui les laissaient affichées.
   rev606     2026-12-16  Thème Brume : logo foncé, « explore » en bleu. Thèmes Sable et Brume : icônes des boutons ronds (compte, couches, position, mesure, 3D, plein écran, panneau) en foncé. Carnet d'adresses : menu « Ajouter à un dossier… » retiré, petit classeur à côté de l'adresse.
+  rev607     2026-12-16  Carte : clic plus facile sur les icônes et les points (zone de clic invisible élargie autour des pastilles, des postes, des points de mesure et des points des couches, à la souris comme au doigt; rayon de recherche des couches en images élargi).
+  rev608     2026-12-16  Carte (ordinateur) : le pointeur devient la main au survol d'une icône d'une couche en images (écoles, santé, casernes, barrages, couches du catalogue), après un court arrêt de la souris; les points dessinés et les pastilles l'avaient déjà.
 -->
 <html lang="fr-CA">
 <head>
@@ -798,6 +800,7 @@
   .rolelink{font-size:12.5px;margin:8px 0 2px}
   .rolelink .copymat{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer}
   #map.geobusy,#map.geobusy .leaflet-interactive,#map.geobusy .leaflet-grab{cursor:progress!important}
+  #map.feathov:not(.geobusy):not(.leaflet-dragging){cursor:pointer}   /* main sur une icône d'une couche en images */
   .sug .sugpos{display:flex;align-items:center;gap:6px;font-weight:600}
   .evpdf{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px}
   #pdfModal{z-index:3200}
@@ -976,6 +979,8 @@
   .poimk:hover .poi{transform:scale(1.15)}
   .poimk .poin{display:none;position:absolute;left:50%;top:25px;transform:translateX(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--c);filter:brightness(.8);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
   .leaflet-container.poilab .poimk .poin{display:block}
+  .poimk::before{content:"";position:absolute;inset:-7px;border-radius:50%}   /* à la souris : zone de clic élargie autour des pastilles, des postes et des points de mesure */
+  .pwrsq,.measpt{position:relative} .pwrsq::before,.measpt::before{content:"";position:absolute;inset:-8px;border-radius:50%}
   @media (pointer:coarse){   /* au doigt : zone de toucher d'environ 44 px autour des pastilles, des postes électriques et des points de mesure */
     .poimk::before{content:"";position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px;border-radius:50%}
     .pwrsq,.measpt{position:relative} .pwrsq::before,.measpt::before{content:"";position:absolute;inset:-15px;border-radius:50%}
@@ -5015,7 +5020,7 @@ const INFRA_OV = {};
 const POI_Z = 12;   // affichés à partir de l'échelle d'une petite ville (pastilles plus petites tant qu'on n'est pas à l'échelle d'un quartier)
 { const pn = map.createPane("poiP"); pn.style.zIndex = 615; }
 // Téléphone et tablette (pointeur imprécis) : zones de toucher agrandies autour des points de la carte, sans changer leur dessin
-const TAP_COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches), TAP_TOL = TAP_COARSE ? 12 : 0, tapCanvas = TAP_COARSE ? L.canvas({ padding: 0.3, tolerance: TAP_TOL }) : null;
+const TAP_COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches), TAP_TOL = TAP_COARSE ? 14 : 7, tapCanvas = L.canvas({ padding: 0.3, tolerance: TAP_TOL });   // zone de clic élargie autour des points, à la souris comme au doigt
 const POI_IC = {
   resto: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5v4h3v9"/>',
   cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
@@ -6331,7 +6336,7 @@ document.addEventListener("pointerdown", e => {
 }, true);
 // ---------- Fiche d'un élément des couches : clic sur une icône (santé, écoles, casernes, barrages, stations d'épuration, postes électriques) ----------
 // Nom, coordonnées (un clic les copie), fiche officielle et site de l'établissement quand la source le fournit.
-const FEAT_TOL = TAP_COARSE ? 22 : 12;   // tolérance du clic, en pixels de l'écran (plus large au doigt)
+const FEAT_TOL = TAP_COARSE ? 24 : 16;   // tolérance du clic, en pixels de l'écran (plus large au doigt)
 const featUrl = u => { u = String(u || "").trim(); if (!u) return ""; if (/^www\./i.test(u)) u = "https://" + u; return /^https?:\/\//i.test(u) ? u : ""; };
 function featBox(ll) { const p = map.latLngToContainerPoint(ll), a = map.containerPointToLatLng([p.x - FEAT_TOL, p.y + FEAT_TOL]), b = map.containerPointToLatLng([p.x + FEAT_TOL, p.y - FEAT_TOL]); return { s: a.lat, w: a.lng, n: b.lat, e: b.lng }; }
 // GetFeatureInfo (GML) du service WMS du ministère de la Sécurité intérieure, autour du point cliqué
@@ -6406,7 +6411,7 @@ function catFeat(c, o, ll) {
   let la = null, ln = null;
   if (o._pt && isFinite(o._lat) && isFinite(o._lng)) { la = o._lat; ln = o._lng; if (la < 0 && ln > 0) [la, ln] = [ln, la]; }
   if (!(la > 40 && la < 64 && ln < -50 && ln > -82)) { la = ll.lat; ln = ll.lng; }
-  return { kind: catT(c), name: nk ? val(nk) : catT(c), sub: sub.join("<br>"), lat: la, lng: ln, links, note: LG("Source : ", "Source: ") + c.src };
+  return { kind: catT(c), name: nk ? val(nk) : catT(c), sub: sub.join("<br>"), lat: la, lng: ln, links, note: LG("Source : ", "Source: ") + c.src, pt: !!o._pt };
 }
 CAT.forEach(c => { if (c.q && c.v === "c") FEAT[c.id] = ll => wmsFeat(c.q, ll).then(o => o && catFeat(c, o, ll)); });
 FEAT.k_zonage = ll => Promise.resolve(zonHit(ll));   // en dernier : un point d'une autre couche passe avant la zone
@@ -6446,6 +6451,33 @@ map.on("click", e => {
   if (fq) { fq.then(f => { if (!featPopup(f)) previewAt(lat, lng, { origin: "Point choisi sur la carte", reverse: true }); }); return; }
   previewAt(lat, lng, { origin: "Point choisi sur la carte", reverse: true });   // adresse, lot, superficie, ville, MRC
 });
+// Survol d'une icône d'une couche servie en images (ordinateur seulement) : le pointeur devient la main, comme sur les points dessinés.
+// La souris s'arrête un instant : on demande aux mêmes services que le clic s'il y a une icône sous le pointeur (réponses gardées en mémoire).
+(function () {
+  if (!window.matchMedia || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const NOHOV = new Set(["patchk", "k_zonage"]);   // patrimoine (fonction du site) et zonage (surfaces) : pas d'interrogation au survol
+  const el = map.getContainer(), cache = new Map();
+  let tmr = null, seq = 0, hit = null;
+  const set = on => el.classList.toggle("feathov", on);
+  const ids = () => Object.keys(FEAT).filter(id => !NOHOV.has(id) && $(id) && $(id).checked);
+  const keyOf = (ll, L0) => { const q = map.project(ll).divideBy(6).round(); return map.getZoom() + "|" + q.x + "," + q.y + "|" + L0.join(","); };
+  const off = () => { clearTimeout(tmr); seq++; hit = null; set(false); };
+  map.on("mousemove", e => {
+    if (hit && e.containerPoint.distanceTo(hit) > FEAT_TOL) { hit = null; set(false); }
+    clearTimeout(tmr); const my = ++seq;
+    const L0 = ids(); if (!L0.length || GEO_BUSY || (window.MEAS_ON && !window.MEAS_FROZEN)) return;
+    const k = keyOf(e.latlng, L0);
+    if (cache.has(k)) { if (cache.get(k)) { hit = e.containerPoint; set(true); } return; }
+    tmr = setTimeout(async () => {
+      const rs = await Promise.all(L0.map(id => FEAT[id](e.latlng).catch(() => null)));
+      const ok = rs.some(r => r && r.name && r.pt !== false);
+      if (cache.size > 800) cache.clear(); cache.set(k, ok);
+      if (my === seq && ok) { hit = e.containerPoint; set(true); }
+    }, 150);
+  });
+  map.on("mouseout movestart zoomstart", off);
+  map.on("click", () => { hit = null; set(false); });
+})();
 // Survol d'un lot à la souris (ordinateur seulement) : numéro de lot et adresse civique dans une petite étiquette
 (function () {
   if (!window.matchMedia || !window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
