@@ -608,6 +608,8 @@
   rev598     2026-12-16  Analyse et rapports : les réglages « Rapport PDF de la fiche » (Complet / Résumé, sources) et « Rapport Evalu+ » (lignes différentes seulement) sont retirés de Mon compte; les derniers choix restent appliqués.
   rev599     2026-12-16  Mon compte : onglets et sections dans l'ordre Profil, Personnalisation, Préférences des couches, Analyse et rapports, Dossiers, Carnet d'adresses, Abonnement, Avis.
   rev600     2026-12-16  Analyse et rapports : la pastille « Personnaliser une copie » est retirée; le nom en double au-dessus des réglages est retiré; à sa place, les liens « Personnaliser » (modèle offert) ou « Personnaliser », « Modifier », « Supprimer » (votre modèle). Liens texte de Mon compte, du glossaire et des sources : un seul style partout (couleur d'accent, trait de 1 px sous les jambages, même écart).
+  rev601     2026-12-16  Liens texte : « Confirmer » reste exactement à la place de « Supprimer » (plus de décalage); soulignement rapproché du texte (juste sous la ligne de base, interrompu autour des jambages), identique partout; « Enregistrer » et « Annuler » à côté du nom (profils, modèles) deviennent aussi des liens texte; « Copie de » n'est plus répété.
+  rev602     2026-12-16  Analyse et rapports : « Distance de recherche des services » (Courte / Normale / Étendue) est retirée; la fiche revient aux rayons du début : le service le plus proche, avec recherche élargie en région quand rien n'est trouvé à proximité.
 -->
 <html lang="fr-CA">
 <head>
@@ -2181,12 +2183,12 @@ html.oncarte #intro { display: none !important; }
   @media (max-width:760px){#apModal .apgrid{--bh:30px;--bf:12.5px;--bp:12px}#apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:28px;--bf:12px;--bp:10px}}
 
   /* rev600 : liens texte — un seul style partout : couleur d'accent du thème, trait de 1 px sous les jambages, même écart */
-  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],#acctModal .pcall{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px!important;min-height:0!important;height:auto!important;color:var(--acc2,#bfe6cc)!important;font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
+  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],.lphead .acctbtn2[data-lpsave],.lphead .acctbtn2[data-lpcancel],.lphead .acctbtn2[data-amsave],.lphead .acctbtn2[data-amcancel],#acctModal .pcall{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px!important;min-height:0!important;height:auto!important;color:var(--acc2,#bfe6cc)!important;font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
   .acctfine a,#acctModal a.privlink,.glsrct td a{color:var(--acc2,#bfe6cc)!important}
-  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],#acctModal .pcall,.acctprojbar .acctbtn2 *,#pdfF .pdflogo .acctbtn2 *,.lphead .acctbtn2[data-lpedit] *,.lphead .acctbtn2[data-lpdel] *,.lphead .acctbtn2[data-amedit] *,.lphead .acctbtn2[data-amdel] *,.lphead .acctbtn2[data-amdup] *,#acctModal .pcall *,.acctfine a,#acctModal a.privlink,.glsrct td a,.acctfine a *,#acctModal a.privlink *,.glsrct td a *{text-decoration-line:underline!important;text-decoration-style:solid!important;text-decoration-thickness:1px!important;text-decoration-color:currentColor!important;text-underline-position:under!important;text-underline-offset:2px!important}
-  .acctprojbar .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:hover,.lphead .acctbtn2[data-lpedit]:hover,.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amedit]:hover,.lphead .acctbtn2[data-amdel]:hover,.lphead .acctbtn2[data-amdup]:hover,#acctModal .pcall:hover,.acctfine a:hover,#acctModal a.privlink:hover,.glsrct td a:hover,.acctprojbar .acctbtn2:focus-visible,#pdfF .pdflogo .acctbtn2:focus-visible,.lphead .acctbtn2[data-lpedit]:focus-visible,.lphead .acctbtn2[data-lpdel]:focus-visible,.lphead .acctbtn2[data-amedit]:focus-visible,.lphead .acctbtn2[data-amdel]:focus-visible,.lphead .acctbtn2[data-amdup]:focus-visible,#acctModal .pcall:focus-visible{color:var(--fgc,#fff)!important;outline:none}
+  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],#acctModal .pcall,.acctprojbar .acctbtn2 *,#pdfF .pdflogo .acctbtn2 *,.lphead .acctbtn2[data-lpedit] *,.lphead .acctbtn2[data-lpdel] *,.lphead .acctbtn2[data-amedit] *,.lphead .acctbtn2[data-amdel] *,.lphead .acctbtn2[data-amdup] *,.lphead .acctbtn2[data-lpsave],.lphead .acctbtn2[data-lpcancel],.lphead .acctbtn2[data-amsave],.lphead .acctbtn2[data-amcancel],.lphead .acctbtn2[data-lpsave] *,.lphead .acctbtn2[data-lpcancel] *,.lphead .acctbtn2[data-amsave] *,.lphead .acctbtn2[data-amcancel] *,#acctModal .pcall *,.acctfine a,#acctModal a.privlink,.glsrct td a,.acctfine a *,#acctModal a.privlink *,.glsrct td a *{text-decoration-line:underline!important;text-decoration-style:solid!important;text-decoration-thickness:1px!important;text-decoration-color:currentColor!important;text-underline-position:auto!important;text-underline-offset:2px!important;text-decoration-skip-ink:auto!important}
+  .acctprojbar .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:hover,.lphead .acctbtn2[data-lpedit]:hover,.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amedit]:hover,.lphead .acctbtn2[data-amdel]:hover,.lphead .acctbtn2[data-amdup]:hover,.lphead .acctbtn2[data-lpsave]:hover,.lphead .acctbtn2[data-lpcancel]:hover,.lphead .acctbtn2[data-amsave]:hover,.lphead .acctbtn2[data-amcancel]:hover,#acctModal .pcall:hover,.acctfine a:hover,#acctModal a.privlink:hover,.glsrct td a:hover,.acctprojbar .acctbtn2:focus-visible,#pdfF .pdflogo .acctbtn2:focus-visible,.lphead .acctbtn2[data-lpedit]:focus-visible,.lphead .acctbtn2[data-lpdel]:focus-visible,.lphead .acctbtn2[data-amedit]:focus-visible,.lphead .acctbtn2[data-amdel]:focus-visible,.lphead .acctbtn2[data-amdup]:focus-visible,#acctModal .pcall:focus-visible{color:var(--fgc,#fff)!important;outline:none}
   .lphead.amlinks{gap:14px;justify-content:flex-start}
-  .lphead .acctbtn2.acctdanger[data-lpdel],.lphead .acctbtn2.acctdanger[data-amdel],.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amdel]:hover{color:#ff9d8c!important}
+  .lphead .acctbtn2.tlconf[data-lpdel],.lphead .acctbtn2.tlconf[data-amdel],.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amdel]:hover{color:#ff9d8c!important}
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
@@ -5810,7 +5812,7 @@ function lprofEditor(off) {
   const S = lprofSecs(), inP = new Set(P.couches), name = new Map(); S.forEach(s => s.L.forEach(x => name.set(x.k, x.t)));
   const row = (x, dst) => `<div class="lpi${!dst && inP.has(x.k) ? " in" : ""}" data-lpk="${esc(x.k)}"><span class="lpgrip">${LP_GRIP}</span><span class="lpt">${esc(x.t)}</span><button type="button" data-lp${dst ? "rm" : "add"}="${esc(x.k)}"${ed ? "" : " disabled"} aria-label="${esc(dst ? LG("Retirer du profil", "Remove from the profile") : LG("Ajouter au profil", "Add to the profile"))}" title="${esc(dst ? LG("Retirer", "Remove") : LG("Ajouter", "Add"))}">${dst ? "×" : "+"}</button></div>`;
   const dst = S.flatMap(s => s.L).filter(x => inP.has(x.k));
-  h += `<div class="lped" data-lp="${esc(P.id)}">${ed ? `<div class="lphead"><input type="text" class="lpname" maxlength="40" value="${esc(P.nom)}" aria-label="${esc(LG("Nom du profil", "Profile name"))}"><button type="button" class="evgo" data-lpsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-lpcancel>${LG("Annuler", "Cancel")}</button></div>
+  h += `<div class="lped" data-lp="${esc(P.id)}">${ed ? `<div class="lphead"><input type="text" class="lpname" maxlength="40" value="${esc(P.nom)}" aria-label="${esc(LG("Nom du profil", "Profile name"))}"><button type="button" class="acctbtn2" data-lpsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-lpcancel>${LG("Annuler", "Cancel")}</button></div>
       <p class="amstate">${LG("Modification en cours : vos changements s'appliquent après « Enregistrer ».", "Editing: your changes apply after “Save”.")}</p>`
       : `<div class="lphead"><b class="amtitle">${esc(P.nom || LG("Sans nom", "Unnamed"))}</b><button type="button" class="acctbtn2" data-lpedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-lpdel>${LG("Supprimer", "Delete")}</button></div>
       ${LP_MSG ? `<p class="amstate ok">${esc(LP_MSG)}</p>` : `<p class="amstate">${LG("Touchez « Modifier » pour changer le nom ou les couches de ce profil.", "Tap “Edit” to change this profile's name or layers.")}</p>`}`}
@@ -5862,7 +5864,7 @@ document.addEventListener("click", e => {
   if (t.dataset.lprm != null) return lpRm([t.dataset.lprm]);
   if (t.dataset.lpaddsec != null) return lpAdd(lpSecKeys(t.dataset.lpaddsec));
   if (t.dataset.lpdel != null) {   // deux touchers : « Supprimer », puis « Confirmer » (en rouge seulement au moment de confirmer)
-    if (Date.now() > lpDelT) { lpDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("acctdanger"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("acctdanger"); } }, 3000); return; }
+    if (Date.now() > lpDelT) { lpDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("tlconf"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("tlconf"); } }, 3000); return; }
     lpDelT = 0; LP_DRAFT = null; const L0 = lprofList().filter(p => p.id !== LPED); let a = ""; try { a = localStorage.getItem(LPROF_ACT) || ""; } catch (err) { /* rien */ }
     if (a === LPED) { try { localStorage.removeItem(LPROF_ACT); } catch (err) { /* rien */ } }
     LPED = ""; lprofSave(L0); lprofRender();
@@ -7048,7 +7050,7 @@ async function analyse(lat, lng, ctx) {
   }
   await limitsReady;
   if (my !== runId) return;
-  const RAYON = amodCur().rayon, RF = AM_RAY[RAYON] || 1;   // distance de recherche des services (modèle d'analyse)
+  const RAYON = "normal", RF = 1;   // rayons fixes (la distance par modèle est retirée)   // distance de recherche des services (modèle d'analyse)
   const ckey = `${lat.toFixed(5)},${lng.toFixed(5)}|${runPro ? "pro" : "base"}|${dimsOk ? 1 : 0}|${RAYON}`;
   const hit = (!ctx.preview && !ctx.free) ? FICHES.get(ckey) : null;
   if (hit && Date.now() - hit.t < FICHE_TTL) {
@@ -7568,14 +7570,14 @@ async function analyse(lat, lng, ctx) {
   const OSM_NOTE = `<p style="font-size:12px;color:var(--muted)">${LG("Données OpenStreetMap saisies par des contributeurs : un commerce récent ou fermé peut manquer ou y figurer encore.", "OpenStreetMap data entered by contributors: a recent or closed business may be missing or still listed.")}</p>`;
   // En milieu rural, rien dans le rayon de base : la recherche s'élargit automatiquement (rad2)
   const RURAL_NOTE = (r1, r2) => `<p style="font-size:12px;color:var(--muted)">${LG(`Rien à moins de ${fmtM(r1)} : recherche élargie à ${fmtM(r2)} (secteur rural).`, `Nothing within ${fmtM(r1)}: search widened to ${fmtM(r2)} (rural area).`)}</p>`;
-  [["c-epic", "Épicerie", "Grocery", 5000, null, 15000], ["c-garage", "Garage automobile", "Auto Maintenance", 5000, null, 15000], ["c-gas", "Station-service", "Gas Station", 5000, null, 15000], ["c-mall", "Centre d'achats", "Shopping Center", 10000, null, 25000], ["c-park", "Parc", "Park", 3000, null, 8000]].filter(([key]) => !LOCKED.has(key)).map(([k, t, c, r, kp, r2]) => { const a = (AM_RADS[RAYON] || AM_RADS.normal)[k] || [r, r2]; return [k, t, c, a[0], kp, a[1]]; }).forEach(([key, title, cat, rad, keep, rad2]) =>
+  [["c-epic", "Épicerie", "Grocery", 5000, null, 15000], ["c-garage", "Garage automobile", "Auto Maintenance", 5000, null, 15000], ["c-gas", "Station-service", "Gas Station", 5000, null, 15000], ["c-mall", "Centre d'achats", "Shopping Center", 10000, null, 25000], ["c-park", "Parc", "Park", 3000, null, 8000]].filter(([key]) => !LOCKED.has(key)).forEach(([key, title, cat, rad, keep, rad2]) =>
     placesNear(cat, lat, lng, rad, 6, keep)
       .then(l => l.length || !rad2 ? [l, rad] : placesNear(cat, lat, lng, rad2, 6, keep).then(l2 => [l2, rad2]))
       .then(([l, r]) => amenCard(key, title, l, r, "osmp", OSM_NOTE + (r > rad && l.length ? RURAL_NOTE(rad, r) : "")))
       .catch(() => amenFail(key, title, "osmp")));
   // Parcs à chiens : peu répertoriés; on combine la catégorie « parc » et une recherche par nom
-  if (!LOCKED.has("c-dogpark")) placesNear("Dog Park", lat, lng, (AM_RADS[RAYON] || AM_RADS.normal)["c-dogpark"][0], 10)
-    .then(all => amenCard("c-dogpark", "Parc à chiens", all, (AM_RADS[RAYON] || AM_RADS.normal)["c-dogpark"][0], "osmp", `<p style="font-size:12px;color:var(--muted)">Les parcs à chiens sont peu répertoriés : vérifiez auprès de la municipalité, qui en tient la liste.</p>`))
+  if (!LOCKED.has("c-dogpark")) placesNear("Dog Park", lat, lng, AM_RADS.normal["c-dogpark"][0], 10)
+    .then(all => amenCard("c-dogpark", "Parc à chiens", all, AM_RADS.normal["c-dogpark"][0], "osmp", `<p style="font-size:12px;color:var(--muted)">Les parcs à chiens sont peu répertoriés : vérifiez auprès de la municipalité, qui en tient la liste.</p>`))
     .catch(() => amenFail("c-dogpark", "Parc à chiens", "osmp"));
   // Écoles : ministère de l'Éducation nationale
   if (!LOCKED.has("c-ecole")) (async () => {
@@ -8419,7 +8421,7 @@ function amodStd() {
   return [{ id: "s_complet", std: 1, nom: LG("Analyse complète", "Full analysis"), off: [], rayon: "normal", d: LG("Toutes les vérifications de la fiche.", "Every check in the report.") },
     { id: "s_risques", std: 1, nom: LG("Risques et nuisances", "Hazards and nuisances"), off: ["c-portrait", ...av], rayon: "normal", d: LG("Vérification rapide : l'emplacement, les risques naturels et les nuisances, sans les services du secteur.", "Quick check: the location, natural hazards and nuisances, without area services.") },
     { id: "s_ville", std: 1, nom: LG("Résidentiel en ville", "Urban residential"), off: ["c-sentiers", "c-plein", "c-local", "c-cptaq", "c-mines"], rayon: "court", d: LG("Pour un achat en milieu urbain : services de proximité, sans le plein air ni la zone agricole.", "For an urban purchase: nearby services, without outdoor activities or the agricultural zone.") },
-    { id: "s_chalet", std: 1, nom: LG("Chalet et plein air", "Cottage and outdoors"), off: ["c-transit", "c-mall", "c-garderie", "c-ecole", "c-dogpark", "c-park"], rayon: "etendu", d: LG("Pour un chalet ou un terrain en région : plein air, sentiers et services essentiels, recherchés plus loin.", "For a cottage or rural land: outdoors, trails and essential services, searched farther away.") }];
+    { id: "s_chalet", std: 1, nom: LG("Chalet et plein air", "Cottage and outdoors"), off: ["c-transit", "c-mall", "c-garderie", "c-ecole", "c-dogpark", "c-park"], rayon: "etendu", d: LG("Pour un chalet ou un terrain en région : plein air, sentiers et services essentiels.", "For a cottage or rural land: outdoors, trails and essential services.") }];
 }
 function amodGet() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(AMOD_KEY) || "{}") || {}; } catch (e) { o = {}; }
@@ -8447,7 +8449,7 @@ function amodApply(R) {
   });
   if (R._sum && R.querySelector("#sum") && R === $("result")) renderSummary(...R._sum);
   const sum = R.querySelector("#sum"); if (!sum || R.classList.contains("preview")) return;
-  const nOff = anaKeys().filter(k => off.has(k)).length, ray = R.dataset.rayon && R.dataset.rayon !== M.rayon;
+  const nOff = anaKeys().filter(k => off.has(k)).length, ray = false;
   sum.insertAdjacentHTML("afterend", `<div class="amodbar"><label>${LG("Modèle d'analyse", "Analysis template")}<select id="amodSel">${amodOpts(M.id)}</select></label>`
     + `<span class="amodn">${nOff ? LG(`${nOff} vérification${nOff > 1 ? "s" : ""} masquée${nOff > 1 ? "s" : ""}`, `${nOff} check${nOff > 1 ? "s" : ""} hidden`) : LG("Toutes les vérifications", "All checks")}</span>`
     + `<button type="button" class="amodlink" data-amgo>${LG("Modifier les modèles", "Edit templates")}</button>`
@@ -8481,7 +8483,7 @@ function secAnalyse() {
   const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}"${dis}>${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
   if (ed.std) h += `<div class="amed"><div class="lphead amlinks"><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser", "Customize")}</button></div>
       <p class="acctsub">${esc(ed.d)} ${LG("Modèle offert : il reste intact. « Personnaliser » crée votre propre version, que vous pouvez ensuite modifier ou supprimer.", "Provided template: it stays intact. “Customize” creates your own version, which you can then edit or delete.")}</p>`;
-  else if (editing) h += `<div class="amed amediting"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="evgo" data-amsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-amcancel>${LG("Annuler", "Cancel")}</button></div>
+  else if (editing) h += `<div class="amed amediting"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="acctbtn2" data-amsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-amcancel>${LG("Annuler", "Cancel")}</button></div>
       <p class="amstate">${LG("Modification en cours : vos changements s'appliquent après « Enregistrer ».", "Editing: your changes apply after “Save”.")}</p>`;
   else h += `<div class="amed"><div class="lphead amlinks"><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser", "Customize")}</button><button type="button" class="acctbtn2" data-amedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>
       ${AM_MSG ? `<p class="amstate ok">${esc(AM_MSG)}</p>` : `<p class="amstate">${LG("Touchez « Modifier » pour changer le nom, la distance, l'ordre ou les vérifications.", "Tap “Edit” to change the name, distance, order or checks.")}</p>`}`;
@@ -8489,7 +8491,7 @@ function secAnalyse() {
   const ord = amOrdOf(ed), SN = Object.fromEntries(anaSecs().map(x => [x[0], x[1]])), own = !!(ed.ord && ed.ord.length === 4);
   const ordH = `<div class="amordw"><span>${LG("Ordre des sections de la fiche", "Order of report sections")}</span><ol class="amord">${ord.map((k, i) => `<li><span>${esc(SN[k] || k)}</span><button type="button" class="amob" data-amord="${i}:-1"${i && !ro ? "" : " disabled"} aria-label="${esc(LG("Monter", "Move up"))}" title="${esc(LG("Monter", "Move up"))}">▲</button><button type="button" class="amob" data-amord="${i}:1"${i < 3 && !ro ? "" : " disabled"} aria-label="${esc(LG("Descendre", "Move down"))}" title="${esc(LG("Descendre", "Move down"))}">▼</button></li>`).join("")}</ol>`
     + `<p class="amraynote">${own ? `${LG("Ordre personnalisé pour ce modèle.", "Custom order for this template.")}${ro ? "" : ` <button type="button" class="pcall" data-amordreset>${LG("Ordre par défaut", "Default order")}</button>`}` : LG("Ordre par défaut : Portrait du secteur en premier, puis l'ordre de votre profil de métier.", "Default order: Area profile first, then the order of your trade profile.")}</p></div>`;
-  h += ray + ordH + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
+  h += ordH + `<div class="pcl amlist">` + anaSecs().map(([sk, st, rows]) => {
     const n = rows.filter(([k]) => !off.has(k)).length, open = AM_OPEN.has(sk);
     return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="${open}" data-amsec="${sk}"><span class="pcst">${esc(st)}</span><span class="pcsn">${n} / ${rows.length}</span><span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
       <div class="pcsb"${open ? "" : " hidden"}>${ro ? "" : `<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}${dis}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
@@ -8529,14 +8531,14 @@ document.addEventListener("click", e => {
   if (t.dataset.amsel != null) { if (AM_DRAFT && t.dataset.amsel !== AM_DRAFT.id) amCancelDraft(); amodSet({ act: t.dataset.amsel }); return amRender(); }
   if (t.dataset.amnew != null || t.dataset.amdup != null) {
     amCancelDraft(); const g = amodGet(), C = amodCur();
-    amNew(t.dataset.amdup != null ? (C.std ? C.nom : LG("Copie de ", "Copy of ") + C.nom) : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""));
+    amNew(t.dataset.amdup != null ? (C.std ? C.nom : LG("Copie de ", "Copy of ") + C.nom.replace(/^(Copie de |Copy of )+/i, "")) : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""));
     amRender(); const n = document.querySelector("#acctModal .amname"); if (n) { n.focus(); n.select(); } return;
   }
   if (t.dataset.amedit != null) { const C = amodCur(); if (!C.std) AM_DRAFT = JSON.parse(JSON.stringify(C)); amRender(); const n = document.querySelector("#acctModal .amname"); if (n) n.focus(); return; }
   if (t.dataset.amsave != null) { amSaveDraft(); return amRender(); }
   if (t.dataset.amcancel != null) { amCancelDraft(); return amRender(); }
   if (t.dataset.amdel != null) {   // deux touchers : « Supprimer », puis « Confirmer »
-    if (Date.now() > amDelT) { amDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("acctdanger"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("acctdanger"); } }, 3000); return; }
+    if (Date.now() > amDelT) { amDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("tlconf"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("tlconf"); } }, 3000); return; }
     amDelT = 0; AM_DRAFT = null; const g = amodGet(), id = amodCur().id; g.list = g.list.filter(m => m.id !== id); g.act = ""; amodSave(g); amodApply();
     try { const R0 = $("result"); if (R0) applySections(R0); } catch (err) { /* rien */ }
     return amRender();
