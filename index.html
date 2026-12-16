@@ -630,6 +630,10 @@
   rev621     2026-12-16  Carte dynamique : « Ouvrir dans un nouvel onglet » réservé aux comptes (bouton atténué sans compte; un message invite à créer un compte gratuit ou à se connecter). Plein écran avec le panneau ouvert : barre du bas et messages centrés dans la partie visible.
   rev622     2026-12-16  Menu Couches : lien « Réinitialiser » à côté de « Regrouper les couches actives » (photo aérienne et lots du cadastre seulement, opacités d'origine; un second toucher confirme).
   rev623     2026-12-16  Fiche : mention « Toutes les vérifications » (ou « N vérifications masquées ») retirée sous le modèle d'analyse; « Modifier les modèles » passe à gauche.
+  rev624     2026-12-16  Menu Couches : connecté, les profils de couches sont dans une liste déroulante au thème (« Toutes les couches » ou un profil); sans compte, les pastilles restent.
+  rev625     2026-12-16  Abonnement : « La version Pro (essai sans compte) : recherches illimitées et 5 analyses Evalu+ par jour » (connecté : « La version Pro permet : »); Sur cet appareil harmonisé
+  rev626     2026-12-16  Abonnement, sans compte : ligne « Connectez-vous pour profiter gratuitement : » avant la liste Pro
+  rev627     2026-12-16  Mon compte, « Sans compte, sur cet appareil » : même bloc Pro que l'Abonnement (proBlock)
 -->
 <html lang="fr-CA">
 <head>
@@ -932,6 +936,17 @@
 .acctplan .acctpro li::before{content:"✓";position:absolute;left:0;top:0;color:var(--acc2,#bfe6cc);font-weight:700}
 @media (max-width:420px){.acctplan .acctpro{grid-template-columns:1fr}}
 .acctplan:has(.acctpro){max-width:620px}
+.acctplan .acctprol.acctprol2{margin-top:4px!important;font-weight:500}
+.acctprobox{max-width:620px}
+.acctprobox p{margin:0!important}
+.acctprobox .acctprol{font-size:13.5px;font-weight:600;color:var(--fgc,#fff)}
+.acctprobox .acctprol.acctprol2{margin-top:4px!important;font-weight:500}
+.acctprobox .acctpro{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:13.5px;color:var(--fgc,#fff)}
+.acctprobox .acctpro li{position:relative;margin:0!important;padding:0 0 0 18px!important;line-height:1.45}
+.acctprobox .acctpro li:last-child:nth-child(odd){grid-column:1/-1}
+.acctprobox .acctpro li::before{content:"✓";position:absolute;left:0;top:0;color:var(--acc2,#bfe6cc);font-weight:700}
+.acctprobox .acctplanx{margin-top:10px!important;font-size:13px;color:var(--acc2,#bfe6cc)}
+@media (max-width:420px){.acctprobox .acctpro{grid-template-columns:1fr}}
   .acctinfo{max-width:520px;margin:0 0 14px;border:1px solid rgba(var(--fg,255,255,255),.25);border-radius:16px;background:rgba(var(--fg,255,255,255),.05);overflow:hidden}
   .acctrow{display:flex;gap:12px;align-items:baseline;padding:10px 16px;border-top:1px solid rgba(var(--fg,255,255,255),.1)}
   .acctrow:first-child{border-top:0}
@@ -1248,6 +1263,13 @@
   .opbox{position:absolute;left:14px;top:90px;z-index:1003;width:280px;max-width:calc(100% - 16px);box-sizing:border-box;padding:10px 14px 12px;border-radius:20px;background:rgba(var(--glass,16,26,22),.58);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 6px 22px rgba(0,0,0,.2);font-size:13px;line-height:1.3;transition:box-shadow .2s,border-color .2s}
   .opbox[hidden]{display:none}
 .dyntab.dynlock{opacity:.5}
+/* menu Couches, connecté : profils dans une liste déroulante (même gabarit que les pastilles) */
+.lyrpanel .lprof.lpdrop .lpselw{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12.5px;color:rgba(var(--fg,255,255,255),.75)}
+.lyrpanel .lprof.lpdrop .acctlab{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12.5px;color:rgba(var(--fg,255,255,255),.75)}
+.lyrpanel .lprof.lpdrop .tsel{flex:1;min-width:0}
+.lyrpanel .lprof.lpdrop .tsel .evselbtn{box-sizing:border-box;width:100%;height:26px;min-height:0;padding:0 8px 0 11px;gap:6px;border-radius:14px;font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1;justify-content:space-between}
+.lyrpanel .lprof.lpdrop .tsel .evselbtn svg{width:11px;height:11px}
+.lyrpanel .lprof.lpdrop .tsel .evlist li{font-size:12.5px}
 .lyrpanel .lprof{margin-right:0}
 .lyrpanel .lprof .lpacts{display:inline-flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
 .lyrpanel .lprof .lpacts .lpadd{white-space:nowrap}
@@ -6023,11 +6045,15 @@ function lprofSetActif(id) {
 function lprofMenu() {
   const box = document.getElementById("lyrProf"); if (!box) return;
   const L0 = lprofList(), a = lprofActif(), cur = a ? a.id : "";
-  box.innerHTML = L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join("")
+  const drop = (() => { try { return !!SB_USER; } catch (e) { return false; } })() && L0.length > 0;   // SB_USER n'existe pas encore au premier affichage   // connecté : les profils dans une liste déroulante au thème
+  box.classList.toggle("lpdrop", drop);
+  box.innerHTML = (drop ? `<label class="lpselw"><span>${LG("Profil", "Profile")}</span><select id="lprofSel"><option value="*">${esc(LG("Toutes les couches", "All layers"))}</option>${L0.map(p => `<option value="${esc(p.id)}"${cur === p.id ? " selected" : ""}>${esc(p.nom || LG("Sans nom", "Unnamed"))}</option>`).join("")}</select></label>` : L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join(""))
     + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Mon compte, Préférences des couches)", "Create or edit layer profiles (My account, Layer preferences)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`
     + `<span class="lpacts"><button type="button" class="lpadd" data-opgo title="${esc(LG("Ouvrir la fenêtre Couches affichées avec les fonds et les couches affichés", "Open the Layers shown window with the base maps and layers shown"))}">${LG("Regrouper les couches actives", "Group active layers")}</button>`
     + `<button type="button" class="lpadd" data-opreset title="${esc(LG("Réinitialiser la carte : photo aérienne et lots du cadastre seulement, opacités d'origine", "Reset the map: aerial photo and cadastre lots only, original opacities"))}">${LG("Réinit.", "Reset")}</button></span>`;
+  if (drop) try { themeSelects(box); } catch (e) { /* liste simple */ }
 }
+document.addEventListener("change", e => { if (e.target && e.target.id === "lprofSel") lprofSetActif(e.target.value === "*" ? "" : e.target.value); });
 async function lprofSave(list) {
   try { LPROF_MEM = { uid: SB_USER ? SB_USER.id : "", list: JSON.parse(JSON.stringify(list)) }; } catch (e) { /* rien */ }
   try { localStorage.setItem(LPROF_KEY, JSON.stringify(list)); } catch (e) { /* rien */ }
@@ -9765,6 +9791,7 @@ function paintAcctBtn() {
   const on = !!SB_USER, changed = on !== ACCT_ON;
   ACCT_ON = on;
   if (changed) {
+    try { lprofMenu(); } catch (e) { /* menu Couches : pastilles ou liste selon la connexion */ }
     try { paintVersion(); paintFavBtn(); if ($("favPop").classList.contains("show")) renderFav(); if (on && isPro()) reloadLocked(); } catch (e) { /* rien */ }
     if (on) setMsg("");
   }
@@ -9791,7 +9818,7 @@ function versionLine() {
   if (!pro) return BASE;
   if (ACCT_ON) return PRO;
   // essai sans compte : la version Pro n'est pas illimitée, on indique ce qui reste
-  return LG(`Version <b>Pro</b> (essai) : encore <b>${left}</b> recherche${left > 1 ? "s" : ""} aujourd'hui. Evalu+.`, `<b>Pro</b> version (trial): <b>${left}</b> more search${left === 1 ? "" : "es"} today. Evalu+.`);
+  return LG(`Version <b>Pro</b> (essai sans compte) : recherches illimitées, encore <b>${left}</b> analyse${left > 1 ? "s" : ""} Evalu+ aujourd'hui.`, `<b>Pro</b> version (trial without an account): unlimited searches, <b>${left}</b> more Evalu+ analys${left === 1 ? "is" : "es"} today.`);
 }
 const SITE_REV = "rev113";
 const DOMAINES = ["Achat ou vente d'une propriété (particulier)", "Courtage immobilier", "Évaluation foncière", "Notariat ou droit", "Arpentage ou géomatique", "Urbanisme ou municipalité", "Ingénierie ou environnement", "Construction ou promotion immobilière", "Institution financière ou assurance", "Enseignement ou recherche", "Autre"];
@@ -9976,13 +10003,16 @@ document.addEventListener("click", e => {
   AP.top = a.classList.contains("acctfavgo") ? "favoris" : "projets"; AP.tab = "contact";
   closeAccount(); setTimeout(() => apOpenModal(), 300);
 }, true);
+function proBlock() {
+  return `${ACCT_ON ? `<p class="acctprol">${LG("La version Pro permet :", "The Pro version includes:")}</p>` : `<p class="acctprol">${LG("La version Pro (essai sans compte) : recherches illimitées et " + QUOTA_MAX + " analyses Evalu+ par jour", "The Pro version (trial without an account): unlimited searches and " + QUOTA_MAX + " Evalu+ analyses per day")}</p><p class="acctprol acctprol2">${LG("Connectez-vous pour profiter gratuitement :", "Sign in to enjoy for free:")}</p>`}
+        <ul class="acctpro">${[["Evalu+", "Evalu+"], ["Comparer plusieurs adresses", "Compare several addresses"], ["Gestion des dossiers", "Case management"], ["Mesure dynamique", "Dynamic measurement"], ["Carte dynamique en fenêtre", "Dynamic map in a window"], ["Affichage multiple", "Multiple display"], ["Analyse et rapport personnalisables", "Customizable analysis and report"], ["Profils d'affichage de carte", "Map display profiles"], ["Personnalisation d'affichage du site", "Site display customization"]].map(([f, e]) => `<li>${esc(LG(f, e))}</li>`).join("")}</ul>
+        <p class="acctplanx">${ACCT_ON ? "✓ Votre compte est actif : recherches et adresses illimitées, synchronisées sur tous vos appareils." : LG("Créez un compte gratuit pour des recherches et des adresses illimitées, synchronisées sur tous vos appareils. Sans compte : " + QUOTA_MAX + " analyses Evalu+ par jour et " + FAV_CAP + " adresses.", "Create a free account for unlimited searches and addresses, synced across all your devices. Without an account: " + QUOTA_MAX + " Evalu+ analyses per day and " + FAV_CAP + " addresses.")}</p>`;
+}
 function secAbo() {
   return `<h3 class="acctsech">Abonnement</h3><div class="acctplan"><span class="acctbeta">Beta_v01</span>
         <p class="acctplant">Abonnement à venir</p>
         <p>Profitez de la version Pro gratuitement pendant la bêta de Cadastre explore, à la création d'un compte.</p>
-        <p class="acctprol">${LG("La version Pro permet :", "The Pro version includes:")}</p>
-        <ul class="acctpro">${[["Evalu+", "Evalu+"], ["Comparer plusieurs adresses", "Compare several addresses"], ["Gestion des dossiers", "Case management"], ["Mesure dynamique", "Dynamic measurement"], ["Carte dynamique en fenêtre", "Dynamic map in a window"], ["Affichage multiple", "Multiple display"], ["Analyse et rapport personnalisables", "Customizable analysis and report"], ["Profils d'affichage de carte", "Map display profiles"], ["Personnalisation d'affichage du site", "Site display customization"]].map(([f, e]) => `<li>${esc(LG(f, e))}</li>`).join("")}</ul>
-        <p class="acctplanx">${ACCT_ON ? "✓ Votre compte est actif : recherches et adresses illimitées, synchronisées sur tous vos appareils." : LG("Créez un compte gratuit pour des recherches et des adresses illimitées, synchronisées sur tous vos appareils. Sans compte : " + QUOTA_MAX + " recherches Pro par jour et " + FAV_CAP + " adresses.", "Create a free account for unlimited searches and addresses, synced across all your devices. Without an account: " + QUOTA_MAX + " Pro searches per day and " + FAV_CAP + " addresses.")}</p></div>
+        ${proBlock()}</div>
       <h3>Sur cet appareil</h3><div class="acctnow">${versionLine()}</div>
       <p class="acctfine">Aucun paiement n'est demandé pendant la bêta. Les abonnés seront avisés avant le lancement des forfaits payants.</p>`;
 }
@@ -10012,7 +10042,7 @@ function secAuth() {
         <button type="submit" class="evgo">${up ? "Créer mon compte" : forgot ? "Recevoir le lien de réinitialisation" : "Se connecter"}</button>
         ${up ? "" : forgot ? `<p class="acctlink"><a href="#" data-v="login">Retour à la connexion</a></p>` : `<p class="acctlink"><a href="#" data-v="forgot">Mot de passe oublié ?</a></p>`}
       </form>
-      <h3>Sans compte, sur cet appareil</h3><div class="acctnow">${versionLine()}<br>Carnet d'adresses : <b>${favAll().length}</b> sur ${favMax()}, gardés dans ce navigateur seulement.</div>
+      <h3>Sans compte, sur cet appareil</h3><div class="acctnow acctprobox">${proBlock()}</div>
       <p class="acctfine"><a href="#" class="privlink">Politique de confidentialité</a></p>`;
 }
 // Fiche PDF à votre image : coordonnées et logo gardés sur cet appareil seulement (rien n'est envoyé au serveur)
