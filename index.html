@@ -634,6 +634,9 @@
   rev625     2026-12-16  Abonnement : « La version Pro (essai sans compte) : recherches illimitées et 5 analyses Evalu+ par jour » (connecté : « La version Pro permet : »); Sur cet appareil harmonisé
   rev626     2026-12-16  Abonnement, sans compte : ligne « Connectez-vous pour profiter gratuitement : » avant la liste Pro
   rev627     2026-12-16  Mon compte, « Sans compte, sur cet appareil » : même bloc Pro que l'Abonnement (proBlock)
+  rev628     2026-12-16  Liste Pro : + « Rapport : coordonnées, logo et signature » (cartes à 700 px pour une seule ligne)
+  rev629     2026-12-16  Menu Couches : liste déroulante de profils en tout temps; « + Profil de couches » en dernier choix (sans compte : création de compte proposée)
+  rev630     2026-12-16  Menu Couches : la liste de profils s'ouvre par-dessus la carte (n'est plus coupée par le panneau); déconnecté : aucun profil de couches
 -->
 <html lang="fr-CA">
 <head>
@@ -935,9 +938,9 @@
 .acctplan .acctpro li:last-child:nth-child(odd){grid-column:1/-1}
 .acctplan .acctpro li::before{content:"✓";position:absolute;left:0;top:0;color:var(--acc2,#bfe6cc);font-weight:700}
 @media (max-width:420px){.acctplan .acctpro{grid-template-columns:1fr}}
-.acctplan:has(.acctpro){max-width:620px}
+.acctplan:has(.acctpro){max-width:700px}
 .acctplan .acctprol.acctprol2{margin-top:4px!important;font-weight:500}
-.acctprobox{max-width:620px}
+.acctprobox{max-width:700px}
 .acctprobox p{margin:0!important}
 .acctprobox .acctprol{font-size:13.5px;font-weight:600;color:var(--fgc,#fff)}
 .acctprobox .acctprol.acctprol2{margin-top:4px!important;font-weight:500}
@@ -1269,7 +1272,9 @@
 .lyrpanel .lprof.lpdrop .tsel{flex:1;min-width:0}
 .lyrpanel .lprof.lpdrop .tsel .evselbtn{box-sizing:border-box;width:100%;height:26px;min-height:0;padding:0 8px 0 11px;gap:6px;border-radius:14px;font:500 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1;justify-content:space-between}
 .lyrpanel .lprof.lpdrop .tsel .evselbtn svg{width:11px;height:11px}
-.lyrpanel .lprof.lpdrop .tsel .evlist li{font-size:12.5px}
+.lyrpanel .lprof.lpdrop .tsel .evlist li,.tselport.lpport .evlist li{font-size:12.5px}
+.tselport.lpport .evlist li:last-child{margin-top:4px;border-top:1px solid rgba(var(--fg,255,255,255),.15);color:var(--acc2,#bfe6cc);font-weight:600}
+.lyrpanel .lprof.lpdrop .tsel .evlist li:last-child{margin-top:4px;border-top:1px solid rgba(var(--fg,255,255,255),.15);color:var(--acc2,#bfe6cc);font-weight:600}
 .lyrpanel .lprof{margin-right:0}
 .lyrpanel .lprof .lpacts{display:inline-flex;flex-wrap:nowrap;align-items:baseline;gap:12px}
 .lyrpanel .lprof .lpacts .lpadd{white-space:nowrap}
@@ -6032,6 +6037,7 @@ const lpEditing = () => !!(LP_DRAFT && LP_DRAFT.id === LPED);
 let LPED = "", LPROF_MEM = null;   // profil ouvert dans l'éditeur; dernière liste enregistrée (avant la réponse du compte)
 function lprofList() {
   let L0 = null, uid = "";
+  try { if (!SB_USER) return []; } catch (e) { return []; }   // rev630 : profils de couches réservés aux comptes connectés
   try { uid = SB_USER ? SB_USER.id : ""; const m = SB_USER && SB_USER.user_metadata; if (m && Array.isArray(m.ce_lprof)) L0 = m.ce_lprof; } catch (e) { /* compte pas encore prêt */ }
   if (LPROF_MEM && LPROF_MEM.uid === uid) L0 = LPROF_MEM.list;
   if (!L0) { try { L0 = JSON.parse(localStorage.getItem(LPROF_KEY) || "[]"); } catch (e) { L0 = []; } }
@@ -6045,15 +6051,23 @@ function lprofSetActif(id) {
 function lprofMenu() {
   const box = document.getElementById("lyrProf"); if (!box) return;
   const L0 = lprofList(), a = lprofActif(), cur = a ? a.id : "";
-  const drop = (() => { try { return !!SB_USER; } catch (e) { return false; } })() && L0.length > 0;   // SB_USER n'existe pas encore au premier affichage   // connecté : les profils dans une liste déroulante au thème
+  const drop = true;   // rev629 : liste déroulante en tout temps   // SB_USER n'existe pas encore au premier affichage   // connecté : les profils dans une liste déroulante au thème
   box.classList.toggle("lpdrop", drop);
-  box.innerHTML = (drop ? `<label class="lpselw"><span>${LG("Profil", "Profile")}</span><select id="lprofSel"><option value="*">${esc(LG("Toutes les couches", "All layers"))}</option>${L0.map(p => `<option value="${esc(p.id)}"${cur === p.id ? " selected" : ""}>${esc(p.nom || LG("Sans nom", "Unnamed"))}</option>`).join("")}</select></label>` : L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join(""))
-    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Mon compte, Préférences des couches)", "Create or edit layer profiles (My account, Layer preferences)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`
+  box.innerHTML = (drop ? `<label class="lpselw"><span>${LG("Profil", "Profile")}</span><select id="lprofSel"><option value="*">${esc(LG("Toutes les couches", "All layers"))}</option>${L0.map(p => `<option value="${esc(p.id)}"${cur === p.id ? " selected" : ""}>${esc(p.nom || LG("Sans nom", "Unnamed"))}</option>`).join("")}<option value="+">${esc(LG("+ Profil de couches", "+ Layer profile"))}</option></select></label>` : L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join(""))
     + `<span class="lpacts"><button type="button" class="lpadd" data-opgo title="${esc(LG("Ouvrir la fenêtre Couches affichées avec les fonds et les couches affichés", "Open the Layers shown window with the base maps and layers shown"))}">${LG("Regrouper les couches actives", "Group active layers")}</button>`
     + `<button type="button" class="lpadd" data-opreset title="${esc(LG("Réinitialiser la carte : photo aérienne et lots du cadastre seulement, opacités d'origine", "Reset the map: aerial photo and cadastre lots only, original opacities"))}">${LG("Réinit.", "Reset")}</button></span>`;
-  if (drop) try { themeSelects(box); } catch (e) { /* liste simple */ }
+  if (drop) setTimeout(() => { try { if (box.querySelector("#lprofSel:not([data-tsel])")) themeSelects(box); } catch (e) { /* liste simple */ } }, 0);   // au premier affichage, la liste au thème n'est pas encore prête
 }
-document.addEventListener("change", e => { if (e.target && e.target.id === "lprofSel") lprofSetActif(e.target.value === "*" ? "" : e.target.value); });
+document.addEventListener("change", e => {
+  if (!e.target || e.target.id !== "lprofSel") return;
+  const v = e.target.value;
+  if (v !== "+") return lprofSetActif(v === "*" ? "" : v);
+  // « + Profil de couches » : connecté, on ouvre Préférences des couches; sinon on propose la création d'un compte
+  setTimeout(lprofMenu, 0);
+  const ly = document.getElementById("lyr"); if (ly) ly.classList.remove("open");
+  if (ACCT_ON) { LPED = ""; openAccount("couches"); }
+  else { ACCT_NOTE = LG("Les profils de couches sont offerts avec un compte gratuit. Créez votre compte pour en ajouter.", "Layer profiles come with a free account. Create your account to add some."); openAccount("signup"); }
+});
 async function lprofSave(list) {
   try { LPROF_MEM = { uid: SB_USER ? SB_USER.id : "", list: JSON.parse(JSON.stringify(list)) }; } catch (e) { /* rien */ }
   try { localStorage.setItem(LPROF_KEY, JSON.stringify(list)); } catch (e) { /* rien */ }
@@ -9791,7 +9805,7 @@ function paintAcctBtn() {
   const on = !!SB_USER, changed = on !== ACCT_ON;
   ACCT_ON = on;
   if (changed) {
-    try { lprofMenu(); } catch (e) { /* menu Couches : pastilles ou liste selon la connexion */ }
+    try { if (window.lyrHideApply) window.lyrHideApply(); else lprofMenu(); } catch (e) { /* menu Couches : profils selon la connexion */ }
     try { paintVersion(); paintFavBtn(); if ($("favPop").classList.contains("show")) renderFav(); if (on && isPro()) reloadLocked(); } catch (e) { /* rien */ }
     if (on) setMsg("");
   }
@@ -10005,7 +10019,7 @@ document.addEventListener("click", e => {
 }, true);
 function proBlock() {
   return `${ACCT_ON ? `<p class="acctprol">${LG("La version Pro permet :", "The Pro version includes:")}</p>` : `<p class="acctprol">${LG("La version Pro (essai sans compte) : recherches illimitées et " + QUOTA_MAX + " analyses Evalu+ par jour", "The Pro version (trial without an account): unlimited searches and " + QUOTA_MAX + " Evalu+ analyses per day")}</p><p class="acctprol acctprol2">${LG("Connectez-vous pour profiter gratuitement :", "Sign in to enjoy for free:")}</p>`}
-        <ul class="acctpro">${[["Evalu+", "Evalu+"], ["Comparer plusieurs adresses", "Compare several addresses"], ["Gestion des dossiers", "Case management"], ["Mesure dynamique", "Dynamic measurement"], ["Carte dynamique en fenêtre", "Dynamic map in a window"], ["Affichage multiple", "Multiple display"], ["Analyse et rapport personnalisables", "Customizable analysis and report"], ["Profils d'affichage de carte", "Map display profiles"], ["Personnalisation d'affichage du site", "Site display customization"]].map(([f, e]) => `<li>${esc(LG(f, e))}</li>`).join("")}</ul>
+        <ul class="acctpro">${[["Evalu+", "Evalu+"], ["Comparer plusieurs adresses", "Compare several addresses"], ["Gestion des dossiers", "Case management"], ["Mesure dynamique", "Dynamic measurement"], ["Carte dynamique en fenêtre", "Dynamic map in a window"], ["Affichage multiple", "Multiple display"], ["Analyse et rapport personnalisables", "Customizable analysis and report"], ["Rapport : coordonnées, logo et signature", "Report: contact details, logo and signature"], ["Profils d'affichage de carte", "Map display profiles"], ["Personnalisation d'affichage du site", "Site display customization"]].map(([f, e]) => `<li>${esc(LG(f, e))}</li>`).join("")}</ul>
         <p class="acctplanx">${ACCT_ON ? "✓ Votre compte est actif : recherches et adresses illimitées, synchronisées sur tous vos appareils." : LG("Créez un compte gratuit pour des recherches et des adresses illimitées, synchronisées sur tous vos appareils. Sans compte : " + QUOTA_MAX + " analyses Evalu+ par jour et " + FAV_CAP + " adresses.", "Create a free account for unlimited searches and addresses, synced across all your devices. Without an account: " + QUOTA_MAX + " Evalu+ analyses per day and " + FAV_CAP + " addresses.")}</p>`;
 }
 function secAbo() {
@@ -10273,14 +10287,27 @@ function themeSelects(root) {
 function tselPaint(w) {
   const sel = w.querySelector("select"), o = sel.options[sel.selectedIndex], t = w.querySelector(".evselt");
   t.textContent = o ? o.textContent : ""; t.classList.toggle("ph", !o || o.value === "");
-  w.querySelectorAll(".evlist li").forEach(li => li.setAttribute("aria-selected", String(+li.dataset.i === sel.selectedIndex && sel.value !== "")));
+  (w._port || w).querySelectorAll(".evlist li").forEach(li => li.setAttribute("aria-selected", String(+li.dataset.i === sel.selectedIndex && sel.value !== "")));
 }
-function tselClose(except) { document.querySelectorAll(".tsel.open").forEach(w => { if (w !== except) { w.classList.remove("open"); w.querySelector(".evselbtn").setAttribute("aria-expanded", "false"); w.querySelectorAll(".kb").forEach(li => li.classList.remove("kb")); } }); }
+function tselUnport() { document.querySelectorAll(".tselport").forEach(p => { const w = p._w, l = p.querySelector(".evlist"); if (w && l) w.appendChild(l); if (w) w._port = null; p.remove(); }); }
+function tselPort(w, btn) {   // rev630 : la liste s'ouvre par-dessus tout, à la place du bouton, sans être coupée par le panneau
+  const list = w.querySelector(".evlist"); if (!list) return;
+  const p = document.createElement("div"); p.className = "tsel open tselport" + (w.closest("#lyrProf") ? " lpport" : ""); p._w = w; w._port = p;
+  p.appendChild(list); document.body.appendChild(p);
+  const r = btn.getBoundingClientRect(), need = Math.min(list.scrollHeight, 300) + 8, below = innerHeight - r.bottom - 14, above = r.top - 14, up = below < need && above > below;
+  p.classList.toggle("up", up);
+  p.style.cssText = `position:fixed;z-index:4000;left:${r.left}px;width:${r.width}px;top:${up ? r.top : r.bottom}px;height:0`;
+  list.style.maxHeight = Math.max(90, Math.min(300, up ? above : below)) + "px";
+  const cur = list.querySelector('li[aria-selected="true"]'); if (cur) list.scrollTop = cur.offsetTop - 6;
+}
+document.addEventListener("scroll", e => { const t = e.target; if (!document.querySelector(".tselport") || (t && t.nodeType === 1 && t.closest(".tselport"))) return; tselClose(); }, true);
+function tselClose(except) { tselUnport(); document.querySelectorAll(".tsel.open").forEach(w => { if (w !== except) { w.classList.remove("open"); w.querySelector(".evselbtn").setAttribute("aria-expanded", "false"); w.querySelectorAll(".kb").forEach(li => li.classList.remove("kb")); } }); }
 function tselPick(w, i) { const sel = w.querySelector("select"); sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); tselPaint(w); tselClose(); w.querySelector(".evselbtn").focus(); }
 document.addEventListener("click", e => {
   const btn = e.target.closest && e.target.closest(".tsel .evselbtn"), li = e.target.closest && e.target.closest(".tsel .evlist li[data-i]");
   if (btn) {
     const w = btn.parentElement, o = !w.classList.contains("open"); tselClose(w); w.classList.toggle("open", o); btn.setAttribute("aria-expanded", String(o));
+    if (o && w.closest(".lyrpanel")) { tselPort(w, btn); return; }
     if (o) {
       const list = w.querySelector(".evlist"), box = w.closest(".infobox") || document.body, r = btn.getBoundingClientRect(), br = box.getBoundingClientRect();
       const need = Math.min(list.scrollHeight, 300) + 10, below = Math.min(innerHeight, br.bottom) - r.bottom, above = r.top - Math.max(0, br.top);
@@ -10290,14 +10317,14 @@ document.addEventListener("click", e => {
     }
     return;
   }
-  if (li) return tselPick(li.closest(".tsel"), +li.dataset.i);
+  if (li) { const t = li.closest(".tsel"); return tselPick(t._w || t, +li.dataset.i); }
   if (e.target.closest && e.target.closest(".tsel .evlist")) return;   // clic sur la barre de défilement de la liste : on la laisse ouverte
   tselClose();
 }, true);
 addEventListener("resize", () => tselClose());   // la liste se referme si la fenêtre change de taille
 document.addEventListener("keydown", e => {
   const w = e.target.closest && e.target.closest(".tsel"); if (!w) return;
-  const lis = [...w.querySelectorAll(".evlist li[data-i]")], open = w.classList.contains("open");
+  const lis = [...(w._port || w).querySelectorAll(".evlist li[data-i]")], open = w.classList.contains("open");
   let k = lis.findIndex(li => li.classList.contains("kb")); if (k < 0) k = w.querySelector("select").selectedIndex;
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
