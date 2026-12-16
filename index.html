@@ -607,6 +607,7 @@
   rev597     2026-12-16  Analyse et rapports : un modèle offert qu'on modifie garde son nom (plus de « (personnalisé) » ajouté); la mention est aussi retirée des modèles déjà enregistrés.
   rev598     2026-12-16  Analyse et rapports : les réglages « Rapport PDF de la fiche » (Complet / Résumé, sources) et « Rapport Evalu+ » (lignes différentes seulement) sont retirés de Mon compte; les derniers choix restent appliqués.
   rev599     2026-12-16  Mon compte : onglets et sections dans l'ordre Profil, Personnalisation, Préférences des couches, Analyse et rapports, Dossiers, Carnet d'adresses, Abonnement, Avis.
+  rev600     2026-12-16  Analyse et rapports : la pastille « Personnaliser une copie » est retirée; le nom en double au-dessus des réglages est retiré; à sa place, les liens « Personnaliser » (modèle offert) ou « Personnaliser », « Modifier », « Supprimer » (votre modèle). Liens texte de Mon compte, du glossaire et des sources : un seul style partout (couleur d'accent, trait de 1 px sous les jambages, même écart).
 -->
 <html lang="fr-CA">
 <head>
@@ -2178,6 +2179,14 @@ html.oncarte #intro { display: none !important; }
     #apModal .aphead2{gap:8px}
   }
   @media (max-width:760px){#apModal .apgrid{--bh:30px;--bf:12.5px;--bp:12px}#apModal .apgrid .apfbtns,#apModal .apgrid .apfavs{--bh:28px;--bf:12px;--bp:10px}}
+
+  /* rev600 : liens texte — un seul style partout : couleur d'accent du thème, trait de 1 px sous les jambages, même écart */
+  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],#acctModal .pcall{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 2px!important;min-height:0!important;height:auto!important;color:var(--acc2,#bfe6cc)!important;font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
+  .acctfine a,#acctModal a.privlink,.glsrct td a{color:var(--acc2,#bfe6cc)!important}
+  .acctprojbar .acctbtn2,#pdfF .pdflogo .acctbtn2,.lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel],.lphead .acctbtn2[data-amdup],#acctModal .pcall,.acctprojbar .acctbtn2 *,#pdfF .pdflogo .acctbtn2 *,.lphead .acctbtn2[data-lpedit] *,.lphead .acctbtn2[data-lpdel] *,.lphead .acctbtn2[data-amedit] *,.lphead .acctbtn2[data-amdel] *,.lphead .acctbtn2[data-amdup] *,#acctModal .pcall *,.acctfine a,#acctModal a.privlink,.glsrct td a,.acctfine a *,#acctModal a.privlink *,.glsrct td a *{text-decoration-line:underline!important;text-decoration-style:solid!important;text-decoration-thickness:1px!important;text-decoration-color:currentColor!important;text-underline-position:under!important;text-underline-offset:2px!important}
+  .acctprojbar .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:hover,.lphead .acctbtn2[data-lpedit]:hover,.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amedit]:hover,.lphead .acctbtn2[data-amdel]:hover,.lphead .acctbtn2[data-amdup]:hover,#acctModal .pcall:hover,.acctfine a:hover,#acctModal a.privlink:hover,.glsrct td a:hover,.acctprojbar .acctbtn2:focus-visible,#pdfF .pdflogo .acctbtn2:focus-visible,.lphead .acctbtn2[data-lpedit]:focus-visible,.lphead .acctbtn2[data-lpdel]:focus-visible,.lphead .acctbtn2[data-amedit]:focus-visible,.lphead .acctbtn2[data-amdel]:focus-visible,.lphead .acctbtn2[data-amdup]:focus-visible,#acctModal .pcall:focus-visible{color:var(--fgc,#fff)!important;outline:none}
+  .lphead.amlinks{gap:14px;justify-content:flex-start}
+  .lphead .acctbtn2.acctdanger[data-lpdel],.lphead .acctbtn2.acctdanger[data-amdel],.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amdel]:hover{color:#ff9d8c!important}
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
@@ -8468,12 +8477,13 @@ function secAnalyse() {
   let h = `<h3 class="acctsech">${LG("Analyse et rapports", "Analysis and reports")}</h3>
     <p class="acctsub">${LG("Choisissez ce que la fiche vérifie et comment vos rapports PDF sont présentés. Le modèle choisi s'applique à la fiche, à son PDF et au rapport Evalu+; vous pouvez aussi en changer en haut de chaque fiche.", "Choose what the report checks and how your PDF reports look. The chosen template applies to the report, its PDF and the Evalu+ report; you can also switch it at the top of each report.")}</p>
     <h4 class="apsub">${LG("Modèle d'analyse", "Analysis template")}</h4>
-    <div class="pchips">${A.map(chip).join("")}<button type="button" class="acctbtn2 pchip amnew" data-amnew>${LG("+ Nouveau modèle", "+ New template")}</button>${M.std ? `<button type="button" class="acctbtn2 pchip amnew" data-amdup>${LG("Personnaliser une copie", "Customize a copy")}</button>` : ""}</div>`;
+    <div class="pchips">${A.map(chip).join("")}<button type="button" class="acctbtn2 pchip amnew" data-amnew>${LG("+ Nouveau modèle", "+ New template")}</button></div>`;
   const ray = `<div class="amray"><span>${LG("Distance de recherche des services", "Search distance for services")}</span><div class="pchips">${AM_RAYT().map(([k, t]) => `<button type="button" class="acctbtn2 pchip${ed.rayon === k ? " on" : ""}" data-amray="${k}"${dis}>${t} · ${amKm((AM_RADS[k] || AM_RADS.normal)["c-epic"][0])}</button>`).join("")}</div><ul class="amrays">${amRayTxt(ed.rayon)}</ul><p class="amraynote">${LG("Rayons à vol d'oiseau autour du terrain; les distances affichées dans la fiche sont ensuite calculées par la route. Les autres services (écoles, santé, transport, etc.) ont leurs propres rayons.", "Straight-line radii around the lot; distances shown in the report are then calculated by road. Other services (schools, health, transit, etc.) have their own radii.")}</p></div>`;
-  if (ed.std) h += `<div class="amed"><p class="acctsub"><b>${esc(ed.nom)}</b> : ${esc(ed.d)} ${LG("Modèle offert : modifiez la distance ou les vérifications ci-dessous et votre propre version est créée; celui-ci reste intact.", "Provided template: change the distance or the checks below and your own version is created; this one stays intact.")}</p>`;
+  if (ed.std) h += `<div class="amed"><div class="lphead amlinks"><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser", "Customize")}</button></div>
+      <p class="acctsub">${esc(ed.d)} ${LG("Modèle offert : il reste intact. « Personnaliser » crée votre propre version, que vous pouvez ensuite modifier ou supprimer.", "Provided template: it stays intact. “Customize” creates your own version, which you can then edit or delete.")}</p>`;
   else if (editing) h += `<div class="amed amediting"><div class="lphead"><input type="text" class="lpname amname" maxlength="40" value="${esc(ed.nom)}" aria-label="${esc(LG("Nom du modèle", "Template name"))}"><button type="button" class="evgo" data-amsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-amcancel>${LG("Annuler", "Cancel")}</button></div>
       <p class="amstate">${LG("Modification en cours : vos changements s'appliquent après « Enregistrer ».", "Editing: your changes apply after “Save”.")}</p>`;
-  else h += `<div class="amed"><div class="lphead"><b class="amtitle">${esc(ed.nom)}</b><button type="button" class="acctbtn2" data-amedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>
+  else h += `<div class="amed"><div class="lphead amlinks"><button type="button" class="acctbtn2" data-amdup>${LG("Personnaliser", "Customize")}</button><button type="button" class="acctbtn2" data-amedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-amdel>${LG("Supprimer", "Delete")}</button></div>
       ${AM_MSG ? `<p class="amstate ok">${esc(AM_MSG)}</p>` : `<p class="amstate">${LG("Touchez « Modifier » pour changer le nom, la distance, l'ordre ou les vérifications.", "Tap “Edit” to change the name, distance, order or checks.")}</p>`}`;
   AM_MSG = "";
   const ord = amOrdOf(ed), SN = Object.fromEntries(anaSecs().map(x => [x[0], x[1]])), own = !!(ed.ord && ed.ord.length === 4);
@@ -8519,7 +8529,7 @@ document.addEventListener("click", e => {
   if (t.dataset.amsel != null) { if (AM_DRAFT && t.dataset.amsel !== AM_DRAFT.id) amCancelDraft(); amodSet({ act: t.dataset.amsel }); return amRender(); }
   if (t.dataset.amnew != null || t.dataset.amdup != null) {
     amCancelDraft(); const g = amodGet(), C = amodCur();
-    amNew(t.dataset.amdup != null ? LG("Copie de ", "Copy of ") + C.nom : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""));
+    amNew(t.dataset.amdup != null ? (C.std ? C.nom : LG("Copie de ", "Copy of ") + C.nom) : LG("Mon modèle", "My template") + (g.list.length ? " " + (g.list.length + 1) : ""));
     amRender(); const n = document.querySelector("#acctModal .amname"); if (n) { n.focus(); n.select(); } return;
   }
   if (t.dataset.amedit != null) { const C = amodCur(); if (!C.std) AM_DRAFT = JSON.parse(JSON.stringify(C)); amRender(); const n = document.querySelector("#acctModal .amname"); if (n) n.focus(); return; }
