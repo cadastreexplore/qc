@@ -599,6 +599,8 @@
   rev589     2026-12-16  Glossaire : lien vers la source officielle de chaque couche (page du jeu de données chez son producteur : Données Québec, fiche de métadonnées du gouvernement, Gouvernement du Canada, OpenStreetMap…), pour les couches affichées en tête et pour toutes les couches dans « Sources des couches ». Mon compte : fenêtre agrandie ou rapetissée par son coin (ordinateur seulement), taille gardée. Profils de couches : « Modifier », « Enregistrer », « Annuler » et « Supprimer », comme les modèles d'analyse; rien ne change avant « Enregistrer ». « Couches du menu » quitte Personnalisation et devient l'onglet « Préférences des couches » de Mon compte (profils de couches et couches offertes dans le menu); « + Profil de couches » y mène.
   rev590     2026-12-16  Mon compte, « Fiche PDF à votre image » : affichée en lecture comme « Vos renseignements » (tableau : affichage sur les PDF, nom, organisation, téléphone, courriel, signature, logo) avec « Modifier la fiche PDF »; le formulaire s'ouvre avec « Enregistrer » et « Annuler » (Annuler remet aussi le logo et la signature d'avant).
   rev591     2026-12-16  Préférences des couches : « + Nouveau profil » quitte le titre et se place à côté de « Aucun profil pour l'instant », puis à côté des profils existants (pastille pointillée, comme « + Nouveau modèle »).
+  rev592     2026-12-16  Fiche PDF à votre image : « Refaire la signature », « Importer », « Changer le logo » et « Retirer » deviennent des liens texte (plus de bulles), comme « Tout afficher ».
+  rev593     2026-12-16  Mon compte : « Ouvrir la gestion des dossiers » et « Ouvrir mon carnet d'adresses » deviennent du texte souligné à la couleur d'accent du thème (plus de bulles).
 -->
 <html lang="fr-CA">
 <head>
@@ -1157,6 +1159,14 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
+  /* rev593 : Mon compte — « Ouvrir la gestion des dossiers » et « Ouvrir mon carnet d'adresses » : texte souligné, couleur d'accent du thème */
+  .acctprojbar .acctbtn2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 0;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:underline!important;text-underline-offset:3px;cursor:pointer}
+  .acctprojbar .acctbtn2 *{text-decoration:underline!important;text-underline-offset:3px}
+  .acctprojbar .acctbtn2:hover,.acctprojbar .acctbtn2:focus-visible{color:var(--fgc,#fff);outline:none}
+  /* rev592 : fiche PDF — signature et logo : actions en liens texte (pas en bulles), comme « Tout afficher » */
+  #pdfF .pdflogo .acctbtn2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 4px;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+  #pdfF .pdflogo .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:focus-visible{text-decoration:underline;text-underline-offset:2px;outline:none}
+  #pdfF .pdflogo{gap:12px}
   .pchips.lpnone{align-items:center}
   .pchips.lpnone .acctsub{margin:0 6px 0 0}
   /* rev590 : fiche PDF en lecture, comme « Vos renseignements » */
