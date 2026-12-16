@@ -597,6 +597,8 @@
   rev587     2026-12-16  Glossaire : barre de recherche (termes et définitions, sans tenir compte des accents; résultats surlignés) et, en tête, les rubriques des couches affichées sur la carte. Menu Couches : bouton « Regrouper les cartes actives » à côté de « + Profil de couches », qui ouvre la fenêtre Gestion des couches avec tous les fonds et toutes les couches affichés.
   rev588     2026-12-16  Bouton du menu Couches renommé « Regrouper les couches actives » (même rôle : fonds et couches affichés réunis dans la fenêtre Gestion des couches).
   rev589     2026-12-16  Glossaire : lien vers la source officielle de chaque couche (page du jeu de données chez son producteur : Données Québec, fiche de métadonnées du gouvernement, Gouvernement du Canada, OpenStreetMap…), pour les couches affichées en tête et pour toutes les couches dans « Sources des couches ». Mon compte : fenêtre agrandie ou rapetissée par son coin (ordinateur seulement), taille gardée. Profils de couches : « Modifier », « Enregistrer », « Annuler » et « Supprimer », comme les modèles d'analyse; rien ne change avant « Enregistrer ». « Couches du menu » quitte Personnalisation et devient l'onglet « Préférences des couches » de Mon compte (profils de couches et couches offertes dans le menu); « + Profil de couches » y mène.
+  rev590     2026-12-16  Mon compte, « Fiche PDF à votre image » : affichée en lecture comme « Vos renseignements » (tableau : affichage sur les PDF, nom, organisation, téléphone, courriel, signature, logo) avec « Modifier la fiche PDF »; le formulaire s'ouvre avec « Enregistrer » et « Annuler » (Annuler remet aussi le logo et la signature d'avant).
+  rev591     2026-12-16  Préférences des couches : « + Nouveau profil » quitte le titre et se place à côté de « Aucun profil pour l'instant », puis à côté des profils existants (pastille pointillée, comme « + Nouveau modèle »).
 -->
 <html lang="fr-CA">
 <head>
@@ -1155,6 +1157,11 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
+  .pchips.lpnone{align-items:center}
+  .pchips.lpnone .acctsub{margin:0 6px 0 0}
+  /* rev590 : fiche PDF en lecture, comme « Vos renseignements » */
+  .acctrow.acctimg{align-items:center}
+  .acctrow img.pdfthumb{display:block;height:44px;width:auto;max-width:160px;object-fit:contain;box-sizing:border-box;background:#fff;border-radius:8px;padding:4px 6px;box-shadow:0 0 0 1px rgba(var(--fg,255,255,255),.35)}
   /* rev589 : sources des couches (glossaire), coin de Mon compte, profils de couches en lecture */
   .glsrct td a{color:var(--fgc,#fff);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
   .glsrct td a:hover{color:var(--acc,#9fd3b0)}
@@ -5762,11 +5769,12 @@ function lprofSecs() {   // couches du menu (sauf les fonds), par section, dans 
 function lprofEditor(off) {
   const L0 = lprofList(), LA = L0.concat(LP_DRAFT && !L0.find(p => p.id === LP_DRAFT.id) ? [LP_DRAFT] : []); if (!LA.find(p => p.id === LPED)) LPED = LA[0] ? LA[0].id : "";
   const ed = lpEditing(), P = ed ? LP_DRAFT : LA.find(p => p.id === LPED);
-  let h = `<div class="lpwrap"><h4 class="apsub pch4"><span>${LG("Profils de couches", "Layer profiles")}</span>${off ? "" : `<button type="button" class="pcall" data-lpnew>${LG("+ Nouveau profil", "+ New profile")}</button>`}</h4>
+  let h = `<div class="lpwrap"><h4 class="apsub pch4"><span>${LG("Profils de couches", "Layer profiles")}</span></h4>
     <p class="acctsub">${off ? LG("Connectez-vous pour créer vos profils de couches.", "Sign in to create your layer profiles.") : LG("Créez des profils et glissez-y les couches voulues (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches.", "Create profiles and drag the layers you want into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again.")}</p>`;
   if (off) return h + "</div>";
-  if (!LA.length) return h + `<p class="acctsub lpnone">${LG("Aucun profil pour l'instant.", "No profile yet.")}</p></div>`;
-  h += `<div class="pchips">${LA.map(p => ed && p.id === LPED ? LP_DRAFT : p).map(p => `<button type="button" class="acctbtn2 pchip${p.id === LPED ? " on" : ""}" data-lped="${esc(p.id)}">${esc(p.nom || LG("Sans nom", "Unnamed"))}<span class="lpn">${p.couches.length}</span></button>`).join("")}</div>`;
+  const lpNewB = `<button type="button" class="acctbtn2 pchip amnew" data-lpnew>${LG("+ Nouveau profil", "+ New profile")}</button>`;
+  if (!LA.length) return h + `<div class="pchips lpnone"><span class="acctsub">${LG("Aucun profil pour l'instant.", "No profile yet.")}</span>${lpNewB}</div></div>`;
+  h += `<div class="pchips">${LA.map(p => ed && p.id === LPED ? LP_DRAFT : p).map(p => `<button type="button" class="acctbtn2 pchip${p.id === LPED ? " on" : ""}" data-lped="${esc(p.id)}">${esc(p.nom || LG("Sans nom", "Unnamed"))}<span class="lpn">${p.couches.length}</span></button>`).join("")}${ed && !lprofList().find(p => p.id === LPED) ? "" : lpNewB}</div>`;
   const S = lprofSecs(), inP = new Set(P.couches), name = new Map(); S.forEach(s => s.L.forEach(x => name.set(x.k, x.t)));
   const row = (x, dst) => `<div class="lpi${!dst && inP.has(x.k) ? " in" : ""}" data-lpk="${esc(x.k)}"><span class="lpgrip">${LP_GRIP}</span><span class="lpt">${esc(x.t)}</span><button type="button" data-lp${dst ? "rm" : "add"}="${esc(x.k)}"${ed ? "" : " disabled"} aria-label="${esc(dst ? LG("Retirer du profil", "Remove from the profile") : LG("Ajouter au profil", "Add to the profile"))}" title="${esc(dst ? LG("Retirer", "Remove") : LG("Ajouter", "Add"))}">${dst ? "×" : "+"}</button></div>`;
   const dst = S.flatMap(s => s.L).filter(x => inP.has(x.k));
@@ -9584,10 +9592,19 @@ function secAuth() {
 const PDFP_KEY = "cadastreExplore.pdfPerso";
 const pdfPerso = () => { try { return JSON.parse(localStorage.getItem(PDFP_KEY) || "null") || {}; } catch (e) { return {}; } };
 const pdfBrand = () => { const p = pdfPerso(); return ACCT_ON && SB_USER && p.on && (p.nom || p.org || p.logo) ? p : null; };
+let PDFP_EDIT = false, PDFP_SNAP = null, PDFP_MSG = "";   // fiche PDF : lecture, ou formulaire après « Modifier la fiche PDF » (copie gardée pour « Annuler »)
 function secPdfPerso() {
-  const p = pdfPerso();
-  return `<h3>Fiche PDF à votre image</h3>
-    <p class="acctsub">Vos coordonnées, votre logo et votre signature apparaissent sur les fiches PDF et les rapports Evalu+. Ils sont gardés avec votre compte.</p>
+  const p = pdfPerso(), sub = `<p class="acctsub">Vos coordonnées, votre logo et votre signature apparaissent sur les fiches PDF et les rapports Evalu+. Ils sont gardés avec votre compte.</p>`;
+  if (!PDFP_EDIT) {
+    const row = (k, v) => `<div class="acctrow"><span>${k}</span><b>${v ? esc(v) : '<i class="acctnone">Non précisé</i>'}</b></div>`;
+    const img = (k, src, alt) => `<div class="acctrow acctimg"><span>${k}</span><b>${src ? `<img class="pdfthumb" src="${src}" alt="${alt}">` : '<i class="acctnone">Aucun</i>'}</b></div>`;
+    const msg = PDFP_MSG; PDFP_MSG = "";
+    return `<h3>Fiche PDF à votre image</h3>${sub}
+    <div class="acctinfo">${row("Sur les PDF", p.on ? "Affichés" : "Non affichés")}${row("Nom affiché", p.nom)}${row("Organisation", p.org)}${row("Téléphone", p.tel ? (typeof telFmt === "function" ? telFmt(p.tel) : p.tel) : "")}${row("Courriel", p.mail)}${img("Signature", p.sig, "Signature")}${img("Logo", p.logo, "Logo")}</div>
+    ${msg ? `<p class="acctmsg ok">${esc(msg)}</p>` : ""}
+    <div class="acctact2"><button type="button" class="evgo" id="pdfEdit">Modifier la fiche PDF</button></div>`;
+  }
+  return `<h3>Modifier la fiche PDF</h3>${sub}
     <div class="acctform" id="pdfF">
       <label class="acctchk"><input type="checkbox" id="pdfOn"${p.on ? " checked" : ""}> <span>Afficher mes coordonnées et mon logo sur les PDF</span></label>
       <div class="acctduo"><label>Nom affiché<input type="text" id="pdfNom" maxlength="80" value="${esc(p.nom || "")}"></label>
@@ -9602,7 +9619,7 @@ function secPdfPerso() {
         <label class="acctbtn2 pdfpick">${p.logo ? "Changer le logo" : "Ajouter un logo"}<input type="file" id="pdfLogo" accept="image/png,image/jpeg,image/webp" hidden></label>
         ${p.logo ? `<button type="button" class="acctbtn2" id="pdfLogoDel">Retirer</button>` : ""}</div>
       <p class="acctmsg" id="pdfMsg" role="alert"></p>
-      <div class="acctact2"><button type="button" class="evgo" id="pdfSave">Enregistrer</button></div>
+      <div class="acctact2"><button type="button" class="evgo" id="pdfSave">Enregistrer</button><button type="button" class="acctbtn2" id="pdfCancel">Annuler</button></div>
     </div>`;
 }
 function pdfSaveForm(extra) {
@@ -9612,7 +9629,10 @@ function pdfSaveForm(extra) {
 }
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
-  if (e.target.closest("#pdfSave")) { e.preventDefault(); const ok = pdfSaveForm(); const m = $("pdfMsg"); if (m) { m.className = "acctmsg " + (ok ? "ok" : "err"); m.textContent = ok ? "✓ Enregistré. Vos prochains PDF porteront ces coordonnées." : "Enregistrement impossible sur cet appareil."; } return; }
+  if (e.target.closest("#pdfEdit")) { e.preventDefault(); PDFP_SNAP = localStorage.getItem(PDFP_KEY); PDFP_EDIT = true; renderAccount(); return; }
+  if (e.target.closest("#pdfCancel")) { e.preventDefault(); try { if (PDFP_SNAP == null) localStorage.removeItem(PDFP_KEY); else localStorage.setItem(PDFP_KEY, PDFP_SNAP); } catch (err) { /* rien */ } PDFP_EDIT = false; PDFP_SNAP = null; try { prefsPush(); } catch (err) { /* rien */ } renderAccount(); return; }   // logo ou signature changés pendant la modification : remis comme avant
+  if (e.target.closest("#pdfSave")) { e.preventDefault(); const ok = pdfSaveForm(); if (!ok) { const m = $("pdfMsg"); if (m) { m.className = "acctmsg err"; m.textContent = "Enregistrement impossible sur cet appareil."; } return; }
+    PDFP_EDIT = false; PDFP_SNAP = null; PDFP_MSG = "✓ Enregistré. Vos prochains PDF porteront ces coordonnées."; try { prefsPush(); } catch (err) { /* rien */ } renderAccount(); return; }
   if (e.target.closest("#pdfLogoDel")) { e.preventDefault(); pdfSaveForm({ logo: null, logoW: 0, logoH: 0 }); renderAccount(); }
   if (e.target.closest("#pdfSigDel")) { e.preventDefault(); pdfSaveForm({ sig: null, sigW: 0, sigH: 0 }); renderAccount(); }
   if (e.target.closest("#pdfSigDraw")) { e.preventDefault(); sigOpen(); }
@@ -9840,7 +9860,7 @@ function openAccount(view) {
   renderAccount();
   setTimeout(() => { try { $("acctClose").focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
 }
-function closeAccount() { const m = $("acctModal"); if (m.hidden) return; PROF_EDIT = false; m.classList.remove("show"); setTimeout(() => { m.hidden = true; }, 450); if (ACCT_VIEW !== "reset") ACCT_VIEW = SB_USER ? "profil" : "login"; }
+function closeAccount() { const m = $("acctModal"); if (m.hidden) return; PROF_EDIT = false; if (PDFP_EDIT && PDFP_SNAP != null) { try { localStorage.setItem(PDFP_KEY, PDFP_SNAP); } catch (e) { /* rien */ } } PDFP_EDIT = false; PDFP_SNAP = null; m.classList.remove("show"); setTimeout(() => { m.hidden = true; }, 450); if (ACCT_VIEW !== "reset") ACCT_VIEW = SB_USER ? "profil" : "login"; }
 let MSG_ID = "aMsg";   // zone de message du formulaire en cours (plusieurs formulaires sur la même page)
 const aMsg = (t, ok) => { const e = $(MSG_ID) || $("aMsg"); if (e) { e.textContent = t; e.className = "acctmsg " + (ok ? "ok" : "err"); } };
 const pwOk = pw => pw && pw.length >= 8 && /[A-Za-zÀ-ÿ]/.test(pw) && /\d/.test(pw);
