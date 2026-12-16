@@ -601,6 +601,12 @@
   rev591     2026-12-16  Préférences des couches : « + Nouveau profil » quitte le titre et se place à côté de « Aucun profil pour l'instant », puis à côté des profils existants (pastille pointillée, comme « + Nouveau modèle »).
   rev592     2026-12-16  Fiche PDF à votre image : « Refaire la signature », « Importer », « Changer le logo » et « Retirer » deviennent des liens texte (plus de bulles), comme « Tout afficher ».
   rev593     2026-12-16  Mon compte : « Ouvrir la gestion des dossiers » et « Ouvrir mon carnet d'adresses » deviennent du texte souligné à la couleur d'accent du thème (plus de bulles).
+  rev594     2026-12-16  Fiche PDF à votre image, en lecture : la case « Afficher mes coordonnées et mon logo sur les PDF » est gardée au-dessus du tableau (cochable directement) et remplace la ligne « Sur les PDF ».
+  rev595     2026-12-16  Liens soulignés de Mon compte (Ouvrir la gestion des dossiers, Ouvrir mon carnet d'adresses, liens de la fiche PDF) : la ligne passe sous les jambages (le g ne la traverse plus).
+  rev596     2026-12-16  « Modifier » et « Supprimer » des profils de couches et des modèles d'analyse : texte souligné à la couleur d'accent du thème (plus de bulles); « Supprimer » passe au rouge au survol et au moment de « Confirmer ».
+  rev597     2026-12-16  Analyse et rapports : un modèle offert qu'on modifie garde son nom (plus de « (personnalisé) » ajouté); la mention est aussi retirée des modèles déjà enregistrés.
+  rev598     2026-12-16  Analyse et rapports : les réglages « Rapport PDF de la fiche » (Complet / Résumé, sources) et « Rapport Evalu+ » (lignes différentes seulement) sont retirés de Mon compte; les derniers choix restent appliqués.
+  rev599     2026-12-16  Mon compte : onglets et sections dans l'ordre Profil, Personnalisation, Préférences des couches, Analyse et rapports, Dossiers, Carnet d'adresses, Abonnement, Avis.
 -->
 <html lang="fr-CA">
 <head>
@@ -1159,13 +1165,20 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
+  /* rev596 : « Modifier » et « Supprimer » (profils de couches, modèles d'analyse) : texte souligné, couleur d'accent du thème, sans bulle */
+  .lphead .acctbtn2[data-lpedit],.lphead .acctbtn2[data-lpdel],.lphead .acctbtn2[data-amedit],.lphead .acctbtn2[data-amdel]{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 4px;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:underline!important;text-underline-position:under;text-underline-offset:2px;cursor:pointer}
+  .lphead .acctbtn2[data-lpedit] *,.lphead .acctbtn2[data-lpdel] *,.lphead .acctbtn2[data-amedit] *,.lphead .acctbtn2[data-amdel] *{text-decoration:underline!important;text-underline-position:under;text-underline-offset:2px}
+  .lphead .acctbtn2[data-lpedit]:hover,.lphead .acctbtn2[data-amedit]:hover{color:var(--fgc,#fff)}
+  .lphead .acctbtn2.acctdanger[data-lpdel],.lphead .acctbtn2.acctdanger[data-amdel]{color:#ff9d8c}
+  .lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amdel]:hover{color:#ff9d8c}
+  .acctchk.pdfonq{margin:2px 0 10px}
   /* rev593 : Mon compte — « Ouvrir la gestion des dossiers » et « Ouvrir mon carnet d'adresses » : texte souligné, couleur d'accent du thème */
-  .acctprojbar .acctbtn2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 0;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:underline!important;text-underline-offset:3px;cursor:pointer}
-  .acctprojbar .acctbtn2 *{text-decoration:underline!important;text-underline-offset:3px}
+  .acctprojbar .acctbtn2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 0;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:underline!important;text-underline-position:under;text-underline-offset:2px;cursor:pointer}
+  .acctprojbar .acctbtn2 *{text-decoration:underline!important;text-underline-position:under;text-underline-offset:2px}
   .acctprojbar .acctbtn2:hover,.acctprojbar .acctbtn2:focus-visible{color:var(--fgc,#fff);outline:none}
   /* rev592 : fiche PDF — signature et logo : actions en liens texte (pas en bulles), comme « Tout afficher » */
   #pdfF .pdflogo .acctbtn2{background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:2px 4px;min-height:0;height:auto;color:var(--acc2,#bfe6cc);font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
-  #pdfF .pdflogo .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:focus-visible{text-decoration:underline;text-underline-offset:2px;outline:none}
+  #pdfF .pdflogo .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:focus-visible{text-decoration:underline;text-underline-position:under;text-underline-offset:2px;outline:none}
   #pdfF .pdflogo{gap:12px}
   .pchips.lpnone{align-items:center}
   .pchips.lpnone .acctsub{margin:0 6px 0 0}
@@ -8401,7 +8414,7 @@ function amodStd() {
 }
 function amodGet() {
   let o = {}; try { o = JSON.parse(localStorage.getItem(AMOD_KEY) || "{}") || {}; } catch (e) { o = {}; }
-  const list = (Array.isArray(o.list) ? o.list : []).filter(m => m && m.id && Array.isArray(m.off)).map(m => ({ id: String(m.id), nom: String(m.nom || "").slice(0, 40) || LG("Mon modèle", "My template"), off: m.off.filter(k => typeof k === "string"), rayon: AM_RAY[m.rayon] ? m.rayon : "normal", ...(Array.isArray(m.ord) && m.ord.length === 4 ? { ord: m.ord.filter(k => typeof k === "string") } : {}) }));
+  const list = (Array.isArray(o.list) ? o.list : []).filter(m => m && m.id && Array.isArray(m.off)).map(m => ({ id: String(m.id), nom: String(m.nom || "").replace(/\s*\((personnalisé|custom)\)\s*$/i, "").slice(0, 40) || LG("Mon modèle", "My template"), off: m.off.filter(k => typeof k === "string"), rayon: AM_RAY[m.rayon] ? m.rayon : "normal", ...(Array.isArray(m.ord) && m.ord.length === 4 ? { ord: m.ord.filter(k => typeof k === "string") } : {}) }));
   return { list, act: typeof o.act === "string" ? o.act : "", pdf: Object.assign({ fmt: "complet", cover: false, src: true }, o.pdf || {}), ev: Object.assign({ diff: false }, o.ev || {}) };
 }
 function amodSave(o) { try { localStorage.setItem(AMOD_KEY, JSON.stringify({ list: o.list, act: o.act, pdf: o.pdf, ev: o.ev })); } catch (e) { /* stockage plein */ } }
@@ -8471,15 +8484,7 @@ function secAnalyse() {
     return `<div class="pcsec"><button type="button" class="pcsh" aria-expanded="${open}" data-amsec="${sk}"><span class="pcst">${esc(st)}</span><span class="pcsn">${n} / ${rows.length}</span><span class="secbtn" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
       <div class="pcsb"${open ? "" : " hidden"}>${ro ? "" : `<p class="amall"><button type="button" class="pcall" data-amall="${sk}">${n === rows.length ? LG("Tout décocher", "Uncheck all") : LG("Tout cocher", "Check all")}</button></p>`}${rows.map(([k, t]) => `<label class="pcrow"><input type="checkbox" data-amk="${esc(k)}"${off.has(k) ? "" : " checked"}${dis}><span>${esc(tr(t))}</span></label>`).join("")}</div></div>`;
   }).join("") + `</div></div>`;
-  const p = g.pdf;
-  h += `<h4 class="apsub">${LG("Rapport PDF de la fiche", "Report PDF")}</h4>
-    <div class="pchips">${[["complet", LG("Complet", "Full")], ["resume", LG("Résumé", "Summary")]].map(([k, t]) => `<button type="button" class="acctbtn2 pchip${p.fmt === k ? " on" : ""}" data-amfmt="${k}">${t}</button>`).join("")}</div>
-    <p class="acctsub">${p.fmt === "resume" ? LG("Résumé : les points signalés ou à surveiller avec leur explication; ce qui est sans signalement tient sur une ligne par section.", "Summary: flagged or watch items with their explanation; items with nothing reported fit on one line per section.") : LG("Complet : chaque vérification avec son explication, comme à l'écran.", "Full: every check with its explanation, as on screen.")}</p>
-    <div class="acctform amform"><label class="acctchk"><input type="checkbox" data-ampdf="src"${p.src ? " checked" : ""}> <span>${LG("Sources et liens vers les documents officiels", "Sources and links to official documents")}</span></label></div>
-    <p class="acctsub">${LG("Le nom du client, la référence du dossier et une note s'ajoutent au moment de créer le PDF. Votre logo, vos coordonnées et votre signature se règlent dans Profil › Fiche PDF à votre image.", "The client's name, file reference and a note are added when you create the PDF. Your logo, contact details and signature are set in Profile › Branded PDF.")}</p>
-    <h4 class="apsub">${LG("Rapport Evalu+", "Evalu+ report")}</h4>
-    <div class="acctform amform"><label class="acctchk"><input type="checkbox" data-amev="diff"${g.ev.diff ? " checked" : ""}> <span>${LG("Montrer seulement les lignes où les deux adresses diffèrent", "Show only the rows where the two addresses differ")}</span></label></div>
-    <p class="acctsub">${LG("Le titre, le client, les commentaires sur chaque adresse et la conclusion s'ajoutent au moment de créer le rapport.", "The title, client, comments on each address and the conclusion are added when you create the report.")}</p>`;
+  // « Rapport PDF de la fiche » et « Rapport Evalu+ » retirés d'ici (rev598) : les réglages gardés restent appliqués; ils se choisissent au moment de créer le PDF
   return h;
 }
 function amRender() { const el = $("acs-analyse"); if (el) el.innerHTML = secAnalyse(); }
@@ -8492,7 +8497,7 @@ function amNew(nom, extra) {
 // Changement dans l'éditeur : dans le brouillon (un modèle offert devient d'abord votre version)
 function amEdit(fn) {
   const C = amodCur();
-  if (!amEditing()) { if (!C.std) return false; amNew(C.nom + LG(" (personnalisé)", " (custom)")); }
+  if (!amEditing()) { if (!C.std) return false; amNew(C.nom); }
   fn(AM_DRAFT); return true;
 }
 function amSaveDraft() {
@@ -9386,7 +9391,7 @@ const ACCT_IN = ["profil", "projets", "favoris", "perso", "couches", "analyse", 
 const spinRow = t => `<p class="evstate"><span class="spin" role="status" aria-label="Chargement"></span> ${t}</p>`;
 function acctTabs() {
   const cur = ACCT_VIEW === "forgot" ? "login" : ACCT_VIEW;
-  const tabs = SB_USER ? [["profil", "Profil"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
+  const tabs = SB_USER ? [["profil", "Profil"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
   return `<div class="accttabsbar"><div class="accttabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-v="${v}" aria-selected="${cur === v}">${t}</button>`).join("")}</div></div>`;
 }
 /* Mon compte : toutes les sections se suivent dans une seule page qu'on fait défiler (molette ou doigt);
@@ -9610,7 +9615,8 @@ function secPdfPerso() {
     const img = (k, src, alt) => `<div class="acctrow acctimg"><span>${k}</span><b>${src ? `<img class="pdfthumb" src="${src}" alt="${alt}">` : '<i class="acctnone">Aucun</i>'}</b></div>`;
     const msg = PDFP_MSG; PDFP_MSG = "";
     return `<h3>Fiche PDF à votre image</h3>${sub}
-    <div class="acctinfo">${row("Sur les PDF", p.on ? "Affichés" : "Non affichés")}${row("Nom affiché", p.nom)}${row("Organisation", p.org)}${row("Téléphone", p.tel ? (typeof telFmt === "function" ? telFmt(p.tel) : p.tel) : "")}${row("Courriel", p.mail)}${img("Signature", p.sig, "Signature")}${img("Logo", p.logo, "Logo")}</div>
+    <label class="acctchk pdfonq"><input type="checkbox" id="pdfOnQ"${p.on ? " checked" : ""}> <span>Afficher mes coordonnées et mon logo sur les PDF</span></label>
+    <div class="acctinfo">${row("Nom affiché", p.nom)}${row("Organisation", p.org)}${row("Téléphone", p.tel ? (typeof telFmt === "function" ? telFmt(p.tel) : p.tel) : "")}${row("Courriel", p.mail)}${img("Signature", p.sig, "Signature")}${img("Logo", p.logo, "Logo")}</div>
     ${msg ? `<p class="acctmsg ok">${esc(msg)}</p>` : ""}
     <div class="acctact2"><button type="button" class="evgo" id="pdfEdit">Modifier la fiche PDF</button></div>`;
   }
@@ -9639,6 +9645,7 @@ function pdfSaveForm(extra) {
 }
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
+  if (e.target.closest("#pdfOnQ")) { setTimeout(() => { const c = $("pdfOnQ"); if (!c) return; try { localStorage.setItem(PDFP_KEY, JSON.stringify({ ...pdfPerso(), on: c.checked })); } catch (err) { /* rien */ } try { prefsPush(); } catch (err) { /* rien */ } }, 0); return; }
   if (e.target.closest("#pdfEdit")) { e.preventDefault(); PDFP_SNAP = localStorage.getItem(PDFP_KEY); PDFP_EDIT = true; renderAccount(); return; }
   if (e.target.closest("#pdfCancel")) { e.preventDefault(); try { if (PDFP_SNAP == null) localStorage.removeItem(PDFP_KEY); else localStorage.setItem(PDFP_KEY, PDFP_SNAP); } catch (err) { /* rien */ } PDFP_EDIT = false; PDFP_SNAP = null; try { prefsPush(); } catch (err) { /* rien */ } renderAccount(); return; }   // logo ou signature changés pendant la modification : remis comme avant
   if (e.target.closest("#pdfSave")) { e.preventDefault(); const ok = pdfSaveForm(); if (!ok) { const m = $("pdfMsg"); if (m) { m.className = "acctmsg err"; m.textContent = "Enregistrement impossible sur cet appareil."; } return; }
@@ -9792,7 +9799,7 @@ async function renderAccount() {
   const PROF_H = `<h3 class="acctsech">${LG("Profil", "Profile")}</h3>`;
   const first = SB_USER ? sec("profil", PROF_H + spinRow("Chargement du profil…")) : sec("auth", secAuth());
   $("acctTabs").innerHTML = acctTabs();
-  B.innerHTML = note + first + sec("projets", secProj()) + sec("favoris", secFav()) + sec("perso", secPerso()) + sec("couches", secCouches()) + sec("analyse", secAnalyse()) + sec("abonnement", secAbo()) + sec("avis", secAvis());
+  B.innerHTML = note + first + sec("perso", secPerso()) + sec("couches", secCouches()) + sec("analyse", secAnalyse()) + sec("projets", secProj()) + sec("favoris", secFav()) + sec("abonnement", secAbo()) + sec("avis", secAvis());
   const place = () => { if (jump) acctGo(ACCT_SEC_OF(ACCT_VIEW)); else if (box) box.scrollTop = keep; acctSpy(); };
   if (!SB_USER) return place();
   if (jump && ACCT_SEC_OF(ACCT_VIEW) !== "profil") place();
