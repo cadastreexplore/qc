@@ -596,6 +596,7 @@
   rev586     2026-12-16  Fenêtre des couches glissées renommée « Gestion des couches »; mêmes couleurs, transparence, bordure, ombre, coins et police que le menu Couches dans chaque thème (elle reprenait le fond plus foncé de la fenêtre Mesure); taille réglable par le coin en bas à droite (double-clic : taille de départ), gardée sur l'appareil.
   rev587     2026-12-16  Glossaire : barre de recherche (termes et définitions, sans tenir compte des accents; résultats surlignés) et, en tête, les rubriques des couches affichées sur la carte. Menu Couches : bouton « Regrouper les cartes actives » à côté de « + Profil de couches », qui ouvre la fenêtre Gestion des couches avec tous les fonds et toutes les couches affichés.
   rev588     2026-12-16  Bouton du menu Couches renommé « Regrouper les couches actives » (même rôle : fonds et couches affichés réunis dans la fenêtre Gestion des couches).
+  rev589     2026-12-16  Glossaire : lien vers la source officielle de chaque couche (page du jeu de données chez son producteur : Données Québec, fiche de métadonnées du gouvernement, Gouvernement du Canada, OpenStreetMap…), pour les couches affichées en tête et pour toutes les couches dans « Sources des couches ». Mon compte : fenêtre agrandie ou rapetissée par son coin (ordinateur seulement), taille gardée. Profils de couches : « Modifier », « Enregistrer », « Annuler » et « Supprimer », comme les modèles d'analyse; rien ne change avant « Enregistrer ». « Couches du menu » quitte Personnalisation et devient l'onglet « Préférences des couches » de Mon compte (profils de couches et couches offertes dans le menu); « + Profil de couches » y mène.
 -->
 <html lang="fr-CA">
 <head>
@@ -1154,6 +1155,20 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
+  /* rev589 : sources des couches (glossaire), coin de Mon compte, profils de couches en lecture */
+  .glsrct td a{color:var(--fgc,#fff);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .glsrct td a:hover{color:var(--acc,#9fd3b0)}
+  .acctrz{display:none}
+  @media (min-width:1101px) and (hover:hover) and (pointer:fine){
+    .acctrz{display:block;position:absolute;right:7px;bottom:7px;width:16px;height:16px;z-index:8;cursor:nwse-resize;opacity:.6;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.95) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.95) 66% 74%,transparent 74%)}
+    .acctrz:hover{opacity:1}
+  }
+  .lpro .lpi,.lpro .lpsh{cursor:default}
+  .lpro .lpgrip{opacity:.3}
+  .lpwrap button[data-lpadd]:disabled,.lpwrap button[data-lprm]:disabled,.lpwrap button[data-lpaddsec]:disabled{opacity:.3;cursor:default}
+
+  #acs-couches .lpwrap{margin-left:0;padding-left:0;border-left:0}
+  #acctModal #acs-couches .lpwrap > h4.apsub{font-size:inherit;margin:14px 0 4px}
   /* Glossaire (rev587) : barre de recherche et couches affichées en premier */
   .glsbar{margin:0 0 6px}
   .glsrch{font-size:14px;padding:8px 14px}
@@ -5672,6 +5687,8 @@ const PROF_COUCHES = {
    Un profil regroupe des couches choisies (Personnalisation, en les glissant). Choisi en haut du menu Couches, il n'y laisse que ses couches;
    touchez-le de nouveau pour revoir toutes les couches. Rien ne s'allume tout seul. Gardés sur l'appareil et, une fois connecté, avec le compte. */
 const LPROF_KEY = "cadastreExplore.lprof", LPROF_ACT = "cadastreExplore.lprofActif";
+let LP_DRAFT = null, LP_MSG = "";   // profil en cours de modification (brouillon) : rien ne change avant « Enregistrer »
+const lpEditing = () => !!(LP_DRAFT && LP_DRAFT.id === LPED);
 let LPED = "", LPROF_MEM = null;   // profil ouvert dans l'éditeur; dernière liste enregistrée (avant la réponse du compte)
 function lprofList() {
   let L0 = null, uid = "";
@@ -5689,7 +5706,7 @@ function lprofMenu() {
   const box = document.getElementById("lyrProf"); if (!box) return;
   const L0 = lprofList(), a = lprofActif(), cur = a ? a.id : "";
   box.innerHTML = L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join("")
-    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Personnalisation)", "Create or edit layer profiles (Personalization)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`
+    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Mon compte, Préférences des couches)", "Create or edit layer profiles (My account, Layer preferences)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`
     + `<button type="button" class="lpadd" data-opgo title="${esc(LG("Ouvrir la fenêtre Gestion des couches avec les fonds et les couches affichés", "Open the Layer management window with the base maps and layers shown"))}">${LG("Regrouper les couches actives", "Group active layers")}</button>`;
 }
 async function lprofSave(list) {
@@ -5715,21 +5732,52 @@ function lprofSecs() {   // couches du menu (sauf les fonds), par section, dans 
   return [...pan.querySelectorAll(":scope > .lsec")].filter(sc => sc.dataset.sec !== "fond" && sc.dataset.sec !== "relief").map(sc => { const t = sc.querySelector(".lht");
     return { k: sc.dataset.sec, t: t ? t.textContent.trim() : "", L: [...sc.querySelectorAll("label")].map(lab => { const i = lab.querySelector('input[type="checkbox"]'); return i && !H.includes(window.lyrKey(i)) ? { k: window.lyrKey(i), t: nm(lab) } : null; }).filter(Boolean) }; }).filter(s => s.L.length);
 }
+/* Mon compte : la fenêtre s'agrandit ou rapetisse en tirant son coin en bas à droite (ordinateur seulement); taille gardée sur l'appareil,
+   double-clic sur le coin : taille de départ. Elle reste centrée et toujours dans l'écran. */
+(function () {
+  const box = document.querySelector("#acctModal .acctbox"); if (!box || !window.matchMedia) return;
+  const mq = window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)"), KEY = "cadastreExplore.acctTaille";
+  const rz = document.createElement("span"); rz.className = "acctrz"; rz.setAttribute("aria-hidden", "true"); rz.title = LG("Agrandir ou rapetisser (double-clic : taille de départ)", "Enlarge or shrink (double-click: default size)");
+  box.appendChild(rz);
+  let Z = null; try { Z = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { Z = null; }
+  const lim = () => ({ w: Math.max(480, innerWidth - 48), h: Math.max(400, innerHeight - 48) });
+  const apply = () => {
+    if (!mq.matches || !Z) { box.style.width = ""; box.style.height = ""; box.style.maxWidth = ""; return; }
+    const L = lim(); box.style.maxWidth = "none"; box.style.width = Math.min(L.w, Math.max(480, Z.w)) + "px"; box.style.height = Math.min(L.h, Math.max(400, Z.h)) + "px";
+  };
+  rz.addEventListener("pointerdown", e => {
+    if (e.button || !mq.matches) return; e.preventDefault(); e.stopPropagation();
+    const x0 = e.clientX, y0 = e.clientY, w0 = box.offsetWidth, h0 = box.offsetHeight, id = e.pointerId;
+    const mv = ev => { if (ev.pointerId !== id) return; Z = { w: w0 + 2 * (ev.clientX - x0), h: h0 + 2 * (ev.clientY - y0) }; apply(); };   // fenêtre centrée : le coin suit la souris
+    const up = ev => { if (ev.pointerId !== id) return; document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", up, true); document.removeEventListener("pointercancel", up, true);
+      document.documentElement.classList.remove("m3ddrag"); if (Z) { Z = { w: box.offsetWidth, h: box.offsetHeight }; try { localStorage.setItem(KEY, JSON.stringify(Z)); } catch (err) { /* rien */ } } };
+    document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true);
+    document.documentElement.classList.add("m3ddrag");
+  });
+  rz.addEventListener("dblclick", e => { e.stopPropagation(); Z = null; try { localStorage.removeItem(KEY); } catch (err) { /* rien */ } apply(); });
+  ["mousedown", "click"].forEach(ev => rz.addEventListener(ev, e => e.stopPropagation()));
+  window.addEventListener("resize", apply); if (mq.addEventListener) mq.addEventListener("change", apply);
+  apply();
+})();
 function lprofEditor(off) {
-  const L0 = lprofList(); if (!L0.find(p => p.id === LPED)) LPED = L0[0] ? L0[0].id : "";
-  const P = L0.find(p => p.id === LPED);
+  const L0 = lprofList(), LA = L0.concat(LP_DRAFT && !L0.find(p => p.id === LP_DRAFT.id) ? [LP_DRAFT] : []); if (!LA.find(p => p.id === LPED)) LPED = LA[0] ? LA[0].id : "";
+  const ed = lpEditing(), P = ed ? LP_DRAFT : LA.find(p => p.id === LPED);
   let h = `<div class="lpwrap"><h4 class="apsub pch4"><span>${LG("Profils de couches", "Layer profiles")}</span>${off ? "" : `<button type="button" class="pcall" data-lpnew>${LG("+ Nouveau profil", "+ New profile")}</button>`}</h4>
     <p class="acctsub">${off ? LG("Connectez-vous pour créer vos profils de couches.", "Sign in to create your layer profiles.") : LG("Créez des profils et glissez-y les couches voulues (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches.", "Create profiles and drag the layers you want into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again.")}</p>`;
   if (off) return h + "</div>";
-  if (!L0.length) return h + `<p class="acctsub lpnone">${LG("Aucun profil pour l'instant.", "No profile yet.")}</p></div>`;
-  h += `<div class="pchips">${L0.map(p => `<button type="button" class="acctbtn2 pchip${p.id === LPED ? " on" : ""}" data-lped="${esc(p.id)}">${esc(p.nom || LG("Sans nom", "Unnamed"))}<span class="lpn">${p.couches.length}</span></button>`).join("")}</div>`;
+  if (!LA.length) return h + `<p class="acctsub lpnone">${LG("Aucun profil pour l'instant.", "No profile yet.")}</p></div>`;
+  h += `<div class="pchips">${LA.map(p => ed && p.id === LPED ? LP_DRAFT : p).map(p => `<button type="button" class="acctbtn2 pchip${p.id === LPED ? " on" : ""}" data-lped="${esc(p.id)}">${esc(p.nom || LG("Sans nom", "Unnamed"))}<span class="lpn">${p.couches.length}</span></button>`).join("")}</div>`;
   const S = lprofSecs(), inP = new Set(P.couches), name = new Map(); S.forEach(s => s.L.forEach(x => name.set(x.k, x.t)));
-  const row = (x, dst) => `<div class="lpi${!dst && inP.has(x.k) ? " in" : ""}" data-lpk="${esc(x.k)}"><span class="lpgrip">${LP_GRIP}</span><span class="lpt">${esc(x.t)}</span><button type="button" data-lp${dst ? "rm" : "add"}="${esc(x.k)}" aria-label="${esc(dst ? LG("Retirer du profil", "Remove from the profile") : LG("Ajouter au profil", "Add to the profile"))}" title="${esc(dst ? LG("Retirer", "Remove") : LG("Ajouter", "Add"))}">${dst ? "×" : "+"}</button></div>`;
+  const row = (x, dst) => `<div class="lpi${!dst && inP.has(x.k) ? " in" : ""}" data-lpk="${esc(x.k)}"><span class="lpgrip">${LP_GRIP}</span><span class="lpt">${esc(x.t)}</span><button type="button" data-lp${dst ? "rm" : "add"}="${esc(x.k)}"${ed ? "" : " disabled"} aria-label="${esc(dst ? LG("Retirer du profil", "Remove from the profile") : LG("Ajouter au profil", "Add to the profile"))}" title="${esc(dst ? LG("Retirer", "Remove") : LG("Ajouter", "Add"))}">${dst ? "×" : "+"}</button></div>`;
   const dst = S.flatMap(s => s.L).filter(x => inP.has(x.k));
-  h += `<div class="lped" data-lp="${esc(P.id)}"><div class="lphead"><input type="text" class="lpname" maxlength="40" value="${esc(P.nom)}" aria-label="${esc(LG("Nom du profil", "Profile name"))}"><button type="button" class="acctbtn2 acctdanger lpdel" data-lpdel>${LG("Supprimer", "Delete")}</button></div>
-    <div class="lpcols"><div class="lpcol lpsrc"><div class="lpct"><span>${LG("Couches offertes", "Available layers")}</span></div><input type="search" class="lpsrch" placeholder="${esc(LG("Rechercher une couche", "Search for a layer"))}" aria-label="${esc(LG("Rechercher une couche", "Search for a layer"))}">`
-    + S.map(s => `<div class="lpsec" data-lps="${esc(s.k)}"><div class="lpsh" data-lpsk="${esc(s.k)}"><span>${esc(s.t)}</span><button type="button" data-lpaddsec="${esc(s.k)}" aria-label="${esc(LG("Ajouter toute la section", "Add the whole section"))}" title="${esc(LG("Ajouter toute la section", "Add the whole section"))}">+</button></div>${s.L.map(x => row(x, false)).join("")}</div>`).join("")
+  h += `<div class="lped" data-lp="${esc(P.id)}">${ed ? `<div class="lphead"><input type="text" class="lpname" maxlength="40" value="${esc(P.nom)}" aria-label="${esc(LG("Nom du profil", "Profile name"))}"><button type="button" class="evgo" data-lpsave>${LG("Enregistrer", "Save")}</button><button type="button" class="acctbtn2" data-lpcancel>${LG("Annuler", "Cancel")}</button></div>
+      <p class="amstate">${LG("Modification en cours : vos changements s'appliquent après « Enregistrer ».", "Editing: your changes apply after “Save”.")}</p>`
+      : `<div class="lphead"><b class="amtitle">${esc(P.nom || LG("Sans nom", "Unnamed"))}</b><button type="button" class="acctbtn2" data-lpedit>${LG("Modifier", "Edit")}</button><button type="button" class="acctbtn2" data-lpdel>${LG("Supprimer", "Delete")}</button></div>
+      ${LP_MSG ? `<p class="amstate ok">${esc(LP_MSG)}</p>` : `<p class="amstate">${LG("Touchez « Modifier » pour changer le nom ou les couches de ce profil.", "Tap “Edit” to change this profile's name or layers.")}</p>`}`}
+    <div class="lpcols${ed ? "" : " lpro"}"><div class="lpcol lpsrc"><div class="lpct"><span>${LG("Couches offertes", "Available layers")}</span></div><input type="search" class="lpsrch" placeholder="${esc(LG("Rechercher une couche", "Search for a layer"))}" aria-label="${esc(LG("Rechercher une couche", "Search for a layer"))}">`
+    + S.map(s => `<div class="lpsec" data-lps="${esc(s.k)}"><div class="lpsh" data-lpsk="${esc(s.k)}"><span>${esc(s.t)}</span><button type="button" data-lpaddsec="${esc(s.k)}"${ed ? "" : " disabled"} aria-label="${esc(LG("Ajouter toute la section", "Add the whole section"))}" title="${esc(LG("Ajouter toute la section", "Add the whole section"))}">+</button></div>${s.L.map(x => row(x, false)).join("")}</div>`).join("")
     + `</div><div class="lpcol lpdst"><div class="lpct"><span>${LG("Dans ce profil", "In this profile")}</span><span>${dst.length}</span></div>${dst.length ? dst.map(x => row(x, true)).join("") : `<p class="lpempty">${LG("Glissez des couches ici, ou touchez +.", "Drag layers here, or tap +.")}</p>`}</div></div></div></div>`;
+  LP_MSG = "";
   return h;
 }
 function lprofRender() {   // redessine l'éditeur sur place (recherche et défilement gardés)
@@ -5746,29 +5794,36 @@ function lprofFilter(inp) {
   src.querySelectorAll(".lpsec").forEach(sec => { let n = 0; const st = lpNorm(sec.querySelector(".lpsh span").textContent);
     sec.querySelectorAll(".lpi").forEach(r => { const ok = !q || st.includes(q) || lpNorm(r.textContent).includes(q); r.hidden = !ok; if (ok) n++; }); sec.hidden = !n; });
 }
-function lprofEdit(fn) {   // modifie le profil ouvert, enregistre et redessine
-  const L0 = lprofList(), P = L0.find(p => p.id === LPED); if (!P || !SB_USER) return;
-  fn(P, L0); lprofSave(L0); lprofRender();
+function lprofEdit(fn) {   // modifie le brouillon du profil ouvert (seulement après « Modifier ») et redessine
+  if (!lpEditing() || !SB_USER) return;
+  fn(LP_DRAFT); lprofRender();
 }
 const lpAdd = keys => lprofEdit(P => { keys.forEach(k => { if (!P.couches.includes(k)) P.couches.push(k); }); });
 const lpRm = keys => lprofEdit(P => { P.couches = P.couches.filter(k => !keys.includes(k)); });
 const lpSecKeys = k => (lprofSecs().find(s => s.k === k) || { L: [] }).L.map(x => x.k);
 let lpDelT = 0;
 document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("#acctModal .lpwrap [data-lpnew], #acctModal .lpwrap [data-lped], #acctModal .lpwrap [data-lpadd], #acctModal .lpwrap [data-lprm], #acctModal .lpwrap [data-lpaddsec], #acctModal .lpwrap [data-lpdel]"); if (!t) return;
+  const t = e.target.closest && e.target.closest("#acctModal .lpwrap [data-lpnew], #acctModal .lpwrap [data-lped], #acctModal .lpwrap [data-lpadd], #acctModal .lpwrap [data-lprm], #acctModal .lpwrap [data-lpaddsec], #acctModal .lpwrap [data-lpdel], #acctModal .lpwrap [data-lpedit], #acctModal .lpwrap [data-lpsave], #acctModal .lpwrap [data-lpcancel]"); if (!t || t.disabled) return;
   e.preventDefault(); e.stopPropagation(); if (!SB_USER) return;
   if (t.dataset.lpnew != null) {
     const L0 = lprofList(), p = { id: "p" + Date.now().toString(36), nom: LG("Mon profil", "My profile") + (L0.length ? " " + (L0.length + 1) : ""), couches: [] };
-    L0.push(p); LPED = p.id; lprofSave(L0); lprofRender();
+    LP_DRAFT = p; LPED = p.id; lprofRender();   // nouveau profil : brouillon, ajouté à la liste seulement à « Enregistrer »
     const n = document.querySelector("#acctModal .lpname"); if (n) { n.focus(); n.select(); } return;
   }
-  if (t.dataset.lped != null) { LPED = t.dataset.lped; lprofRender(); return; }
+  if (t.dataset.lped != null) { if (t.dataset.lped !== LPED) LP_DRAFT = null; LPED = t.dataset.lped; lprofRender(); return; }
+  if (t.dataset.lpedit != null) { const P = lprofList().find(p => p.id === LPED); if (P) LP_DRAFT = JSON.parse(JSON.stringify(P)); lprofRender(); const n = document.querySelector("#acctModal .lpname"); if (n) n.focus(); return; }
+  if (t.dataset.lpsave != null) {
+    if (!lpEditing()) return; const n = document.querySelector("#acctModal .lpname"); if (n) LP_DRAFT.nom = n.value.trim().slice(0, 40) || LG("Mon profil", "My profile");
+    const L0 = lprofList(), i = L0.findIndex(p => p.id === LP_DRAFT.id); if (i >= 0) L0[i] = LP_DRAFT; else L0.push(LP_DRAFT);
+    LP_DRAFT = null; LP_MSG = LG("Profil enregistré.", "Profile saved."); lprofSave(L0); lprofRender(); return;
+  }
+  if (t.dataset.lpcancel != null) { LP_DRAFT = null; lprofRender(); return; }
   if (t.dataset.lpadd != null) return lpAdd([t.dataset.lpadd]);
   if (t.dataset.lprm != null) return lpRm([t.dataset.lprm]);
   if (t.dataset.lpaddsec != null) return lpAdd(lpSecKeys(t.dataset.lpaddsec));
-  if (t.dataset.lpdel != null) {   // deux touchers : « Supprimer », puis « Confirmer »
-    if (Date.now() > lpDelT) { lpDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); setTimeout(() => { if (t.isConnected) t.textContent = LG("Supprimer", "Delete"); }, 3000); return; }
-    lpDelT = 0; const L0 = lprofList().filter(p => p.id !== LPED); let a = ""; try { a = localStorage.getItem(LPROF_ACT) || ""; } catch (err) { /* rien */ }
+  if (t.dataset.lpdel != null) {   // deux touchers : « Supprimer », puis « Confirmer » (en rouge seulement au moment de confirmer)
+    if (Date.now() > lpDelT) { lpDelT = Date.now() + 3000; t.textContent = LG("Confirmer", "Confirm"); t.classList.add("acctdanger"); setTimeout(() => { if (t.isConnected) { t.textContent = LG("Supprimer", "Delete"); t.classList.remove("acctdanger"); } }, 3000); return; }
+    lpDelT = 0; LP_DRAFT = null; const L0 = lprofList().filter(p => p.id !== LPED); let a = ""; try { a = localStorage.getItem(LPROF_ACT) || ""; } catch (err) { /* rien */ }
     if (a === LPED) { try { localStorage.removeItem(LPROF_ACT); } catch (err) { /* rien */ } }
     LPED = ""; lprofSave(L0); lprofRender();
   }
@@ -5780,8 +5835,7 @@ document.addEventListener("input", e => {
 }, true);
 document.addEventListener("change", e => {
   if (!e.target.matches || !e.target.matches("#acctModal .lpname") || !SB_USER) return;
-  const v = e.target.value.trim().slice(0, 40) || LG("Mon profil", "My profile"), L0 = lprofList(), P = L0.find(p => p.id === LPED); if (!P || P.nom === v) return;
-  P.nom = v; lprofSave(L0);
+  const v = e.target.value.trim().slice(0, 40) || LG("Mon profil", "My profile"); if (lpEditing()) LP_DRAFT.nom = v;   // le nom change dans le brouillon
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("#acctModal .lpname")) { e.preventDefault(); e.target.blur(); } }, true);
 // Glisser : d'« Couches offertes » vers « Dans ce profil » pour ajouter (un titre de section ajoute toute la section); dans l'autre sens pour retirer.
@@ -5790,7 +5844,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
   let d = null;
   const over = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest ? el.closest("#acctModal .lpcol") : null; };
   document.addEventListener("pointerdown", e => {
-    const r = e.target.closest && e.target.closest("#acctModal .lpwrap .lpi, #acctModal .lpwrap .lpsh"); if (!r || e.button || e.target.closest("button") || !SB_USER) return;
+    const r = e.target.closest && e.target.closest("#acctModal .lpwrap .lpi, #acctModal .lpwrap .lpsh"); if (!r || e.button || e.target.closest("button") || !SB_USER || r.closest(".lpro")) return;
     if (e.pointerType !== "mouse" && !e.target.closest(".lpgrip")) return;
     const col = r.closest(".lpcol"), sec = r.classList.contains("lpsh");
     if (sec && !col.classList.contains("lpsrc")) return;
@@ -5859,7 +5913,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
   };
   pan.addEventListener("click", e => {   // pastilles des profils de couches
     const b = e.target.closest("#lyrProf [data-lpsel]"); if (b) { e.preventDefault(); const a = lprofActif(); lprofSetActif(a && a.id === b.dataset.lpsel ? "" : b.dataset.lpsel); return; }   // profil choisi touché de nouveau : toutes les couches
-    const g = e.target.closest("#lyrProf [data-lpgo]"); if (g) { e.preventDefault(); const ly = document.getElementById("lyr"); if (ly) ly.classList.remove("open"); LPED = ""; openAccount("perso"); setTimeout(() => { const w = document.querySelector("#acctModal .lpwrap"); if (w) w.scrollIntoView({ block: "start", behavior: "smooth" }); }, 350); }
+    const g = e.target.closest("#lyrProf [data-lpgo]"); if (g) { e.preventDefault(); const ly = document.getElementById("lyr"); if (ly) ly.classList.remove("open"); LPED = ""; openAccount("couches"); }
   });
   window.lyrHideApply();
   mov().forEach(sc => setPlie(sc, true)); secs().filter(sc => sc.classList.contains("lpin")).forEach(sc => setPlie(sc, true));   // à l'ouverture du site : toutes les catégories fermées (on les ouvre au besoin)
@@ -8905,7 +8959,7 @@ const GLOSS = [
     [T("Bassin versant", "Watershed"), T("Territoire dont toutes les eaux s'écoulent vers un même cours d'eau. « Grands bassins » : niveau 1 (le fleuve, les grandes rivières); « sous-bassins » : niveau 2. Les zones de gestion intégrée de l'eau (ZGIE) correspondent au territoire d'un organisme de bassin versant.", "Area whose waters all flow to the same watercourse. \u201cMajor basins\u201d: level 1 (the river, the large rivers); \u201csub-basins\u201d: level 2. Integrated water management zones (ZGIE) match the territory of a watershed organization.")],
     [T("Zonage municipal", "Municipal zoning"), T("Zones du règlement de zonage des villes qui le publient en données ouvertes : Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe et Rouyn-Noranda. Un clic dans une zone montre son numéro et, quand la ville la publie, le lien vers sa grille des spécifications (usages permis, normes). Les autres municipalités ne diffusent pas leur zonage dans un format réutilisable. Seul le règlement de la municipalité fait foi.", "Zoning by-law zones of the cities that publish it as open data: Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe and Rouyn-Noranda. A click in a zone shows its number and, when the city publishes it, the link to its specifications grid (permitted uses, standards). Other municipalities do not release their zoning in a reusable format. Only the municipality's by-law is authoritative.")],
     [T("Industries et lieux à risque", "Industries and hazardous sites"), T("Installations qui déclarent leurs rejets à l'Inventaire national des rejets de polluants (INRP, Environnement et Changement climatique Canada) et sites industriels suivis par le ministère de l'Environnement (mines, pâtes et papiers, métallurgie, pétrochimie), lus en direct à leur source. Lieux d'enfouissement : listes publiques des lieux autorisés et en exploitation du ministère (mise à jour du 19 mars 2024), plus les lieux d'enfouissement qu'il suit, y compris les lieux fermés. Prélèvements d'eau potable : sites de prélèvement des réseaux d'aqueduc (municipaux et privés), dernière année déclarée au ministère. Toutes ces données sont publiques et sous licence ouverte.", "Facilities that report their releases to the National Pollutant Release Inventory (NPRI, Environment and Climate Change Canada) and industrial sites monitored by the Ministère de l'Environnement (mines, pulp and paper, metallurgy, petrochemicals), read live from their source. Landfills: the ministère's public lists of authorized and operating sites (updated March 19, 2024), plus the landfills it monitors, including closed ones. Drinking water withdrawals: withdrawal sites of water systems (municipal and private), latest year reported to the ministère. All these data are public and openly licensed.")],
-    [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Personnalisation : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches. Les fonds de carte restent toujours offerts.", "In My account, Personalization: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again. Base maps are always available.")],
+    [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Préférences des couches : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches. Les fonds de carte restent toujours offerts.", "In My account, Layer preferences: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again. Base maps are always available.")],
     [T("Gestion des couches", "Layer management"), T("Dans le menu Couches, prenez une couche ou un fond de carte et déposez-le sur la carte (au téléphone : toucher prolongé sur la ligne, puis glisser). La petite fenêtre « Gestion des couches » apparaît là où vous l'avez déposé; tirez son coin en bas à droite pour l'agrandir ou la rapetisser; le bouton « Regrouper les couches actives », sous Couches, y met d'un coup tous les fonds et toutes les couches affichés; les couches glissées ensuite s'y ajoutent. Chaque ligne règle l'opacité, affiche ou cache la couche, et le × la retire. La fenêtre se déplace par sa barre et disparaît avec sa dernière couche. Les réglages sont les mêmes que dans le menu et restent sur l'appareil.", "In the Layers menu, take a layer or base map and drop it on the map (on a phone: press and hold the line, then drag). The small “Layer management” window appears where you dropped it; drag its bottom-right corner to enlarge or shrink it; the “Group active layers” button, under Layers, puts all the base maps and layers shown into it at once; layers you drag next are added to it. Each line sets the opacity, shows or hides the layer, and the × removes it. The window moves by its bar and disappears with its last layer. The settings are the same as in the menu and stay on the device.")]]]);
 })();
 /* Glossaire : les rubriques des couches affichées sur la carte viennent en premier; une barre de recherche cherche dans les termes et les définitions
@@ -8932,6 +8986,26 @@ function glActive() {
     return { k, names: names.filter(Boolean), src: glToks((l.querySelector(".lsrc") || {}).textContent || "", true), sec: h ? glNorm((() => { const x = h.cloneNode(true); x.querySelectorAll("button, .lhgrip, svg").forEach(n => n.remove()); return x.textContent; })()).replace(/[\d\s]+$/, "").trim() : "" };   // sans le compteur de couches cochées
   });
 }
+const GL_SRC = {"k_alerte":["^alertes-meteo-polygones"],"k_dangfeu":["^danger-d-incendie"],"k_ifco":["~mesures_preventives_feux_foret"],"k_chaleur":["https://www.msss.gouv.qc.ca/professionnels/sante-environnementale/chaleur-extreme/systemes-d-alerte-et-de-surveillance/"],"k_pannes":["https://infopannes.idp.hydroquebec.com/signaler-panne/public/?langue=fr","^info-pannes-hydro-quebec"],"k_intplan":["https://infopannes.idp.hydroquebec.com/signaler-panne/public/?langue=fr","^info-pannes-hydro-quebec"],"k_condrout":["~condition-routiere-hivernale-du-reseau-routier-mtq"],"k_avert":["~avertissement-routier"],"k_zi1719":["~territoire-inonde-en-2017-et-2019"],"k_cotecrue":["~base-de-donnees-des-zones-inondables"],"k_reperes":["~reperes-de-crue-inondation-msp"],"k_tcote":["^dgscsi-se-type-de-cote"],"k_sitei":["^d0f0cb76-6a4d-40b7-a885-011651b1aaff"],"k_depot":["^d0f0cb76-6a4d-40b7-a885-011651b1aaff"],"k_chsld":["~fichiers-cartographiques-m02-des-installations-et-etablissements"],"k_clsc":["~fichiers-cartographiques-m02-des-installations-et-etablissements"],"k_garde":["~liste-des-centres-de-la-petite-enfance-cpe-et-des-garderies-en-fonction"],"k_hdv":["~repertoire-des-municipalites-du-quebec"],"k_ccomm":["^centres-communautaires"],"k_servgouv":["^863c8878-f6b4-4445-a07a-4d34d2031d1f"],"k_ecocentre":["~ecocentres-et-points-de-depot-municipaux"],"k_pompage":["https://www.donneesquebec.ca/recherche/dataset?q=stations+de+pompage"],"k_retention":["^bassins-de-retention"],"k_vidange":["^station-de-vidange"],"k_tours":["https://sms-sgs.ic.gc.ca/eic/site/sms-sgs-prod.nsf/fra/h_00010.html"],"k_radiometeo":["^490c0a4d-ce70-427d-ae4b-e3332e0aee2c"],"k_cimetiere":["^eb03f3ac-358a-4d4e-8326-fa05e7472591"],"k_sq":["~desserte-surete-du-quebec/resource/48cb17de-3013-4147-846e-b602702a6c67"],"k_polmun":["~bottin-des-services-de-police"],"k_polaut":["~bottin-des-services-de-police"],"k_grc":["~bottin-des-services-de-police"],"k_sqterr":["~desserte-surete-du-quebec/resource/c8458724-455f-4678-8b40-f9eee05c4c08"],"k_couvpol":["^couverture-police-municipale"],"k_bornesinc":["^bornes-incendie-municipales"],"k_bursc":["~80a9b8e6-6426-44df-bffa-4f02065b81e3"],"k_sauvetage":["~2d485e34-356c-4d66-99e9-9baf1eade1a2"],"k_sumi":["^bornes-d-evacuation"],"k_helico":["^helico-secours"],"k_telurg":["~telephone-durgence"],"k_palais":["https://www.justice.gouv.qc.ca/nous-joindre/trouver-un-palais-de-justice/"],"k_detention":["https://www.quebec.ca/securite-situations-urgence/services-correctionnels/trouver-etablissement-detention","https://www.canada.ca/fr/service-correctionnel/organisation/installations-securite/profils-etablissements/repertoire.html#q1"],"k_camping":["^terrains-de-camping"],"k_skialp":["^centres-de-ski-alpin"],"k_skifond":["^centres-ski-fond"],"k_plage":["^plages-publiques"],"k_belv":["^belvederes"],"k_baseplein":["^d0f0cb76-6a4d-40b7-a885-011651b1aaff"],"k_abri":["^abris-refuges-et-camps"],"k_villeg":["^centres-vacances-villegiature"],"k_marina":["^marinas"],"k_lavage":["~station-de-nettoyage-des-embarcations"],"k_golf":["~attraits-touristiques-au-quebec"],"k_lieuxtour":["^attraits-touristiques"],"k_routeblanche":["~adresses-quebec"],"k_bv1":["~bassins-hydrographiques-multi-echelles-du-quebec"],"k_bv2":["~bassins-hydrographiques-multi-echelles-du-quebec"],"k_zgie":["~zgiebv"],"k_lacs":["https://mern.gouv.qc.ca/repertoire-geographique/reseau-hydrographique-grhq/"],"k_coursperm":["https://mern.gouv.qc.ca/repertoire-geographique/reseau-hydrographique-grhq/"],"k_coursint":["https://mern.gouv.qc.ca/repertoire-geographique/reseau-hydrographique-grhq/"],"k_ecoul":["https://mern.gouv.qc.ca/repertoire-geographique/reseau-hydrographique-grhq/"],"k_chutes":["https://mern.gouv.qc.ca/repertoire-geographique/reseau-hydrographique-grhq/"],"k_mhdet":["~milieux-humides-du-quebec"],"k_stations":["~station-et-bassin-debit-niveau-grand-public"],"k_limni":["~cbc3a496-cc0f-4930-bc91-b351373110f6"],"k_courbes":["~couche-hypsometrique-a-l-echelle-de-1-20-000"],"k_cotes":["~couche-hypsometrique-a-l-echelle-de-1-20-000"],"k_cheminfor":["~adresses-quebec"],"k_usbois":["~usines-de-transformation-primaire-du-bois"],"k_zchasse":["^zones-de-chasse-et-peche-a-lechelle-1-250-000"],"k_ugaf":["~unites-de-gestion-des-animaux-a-fourrure-ugaf"],"k_afc":["~couche-des-territoires-recreatifs-du-quebec"],"k_pla":["~couche-des-territoires-recreatifs-du-quebec"],"k_refug":["~couche-des-territoires-recreatifs-du-quebec"],"k_reseco":["~couche-des-territoires-recreatifs-du-quebec"],"k_rnf":["~couche-des-territoires-recreatifs-du-quebec"],"k_rom":["~couche-des-territoires-recreatifs-du-quebec"],"k_occ":["~occurrences-especes-en-situation-precaire"],"k_parcelles":["~base-de-donnees-des-parcelles-et-productions-agricoles-declarees-bdppad"],"k_elevage":["http://www.registreentreprises.gouv.qc.ca/fr/default.aspx"],"k_cultures":["http://www.registreentreprises.gouv.qc.ca/fr/default.aspx"],"k_fruits":["^cultures-de-fruits-et-legumes"],"k_apic":["http://www.registreentreprises.gouv.qc.ca/fr/default.aspx"],"k_abattoir":["http://www.registreentreprises.gouv.qc.ca/fr/default.aspx"],"k_erabl":["~attraits-touristiques-au-quebec"],"k_agrotour":["~attraits-touristiques-au-quebec"],"k_maricole":["~sites-maricoles"],"k_mines":["~activites-minieres"],"k_zagri":["~4836cdba-f26b-4803-a068-01de937ae557"],"k_decision":["~02bdd89e-fe1e-49b0-abb5-011cbf24ac27"],"k_parcind":["^parcs-industriels","http://www.toponymie.gouv.qc.ca/ct/accueil.aspx"],"k_espverts":["^espaces-verts"],"k_regadm":["~decoupages-administratifs"],"k_mrc":["~decoupages-administratifs"],"k_munic":["~decoupages-administratifs"],"k_arrond":["~decoupages-administratifs"],"k_agglo":["~decoupages-administratifs"],"k_cm":["~decoupages-administratifs"],"k_tno":["~decoupages-administratifs"],"k_autoch":["~decoupages-administratifs"],"k_conv":["^territoires-autochtones-conventionnes"],"k_commaut":["https://experience.arcgis.com/experience/ef1b4393d43a4a76a2b8655f57a8f878"],"k_circprov":["https://mern.gouv.qc.ca/repertoire-geographique/couches-decoupages-socio-economiques/"],"k_circfed":["https://ouvert.canada.ca/data/fr/dataset/18bf3ea7-1940-46ec-af52-9ba3f77ed708"],"k_judic":["https://mern.gouv.qc.ca/repertoire-geographique/couches-decoupages-socio-economiques/"],"k_css":["~territoires-des-commissions-scolaires-du-quebec"],"k_rss":["~limites-territoriales/resource/9b27d4d3-0a10-491e-ad19-bfcf27179be3"],"k_rls":["~limites-territoriales/resource/a73c9996-010d-41ac-a4ba-4def322d55bf"],"k_clscterr":["~limites-territoriales/resource/50e553d5-b655-4752-99d3-2099a39bccfe"],"k_empreintes":["^empreinte-de-batiments"],"k_adresses":["^cabeb3b9-92d4-450a-b41f-148a4d6e8197"],"k_lieuhab":["~lieu-habite"],"k_lieuxdits":["^banque-des-noms-de-lieux-du-quebec-systeme-topos"],"k_culte":["^lieu-culte"],"k_routes":["~adresses-quebec"],"k_camion":["~reseau-camionnage"],"k_ponts":["~structure"],"k_charge":["~limite-de-charge"],"k_debits":["~debit-de-circulation"],"k_degel":["~zone-de-degel"],"k_radarsph":["~radar-photo"],"k_cameras":["~camera-de-circulation"],"k_meteorout":["~station-meteoroutiere"],"k_haltes":["~parc-routier","~village-relais"],"k_reperekm":["~repere-kilometrique"],"k_rail":["~reseau-ferroviaire"],"k_gares":["^gares-ferroviaires"],"k_ports":["~port-installation"],"k_traversiers":["~adresses-quebec"],"k_aeroports":["~aeroport"],"k_routeverte":["~adresses-quebec"],"k_cyclmun":["^piste-cyclable-municipale"],"k_velo":["~convivialite-velo"],"k_bus":["^lignes-bus","^arrets-de-bus"],"k_metro":["~vmtl-stm-traces-des-lignes-de-bus-et-de-metro"],"k_pop":["^population-2021"],"k_couvmob":["^couverture-cellulaire"],"k_lte":["https://crtc.gc.ca/fra/television/services/geo.htm"],"k_5g":["https://crtc.gc.ca/fra/television/services/geo.htm"],"k_cotq":["~cartographie-de-l-occupation-des-terres-du-quebec"],"k_cadreeco":["~cadre-ecologique-de-reference"],"k_lmnt":["~produits-derives-de-base-du-lidar"],"k_lpente":["~produits-derives-de-base-du-lidar"],"k_pentecl":["~classes_pente_lidar"],"k_lmhc":["~produits-derives-de-base-du-lidar"],"k_ltwi":["~indice-humidite-topographique-issu-du-lidar"],"k_c1":["~produits-derives-de-base-du-lidar"],"k_c5":["~produits-derives-de-base-du-lidar"],"k_c10":["~produits-derives-de-base-du-lidar"],"k_lacq":["~produits-derives-de-base-du-lidar"],"k_peup":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_vegpot":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_vmb":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_depfor":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_biom":["~biomasse-et-carbone-forestiers-du-quebec-meridional"],"k_carb":["~biomasse-et-carbone-forestiers-du-quebec-meridional"],"k_coupes":["~recolte-et-reboisement"],"k_feuxhist":["~feux-de-foret"],"k_perturb":["~epidemies-chablis-et-verglas"],"k_chgcouv":["~changement-du-couvert-forestier"],"k_infrafor":["~infrastructures-en-milieu-forestier"],"k_secint":["~programmation-annuelle-des-activites-de-recolte-autorisee"],"k_chemaut":["~programmation-annuelle-des-activites-de-recolte-autorisee"],"k_regfeux":["~feux-de-foret"],"k_dombio":["~systeme-hierarchique-de-classification-ecologique-du-territoire"],"k_regeco":["~systeme-hierarchique-de-classification-ecologique-du-territoire"],"k_solmince":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_solero":["~resultats-d-inventaire-et-carte-ecoforestiere"],"k_s2nir":["~mosaique-satellites"],"k_s2hiver":["~mosaique-satellites"],"k_lsat86":["~mosaique-satellites"],"k_feuil20":["~index-cartographiques-a-l-echelle-de-1-2-000-1-20-000-et-1-100-000"],"k_litsecoul":["~lits-d-ecoulements-potentiels-issus-du-lidar"],"k_ecotone":["~ecotones-riverains-issus-du-lidar"],"k_pergel":["~pergelisol-au-nunavik"],"k_crue":["~carte-vigilance-multirisque-fil"],"k_hydst":["~1d7d1a92-7cba-438b-9e31-e98dedd2f0b8"],"k_bvsurv":["~1d7d1a92-7cba-438b-9e31-e98dedd2f0b8"],"k_embacle":["~historique-publique-d-embacles-repertories-au-msp"],"k_sinistres":["~observations-terrain-historiques-devenements-archives"],"k_entraves":["https://www.quebec511.info/"],"k_travaux":["~travaux-routiers"],"k_topo":["~toponymes-officiels"],"k_bpf":["~bureaux-locaux-de-la-protection-de-la-faune"],"k_radar":["https://www.canada.ca/fr/environnement-changement-climatique/services/conditions-meteorologiques-ressources-outils-generaux/outils-donnees-specialisees/services-web-geospatiaux-api-geomet-smc.html"],"k_indrisk":["https://www.canada.ca/fr/services/environnement/pollution-gestion-dechets/inventaire-national-rejets-polluants.html","~pressions-industrielles-rejets-d-eaux-usees"],"k_let":["https://www.environnement.gouv.qc.ca/matieres/reglement/LET-autorise-exploitation.pdf","https://www.environnement.gouv.qc.ca/matieres/reglement/LEDCD-autorise-exploitation.pdf","~pressions-industrielles-rejets-d-eaux-usees"],"k_eaupot":["~prelevements-eau"],"xeee":["~especes-exotiques-envahissantes"],"k_zonage":["https://www.donneesquebec.ca/recherche/dataset?q=zonage"],"xdom":["~plans-d-affectation-du-territoire-public"],"xzec":["~couche-des-territoires-recreatifs-du-quebec"],"xrf":["~couche-des-territoires-recreatifs-du-quebec"],"xpourv":["~couche-des-territoires-recreatifs-du-quebec"],"xparc":["~couche-des-territoires-recreatifs-du-quebec"],"xap":["~aires-protegees-au-quebec"],"xhafa":["~habitats-fauniques"],"xcerf":["~habitats-fauniques"],"xquad":["~adresses-quebec"],"xmoto":["~adresses-quebec"],"xeaup":["~aires-protections-prelevements-municipaux-eau-potable"],"l:22":["~base-de-donnees-des-zones-inondables"],"zichk":["~grille-de-presence-possible-de-zone-inondable","https://zonesinondables.mrnf.gouv.qc.ca/"],"bathchk":["https://ouvert.canada.ca/data/fr/dataset/d3881c4c-650d-4070-bf9b-1e00aabf0a1d"],"glchk":["~zone-potentiellement-exposee-aux-glissements-de-terrain-zpegt"],"erochk":["~zones-contraintes-erosion-et-mouvements-de-terrain-zemt"],"mhchk":["~milieux-humides-potentiels"],"fpchk":["~potentiel-d-intensite-et-de-propagation-des-feux-de-foret"],"fxchk":["~feux-de-foret"],"l:12,14,15,16":["~repertoire-des-terrains-contamines-gtc"],"l:125":["~registre-des-emissions-de-contaminants-atmospheriques"],"minchk":["https://gestim.mines.gouv.qc.ca/"],"santechk":["~fichiers-cartographiques-m02-des-installations-et-etablissements"],"ecolechk":["~localisation-des-etablissements-d-enseignement-du-reseau-scolaire-au-quebec"],"caschk":["~casernes-de-pompiers"],"barchk":["^repertoire-des-barrages"],"pwrchk":["https://ouvert.canada.ca/data/fr/dataset/8ba2aa2a-7bb9-4448-b4d7-f164409fe056","https://www.openstreetmap.org/copyright"],"pstchk":["https://ouvert.canada.ca/data/fr/dataset/8ba2aa2a-7bb9-4448-b4d7-f164409fe056","https://www.openstreetmap.org/copyright"],"patchk":["https://www.patrimoine-culturel.gouv.qc.ca/rpcq/accueil.do?methode=afficher"],"cad":["https://geo.environnement.gouv.qc.ca/donnees/rest/services/Reference/Cadastre_allege/MapServer"],"k_ssi":["https://www.donneesquebec.ca/recherche/dataset?q=services+de+s%C3%A9curit%C3%A9+incendie"],"k_exclair":["https://www.donneesquebec.ca/recherche/dataset?q=zones+d%27exclusion+a%C3%A9rienne"],"k_chasseint":["https://www.donneesquebec.ca/recherche/dataset?q=chasse+interdite"],"k_mtm":["https://www.donneesquebec.ca/recherche/dataset?q=fuseaux+MTM"],"k_utm":["https://www.donneesquebec.ca/recherche/dataset?q=fuseaux+UTM"],"k_grille":["https://www.donneesquebec.ca/recherche/dataset?q=grille+de+coordonn%C3%A9es"],"k_feuil250":["https://www.donneesquebec.ca/recherche/dataset?q=index+cartographiques"],"k_phares":["https://ouvert.canada.ca/data/fr/dataset?q=phares"],"poiresto":["https://www.openstreetmap.org/copyright"],"poicafe":["https://www.openstreetmap.org/copyright"],"poifuel":["https://www.openstreetmap.org/copyright"],"poicharge":["https://www.openstreetmap.org/copyright"],"poihotel":["https://www.openstreetmap.org/copyright"],"poiepic":["https://www.openstreetmap.org/copyright"],"poidep":["https://www.openstreetmap.org/copyright"],"poipharma":["https://www.openstreetmap.org/copyright"],"poibank":["https://www.openstreetmap.org/copyright"],"poiquinc":["https://www.openstreetmap.org/copyright"],"poisaq":["https://www.openstreetmap.org/copyright"],"poiposte":["https://www.openstreetmap.org/copyright"],"poibiblio":["https://www.openstreetmap.org/copyright"],"poigarage":["https://www.openstreetmap.org/copyright"],"stepchk":["https://arcg.is/04SuS11"]};
+/* Sources officielles des couches (glossaire) : page du jeu de données chez son producteur, relevée dans les métadonnées des services
+   cartographiques du gouvernement (IGO) ou dans les catalogues de données ouvertes. « ~ » : Données Québec; « ^ » : fiche de métadonnées IGO. */
+const glSrcUrl = u => u[0] === "~" ? "https://www.donneesquebec.ca/recherche/dataset/" + u.slice(1) : u[0] === "^" ? "https://igo-api.geo.securite.gouv.qc.ca/apis/wss/metadata/" + u.slice(1) : u;
+const glSrcLab = u => { const h = (() => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })();
+  if (/donneesquebec\.ca$/.test(h)) return /[?&]q=/.test(u) ? LG("Données Québec (recherche)", "Données Québec (search)") : "Données Québec";
+  if (/igo-api\.geo\.securite\.gouv\.qc\.ca$/.test(h)) return LG("Fiche de métadonnées (gouv. du Québec)", "Metadata record (Gov. of Québec)");
+  if (/(^|\.)(ouvert\.)?canada\.ca$/.test(h) || /gc\.ca$/.test(h)) return LG("Gouvernement du Canada", "Government of Canada");
+  if (/openstreetmap\.org$/.test(h)) return "OpenStreetMap";
+  if (/arcg\.is$/.test(h)) return LG("Atlas de l'eau (MELCCFP)", "Water atlas (MELCCFP)");
+  return h; };
+const glSrcLinks = k => (GL_SRC[k] || []).map(glSrcUrl).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(glSrcLab(u))} ↗</a>`).join(" · ");
+function glSrcRows(list) {   // list : [{ k, n }] — une ligne par couche : nom, liens vers la source
+  return list.filter(x => GL_SRC[x.k]).map(x => `<tr class="glsrcrow"><th data-t="${esc(x.n)}">${esc(x.n)}</th><td data-t="${esc((GL_SRC[x.k] || []).map(glSrcUrl).map(glSrcLab).join(" "))}">${glSrcLinks(x.k)}</td></tr>`).join("");
+}
+function glAllLayers() {
+  const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return [];
+  return [...pan.querySelectorAll('label input[type="checkbox"]')].filter(i => i.name !== "fond").map(i => { const l = i.closest("label"), s = l.querySelector("span") || l;
+    return { k: window.lyrKey(i), n: [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() || s.textContent.trim() }; });
+}
 function openGloss() {
   const m = $("recModal"), A = glActive(), tr = x => (typeof I18N_EXACT !== "undefined" && I18N_EXACT[x]) || x;
   const hit = (x, ly) => ly.names.some(n => glMatch(x, { t: glToks(n, true), src: ly.src, sec: ly.sec }) || glMatch(tr(x), { t: glToks(n, true), src: ly.src, sec: ly.sec }));
@@ -8944,10 +9018,11 @@ function openGloss() {
   });
   const tbl = (g, items, cls) => `<div class="glsec${cls || ""}"${cls === " gldup" ? " hidden" : ""}><h3 class="glossh">${esc(g)}</h3><table class="rectable">${items.map(([t, d]) => `<tr><th data-t="${esc(t)}">${esc(t)}</th><td data-t="${esc(d)}">${esc(d)}</td></tr>`).join("")}</table></div>`;
   const dup = g => top.some(x => x[2] && x[0] === g);   // rubrique déjà en tête : cachée plus bas, sauf pendant une recherche
+  const AL = glAllLayers(), act = AL.filter(x => A.some(a => a.k === x.k)), srcTbl = (g, rows, cls) => rows ? `<div class="glsec${cls}"><h3 class="glossh">${esc(g)}</h3><table class="rectable glsrct">${rows}</table></div>` : "";
   $("recTitle").textContent = LG("Glossaire", "Glossary");
   $("recBody").innerHTML = `<div class="glsbar"><input type="search" class="lpsrch glsrch" placeholder="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" aria-label="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" autocomplete="off" spellcheck="false"><div class="glsn" aria-live="polite"></div></div>`
-    + (top.length ? `<div class="glact"><div class="glacth">${esc(LG("Couches affichées sur la carte", "Layers shown on the map"))}</div>${top.map(([g, r]) => tbl(g, r, " glsact")).join("")}</div><div class="glacth glall">${esc(LG("Tout le glossaire", "Full glossary"))}</div>` : "")
-    + GLOSS.map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
+    + (top.length || act.length ? `<div class="glact"><div class="glacth">${esc(LG("Couches affichées sur la carte", "Layers shown on the map"))}</div>${srcTbl(LG("Sources des couches affichées", "Sources of the layers shown"), glSrcRows(act), " glsact")}${top.map(([g, r]) => tbl(g, r, " glsact")).join("")}</div><div class="glacth glall">${esc(LG("Tout le glossaire", "Full glossary"))}</div>` : "")
+    + GLOSS.map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + srcTbl(LG("Sources des couches", "Layer sources"), glSrcRows(AL), "") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
   const B = $("recBody"), q = B.querySelector(".glsrch");
   q.addEventListener("input", () => glFilter(B, q.value));
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show")); $("recClose").focus();
@@ -8961,8 +9036,8 @@ function glFilter(B, raw) {
   B.querySelectorAll(".glsec:not(.glsact)").forEach(sec => {
     const ttl = glNorm(sec.querySelector(".glossh").textContent).includes(q); let any = false;
     sec.querySelectorAll("tr").forEach(tr => {
-      const th = tr.querySelector("th"), td = tr.querySelector("td"), ok = !q || ttl || glNorm(th.dataset.t).includes(q) || glNorm(td.dataset.t).includes(q);
-      tr.hidden = !ok; th.innerHTML = mark(th.dataset.t); td.innerHTML = mark(td.dataset.t); if (ok) { any = true; n++; }
+      const th = tr.querySelector("th"), td = tr.querySelector("td"), src = tr.classList.contains("glsrcrow"), ok = !q || ttl || glNorm(th.dataset.t).includes(q) || glNorm(td.dataset.t).includes(q);
+      tr.hidden = !ok; th.innerHTML = mark(th.dataset.t); if (!src) td.innerHTML = mark(td.dataset.t); if (ok) { any = true; n++; }   // lignes de sources : les liens restent
     });
     sec.hidden = !any;
   });
@@ -9193,7 +9268,7 @@ function persoApply() {
 }
 let PERSO_SAVING = 0;   // enregistrement de la Personnalisation en cours : la fenêtre Mon compte ne se redessine pas (l'onglet reste sur Personnalisation)
 async function persoSet(chg) {
-  const n = { ...persoGet(), ...chg }; ACCT_VIEW = "perso"; PERSO_SAVING++; setTimeout(() => { PERSO_SAVING = Math.max(0, PERSO_SAVING - 1); }, 3000);
+  const n = { ...persoGet(), ...chg }; ACCT_VIEW = chg.lprof || chg.couches ? "couches" : "perso"; PERSO_SAVING++; setTimeout(() => { PERSO_SAVING = Math.max(0, PERSO_SAVING - 1); }, 3000);
   try { const { lprof, ...o } = n; localStorage.setItem(PERSO_KEY, JSON.stringify(o)); if (chg.lprof) localStorage.setItem(LPROF_KEY, JSON.stringify(chg.lprof)); } catch (e) { /* rien */ }
   if (SB && SB_USER) { try { const r = await SB.auth.updateUser({ data: { ce_theme: n.theme, ce_profil: n.profil, ce_couches: n.couches || [], ce_lprof: n.lprof || [] } }); if (r && r.data && r.data.user) SB_USER = r.data.user; } catch (e) { /* gardé sur l'appareil */ } }
   persoApply();
@@ -9289,11 +9364,11 @@ const SITE_REV = "rev113";
 const DOMAINES = ["Achat ou vente d'une propriété (particulier)", "Courtage immobilier", "Évaluation foncière", "Notariat ou droit", "Arpentage ou géomatique", "Urbanisme ou municipalité", "Ingénierie ou environnement", "Construction ou promotion immobilière", "Institution financière ou assurance", "Enseignement ou recherche", "Autre"];
 const SUJETS = [["general", "Commentaire général"], ["suggestion", "Suggestion d'amélioration"], ["probleme", "Signaler un problème"], ["donnees", "Données ou résultats d'une fiche"], ["autre", "Autre"]];
 let PROF_EDIT = false;   // le profil s'affiche en lecture; « Modifier vos renseignements » ouvre le formulaire
-const ACCT_IN = ["profil", "projets", "favoris", "perso", "analyse", "abonnement", "avis"], ACCT_OUT = ["login", "signup", "forgot", "projets", "favoris", "perso", "analyse", "abonnement", "avis"];
+const ACCT_IN = ["profil", "projets", "favoris", "perso", "couches", "analyse", "abonnement", "avis"], ACCT_OUT = ["login", "signup", "forgot", "projets", "favoris", "perso", "couches", "analyse", "abonnement", "avis"];
 const spinRow = t => `<p class="evstate"><span class="spin" role="status" aria-label="Chargement"></span> ${t}</p>`;
 function acctTabs() {
   const cur = ACCT_VIEW === "forgot" ? "login" : ACCT_VIEW;
-  const tabs = SB_USER ? [["profil", "Profil"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
+  const tabs = SB_USER ? [["profil", "Profil"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]] : [["login", "Se connecter"], ["signup", "Créer un compte"], ["projets", "Dossiers"], ["favoris", "Carnet d'adresses"], ["perso", "Personnalisation"], ["couches", LG("Préférences des couches", "Layer preferences")], ["analyse", "Analyse et rapports"], ["abonnement", "Abonnement"], ["avis", "Avis"]];
   return `<div class="accttabsbar"><div class="accttabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" role="tab" data-v="${v}" aria-selected="${cur === v}">${t}</button>`).join("")}</div></div>`;
 }
 /* Mon compte : toutes les sections se suivent dans une seule page qu'on fait défiler (molette ou doigt);
@@ -9418,7 +9493,12 @@ function secPerso() {
     <h4 class="apsub">${LG("Thème", "Theme")}</h4><div class="pchips">${PERSO_THEMES.map(([k, t, a, b]) => `<button type="button" class="acctbtn2 pchip${P.theme === k ? " on" : ""}" data-ptheme="${k}"${dis}><span class="psw" style="background:${a};box-shadow:inset 0 0 0 4px ${b}"></span>${t}${k === "foret" ? LG(" · officiel", " · official") : ""}</button>`).join("")}</div>
     <h4 class="apsub">${LG("Profil", "Profile")}</h4><div class="pchips">${PERSO_PROFILS.map(([k, t]) => `<button type="button" class="acctbtn2 pchip${(P.profil || "") === k ? " on" : ""}" data-pprof="${k}"${dis}>${t}</button>`).join("")}</div>
     <p class="acctsub">${LG("Le profil adapte l'ordre des informations à votre métier : sections de la fiche, sections du menu Couches et listes de la Gestion des dossiers (type de demande, rôle). Tout le contenu reste affiché; seul l'ordre change. Un ordre glissé dans le menu Couches est gardé pour ce profil.", "The profile adapts the order of information to your trade: record sections, Layers menu sections and Case management lists (request type, role). All content stays shown; only the order changes. An order dragged in the Layers menu is kept for that profile.")}</p>
-    <h4 class="apsub pch4"><span>${LG("Couches du menu", "Layers in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu. The street map is always available.")}</p>${lprofEditor(off)}${persoCouches(P, off)}`;
+`;
+}
+function secCouches() {   // onglet « Préférences des couches » (anciennement « Couches du menu » dans Personnalisation)
+  const off = !SB_USER, P = off ? { theme: "foret", profil: "" } : persoGet();
+  return `<h3 class="acctsech">${LG("Préférences des couches", "Layer preferences")}</h3><p class="acctsub">${LG("Retirez du menu Couches celles que vous n'utilisez pas et créez vos profils de couches. Le plan reste toujours offert.", "Remove the layers you do not use from the Layers menu and create your layer profiles. The street map is always available.")}</p>${lprofEditor(off)}
+    <h4 class="apsub pch4"><span>${LG("Couches offertes dans le menu", "Layers offered in the menu")}</span>${off ? "" : `<button type="button" class="pcall" data-pcall>${LG("Tout afficher", "Show all")}</button>`}</h4>${persoCouches(P, off)}`;
 }
 document.addEventListener("click", e => {   // couches du menu : déplier une section
   const h = e.target.closest && e.target.closest("#acctModal .pcsh"); if (!h) return;
@@ -9682,7 +9762,7 @@ async function renderAccount() {
   const PROF_H = `<h3 class="acctsech">${LG("Profil", "Profile")}</h3>`;
   const first = SB_USER ? sec("profil", PROF_H + spinRow("Chargement du profil…")) : sec("auth", secAuth());
   $("acctTabs").innerHTML = acctTabs();
-  B.innerHTML = note + first + sec("projets", secProj()) + sec("favoris", secFav()) + sec("perso", secPerso()) + sec("analyse", secAnalyse()) + sec("abonnement", secAbo()) + sec("avis", secAvis());
+  B.innerHTML = note + first + sec("projets", secProj()) + sec("favoris", secFav()) + sec("perso", secPerso()) + sec("couches", secCouches()) + sec("analyse", secAnalyse()) + sec("abonnement", secAbo()) + sec("avis", secAvis());
   const place = () => { if (jump) acctGo(ACCT_SEC_OF(ACCT_VIEW)); else if (box) box.scrollTop = keep; acctSpy(); };
   if (!SB_USER) return place();
   if (jump && ACCT_SEC_OF(ACCT_VIEW) !== "profil") place();
@@ -9754,8 +9834,8 @@ function openAccount(view) {
   ACCT_JUMP = true;
   // à l'ouverture : seule la section demandée (Profil par défaut) est ouverte, les autres sont repliées
   ACCT_SCROLLED = false;
-  { const open = view && ["projets", "favoris", "perso", "abonnement", "avis"].includes(view) ? view : "profil";
-    try { localStorage.setItem(ACCT_PLI, JSON.stringify(["profil", "projets", "favoris", "perso", "abonnement", "avis"].filter(k => k !== open))); } catch (e) { /* rien */ } }
+  { const open = view && ["projets", "favoris", "perso", "couches", "abonnement", "avis"].includes(view) ? view : "profil";
+    try { localStorage.setItem(ACCT_PLI, JSON.stringify(["profil", "projets", "favoris", "perso", "couches", "abonnement", "avis"].filter(k => k !== open))); } catch (e) { /* rien */ } }
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show"));
   renderAccount();
   setTimeout(() => { try { $("acctClose").focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
