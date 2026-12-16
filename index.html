@@ -592,6 +592,7 @@
   rev582     2026-12-15  Icône de l'onglet du navigateur et de l'écran d'accueil (iPhone, « Sur l'écran d'accueil ») : fond vert foncé du logo au lieu du blanc ou du transparent; le contour blanc du terrain et l'épingle restent. Les logos de la page et des PDF ne changent pas.
   rev583     2026-12-15  Industries, lieux d'enfouissement et eau potable : données internes retirées (extraction non publique), remplacées par des sources publiques sous licence ouverte : INRP (ECCC) et Pressions industrielles (MELCCFP) en direct; listes des lieux d'élimination autorisés du MELCCFP (19 mars 2024) et lieux suivis, y compris fermés; prélèvements d'eau des réseaux d'aqueduc (MELCCFP, dernière année déclarée) en direct. Légendes, fiches, sources et glossaire mis à jour.
   rev584     2026-12-16  Opacité à la carte : nouveau bouton (sous Plein écran) qui ouvre une petite fenêtre déplaçable; on y glisse des couches et des fonds de carte du menu Couches (toucher prolongé au téléphone) ou on les ajoute avec « + Ajouter », pour régler leur opacité, les afficher ou les cacher. Même réglage que le menu, gardé sur l'appareil, aux couleurs du thème.
+  rev585     2026-12-16  Opacité à la carte : plus de bouton; on glisse une couche ou un fond du menu Couches directement sur la carte, et la petite fenêtre apparaît à l'endroit du dépôt (les suivantes s'y ajoutent); elle disparaît avec sa dernière couche ou avec le ×.
 -->
 <html lang="fr-CA">
 <head>
@@ -1150,11 +1151,7 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
-  /* Opacité à la carte (rev584) : petite fenêtre déplaçable où l'on glisse des couches et des fonds de carte */
-  .opbtn{top:470px}
-  .fsbtn[hidden]~.opbtn{top:394px}
-  .opbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
-  @media (max-width:760px){.locbtn.opbtn{top:360px}.fsbtn[hidden]~.locbtn.opbtn{top:302px}}
+  /* Opacité à la carte (rev585) : couches et fonds glissés du menu Couches sur la carte, réunis dans une petite fenêtre déplaçable */
   .opbox{position:absolute;left:14px;top:90px;z-index:1003;width:260px;max-width:calc(100% - 16px);box-sizing:border-box;padding:8px 10px 10px;border-radius:16px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:box-shadow .2s,border-color .2s}
   .opbox[hidden]{display:none}
   .opbox.opdrop{border-color:var(--acc,#9fd3b0);box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 8px 30px rgba(0,0,0,.3)}
@@ -1171,6 +1168,8 @@
   .opbox.opmini .opbody{display:none}
   .oprow{padding:5px 2px 1px;border-top:1px solid rgba(var(--fg,255,255,255),.14)}
   .oprow:first-child{border-top:0}
+  .oprow.opnew{animation:opnew .9s ease-out}
+  @keyframes opnew{from{background:rgba(var(--fg,255,255,255),.18)}to{background:transparent}}
   .opn{display:flex;align-items:center;gap:7px;min-height:22px}
   .opn input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:30px;height:17px;margin:0;border-radius:9px;background:rgba(var(--fg,255,255,255),.18);border:1px solid rgba(var(--fg,255,255,255),.3);cursor:pointer;transition:background-color .2s,border-color .2s}
   .opn input::before{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:rgba(var(--fg,255,255,255),.75);transition:transform .2s,background-color .2s}
@@ -1193,15 +1192,9 @@
   .opbox .lyrop input:focus{outline:none}
   .opbox .lyrop input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
   .opbox .lyrop span{min-width:34px;text-align:right}
-  .ophint{margin:4px 2px 6px;font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
-  .opaddb{margin:4px 0 0}
-  .opaddl{margin-top:6px;padding:4px;border-radius:12px;background:rgba(var(--fg,255,255,255),.07);max-height:200px;overflow-y:auto;overscroll-behavior:contain}
-  .opaddl[hidden]{display:none}
-  .opaddl .og{padding:4px 6px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:rgba(var(--fg,255,255,255),.55)}
-  .opaddl button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--fgc,#fff);font:13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:5px 6px;border-radius:8px;cursor:pointer}
-  .opaddl button:hover,.opaddl button:focus-visible{background:rgba(var(--fg,255,255,255),.14);outline:none}
-  .opaddl .ope{padding:5px 6px;font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
-  .opghost{position:fixed;left:0;top:0;z-index:10050;pointer-events:none;padding:5px 11px;border-radius:14px;background:rgba(var(--glass,16,26,22),.9);border:1px solid var(--acc,#9fd3b0);color:var(--fgc,#fff);font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translate(-50%,-130%)}
+  .opghost{position:fixed;left:0;top:0;z-index:10050;pointer-events:none;padding:5px 11px;border-radius:14px;background:rgba(var(--glass,16,26,22),.9);border:1px solid var(--acc,#9fd3b0);color:var(--fgc,#fff);font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translate(-50%,-130%);opacity:.85}
+  .opghost::after{content:attr(data-t);display:block;font-weight:400;font-size:11px;color:rgba(var(--fg,255,255,255),.7)}
+  .opghost.ok{opacity:1;box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 16px rgba(0,0,0,.3)}
   html.opdragging,html.opdragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
   .lyrpanel label{-webkit-touch-callout:none}
   @media (pointer:coarse){
@@ -5459,29 +5452,26 @@ function applyOpac() {
   });
   window.addEventListener("pointercancel", e => { if (g && e.pointerId === g.id) g = null; });
 })();
-/* Opacité à la carte : petite fenêtre déplaçable (bouton sous « Plein écran ») où l'on glisse des couches ou des fonds de carte du menu Couches
-   pour régler leur opacité sans chercher dans le menu. Ordinateur : prendre une ligne du menu et la glisser dans la fenêtre; téléphone : toucher
-   prolongé sur la ligne, puis glisser. Aussi « + Ajouter ». Les curseurs pilotent ceux du menu (même réglage, gardé sur l'appareil). */
+/* Opacité à la carte : on prend une couche ou un fond de carte dans le menu Couches et on la dépose sur la carte; une petite fenêtre déplaçable
+   apparaît là où on l'a déposée et réunit les couches glissées pour régler leur opacité, les afficher ou les cacher. Ordinateur : prendre la ligne
+   et la glisser; téléphone : toucher prolongé sur la ligne, puis glisser. Les curseurs pilotent ceux du menu (même réglage, gardé sur l'appareil).
+   La fenêtre disparaît quand on retire sa dernière couche ou qu'on la ferme. */
 (function () {
-  const pan = document.getElementById("lyrPanel"), fsb = document.getElementById("fsBtn"); if (!pan || !fsb) return;
+  const pan = document.getElementById("lyrPanel"), lyr = document.getElementById("lyr"); if (!pan || !lyr) return;
   const KEY = "cadastreExplore.opbox";
-  let S = { list: [], open: false, mini: false, pos: null };
+  let S = { list: [], mini: false, pos: null };
   try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && Array.isArray(v.list)) S = Object.assign(S, v); } catch (e) { /* rien */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
   const T = LG("Opacité des couches", "Layer opacity"), stop = el => ["mousedown", "dblclick", "wheel", "touchstart", "click", "contextmenu"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
-  const btn = document.createElement("button");
-  btn.type = "button"; btn.className = "locbtn opbtn"; btn.id = "opBtn"; btn.title = T; btn.setAttribute("aria-label", T); btn.setAttribute("aria-expanded", "false");
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff" fill-opacity=".85" stroke="none"/></svg>';
-  fsb.after(btn); stop(btn);
   const box = document.createElement("div");
   box.className = "opbox"; box.id = "opBox"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", T);
   box.innerHTML = `<div class="ophead"><span class="opgrip" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`
     + `<b>${esc(LG("Opacité", "Opacity"))}</b><span class="meassp"></span>`
     + `<button type="button" class="secbtn opfold" aria-expanded="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>`
-    + `<button type="button" class="measx opx" aria-label="${esc(LG("Fermer", "Close"))}" title="${esc(LG("Fermer", "Close"))}">&times;</button></div>`
-    + `<div class="opbody"><div class="oplist"></div><div class="ophint"></div><button type="button" class="measact opaddb" aria-expanded="false">${esc(LG("+ Ajouter", "+ Add"))}</button><div class="opaddl" hidden></div></div>`;
-  btn.parentElement.appendChild(box); stop(box);
-  const list = box.querySelector(".oplist"), hint = box.querySelector(".ophint"), addb = box.querySelector(".opaddb"), addl = box.querySelector(".opaddl"), fold = box.querySelector(".opfold");
+    + `<button type="button" class="measx opx" aria-label="${esc(LG("Fermer et vider", "Close and clear"))}" title="${esc(LG("Fermer et vider", "Close and clear"))}">&times;</button></div>`
+    + `<div class="opbody"><div class="oplist"></div></div>`;
+  lyr.parentElement.appendChild(box); stop(box);
+  const list = box.querySelector(".oplist"), fold = box.querySelector(".opfold");
   // lignes du menu qui ont un curseur d'opacité (fonds de carte et couches)
   const cb = l => l.querySelector('input[type="checkbox"]');
   const labs = () => [...pan.querySelectorAll("label")].filter(l => cb(l) && l.nextElementSibling && l.nextElementSibling.classList.contains("lyrop") && l.nextElementSibling.querySelector('input[type="range"]'));
@@ -5497,9 +5487,6 @@ function applyOpac() {
       c.checked = i.checked; c.disabled = i.disabled; row.classList.toggle("off", !i.checked); row.classList.toggle("dis", i.disabled);
       if (document.activeElement !== r || +r.value !== +r0.value) r.value = r0.value; fill(r, row.querySelector(".lyrop span"));
     });
-    hint.textContent = S.list.length ? "" : LG("Glissez ici une couche ou un fond de carte du menu Couches (au téléphone : toucher prolongé, puis glisser), ou touchez « + Ajouter ».",
-      "Drag a layer or base map here from the Layers menu (on a phone: press and hold, then drag), or tap “+ Add”.");
-    hint.hidden = !hint.textContent;
   }
   function render() {
     S.list = S.list.filter((k, n, a) => a.indexOf(k) === n && find(k));
@@ -5516,23 +5503,19 @@ function applyOpac() {
       c.addEventListener("change", () => { if (i.disabled) return; i.checked = c.checked; i.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(paint, 0); });
       r.addEventListener("input", () => { r0.value = r.value; fill(r, row.querySelector(".lyrop span")); r0.dispatchEvent(new Event("input", { bubbles: true })); });
       r.addEventListener("change", () => r0.dispatchEvent(new Event("change", { bubbles: true })));
-      row.querySelector(".opdel").addEventListener("click", () => { S.list = S.list.filter(x => x !== k); save(); render(); });
+      row.querySelector(".opdel").addEventListener("click", () => { S.list = S.list.filter(x => x !== k); save(); render(); if (!S.list.length) show(false); else place(); });
       list.appendChild(row);
     });
-    paint(); if (!addl.hidden) fillAdd();
+    paint();
   }
-  function fillAdd() {
-    const L0 = labs().filter(l => !S.list.includes(kOf(l)) && !l.hidden);
-    const fonds = L0.filter(isFond), lays = L0.filter(l => !isFond(l) && cb(l).checked);
-    const it = l => `<button type="button" data-k="${esc(kOf(l))}">${esc(nameOf(l))}</button>`;
-    addl.innerHTML = (lays.length ? `<div class="og">${esc(LG("Couches affichées", "Layers shown"))}</div>` + lays.map(it).join("") : `<div class="ope">${esc(LG("Cochez une couche dans le menu Couches pour l'ajouter ici.", "Check a layer in the Layers menu to add it here."))}</div>`)
-      + (fonds.length ? `<div class="og">${esc(LG("Fonds de carte", "Base maps"))}</div>` + fonds.map(it).join("") : "");
+  function addKey(k, x, y) {   // x, y : point de dépôt (écran); la fenêtre y apparaît si elle n'était pas déjà ouverte
+    if (!find(k)) return;
+    if (box.hidden && isFinite(x)) { const pr = par().getBoundingClientRect(); S.pos = { x: x - pr.left - 130, y: y - pr.top - 22 }; }
+    if (!S.list.includes(k)) S.list.push(k); S.mini = false; save(); show(true);
+    const row = list.querySelector(`.oprow[data-k="${CSS.escape(k)}"]`); if (row) { row.scrollIntoView({ block: "nearest" }); row.classList.add("opnew"); setTimeout(() => row.classList.remove("opnew"), 900); }
   }
-  addb.addEventListener("click", () => { const o = addl.hidden; if (o) fillAdd(); addl.hidden = !o; addb.setAttribute("aria-expanded", String(o)); });
-  addl.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; addKey(b.dataset.k); fillAdd(); });
-  function addKey(k) { if (!find(k)) return; if (!S.list.includes(k)) S.list.push(k); S.mini = false; save(); render(); show(true); const row = list.querySelector(`.oprow[data-k="${CSS.escape(k)}"]`); if (row) row.scrollIntoView({ block: "nearest" }); }
   // position : gardée sur l'appareil; toujours ramenée dans la carte
-  const par = () => box.offsetParent || box.parentElement;
+  const par = () => box.offsetParent || box.parentElement || lyr.parentElement;
   function place() {
     if (box.hidden) return;
     const pr = par().getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, phone = pr.width <= 760;
@@ -5544,14 +5527,11 @@ function applyOpac() {
     box.style.left = x + "px"; box.style.top = y + "px";
   }
   function show(on) {
-    box.hidden = !on; btn.classList.toggle("on", on); btn.setAttribute("aria-expanded", String(on));
-    if (S.open !== on) { S.open = on; save(); }
+    box.hidden = !on;
     if (on) { box.classList.toggle("opmini", !!S.mini); paintFold(); render(); place(); }
-    else { addl.hidden = true; addb.setAttribute("aria-expanded", "false"); }
   }
   const paintFold = () => { const t = S.mini ? LG("Afficher", "Expand") : LG("Réduire", "Collapse"); fold.title = t; fold.setAttribute("aria-label", t); fold.setAttribute("aria-expanded", String(!S.mini)); };
-  btn.addEventListener("click", () => show(box.hidden));
-  box.querySelector(".opx").addEventListener("click", () => show(false));
+  box.querySelector(".opx").addEventListener("click", () => { S.list = []; S.pos = null; save(); show(false); });
   fold.addEventListener("click", () => { S.mini = !S.mini; save(); box.classList.toggle("opmini", S.mini); paintFold(); place(); });
   window.addEventListener("resize", place);
   // déplacer la fenêtre en la prenant par sa barre (souris ou doigt)
@@ -5567,16 +5547,18 @@ function applyOpac() {
   });
   // glisser une ligne du menu Couches dans la fenêtre
   let D = null, ghost = null, sup = 0;
-  const over = (x, y) => { if (box.hidden) return false; const r = box.getBoundingClientRect(); return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12; };
+  const over = (x, y) => {   // dépôt permis sur la carte ou sur la fenêtre, pas sur le menu Couches
+    const el = document.elementFromPoint(x, y); if (!el || el.closest("#lyr")) return false;
+    return !!(el.closest("#opBox") || map.getContainer().contains(el));
+  };
   const start = () => {
     D.on = true; clearTimeout(D.tm);
     try { window.getSelection().removeAllRanges(); } catch (e) { /* rien */ }
     try { if (D.touch && navigator.vibrate) navigator.vibrate(12); } catch (e) { /* rien */ }
-    if (box.hidden) show(true);
-    box.classList.add("opdrop"); document.documentElement.classList.add("opdragging");
+    document.documentElement.classList.add("opdragging"); if (!box.hidden) box.classList.add("opdrop");
     ghost = document.createElement("div"); ghost.className = "opghost"; ghost.textContent = nameOf(D.l); document.body.appendChild(ghost); moveG(D.x, D.y);
   };
-  const moveG = (x, y) => { if (ghost) ghost.style.left = x + "px", ghost.style.top = y + "px"; box.classList.toggle("ophot", over(x, y)); };
+  const moveG = (x, y) => { if (!ghost) return; ghost.style.left = x + "px"; ghost.style.top = y + "px"; const ok = over(x, y); ghost.classList.toggle("ok", ok); ghost.dataset.t = ok ? LG("Déposer ici", "Drop here") : LG("Glissez sur la carte", "Drag onto the map"); };
   const end = () => { if (!D) return; clearTimeout(D.tm); if (D.on) { sup = Date.now(); box.classList.remove("opdrop", "ophot"); document.documentElement.classList.remove("opdragging"); if (ghost) ghost.remove(); ghost = null; } D = null; };
   pan.addEventListener("pointerdown", e => {
     if (e.button > 0 || D) return;
@@ -5594,7 +5576,7 @@ function applyOpac() {
     }
     D.x = e.clientX; D.y = e.clientY; moveG(D.x, D.y);
   }, true);
-  window.addEventListener("pointerup", e => { if (!D || e.pointerId !== D.id) return; const k = D.k, on = D.on, hit = on && over(e.clientX, e.clientY); end(); if (hit) addKey(k); else if (on) paint(); }, true);
+  window.addEventListener("pointerup", e => { if (!D || e.pointerId !== D.id) return; const k = D.k, on = D.on, hit = on && over(e.clientX, e.clientY); end(); if (hit) addKey(k, e.clientX, e.clientY); else if (on) paint(); }, true);
   window.addEventListener("pointercancel", e => { if (D && e.pointerId === D.id) end(); }, true);
   document.addEventListener("touchmove", e => { if (D && D.on && e.cancelable) e.preventDefault(); }, { passive: false });   // pendant le glissement, le menu ne défile pas
   pan.addEventListener("contextmenu", e => { if (D) e.preventDefault(); });
@@ -5602,8 +5584,8 @@ function applyOpac() {
   pan.addEventListener("dragstart", e => { if (D) e.preventDefault(); });
   // le menu et la fenêtre restent accordés
   pan.addEventListener("input", e => { if (!box.hidden && e.target.closest && e.target.closest(".lyrop")) paint(); });
-  pan.addEventListener("change", () => { if (!box.hidden) { paint(); if (!addl.hidden) fillAdd(); } });
-  setTimeout(() => { if (S.open) show(true); }, 60);   // après le rétablissement des couches gardées
+  pan.addEventListener("change", () => { if (!box.hidden) paint(); });
+  setTimeout(() => { render(); if (S.list.length) show(true); }, 60);   // après le rétablissement des couches gardées
 })();
 
 // Profil (Personnalisation) : ordre des sections de la fiche et du menu Couches selon le métier; tout le contenu reste affiché
@@ -8876,7 +8858,7 @@ const GLOSS = [
     [T("Zonage municipal", "Municipal zoning"), T("Zones du règlement de zonage des villes qui le publient en données ouvertes : Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe et Rouyn-Noranda. Un clic dans une zone montre son numéro et, quand la ville la publie, le lien vers sa grille des spécifications (usages permis, normes). Les autres municipalités ne diffusent pas leur zonage dans un format réutilisable. Seul le règlement de la municipalité fait foi.", "Zoning by-law zones of the cities that publish it as open data: Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe and Rouyn-Noranda. A click in a zone shows its number and, when the city publishes it, the link to its specifications grid (permitted uses, standards). Other municipalities do not release their zoning in a reusable format. Only the municipality's by-law is authoritative.")],
     [T("Industries et lieux à risque", "Industries and hazardous sites"), T("Installations qui déclarent leurs rejets à l'Inventaire national des rejets de polluants (INRP, Environnement et Changement climatique Canada) et sites industriels suivis par le ministère de l'Environnement (mines, pâtes et papiers, métallurgie, pétrochimie), lus en direct à leur source. Lieux d'enfouissement : listes publiques des lieux autorisés et en exploitation du ministère (mise à jour du 19 mars 2024), plus les lieux d'enfouissement qu'il suit, y compris les lieux fermés. Prélèvements d'eau potable : sites de prélèvement des réseaux d'aqueduc (municipaux et privés), dernière année déclarée au ministère. Toutes ces données sont publiques et sous licence ouverte.", "Facilities that report their releases to the National Pollutant Release Inventory (NPRI, Environment and Climate Change Canada) and industrial sites monitored by the Ministère de l'Environnement (mines, pulp and paper, metallurgy, petrochemicals), read live from their source. Landfills: the ministère's public lists of authorized and operating sites (updated March 19, 2024), plus the landfills it monitors, including closed ones. Drinking water withdrawals: withdrawal sites of water systems (municipal and private), latest year reported to the ministère. All these data are public and openly licensed.")],
     [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Personnalisation : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches. Les fonds de carte restent toujours offerts.", "In My account, Personalization: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again. Base maps are always available.")],
-    [T("Opacité des couches", "Layer opacity"), T("Le bouton à demi rempli, à droite de la carte, ouvre une petite fenêtre qu'on déplace où l'on veut en la prenant par sa barre. Glissez-y des couches ou des fonds de carte du menu Couches (au téléphone : toucher prolongé sur la ligne, puis glisser), ou touchez « + Ajouter ». Chaque ligne règle l'opacité de la couche, l'affiche ou la cache, et le × la retire de la fenêtre. Les réglages sont les mêmes que dans le menu et restent sur l'appareil.", "The half-filled button on the right of the map opens a small window you can move anywhere by its bar. Drag layers or base maps into it from the Layers menu (on a phone: press and hold the line, then drag), or tap \u201c+ Add\u201d. Each line sets the layer's opacity, shows or hides it, and the × removes it from the window. The settings are the same as in the menu and stay on the device.")]]]);
+    [T("Opacité des couches", "Layer opacity"), T("Dans le menu Couches, prenez une couche ou un fond de carte et déposez-le sur la carte (au téléphone : toucher prolongé sur la ligne, puis glisser). Une petite fenêtre apparaît là où vous l'avez déposé; les couches glissées ensuite s'y ajoutent. Chaque ligne règle l'opacité, affiche ou cache la couche, et le × la retire. La fenêtre se déplace par sa barre et disparaît avec sa dernière couche. Les réglages sont les mêmes que dans le menu et restent sur l'appareil.", "In the Layers menu, take a layer or base map and drop it on the map (on a phone: press and hold the line, then drag). A small window appears where you dropped it; layers you drag next are added to it. Each line sets the opacity, shows or hides the layer, and the × removes it. The window moves by its bar and disappears with its last layer. The settings are the same as in the menu and stay on the device.")]]]);
 })();
 function openGloss() {
   const m = $("recModal");
