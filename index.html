@@ -593,6 +593,9 @@
   rev583     2026-12-15  Industries, lieux d'enfouissement et eau potable : données internes retirées (extraction non publique), remplacées par des sources publiques sous licence ouverte : INRP (ECCC) et Pressions industrielles (MELCCFP) en direct; listes des lieux d'élimination autorisés du MELCCFP (19 mars 2024) et lieux suivis, y compris fermés; prélèvements d'eau des réseaux d'aqueduc (MELCCFP, dernière année déclarée) en direct. Légendes, fiches, sources et glossaire mis à jour.
   rev584     2026-12-16  Opacité à la carte : nouveau bouton (sous Plein écran) qui ouvre une petite fenêtre déplaçable; on y glisse des couches et des fonds de carte du menu Couches (toucher prolongé au téléphone) ou on les ajoute avec « + Ajouter », pour régler leur opacité, les afficher ou les cacher. Même réglage que le menu, gardé sur l'appareil, aux couleurs du thème.
   rev585     2026-12-16  Opacité à la carte : plus de bouton; on glisse une couche ou un fond du menu Couches directement sur la carte, et la petite fenêtre apparaît à l'endroit du dépôt (les suivantes s'y ajoutent); elle disparaît avec sa dernière couche ou avec le ×.
+  rev586     2026-12-16  Fenêtre des couches glissées renommée « Gestion des couches »; mêmes couleurs, transparence, bordure, ombre, coins et police que le menu Couches dans chaque thème (elle reprenait le fond plus foncé de la fenêtre Mesure); taille réglable par le coin en bas à droite (double-clic : taille de départ), gardée sur l'appareil.
+  rev587     2026-12-16  Glossaire : barre de recherche (termes et définitions, sans tenir compte des accents; résultats surlignés) et, en tête, les rubriques des couches affichées sur la carte. Menu Couches : bouton « Regrouper les cartes actives » à côté de « + Profil de couches », qui ouvre la fenêtre Gestion des couches avec tous les fonds et toutes les couches affichés.
+  rev588     2026-12-16  Bouton du menu Couches renommé « Regrouper les couches actives » (même rôle : fonds et couches affichés réunis dans la fenêtre Gestion des couches).
 -->
 <html lang="fr-CA">
 <head>
@@ -1151,13 +1154,25 @@
   .fsbtn.on .fsin{display:none}
   .fsbtn.on .fsout{display:inline}
   .fsbtn:not([hidden]){display:flex}   /* plein écran : partout où le navigateur le permet (le bouton reste caché sinon, ex. Safari sur iPhone) */
+  /* Glossaire (rev587) : barre de recherche et couches affichées en premier */
+  .glsbar{margin:0 0 6px}
+  .glsrch{font-size:14px;padding:8px 14px}
+  .glsrch::-webkit-search-cancel-button{cursor:pointer}
+  .glsn{min-height:0;margin:4px 4px 0;font-size:12px;color:rgba(var(--fg,255,255,255),.6)}
+  .glsn:empty{display:none}
+  .glacth{margin:14px 0 2px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--acc,#9fd3b0)}
+  .glact{padding-bottom:6px;border-bottom:1px solid rgba(var(--fg,255,255,255),.25)}
+  .glall{margin-top:16px}
+  .glsec[hidden],.glact[hidden],.glacth[hidden],.rectable tr[hidden]{display:none}
+  .rectable mark{background:var(--acc,#9fd3b0);color:var(--acct,#0c2438);border-radius:3px;padding:0 1px}
+  .glnone{margin:14px 2px;color:rgba(var(--fg,255,255,255),.6)}
   /* Opacité à la carte (rev585) : couches et fonds glissés du menu Couches sur la carte, réunis dans une petite fenêtre déplaçable */
-  .opbox{position:absolute;left:14px;top:90px;z-index:1003;width:260px;max-width:calc(100% - 16px);box-sizing:border-box;padding:8px 10px 10px;border-radius:16px;background:rgba(var(--glass,16,26,22),.74);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 8px 30px rgba(0,0,0,.3);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:box-shadow .2s,border-color .2s}
+  .opbox{position:absolute;left:14px;top:90px;z-index:1003;width:280px;max-width:calc(100% - 16px);box-sizing:border-box;padding:10px 14px 12px;border-radius:20px;background:rgba(var(--glass,16,26,22),.58);border:1px solid rgba(var(--fg,255,255,255),.4);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fgc,#fff);box-shadow:0 6px 22px rgba(0,0,0,.2);font-size:13px;line-height:1.3;transition:box-shadow .2s,border-color .2s}
   .opbox[hidden]{display:none}
-  .opbox.opdrop{border-color:var(--acc,#9fd3b0);box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 8px 30px rgba(0,0,0,.3)}
-  .opbox.ophot{background:rgba(var(--glass,16,26,22),.86)}
+  .opbox.opdrop{border-color:var(--acc,#9fd3b0);box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 6px 22px rgba(0,0,0,.2)}
+  .opbox.ophot{background:rgba(var(--glass,16,26,22),.7)}
   .ophead{display:flex;align-items:center;gap:6px;cursor:move;touch-action:none;-webkit-user-select:none;user-select:none}
-  .ophead b{font-size:13px;font-weight:600}
+  .ophead b{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .ophead .meassp{flex:1}
   .ophead button{cursor:pointer}
   .opgrip{display:inline-flex;color:rgba(var(--fg,255,255,255),.5)}
@@ -1166,6 +1181,13 @@
   .opbox .measx{width:24px;height:24px}
   .opbody{margin-top:6px;max-height:min(46vh,360px);overflow-y:auto;overscroll-behavior:contain}
   .opbox.opmini .opbody{display:none}
+  .opbox.opsized{display:flex;flex-direction:column;max-width:none}
+  .opbox.opsized[hidden]{display:none}
+  .opbox.opsized .opbody{flex:1;min-height:0;max-height:none}
+  .oprz{position:absolute;right:5px;bottom:5px;width:16px;height:16px;z-index:2;cursor:nwse-resize;opacity:.75;touch-action:none;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.95) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.95) 66% 74%,transparent 74%)}
+  .oprz:hover{opacity:1}
+  .opbox.opmini .oprz{display:none}
+  @media (pointer:coarse){.oprz{width:24px;height:24px;right:4px;bottom:4px}}
   .oprow{padding:5px 2px 1px;border-top:1px solid rgba(var(--fg,255,255,255),.14)}
   .oprow:first-child{border-top:0}
   .oprow.opnew{animation:opnew .9s ease-out}
@@ -1180,7 +1202,7 @@
   .opname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .oprow.off .opname{color:rgba(var(--fg,255,255,255),.55)}
   .oprow.dis{opacity:.5}
-  .opdel{flex:none;width:20px;height:20px;border:0;border-radius:50%;background:none;color:rgba(var(--fg,255,255,255),.6);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;padding:0}
+  .opdel{flex:none;width:20px;height:20px;border:0;border-radius:50%;background:none;color:rgba(var(--fg,255,255,255),.6);font-size:16px;line-height:1;cursor:pointer;padding:0}
   .opdel:hover{background:rgba(var(--fg,255,255,255),.14);color:var(--fgc,#fff)}
   .opbox .lyrop{display:flex;align-items:center;gap:8px;margin:0 0 4px 37px;font-size:11.5px;color:rgba(var(--fg,255,255,255),.55)}
   .opbox .lyrop input{flex:1;min-width:0;height:16px;margin:0;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:100%}
@@ -1192,7 +1214,7 @@
   .opbox .lyrop input:focus{outline:none}
   .opbox .lyrop input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--fgc,#fff);outline-offset:2px}
   .opbox .lyrop span{min-width:34px;text-align:right}
-  .opghost{position:fixed;left:0;top:0;z-index:10050;pointer-events:none;padding:5px 11px;border-radius:14px;background:rgba(var(--glass,16,26,22),.9);border:1px solid var(--acc,#9fd3b0);color:var(--fgc,#fff);font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translate(-50%,-130%);opacity:.85}
+  .opghost{position:fixed;left:0;top:0;z-index:10050;pointer-events:none;padding:5px 11px;border-radius:14px;background:rgba(var(--glass,16,26,22),.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--acc,#9fd3b0);color:var(--fgc,#fff);font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translate(-50%,-130%);opacity:.85}
   .opghost::after{content:attr(data-t);display:block;font-weight:400;font-size:11px;color:rgba(var(--fg,255,255,255),.7)}
   .opghost.ok{opacity:1;box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 16px rgba(0,0,0,.3)}
   html.opdragging,html.opdragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
@@ -5459,17 +5481,17 @@ function applyOpac() {
 (function () {
   const pan = document.getElementById("lyrPanel"), lyr = document.getElementById("lyr"); if (!pan || !lyr) return;
   const KEY = "cadastreExplore.opbox";
-  let S = { list: [], mini: false, pos: null };
+  let S = { list: [], mini: false, pos: null, size: null };
   try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && Array.isArray(v.list)) S = Object.assign(S, v); } catch (e) { /* rien */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* stockage indisponible */ } };
-  const T = LG("Opacité des couches", "Layer opacity"), stop = el => ["mousedown", "dblclick", "wheel", "touchstart", "click", "contextmenu"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+  const T = LG("Gestion des couches", "Layer management"), stop = el => ["mousedown", "dblclick", "wheel", "touchstart", "click", "contextmenu"].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
   const box = document.createElement("div");
   box.className = "opbox"; box.id = "opBox"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", T);
   box.innerHTML = `<div class="ophead"><span class="opgrip" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`
-    + `<b>${esc(LG("Opacité", "Opacity"))}</b><span class="meassp"></span>`
+    + `<b>${esc(T)}</b><span class="meassp"></span>`
     + `<button type="button" class="secbtn opfold" aria-expanded="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>`
     + `<button type="button" class="measx opx" aria-label="${esc(LG("Fermer et vider", "Close and clear"))}" title="${esc(LG("Fermer et vider", "Close and clear"))}">&times;</button></div>`
-    + `<div class="opbody"><div class="oplist"></div></div>`;
+    + `<div class="opbody"><div class="oplist"></div></div><span class="oprz" aria-hidden="true" title="${esc(LG("Agrandir ou rapetisser (double-clic : taille de départ)", "Enlarge or shrink (double-click: default size)"))}"></span>`;
   lyr.parentElement.appendChild(box); stop(box);
   const list = box.querySelector(".oplist"), fold = box.querySelector(".opfold");
   // lignes du menu qui ont un curseur d'opacité (fonds de carte et couches)
@@ -5528,11 +5550,29 @@ function applyOpac() {
   }
   function show(on) {
     box.hidden = !on;
-    if (on) { box.classList.toggle("opmini", !!S.mini); paintFold(); render(); place(); }
+    if (on) { box.classList.toggle("opmini", !!S.mini); paintFold(); render(); size(); place(); }
   }
   const paintFold = () => { const t = S.mini ? LG("Afficher", "Expand") : LG("Réduire", "Collapse"); fold.title = t; fold.setAttribute("aria-label", t); fold.setAttribute("aria-expanded", String(!S.mini)); };
   box.querySelector(".opx").addEventListener("click", () => { S.list = []; S.pos = null; save(); show(false); });
-  fold.addEventListener("click", () => { S.mini = !S.mini; save(); box.classList.toggle("opmini", S.mini); paintFold(); place(); });
+  fold.addEventListener("click", () => { S.mini = !S.mini; save(); box.classList.toggle("opmini", S.mini); paintFold(); size(); place(); });
+  function size() {   // taille choisie (repliée : hauteur de la barre seulement); toujours dans la carte
+    const z = S.size, pr = par().getBoundingClientRect();
+    box.classList.toggle("opsized", !!z && !S.mini);
+    if (!z) { box.style.width = ""; box.style.height = ""; return; }
+    box.style.width = Math.max(200, Math.min(pr.width - 8, z.w)) + "px"; box.style.height = S.mini ? "" : Math.max(84, Math.min(pr.height - 8, z.h)) + "px";
+  }
+  const rz = box.querySelector(".oprz");
+  rz.addEventListener("pointerdown", e => {   // tirer le coin : agrandir ou rapetisser
+    if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+    const pr = par().getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, w0 = box.offsetWidth, h0 = box.offsetHeight, id = e.pointerId;
+    const mv = ev => { if (ev.pointerId !== id) return;
+      S.size = { w: Math.max(200, Math.min(pr.width - box.offsetLeft - 4, w0 + ev.clientX - x0)), h: Math.max(84, Math.min(pr.height - box.offsetTop - 4, h0 + ev.clientY - y0)) }; size(); };
+    const up = ev => { if (ev.pointerId !== id) return; document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", up, true); document.removeEventListener("pointercancel", up, true); save(); document.documentElement.classList.remove("m3ddrag"); };
+    document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.addEventListener("pointercancel", up, true);
+    document.documentElement.classList.add("m3ddrag");
+  });
+  rz.addEventListener("dblclick", () => { S.size = null; save(); size(); place(); });
+  window.addEventListener("resize", size);
   window.addEventListener("resize", place);
   // déplacer la fenêtre en la prenant par sa barre (souris ou doigt)
   box.querySelector(".ophead").addEventListener("pointerdown", e => {
@@ -5585,6 +5625,13 @@ function applyOpac() {
   // le menu et la fenêtre restent accordés
   pan.addEventListener("input", e => { if (!box.hidden && e.target.closest && e.target.closest(".lyrop")) paint(); });
   pan.addEventListener("change", () => { if (!box.hidden) paint(); });
+  // « Regrouper les couches actives » (menu Couches, à côté de « + Profil de couches ») : met dans la fenêtre tous les fonds et toutes les couches affichés
+  pan.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("[data-opgo]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const on = labs().filter(l => cb(l).checked && !l.hidden).map(kOf), keep = S.list.filter(k => !on.includes(k));
+    S.list = on.concat(keep); S.mini = false; save(); show(true);
+  });
   setTimeout(() => { render(); if (S.list.length) show(true); }, 60);   // après le rétablissement des couches gardées
 })();
 
@@ -5642,7 +5689,8 @@ function lprofMenu() {
   const box = document.getElementById("lyrProf"); if (!box) return;
   const L0 = lprofList(), a = lprofActif(), cur = a ? a.id : "";
   box.innerHTML = L0.map(p => `<button type="button" data-lpsel="${esc(p.id)}" class="${cur === p.id ? "on" : ""}" aria-pressed="${cur === p.id}" title="${esc(cur === p.id ? LG("Toucher de nouveau pour afficher toutes les couches", "Tap again to show all layers") : LG("N'afficher que les couches de ce profil", "Show only this profile's layers"))}">${esc(p.nom || LG("Sans nom", "Unnamed"))}</button>`).join("")
-    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Personnalisation)", "Create or edit layer profiles (Personalization)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`;
+    + `<button type="button" class="lpadd" data-lpgo title="${esc(LG("Créer ou modifier des profils de couches (Personnalisation)", "Create or edit layer profiles (Personalization)"))}">${LG("+ Profil de couches", "+ Layer profile")}</button>`
+    + `<button type="button" class="lpadd" data-opgo title="${esc(LG("Ouvrir la fenêtre Gestion des couches avec les fonds et les couches affichés", "Open the Layer management window with the base maps and layers shown"))}">${LG("Regrouper les couches actives", "Group active layers")}</button>`;
 }
 async function lprofSave(list) {
   try { LPROF_MEM = { uid: SB_USER ? SB_USER.id : "", list: JSON.parse(JSON.stringify(list)) }; } catch (e) { /* rien */ }
@@ -8858,13 +8906,69 @@ const GLOSS = [
     [T("Zonage municipal", "Municipal zoning"), T("Zones du règlement de zonage des villes qui le publient en données ouvertes : Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe et Rouyn-Noranda. Un clic dans une zone montre son numéro et, quand la ville la publie, le lien vers sa grille des spécifications (usages permis, normes). Les autres municipalités ne diffusent pas leur zonage dans un format réutilisable. Seul le règlement de la municipalité fait foi.", "Zoning by-law zones of the cities that publish it as open data: Québec, Lévis, Saguenay, Trois-Rivières, Saint-Jean-sur-Richelieu, Repentigny, Rimouski, Longueuil, Gatineau, Sherbrooke, Saint-Hyacinthe and Rouyn-Noranda. A click in a zone shows its number and, when the city publishes it, the link to its specifications grid (permitted uses, standards). Other municipalities do not release their zoning in a reusable format. Only the municipality's by-law is authoritative.")],
     [T("Industries et lieux à risque", "Industries and hazardous sites"), T("Installations qui déclarent leurs rejets à l'Inventaire national des rejets de polluants (INRP, Environnement et Changement climatique Canada) et sites industriels suivis par le ministère de l'Environnement (mines, pâtes et papiers, métallurgie, pétrochimie), lus en direct à leur source. Lieux d'enfouissement : listes publiques des lieux autorisés et en exploitation du ministère (mise à jour du 19 mars 2024), plus les lieux d'enfouissement qu'il suit, y compris les lieux fermés. Prélèvements d'eau potable : sites de prélèvement des réseaux d'aqueduc (municipaux et privés), dernière année déclarée au ministère. Toutes ces données sont publiques et sous licence ouverte.", "Facilities that report their releases to the National Pollutant Release Inventory (NPRI, Environment and Climate Change Canada) and industrial sites monitored by the Ministère de l'Environnement (mines, pulp and paper, metallurgy, petrochemicals), read live from their source. Landfills: the ministère's public lists of authorized and operating sites (updated March 19, 2024), plus the landfills it monitors, including closed ones. Drinking water withdrawals: withdrawal sites of water systems (municipal and private), latest year reported to the ministère. All these data are public and openly licensed.")],
     [T("Profils de couches", "Layer profiles"), T("Dans Mon compte, Personnalisation : créez des profils et glissez-y des couches (ou touchez +). En haut du menu Couches, choisissez un profil pour n'afficher que ses couches; touchez-le de nouveau pour revoir toutes les couches. Les fonds de carte restent toujours offerts.", "In My account, Personalization: create profiles and drag layers into them (or tap +). At the top of the Layers menu, choose a profile to show only its layers; tap it again to see all layers again. Base maps are always available.")],
-    [T("Opacité des couches", "Layer opacity"), T("Dans le menu Couches, prenez une couche ou un fond de carte et déposez-le sur la carte (au téléphone : toucher prolongé sur la ligne, puis glisser). Une petite fenêtre apparaît là où vous l'avez déposé; les couches glissées ensuite s'y ajoutent. Chaque ligne règle l'opacité, affiche ou cache la couche, et le × la retire. La fenêtre se déplace par sa barre et disparaît avec sa dernière couche. Les réglages sont les mêmes que dans le menu et restent sur l'appareil.", "In the Layers menu, take a layer or base map and drop it on the map (on a phone: press and hold the line, then drag). A small window appears where you dropped it; layers you drag next are added to it. Each line sets the opacity, shows or hides the layer, and the × removes it. The window moves by its bar and disappears with its last layer. The settings are the same as in the menu and stay on the device.")]]]);
+    [T("Gestion des couches", "Layer management"), T("Dans le menu Couches, prenez une couche ou un fond de carte et déposez-le sur la carte (au téléphone : toucher prolongé sur la ligne, puis glisser). La petite fenêtre « Gestion des couches » apparaît là où vous l'avez déposé; tirez son coin en bas à droite pour l'agrandir ou la rapetisser; le bouton « Regrouper les couches actives », sous Couches, y met d'un coup tous les fonds et toutes les couches affichés; les couches glissées ensuite s'y ajoutent. Chaque ligne règle l'opacité, affiche ou cache la couche, et le × la retire. La fenêtre se déplace par sa barre et disparaît avec sa dernière couche. Les réglages sont les mêmes que dans le menu et restent sur l'appareil.", "In the Layers menu, take a layer or base map and drop it on the map (on a phone: press and hold the line, then drag). The small “Layer management” window appears where you dropped it; drag its bottom-right corner to enlarge or shrink it; the “Group active layers” button, under Layers, puts all the base maps and layers shown into it at once; layers you drag next are added to it. Each line sets the opacity, shows or hides the layer, and the × removes it. The window moves by its bar and disappears with its last layer. The settings are the same as in the menu and stay on the device.")]]]);
 })();
+/* Glossaire : les rubriques des couches affichées sur la carte viennent en premier; une barre de recherche cherche dans les termes et les définitions
+   (sans tenir compte des accents ni des majuscules), surligne ce qu'elle trouve et cache le reste. */
+const GL_STOP = new Set(["les", "des", "de", "du", "la", "le", "et", "en", "au", "aux", "sur", "par", "pour", "une", "un", "the", "and", "of", "d", "l"]);
+const glNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const glToks = (s, keepPar) => { s = glNorm(s); if (!keepPar) s = s.replace(/\([^)]*\)/g, " ");
+  return new Set(s.split(/[^a-z0-9œæ]+/).filter(w => w.length >= 2 && !GL_STOP.has(w) && !/^\d+$/.test(w)).map(w => w.length > 3 ? w.replace(/[sx]$/, "") : w)); };
+const glSrc = s => { const m = String(s || "").match(/\(([^)]*)\)\s*$/); return m && /\b[A-Z]{2,}[A-Z0-9]*\b/.test(m[1]) ? glToks(m[1], true) : null; };   // source entre parenthèses (sigle), sinon rien
+function glMatch(x, ly) {   // x : terme ou titre du glossaire; ly : couche affichée { t: mots du nom, src: mots de la source, sec: nom de sa catégorie }
+  const X = glToks(x); if (!X.size) return false;
+  if (ly.sec && glNorm(x).trim() === ly.sec) return true;
+  const P = glSrc(x); if (P && ly.src.size && ![...P].some(w => ly.src.has(w))) return false;
+  const inter = [...X].filter(w => ly.t.has(w)).length, sub = inter === X.size || [...ly.t].every(w => X.has(w));
+  return sub && inter > 0 || inter >= 2 && inter / Math.min(X.size, ly.t.size) >= 0.75;
+}
+const GL_KEYS = [[/^poi/, "Points d'intérêt (OpenStreetMap)"]];   // couches sans nom commun avec leur rubrique
+function glActive() {
+  const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return [];
+  return [...pan.querySelectorAll('label input[type="checkbox"]:checked')].filter(i => i.name !== "fond").map(i => {
+    const l = i.closest("label"), s = l.querySelector("span") || l, nm = [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() || s.textContent.trim();
+    const k = window.lyrKey(i), c = (typeof CAT !== "undefined" && CAT.find(x => x.id === k)) || null, sec = l.closest(".lsec"), h = sec && sec.querySelector(".lh2");
+    const names = [nm]; if (c) { try { names.push(c.fr || "", catT(c)); } catch (e) { /* rien */ } }
+    return { k, names: names.filter(Boolean), src: glToks((l.querySelector(".lsrc") || {}).textContent || "", true), sec: h ? glNorm((() => { const x = h.cloneNode(true); x.querySelectorAll("button, .lhgrip, svg").forEach(n => n.remove()); return x.textContent; })()).replace(/[\d\s]+$/, "").trim() : "" };   // sans le compteur de couches cochées
+  });
+}
 function openGloss() {
-  const m = $("recModal");
-  $("recTitle").textContent = "Glossaire";
-  $("recBody").innerHTML = GLOSS.map(([g, items]) => `<h3 class="glossh">${esc(g)}</h3>` + `<table class="rectable">${items.map(([t, d]) => `<tr><th>${esc(t)}</th><td>${esc(d)}</td></tr>`).join("")}</table>`).join("");
+  const m = $("recModal"), A = glActive(), tr = x => (typeof I18N_EXACT !== "undefined" && I18N_EXACT[x]) || x;
+  const hit = (x, ly) => ly.names.some(n => glMatch(x, { t: glToks(n, true), src: ly.src, sec: ly.sec }) || glMatch(tr(x), { t: glToks(n, true), src: ly.src, sec: ly.sec }));
+  const top = [];   // [rubrique, lignes, entière ?]
+  GLOSS.forEach(([g, items]) => {
+    if (!A.length) return;
+    const whole = A.some(ly => hit(g, ly) || GL_KEYS.some(([re, t]) => t === g && re.test(ly.k)));
+    const rows = whole ? items : items.filter(([t]) => A.some(ly => hit(t, ly)));
+    if (rows.length) top.push([g, rows, whole]);
+  });
+  const tbl = (g, items, cls) => `<div class="glsec${cls || ""}"${cls === " gldup" ? " hidden" : ""}><h3 class="glossh">${esc(g)}</h3><table class="rectable">${items.map(([t, d]) => `<tr><th data-t="${esc(t)}">${esc(t)}</th><td data-t="${esc(d)}">${esc(d)}</td></tr>`).join("")}</table></div>`;
+  const dup = g => top.some(x => x[2] && x[0] === g);   // rubrique déjà en tête : cachée plus bas, sauf pendant une recherche
+  $("recTitle").textContent = LG("Glossaire", "Glossary");
+  $("recBody").innerHTML = `<div class="glsbar"><input type="search" class="lpsrch glsrch" placeholder="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" aria-label="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" autocomplete="off" spellcheck="false"><div class="glsn" aria-live="polite"></div></div>`
+    + (top.length ? `<div class="glact"><div class="glacth">${esc(LG("Couches affichées sur la carte", "Layers shown on the map"))}</div>${top.map(([g, r]) => tbl(g, r, " glsact")).join("")}</div><div class="glacth glall">${esc(LG("Tout le glossaire", "Full glossary"))}</div>` : "")
+    + GLOSS.map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
+  const B = $("recBody"), q = B.querySelector(".glsrch");
+  q.addEventListener("input", () => glFilter(B, q.value));
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show")); $("recClose").focus();
+}
+function glFilter(B, raw) {
+  const q = glNorm(raw).trim().replace(/\s+/g, " "), act = B.querySelector(".glact"), all = B.querySelector(".glall");
+  const mark = s => { if (!q) return esc(s); const n = [...s].map(c => glNorm(c)[0] || c).join("").toLowerCase(); let o = "", i = 0, j;
+    while ((j = n.indexOf(q, i)) >= 0) { o += esc(s.slice(i, j)) + "<mark>" + esc(s.slice(j, j + q.length)) + "</mark>"; i = j + q.length; } return o + esc(s.slice(i)); };
+  let n = 0;
+  if (act) act.hidden = !!q; if (all) all.hidden = !!q;   // en recherche : une seule fois chaque terme, dans l'ordre du glossaire
+  B.querySelectorAll(".glsec:not(.glsact)").forEach(sec => {
+    const ttl = glNorm(sec.querySelector(".glossh").textContent).includes(q); let any = false;
+    sec.querySelectorAll("tr").forEach(tr => {
+      const th = tr.querySelector("th"), td = tr.querySelector("td"), ok = !q || ttl || glNorm(th.dataset.t).includes(q) || glNorm(td.dataset.t).includes(q);
+      tr.hidden = !ok; th.innerHTML = mark(th.dataset.t); td.innerHTML = mark(td.dataset.t); if (ok) { any = true; n++; }
+    });
+    sec.hidden = !any;
+  });
+  if (!q) B.querySelectorAll(".gldup").forEach(s => { s.hidden = true; });
+  B.querySelector(".glsn").textContent = q ? (n ? (n > 1 ? LG(n + " résultats", n + " results") : LG("1 résultat", "1 result")) : "") : "";
+  B.querySelector(".glnone").hidden = !q || n > 0;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.glosslink");
