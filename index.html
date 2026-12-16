@@ -643,6 +643,9 @@
   rev634     2026-12-16  Glossaire, sources : liens morts et fiches IGO privées (« introuvable ») remplacés par des pages publiques; sinon le producteur est nommé en clair
   rev635     2026-12-16  Menu Couches : choisir un profil dans la liste ne referme plus le menu
   rev636     2026-12-16  Conditions, Information, pied de page « Données » et droits d'auteur : producteurs ajoutés (MSI, MSSS, MAMH, CPTAQ, REQ, toponymie, SOPFEU, Hydro-Québec, ECCC, StatCan, CRTC...), renvoi au glossaire, politique mise à jour le 16 décembre 2026
+  rev637     2026-12-16  Glossaire (téléphone) : plus de défilement gauche-droite; les longs mots passent à la ligne
+  rev638     2026-12-16  Téléphone : les × de fermeture s'effacent aussi après 1,5 s sans toucher; un toucher sur un × effacé le fait réapparaître sans fermer
+  rev639     2026-12-16  Préférences des couches (téléphone) : « Dans ce profil » passe au-dessus de la liste des couches offertes
 -->
 <html lang="fr-CA">
 <head>
@@ -758,6 +761,11 @@
   .glossh:first-child{margin-top:4px}
   .recbox{max-height:calc(100% - 40px);overflow-y:auto}
   .recbox{width:min(560px,100%)}
+  /* rev637 : glossaire et détails sans défilement gauche-droite (téléphone) */
+  .recbox{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+  .recbox .rectable{table-layout:fixed}
+  .recbox .rectable th,.recbox .rectable td{overflow-wrap:anywhere;word-break:normal}
+  .recbox .rectable td a{white-space:normal!important;overflow-wrap:anywhere}
   .rectable{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.45}
   .rectable th{text-align:left;font-weight:600;color:rgba(var(--fg,255,255,255),.72);padding:7px 14px 7px 0;vertical-align:top;width:42%;border-bottom:1px solid rgba(var(--fg,255,255,255),.12)}
   .rectable td{padding:7px 0;color:var(--fgc,#fff);border-bottom:1px solid rgba(var(--fg,255,255,255),.12);word-break:break-word}
@@ -1577,7 +1585,7 @@
   .lphead .lpname{flex:1;min-width:0;padding:8px 14px;border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:30px;background:rgba(var(--fg,255,255,255),.08);color:var(--fgc,#fff);font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;outline:none}
   .lphead .lpname:focus{border-color:var(--fgc,#fff)}
   .lpcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media (max-width:640px){.lpcols{grid-template-columns:1fr}}
+  @media (max-width:640px){.lpcols{grid-template-columns:1fr}.lpcols .lpdst{order:-1}}   /* rev639 : sur téléphone, « Dans ce profil » au-dessus des couches offertes */
   .lpcol{border:1px solid rgba(var(--fg,255,255,255),.2);border-radius:14px;padding:8px;min-height:140px;max-height:360px;overflow:auto;overscroll-behavior:contain;transition:border-color .15s,background-color .15s}
   .lpcol.lpover{border-color:var(--acc,#9fd3b0);background:rgba(var(--fg,255,255,255),.07)}
   .lpct{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(var(--fg,255,255,255),.7);margin:0 2px 6px}
@@ -2855,20 +2863,24 @@ window.addEventListener("error", function (e) {
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-// Souris immobile 1 s : × et barres de défilement effacés (classe idle); ils reviennent au moindre mouvement, clic, molette ou touche.
-// Seulement avec une souris : au toucher ou au stylet, rien ne s'efface.
+// Immobile 1 s (souris) ou 1,5 s (téléphone) : × et barres de défilement effacés (classe idle); ils reviennent au moindre mouvement, toucher, clic, molette ou touche.
+// rev638 : aussi au toucher. Un toucher sur un × effacé le fait seulement réapparaître (pas de fermeture par erreur).
 (function () {
-  const root = document.documentElement; let tm = null, mouse = false, held = false;   // held : bouton de la souris enfoncé (ex. barre de défilement tenue)
-  const wake = e => {
-    if (e && e.pointerType) mouse = e.pointerType === "mouse";
+  const root = document.documentElement; let tm = null, held = false, touch = false, wasIdle = false;   // held : bouton ou doigt enfoncé
+  const wake = () => {
     root.classList.remove("idle"); clearTimeout(tm);
-    if (mouse && !held) tm = setTimeout(() => { if (!held) root.classList.add("idle"); }, 1000);
+    if (!held) tm = setTimeout(() => { if (!held) root.classList.add("idle"); }, touch ? 1500 : 1000);
   };
-  ["pointermove", "wheel", "keydown", "scroll"].forEach(ev => window.addEventListener(ev, wake, { passive: true, capture: true }));
-  window.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") held = true; wake(e); }, { passive: true, capture: true });
-  ["pointerup", "pointercancel", "mouseup"].forEach(ev => window.addEventListener(ev, e => { held = false; wake(e && e.pointerType ? e : null); }, { passive: true, capture: true }));
+  const ptr = e => { if (e && e.pointerType) touch = e.pointerType !== "mouse"; };
+  ["pointermove", "wheel", "keydown", "scroll"].forEach(ev => window.addEventListener(ev, e => { ptr(e); wake(); }, { passive: true, capture: true }));
+  window.addEventListener("pointerdown", e => { ptr(e); held = true; wake(); }, { passive: true, capture: true });
+  ["pointerup", "pointercancel", "mouseup", "touchend", "touchcancel"].forEach(ev => window.addEventListener(ev, e => { ptr(e); held = false; wake(); }, { passive: true, capture: true }));
+  window.addEventListener("touchstart", () => { touch = true; wasIdle = root.classList.contains("idle"); held = true; wake(); }, { passive: true, capture: true });
+  window.addEventListener("click", e => {
+    const x = touch && wasIdle && e.target && e.target.closest && e.target.closest(".infoclose,.chkx,.msgx");
+    wasIdle = false; if (x) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   window.addEventListener("blur", e => { if (e.target === window) held = false; });   // fenêtre quittée pendant que le bouton était enfoncé
-  window.addEventListener("touchstart", () => { mouse = false; root.classList.remove("idle"); clearTimeout(tm); }, { passive: true, capture: true });
 })();
 /* ---------- Services ---------- */
 const SVC = {
