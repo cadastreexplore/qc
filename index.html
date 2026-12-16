@@ -646,6 +646,7 @@
   rev637     2026-12-16  Glossaire (téléphone) : plus de défilement gauche-droite; les longs mots passent à la ligne
   rev638     2026-12-16  Téléphone : les × de fermeture s'effacent aussi après 1,5 s sans toucher; un toucher sur un × effacé le fait réapparaître sans fermer
   rev639     2026-12-16  Préférences des couches (téléphone) : « Dans ce profil » passe au-dessus de la liste des couches offertes
+  rev640     2026-12-16  Double authentification (TOTP Supabase) : activation dans Mon compte > Profil (code QR + code à 6 chiffres), code demandé à la connexion, désactivation avec confirmation
 -->
 <html lang="fr-CA">
 <head>
@@ -921,6 +922,10 @@
   .acctsec.plie .acctfold svg{transform:rotate(0deg)}
   .acctsec.plie>.acctfoldh~*{display:none!important}
   .acctsec:last-child{padding-bottom:30vh}
+  .mfaqr{margin:6px 0 10px}
+  .mfaqr img{display:block;width:180px;height:180px;background:#fff;padding:10px;border-radius:14px}
+  .mfakey{font:600 12.5px ui-monospace,Consolas,monospace;letter-spacing:.5px;word-break:break-all;color:var(--fgc,#fff)}
+  #aMfaOff.tlconf{background:transparent;border-color:var(--red,#e5735f)!important;color:var(--red,#e5735f)!important}
   .acctsub{font-size:12.5px;color:rgba(var(--fg,255,255,255),.5)!important;margin:0 0 8px!important}
   .acctfav{max-width:460px;padding:6px;border:1px solid rgba(var(--fg,255,255,255),.25);border-radius:16px;background:rgba(var(--fg,255,255,255),.05)}
   .acctfav ul{list-style:none;margin:0;padding:0}
@@ -9768,6 +9773,15 @@ async function checkSources() {
 const SB_URL = "https://nigzfpleonwpsekkbvmk.supabase.co", SB_KEY = "sb_publishable_2FdKL9VwD9T90IjFkE9OYQ_2ZmSrhTQ";
 const SB_LIBS = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js", "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];
 const SITE_URL = !window.__TAURI__ && /^https?:/.test(location.protocol) ? location.origin + location.pathname : "https://www.cadastreexplore.ca/";
+let MFA_PEND = false, MFA_ENR = null, MFA_MSG = "", MFA_OFFT = 0;   // rev640 : double authentification (TOTP de Supabase)
+function sbGate(session) {   // utilisateur reconnu seulement si le code à 6 chiffres a été vérifié (niveau aal2) quand la double authentification est activée
+  const u = session ? session.user : null; MFA_PEND = false;
+  if (!u) return null;
+  let aal = "aal1";
+  try { aal = JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal || "aal1"; } catch (e) { /* jeton illisible : niveau 1 */ }
+  if ((u.factors || []).some(f => f.status === "verified") && aal !== "aal2") { MFA_PEND = true; return null; }
+  return u;
+}
 let SB = null, SB_USER = null, SB_FAIL = false, ACCT_VIEW = "login", ACCT_NOTE = "", FAV_SYNCING = false;
 const URL_AUTH = location.hash + "|" + location.search;   // lu avant que la bibliothèque ne nettoie l'adresse
 // Personnalisation : thème et profil, gardés avec le compte (et sur l'appareil)
@@ -9827,15 +9841,15 @@ const sbReady = (async () => {
   if (!(window.supabase && window.supabase.createClient)) { SB_FAIL = true; return null; }
   SB = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   SB.auth.onAuthStateChange((evt, session) => {
-    SB_USER = session ? session.user : null;
+    SB_USER = sbGate(session);
     paintAcctBtn(); persoApply();
     // rien d'asynchrone directement ici (recommandation de Supabase) : on reporte d'un tour
     if (evt === "PASSWORD_RECOVERY") { ACCT_VIEW = "reset"; setTimeout(openAccount, 0); return; }
-    if (evt === "SIGNED_IN") { setTimeout(syncFavsOnLogin, 0); setTimeout(prefsPull, 0); }
+    if ((evt === "SIGNED_IN" || evt === "MFA_CHALLENGE_VERIFIED") && SB_USER) { setTimeout(syncFavsOnLogin, 0); setTimeout(prefsPull, 0); }
     if (!$("acctModal").hidden && evt !== "TOKEN_REFRESHED" && !(evt === "USER_UPDATED" && PERSO_SAVING)) setTimeout(renderAccount, 0);
   });
   const { data } = await SB.auth.getSession();
-  SB_USER = data.session ? data.session.user : null;
+  SB_USER = sbGate(data.session);
   paintAcctBtn(); persoApply();
   if (SB_USER) { syncFavsOnLogin(); prefsPull(); }
   if (/(access_token|error_description|[?&]code)=/.test(URL_AUTH)) {
@@ -10089,6 +10103,13 @@ function secAvis() {
       </form>`;
 }
 function secAuth() {
+  if (MFA_PEND && !SB_FAIL) return `<form class="acctform" id="acctMfaF" novalidate>
+        <p>${LG("Double authentification : entrez le code à 6 chiffres affiché dans votre application d'authentification.", "Two-factor authentication: enter the 6-digit code shown in your authenticator app.")}</p>
+        <label>${LG("Code de vérification", "Verification code")}<input type="text" id="aMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+        <p class="acctmsg" id="aMsg" role="alert"></p>
+        <button type="submit" class="evgo">${LG("Vérifier", "Verify")}</button>
+        <p class="acctlink"><a href="#" id="aMfaOut">${LG("Annuler et se déconnecter", "Cancel and sign out")}</a></p>
+      </form>`;
   if (SB_FAIL) return `<p class="acctmsg err">Le service de comptes est injoignable pour le moment. Vérifiez votre connexion, puis rouvrez cette fenêtre.</p><div class="acctnow">${versionLine()}</div>`;
   const mode = ["signup", "forgot"].includes(ACCT_VIEW) ? ACCT_VIEW : "login", up = mode === "signup", forgot = mode === "forgot";
   return `<form class="acctform" id="acctF" data-mode="${mode}" novalidate>
@@ -10255,6 +10276,22 @@ function pdfBrandDraw(doc, PW, M, yTop, clean) {
   if (p.mail) line(p.mail, 8.5, false, ACC, "mailto:" + String(p.mail).trim());
   return { bottom: y };
 }
+const mfaCode = id => (($(id) || {}).value || "").replace(/\D/g, "");
+async function secMfa() {
+  let on = false; try { const { data } = await SB.auth.mfa.listFactors(); on = !!(data && data.totp && data.totp.length); } catch (e) { /* liste indisponible */ }
+  const msg = MFA_MSG ? `<p class="acctmsg ${/^✓/.test(MFA_MSG) ? "ok" : "err"}">${esc(MFA_MSG)}</p>` : ""; MFA_MSG = "";
+  const h = `<h3>${LG("Double authentification", "Two-factor authentication")}</h3>`;
+  if (MFA_ENR) return h + `<p class="acctsub">${LG("1. Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator, 1Password, etc.) et scannez ce code QR.", "1. Open your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, etc.) and scan this QR code.")}</p>
+      <div class="mfaqr"><img src="${esc(MFA_ENR.qr)}" alt="${esc(LG("Code QR de la double authentification", "Two-factor authentication QR code"))}"></div>
+      <p class="acctsub">${LG("Impossible de scanner? Entrez plutôt cette clé :", "Can't scan? Enter this key instead:")} <code class="mfakey">${esc(MFA_ENR.secret)}</code></p>
+      <form class="acctform" id="acctMfaEnrF" novalidate><label>${LG("2. Entrez le code à 6 chiffres affiché par l'application", "2. Enter the 6-digit code shown by the app")}<input type="text" id="aMfaNew" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <p class="acctmsg" id="aMfaMsg" role="alert"></p>
+      <div class="acctact2"><button type="submit" class="evgo">${LG("Activer", "Turn on")}</button><button type="button" class="acctbtn2" id="aMfaCancel">${LG("Annuler", "Cancel")}</button></div></form>`;
+  if (on) return h + msg + `<div class="acctnow">${LG("Activée : en plus du mot de passe, un code de votre application est demandé à chaque connexion.", "On: in addition to your password, a code from your app is required at each sign-in.")}</div>
+      <div class="acctact2"><button type="button" class="acctbtn2" id="aMfaOff">${LG("Désactiver", "Turn off")}</button></div>`;
+  return h + msg + `<p class="acctsub">${LG("Protégez votre compte : en plus du mot de passe, un code à 6 chiffres de votre application d'authentification sera demandé à chaque connexion.", "Protect your account: in addition to your password, a 6-digit code from your authenticator app will be required at each sign-in.")}</p>
+      <div class="acctact2"><button type="button" class="evgo" id="aMfaOn">${LG("Activer la double authentification", "Turn on two-factor authentication")}</button></div>`;
+}
 async function secProfil() {
   let r = await SB.from("profiles").select("nom,prenom,organisation,domaine,forfait").maybeSingle(), old = false;
   if (r.error) { old = true; r = await SB.from("profiles").select("nom,forfait").maybeSingle(); }
@@ -10275,7 +10312,7 @@ async function secProfil() {
       <label>Domaine d'utilisation<select id="aDom"${old ? " disabled" : ""}><option value="">Choisir…</option>${DOMAINES.concat(dom && !DOMAINES.includes(dom) ? [dom] : []).map(d => `<option${d === dom ? " selected" : ""}>${esc(d)}</option>`).join("")}</select></label>
       <p class="acctmsg${old ? " err" : ""}" id="aMsg" role="alert">${old ? "Prénom, organisation et domaine seront disponibles après la mise à jour de la base de données." : ""}</p>
       <div class="acctact2"><button type="submit" class="evgo">Enregistrer</button><button type="button" class="acctbtn2" id="aCancel">Annuler</button></div></form>`;
-  return `${top}${view}${secPdfPerso()}
+  return `${top}${view}${PROF_EDIT ? "" : await secMfa()}${secPdfPerso()}
     ${PROF_EDIT ? "<h3>Compte</h3>" : ""}
     ${PROF_EDIT ? `<div class="acctact2"><button type="button" class="acctbtn2" id="aOut">Se déconnecter</button></div>` : ""}
     ${PROF_EDIT ? `<p class="acctfine"><a href="#" class="privlink">Politique de confidentialité</a></p>` : ""}
@@ -10420,6 +10457,7 @@ async function acctSubmit(f) {
       const { error } = await SB.auth.signInWithPassword({ email: mail, password: pw || "" });
       if (error) return aMsg(acctErr(error));
       try { localStorage.setItem("cadastreExplore.courriel", mail); } catch (e) { /* rien */ }
+      if (MFA_PEND) { ACCT_VIEW = "login"; ACCT_JUMP = true; return renderAccount(); }   // double authentification : le code est demandé avant d'entrer
       ACCT_VIEW = "profil"; ACCT_JUMP = true; ACCT_NOTE = "Vous êtes connecté. Votre carnet d'adresses est maintenant synchronisé.";   // la fenêtre se redessine via onAuthStateChange
     }
   });
@@ -10447,6 +10485,30 @@ $("acctBody").addEventListener("scroll", () => requestAnimationFrame(acctSpy), {
     if (go) { e.preventDefault(); closeAccount(); return favGo(+go.dataset.i); }
     if (e.target.closest(".acctterms")) { e.preventDefault(); try { showTerms(true); } catch (x) { /* rien */ } return; }
     if (e.target.closest(".privlink")) { e.preventDefault(); try { showTerms(true); setTimeout(() => { const p = $("termsPriv"), box = document.querySelector(".termsbox"); if (p && box) box.scrollTo({ top: p.offsetTop - 12, behavior: "smooth" }); }, 120); } catch (x) { /* rien */ } return; }
+    if (e.target.closest("#aMfaOut")) { e.preventDefault(); await SB.auth.signOut(); MFA_PEND = false; ACCT_VIEW = "login"; ACCT_JUMP = true; ACCT_NOTE = "Vous êtes déconnecté. Votre carnet d'adresses reste dans ce navigateur."; return renderAccount(); }
+    if (e.target.closest("#aMfaOn")) {
+      const b = e.target.closest("#aMfaOn"); b.disabled = true;
+      try {
+        const { data: fl } = await SB.auth.mfa.listFactors();
+        for (const f of ((fl && fl.all) || []).filter(f => f.status !== "verified")) await SB.auth.mfa.unenroll({ factorId: f.id });   // essais inachevés
+        const { data, error } = await SB.auth.mfa.enroll({ factorType: "totp", issuer: "Cadastre explore", friendlyName: "Cadastre explore " + new Date().toISOString().slice(0, 16) });
+        if (error) throw error;
+        MFA_ENR = { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+      } catch (x) { MFA_MSG = acctErr(x); }
+      return renderAccount();
+    }
+    if (e.target.closest("#aMfaCancel")) { const id = MFA_ENR && MFA_ENR.id; MFA_ENR = null; if (id) { try { await SB.auth.mfa.unenroll({ factorId: id }); } catch (x) { /* rien */ } } return renderAccount(); }
+    if (e.target.closest("#aMfaOff")) {
+      const b = e.target.closest("#aMfaOff");
+      if (!b.classList.contains("tlconf")) { b.classList.add("tlconf"); b.textContent = LG("Confirmer la désactivation", "Confirm turning off"); clearTimeout(MFA_OFFT); MFA_OFFT = setTimeout(() => { b.classList.remove("tlconf"); b.textContent = LG("Désactiver", "Turn off"); }, 4000); return; }
+      clearTimeout(MFA_OFFT); b.disabled = true;
+      try {
+        const { data: fl } = await SB.auth.mfa.listFactors();
+        for (const f of ((fl && fl.all) || [])) { const { error } = await SB.auth.mfa.unenroll({ factorId: f.id }); if (error) throw error; }
+        MFA_MSG = LG("✓ La double authentification est désactivée.", "✓ Two-factor authentication is off.");
+      } catch (x) { MFA_MSG = acctErr(x); }
+      return renderAccount();
+    }
     if (e.target.closest("#aEdit")) { PROF_EDIT = true; await renderAccount(); const f = $("aPrenom"); if (f && !f.disabled) f.focus({ preventScroll: true }); return; }
     if (e.target.closest("#aCancel")) { PROF_EDIT = false; return renderAccount(); }
     if (e.target.closest("#aOut")) { await SB.auth.signOut(); ACCT_VIEW = "login"; ACCT_JUMP = true; ACCT_NOTE = "Vous êtes déconnecté. Votre carnet d'adresses reste dans ce navigateur."; return renderAccount(); }
@@ -10470,6 +10532,22 @@ $("acctBody").addEventListener("scroll", () => requestAnimationFrame(acctSpy), {
     const f = e.target, zone = f.querySelector(".acctmsg[role=alert]");
     MSG_ID = zone && zone.id ? zone.id : "aMsg";
     if (f.id === "acctF") return acctSubmit(f);
+    if (f.id === "acctMfaF") return withBtn(f, LG("Vérification…", "Verifying…"), async () => {
+      const code = mfaCode("aMfaCode"); if (code.length !== 6) return aMsg(LG("Entrez les 6 chiffres du code.", "Enter the 6 digits of the code."));
+      const { data: fl, error: e1 } = await SB.auth.mfa.listFactors(); if (e1) return aMsg(acctErr(e1));
+      const fa = ((fl && fl.totp) || [])[0]; if (!fa) return aMsg(LG("Aucune application d'authentification n'est associée à ce compte.", "No authenticator app is linked to this account."));
+      const { error } = await SB.auth.mfa.challengeAndVerify({ factorId: fa.id, code });
+      if (error) return aMsg(LG("Code invalide ou expiré. Entrez le code affiché maintenant dans l'application.", "Invalid or expired code. Enter the code shown now in the app."));
+      ACCT_VIEW = "profil"; ACCT_JUMP = true; ACCT_NOTE = "Vous êtes connecté. Votre carnet d'adresses est maintenant synchronisé.";   // la fenêtre se redessine via onAuthStateChange
+    });
+    if (f.id === "acctMfaEnrF") return withBtn(f, LG("Vérification…", "Verifying…"), async () => {
+      const code = mfaCode("aMfaNew"); if (code.length !== 6) return aMsg(LG("Entrez les 6 chiffres du code.", "Enter the 6 digits of the code."));
+      if (!MFA_ENR) return renderAccount();
+      const { error } = await SB.auth.mfa.challengeAndVerify({ factorId: MFA_ENR.id, code });
+      if (error) return aMsg(LG("Code invalide ou expiré. Entrez le code affiché maintenant dans l'application.", "Invalid or expired code. Enter the code shown now in the app."));
+      MFA_ENR = null; MFA_MSG = LG("✓ La double authentification est activée. Gardez votre application à portée de main pour vos prochaines connexions.", "✓ Two-factor authentication is on. Keep your app handy for your next sign-ins.");
+      ACCT_VIEW = "profil"; renderAccount();
+    });
     if (f.id === "acctNomF") return withBtn(f, "Enregistrement…", async () => {
       const val = id => { const el = $(id); return el && !el.disabled ? (el.value.trim() || null) : undefined; };
       const upd = { nom: val("aNom"), prenom: val("aPrenom"), organisation: val("aOrg"), domaine: val("aDom") };
