@@ -666,6 +666,7 @@
   rev657     2026-12-17  Légendes officielles en images (environ 190 couches) : chaque ligne s'affiche avec le symbole découpé de l'image et le texte dans la police du site (textes relus et corrigés), dans la légende de la carte et le glossaire; titres de groupe en sous-titres; si l'image du serveur change, retour à l'image recolorée.
   rev658     2026-12-17  Légendes redessinées : une image déjà en mémoire sans autorisation est redemandée, et un échec passager n'est plus retenu (quelques légendes restaient en image).
   rev659     2026-12-17  Menu des couches : « Lots du cadastre (zoom rapproché) » devient « Lots du cadastre » avec la mention « vue rapprochée » et la loupe, comme les autres couches, affichée tant qu'on est trop loin pour voir les lots; textes « zoom rapproché » restants remplacés par « vue rapprochée ».
+  rev660     2026-12-17  Légendes : tous les symboles ont la même grosseur (case de 22 × 16 px) dans la légende et le glossaire; les dernières légendes en image sont refaites dans la police du site : symboles demandés un par un au serveur (pannes et interruptions d'Hydro-Québec, garderies, arénas, palais de justice, chemins forestiers, etc.), lignes découpées (radars photo, haltes routières, traversiers, dépôts de surface) ou légendes dessinées (vigilance crues, entraves, débits de circulation, mines et projets miniers, feuillets).
 -->
 <html lang="fr-CA">
 <head>
@@ -2367,8 +2368,11 @@ html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
 
   /* légendes officielles redessinées : symbole découpé + texte dans la police du site */
   .legend .li.lgsplit,.gllg .li.lgsplit{align-items:center}
-  .lgsymw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;min-height:16px}
-  .legend .li img.lgsym,.gllg .li img.lgsym{width:auto!important;height:auto!important;max-width:26px!important;max-height:22px!important;background:none!important;padding:0!important;border-radius:0!important;flex:none;filter:drop-shadow(0 0 .6px rgba(var(--fg,255,255,255),.55))}
+  .lgsymw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:18px}
+  .legend .li img.lgsym,.gllg .li img.lgsym{width:22px!important;height:16px!important;max-width:none!important;max-height:none!important;object-fit:contain;background:none!important;padding:0!important;border-radius:0!important;flex:none;filter:drop-shadow(0 0 .6px rgba(var(--fg,255,255,255),.55))}
+  .lgsv{display:block;width:22px;height:16px;flex:none;color:rgba(var(--fg,255,255,255),.9)}
+  .lgsq{display:block;width:16px;height:12px;border:1px solid;border-radius:3px;box-sizing:border-box}
+  .legend .li.lgitem,.gllg .li.lgitem{padding-left:31px;margin:1px 0;font-size:.94em;color:rgba(var(--fg,255,255,255),.8)}
   .legend .li.lgsub,.gllg .li.lgsub{margin:7px 0 2px;font-weight:600;font-size:11px;letter-spacing:.02em;color:rgba(var(--fg,255,255,255),.7)}
 </style>
 <script>
@@ -6634,11 +6638,90 @@ function lgSplit(img, root, l) {
     li.insertAdjacentHTML("afterend", h); li.remove();
   });
 }
+// Légendes restantes (rev660) : symboles du serveur demandés un par un (RULE), lignes de texte découpées, ou légendes dessinées par le site; même grosseur partout
+const LG_RULE = {
+  HQ_PANNE_P: [["Limite du regroupement"], ["Panne de services", "Panne de service"]],
+  HQ_INT_PLAN_P: [["Limite du regroupement"], ["Interruption"]],
+  MFA_V_CPE_BC_GARD_100_P: [["CPE"], ["Garderie"]],
+  msp_arena_2010_p: [["Aréna"]],
+  MSG_SERVICES_GOUVERNEMENTAUX: [["Édifice de services"]],
+  mj_palais_justice_p: [["Palais de justice"], ["Point de service de justice"], ["Point de service itinérant"]],
+  MTOUR_SKI_FOND_P: [["Centre de ski de fond"]],
+  msp_echelle_limnimetrique: [["échelle limnimétrique", "Échelle limnimétrique"]],
+  AQ_CHEMIN_FOR: [["Classe 1"], ["Classe 2"], ["Classe 3"], ["Classe 4"], ["Classe 5"], ["Chemin d'hiver"], ["Non forestier"], ["Inconnu"]],
+  DGE_ELECT_FEDE: [["Circonscription"]]
+};
+const LG_V2 = {
+  radars_photos: ["Appareil de surveillance au feu rouge", "Radar photo fixe", "Radar photo fixe et surveillance au feu rouge", "Radar photo mobile"],
+  parc_routier: ["Aire de repos pour camionneurs", "Aire de service", "Belvédère", "Halte routière permanente", "Halte routière saisonnière", "Relais routier"],
+  wms_aq_reseau_plus_liaisons_maritimes: ["Permanent", "Saisonnier", "Hors province"],
+  ori_pee_depots: ["Dépôt glaciaire", "-1A - Sans morphologie particulière (till)", "-1B - Avec morphologie (moraine, drumlins)", "Dépôt fluvioglaciaire", "-2A - Juxtaglaciaire", "-2B - Proglaciaire", "Dépôt fluviatile", "-3A - Alluvial", "-3D - Deltaïque",
+    "Dépôt lacustre", "-4A - Plaine lacustre", "-4GA - Glaciolacustre, faciès d'eau profonde", "-4GS - Glaciolacustre, faciès d'eau peu profonde", "-4GD - Deltaïque", "-4P - Plage", "Dépôt marin", "-5A - Faciès d'eau profonde", "-5L - Faciès d'eau profonde à matrice limoneuse", "-5G - Glaciomarin", "-5S - Faciès d'eau peu profonde",
+    "Dépôt littoral marin", "-6A - Plage actuelle", "-6S - Plage soulevée", "Dépôt organique", "-7T - Mince sur dépôt meuble", "-7E - Organique épais", "-7L - Folisol", "Dépôt de pente et d'altération", "-8A - Matériaux d'altération", "-8C - Colluvion", "-8E - Éboulis rocheux", "-8F - Felsenmeere", "-8G - Glissement de terrain", "-8P - Glissement pelliculaire",
+    "Dépôt éolien", "-9A - Dune active", "-9S - Dune stabilisée", "Affleurement rocheux", "AN - Milieu perturbé par l'activité humaine"]
+};
+const lgRow = (sym, t) => `<div class="li lgsplit"><span class="lgsymw">${sym}</span><span>${esc(t)}</span></div>`;
+const lgSq = (c, b) => `<span class="lgsq" style="background:${c};border-color:${b || "rgba(0,0,0,.45)"}"></span>`;
+const lgDot = c => `<svg class="lgsv" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="${c}" stroke="#2a1a10" stroke-width="1"/><circle cx="8" cy="8" r="2.3" fill="#fff"/></svg>`;
+const lgZig = (c, dash) => `<svg class="lgsv" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true">${dash ? "" : `<polyline points="1.5,11 6.5,3 11,11 15.5,3 20.5,11" fill="none" stroke="#000" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>`}<polyline points="1.5,11 6.5,3 11,11 15.5,3 20.5,11" fill="none" stroke="${c}" stroke-width="${dash ? 1.8 : 2.6}" stroke-linejoin="round" stroke-linecap="round"${dash ? ' stroke-dasharray="2 2"' : ""}/></svg>`;
+const lgIco = p => `<svg class="lgsv" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const LG_HTML = {
+  msp_vigilance_crue_publique_v: () => lgRow(`<svg class="lgsv" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="none" stroke="#0000f7" stroke-width="2"/></svg>`, "Limite du regroupement")
+    + lgRow(lgDot("#e40000"), "Sévérité extrême") + lgRow(lgDot("#e43d00"), "Sévérité importante") + lgRow(lgDot("#e49300"), "Sévérité modérée"),
+  MTQ_511_P: () => lgRow(`<svg class="lgsv" viewBox="0 0 22 12" width="22" height="12" aria-hidden="true"><rect x=".5" y="1.5" width="21" height="7" rx="1" fill="#f5c400" stroke="#111"/><path d="M4 1.5l-3 7M9 1.5l-3 7M14 1.5l-3 7M19 1.5l-3 7" stroke="#111" stroke-width="1.6"/><path d="M3 8.5v3M19 8.5v3" stroke="#111" stroke-width="1.4"/></svg>`, "Entrave"),
+  circulation_routier: () => [["#33cc33", "1 à 4 999"], ["#008000", "5 000 à 9 999"], ["#f2e515", "10 000 à 24 999"], ["#ff9900", "25 000 à 49 999"], ["#ff0000", "50 000 à 99 999"], ["#500028", "100 000 et +"]].map(([c, t]) => lgRow(lgZig(c), t + " véhicules par jour")).join("")
+    + lgRow(lgZig("#8a8a8a"), "Non disponible pour l'année en cours") + lgRow(lgZig("#9a9a9a", 1), "Indication de station permanente"),
+  MINES_ET_PROJETS: () => `<div class="li lgsub"><span>Étapes de développement</span></div>`
+    + lgRow(lgIco('<path d="M3 13l7-7M6 4c2.5-1.5 5.5-1.5 8 1-2.5-.5-4.5 0-6 1.5"/>'), "Mine active") + lgRow(lgIco('<path d="M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z"/>'), "Mise en valeur")
+    + lgRow(lgIco('<path d="M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z" fill="currentColor"/>'), "En développement") + lgRow(lgIco('<path d="M8 2.5l6 11H2z"/>'), "En maintenance")
+    + `<div class="li lgsub"><span>Substances</span></div>`
+    + [["#326432", "Amiante"], ["#32e17d", "Apatite"], ["#ffffff", "Autres"], ["#ff6f00", "Cuivre (Cu)"], ["#d7d7d7", "Diamant"], ["#ffafaf", "Éléments des terres rares (ETR)"], ["#af8c19", "Feldspath"], ["#006eff", "Fer (Fe)"], ["#4b4b4b", "Graphite"], ["#a9cf00", "Lithium (Li2O)"], ["#5a3c19", "Mica"], ["#803700", "Nickel (Ni)"],
+      ["#008e34", "Niobium (Nb) et tantale (Ta)"], ["#ffff00", "Or (Au)"], ["#a50f15", "Scandium (Sc)"], ["#d2d2af", "Sel"], ["#64b9f5", "Silice"], ["#327d32", "Titane (Ti)"], ["#0064c8", "Vanadium (V2O5)"], ["#6880bb", "Yttrium (Y)"], ["#ff0000", "Zinc (Zn)"]].map(([c, t]) => lgRow(lgSq(c), t)).join(""),
+  feuillets_20k: () => lgRow(`<svg class="lgsv" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M2 12L7 2l5 10 5-10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`, "Limite des feuillets"),
+  feuillets_250k: () => lgRow(`<svg class="lgsv" viewBox="0 0 22 14" width="22" height="14" aria-hidden="true"><path d="M2 12L7 2l5 10 5-10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`, "Limite des feuillets")
+};
+function lgBaseOf(img, l) { const s = img.dataset.src0 || img.getAttribute("src") || ""; if (!/^data:/.test(s)) return s.split("?")[0]; const c = CAT.find(x => x.l && x.l.split(",").includes(l)); return c ? CAT_SVC[c.v] : ""; }
+function lgRuleRows(img, l) {
+  const b = lgBaseOf(img, l); if (!b) return "";
+  return LG_RULE[l].map(([r, t]) => `<div class="li lgsplit"><span class="lgsymw"><img class="lgsym" data-lgfix="1" src="${b}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetLegendGraphic&amp;FORMAT=image/png&amp;LAYER=${esc(l)}&amp;RULE=${encodeURIComponent(r)}&amp;WIDTH=18&amp;HEIGHT=18&amp;SLD_VERSION=1.1.0" alt="" onerror="this.closest('.li').remove()"></span><span>${esc(t || r)}</span></div>`).join("");
+}
+// Lignes de texte : le texte commence après la première colonne vide; le symbole est cherché à la hauteur de chaque ligne
+function lgV2Rows(src, l) {
+  const key = "v2|" + l + "|" + src; if (LGS_CACHE.has(key)) return LGS_CACHE.get(key);
+  const pr = new Promise(ok => {
+    const lab = LG_V2[l], im = new Image(); let try2 = !/^data:/.test(src); if (try2) im.crossOrigin = "anonymous";
+    im.onerror = () => { if (try2) { try2 = false; im.src = src + (src.includes("?") ? "&" : "?") + "lgs=1"; } else ok(null); };
+    im.onload = () => { try {
+      const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, w, h).data, op = d[3] > 200, b0 = [d[0], d[1], d[2]];
+      const on = (X, Y) => { const p = (Y * w + X) * 4; if (d[p + 3] <= 20) return 0; if (op && Math.abs(d[p] - b0[0]) + Math.abs(d[p + 1] - b0[1]) + Math.abs(d[p + 2] - b0[2]) < 24) return 0; return 1; };
+      const colN = X => { for (let Y = 0; Y < h; Y++) if (on(X, Y)) return 1; return 0; };
+      let X = 0; while (X < w && !colN(X)) X++; const sx = X; let tx = -1; for (; X < w - 1; X++) if (!colN(X) && !colN(X + 1) && X > sx + 4) { let X2 = X; while (X2 < w && !colN(X2)) X2++; tx = X2; break; }
+      if (tx < 0) return ok(null);
+      const rowT = Y => { for (let X = tx; X < w; X++) if (on(X, Y)) return true; return false; }, L = [];
+      for (let Y = 0; Y < h;) { if (!rowT(Y)) { Y++; continue; } let Y2 = Y; while (Y2 < h && rowT(Y2)) Y2++; const cy = (Y + Y2) >> 1; let n = 0, x0 = tx, x1 = 0, y0 = h, y1 = 0;
+        for (let yy = Math.max(0, cy - 6); yy < Math.min(h, cy + 6); yy++) for (let xx = sx; xx < tx - 1; xx++) if (on(xx, yy)) { n++; x0 = Math.min(x0, xx); x1 = Math.max(x1, xx); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy); }
+        L.push(n > 3 ? [x0, Math.max(0, Math.min(y0, Y - 3)), x1 - x0 + 1, Math.min(h, Math.max(y1 + 1, Y2 + 3)) - Math.max(0, Math.min(y0, Y - 3))] : null); Y = Y2; }
+      if (L.length !== lab.length || L.some((b, i) => !b !== lab[i].startsWith("-"))) return ok(null);
+      ok(L.map((b, i) => { if (!b) return `<div class="li lgitem"><span>${esc(lab[i].slice(1))}</span></div>`;
+        const t = document.createElement("canvas"); t.width = b[2]; t.height = b[3]; const S = x.getImageData(b[0], b[1], b[2], b[3]), sd = S.data;
+        for (let p = 0; p < sd.length; p += 4) { const X2 = b[0] + ((p / 4) % b[2]); if (X2 >= tx - 1 || (op && Math.abs(sd[p] - b0[0]) + Math.abs(sd[p + 1] - b0[1]) + Math.abs(sd[p + 2] - b0[2]) < 24)) sd[p + 3] = 0; }
+        t.getContext("2d").putImageData(S, 0, 0);
+        return `<div class="li lgsplit"><span class="lgsymw"><img class="lgsym" data-lgfix="1" src="${t.toDataURL("image/png")}" alt=""></span><span>${esc(lab[i])}</span></div>`; }).join(""));
+    } catch (e) { if (try2) { try2 = false; im.src = src + (src.includes("?") ? "&" : "?") + "lgs=1"; } else ok(null); } };
+    im.src = src; });
+  LGS_CACHE.set(key, pr); pr.then(h => { if (!h) LGS_CACHE.delete(key); }); return pr;
+}
+function lgReplace(img, root, h) { const li = img.closest(".li"); if (!li || !img.isConnected) return; if (!h) { img.dataset.lgs = "x"; lgThemeAll(root); return; } li.insertAdjacentHTML("afterend", h); li.remove(); }
 function lgThemeAll(root) {
   if (!root) return; const col = getComputedStyle(root).color;
   root.querySelectorAll("img").forEach(img => {
     if (img.dataset.lgfix) return;
-    { const l = img.dataset.lgs ? "" : lgLayerOf(img); if (l && LG_TXT[l]) { img.dataset.lgs = "1"; lgSplit(img, root, l); return; } }   // texte dans la police du site
+    { const l = img.dataset.lgs ? "" : lgLayerOf(img);
+      if (l && LG_TXT[l]) { img.dataset.lgs = "1"; lgSplit(img, root, l); return; }
+      if (l && LG_HTML[l]) { img.dataset.lgs = "1"; lgReplace(img, root, LG_HTML[l]()); return; }
+      if (l && LG_RULE[l]) { img.dataset.lgs = "1"; lgReplace(img, root, lgRuleRows(img, l)); return; }
+      if (l && LG_V2[l]) { img.dataset.lgs = "1"; lgV2Rows(img.dataset.src0 || img.getAttribute("src"), l).then(h => lgReplace(img, root, h)); return; } }   // texte dans la police du site
     const src = img.dataset.src0 || img.getAttribute("src"); if (!src || img.dataset.lgcol === col) return;
     if (!img.complete || !img.naturalWidth) { if (!img.dataset.lgw) { img.dataset.lgw = 1; img.addEventListener("load", () => { delete img.dataset.lgw; lgThemeAll(root); }, { once: true }); } return; }   // pas encore chargée : on attend
     const cw = parseFloat(getComputedStyle(img).width), mw = parseFloat(img.style.maxWidth); if ((cw > 0 && cw <= 24) || (mw > 0 && mw <= 24) || (img.naturalWidth < 30 && img.naturalHeight < 30)) return;   // petit symbole affiché : rien à recolorer
@@ -9716,7 +9799,7 @@ function glLegendFor(k) {
   wait = /Chargement|Loading/.test(box.textContent);
   const kids = [...box.children]; let drop = false;   // retire le bloc « Analyse », les notes et le lien du glossaire
   kids.forEach((el, n) => { if (el.classList.contains("lg")) drop = n === 0; if (drop || el.classList.contains("lgfoot")) el.remove(); });
-  box.querySelectorAll(".li").forEach(li => { if (li.classList.contains("dimnote") || !li.querySelector("img,svg,.ic,.lgbar,.lgramp")) li.remove(); });
+  box.querySelectorAll(".li").forEach(li => { if (li.classList.contains("dimnote") || (!li.querySelector("img,svg,.ic,.lgbar,.lgramp,.lgsq") && !li.classList.contains("lgsub") && !li.classList.contains("lgitem"))) li.remove(); });
   const hs = box.querySelectorAll(":scope > .lg"); if (hs.length === 1) hs[0].remove();
   box.querySelectorAll(".lg").forEach(g => { const nx = g.nextElementSibling; if (!nx || nx.classList.contains("lg")) g.remove(); });
   box.querySelectorAll("img").forEach(i => { if (i.dataset.src0) i.setAttribute("src", i.dataset.src0); ["lgw", "lgcol", "src0", "lgs"].forEach(a => delete i.dataset[a]); i.classList.remove("lgpad", "lgt"); });
