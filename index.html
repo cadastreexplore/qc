@@ -650,6 +650,7 @@
   rev641     2026-12-16  Politique de confidentialité : Brevo (envoi des courriels du compte) et double authentification ajoutés à « Hébergement et accès » (FR/EN).
   rev642     2026-12-16  Comptes : après l'inscription, « Mot de passe oublié » et un changement de courriel, le message précise que le courriel peut prendre quelques minutes et invite à vérifier les courriels indésirables (FR/EN).
   rev643     2026-12-17  Suppression du compte : passe par la fonction « supprimer-compte » (suppression + courriel de confirmation par Brevo); message « Un courriel de confirmation vous a été envoyé »; sans la fonction, retour à l'ancienne suppression.
+  rev644     2026-12-17  Suppression du compte : le message « Votre compte a été supprimé » reste affiché dans Mon compte jusqu'à sa fermeture (la déconnexion qui suit l'effaçait).
 -->
 <html lang="fr-CA">
 <head>
@@ -9788,7 +9789,7 @@ function sbGate(session) {   // utilisateur reconnu seulement si le code à 6 ch
   if ((u.factors || []).some(f => f.status === "verified") && aal !== "aal2") { MFA_PEND = true; return null; }
   return u;
 }
-let SB = null, SB_USER = null, SB_FAIL = false, ACCT_VIEW = "login", ACCT_NOTE = "", FAV_SYNCING = false;
+let SB = null, SB_USER = null, SB_FAIL = false, ACCT_VIEW = "login", ACCT_NOTE = "", ACCT_NOTE_KEEP = "", FAV_SYNCING = false;
 const URL_AUTH = location.hash + "|" + location.search;   // lu avant que la bibliothèque ne nettoie l'adresse
 // Personnalisation : thème et profil, gardés avec le compte (et sur l'appareil)
 const PERSO_KEY = "cadastreExplore.perso";
@@ -10325,7 +10326,7 @@ async function secProfil() {
     <div class="acctdel">${PROF_EDIT ? `<button type="button" class="acctdanger" id="aDel">Supprimer mon compte</button>` : ""}<div id="aDelBox" hidden><p>La suppression est définitive : votre compte, votre profil, votre carnet d'adresses synchronisé et vos avis seront effacés. Écrivez <b>SUPPRIMER</b> pour confirmer.</p><input type="text" id="aDelTxt" autocomplete="off"><button type="button" class="acctdanger" id="aDelGo">Supprimer définitivement</button></div></div>`;
 }
 async function renderAccount() {
-  const B = $("acctBody"), note = ACCT_NOTE ? `<p class="acctmsg ok">${esc(ACCT_NOTE)}</p>` : "";
+  const B = $("acctBody"), note = (ACCT_NOTE || ACCT_NOTE_KEEP) ? `<p class="acctmsg ok">${esc(ACCT_NOTE || ACCT_NOTE_KEEP)}</p>` : "";
   ACCT_NOTE = "";
   if (!SB && !SB_FAIL) { $("acctTabs").innerHTML = ""; B.innerHTML = spinRow("Chargement…"); await sbReady; return renderAccount(); }
   if (ACCT_VIEW === "reset" && !SB_FAIL) {
@@ -10433,7 +10434,7 @@ function openAccount(view) {
   renderAccount();
   setTimeout(() => { try { $("acctClose").focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 50);
 }
-function closeAccount() { const m = $("acctModal"); if (m.hidden) return; PROF_EDIT = false; if (PDFP_EDIT && PDFP_SNAP != null) { try { localStorage.setItem(PDFP_KEY, PDFP_SNAP); } catch (e) { /* rien */ } } PDFP_EDIT = false; PDFP_SNAP = null; m.classList.remove("show"); setTimeout(() => { m.hidden = true; }, 450); if (ACCT_VIEW !== "reset") ACCT_VIEW = SB_USER ? "profil" : "login"; }
+function closeAccount() { const m = $("acctModal"); if (m.hidden) return; PROF_EDIT = false; ACCT_NOTE_KEEP = ""; if (PDFP_EDIT && PDFP_SNAP != null) { try { localStorage.setItem(PDFP_KEY, PDFP_SNAP); } catch (e) { /* rien */ } } PDFP_EDIT = false; PDFP_SNAP = null; m.classList.remove("show"); setTimeout(() => { m.hidden = true; }, 450); if (ACCT_VIEW !== "reset") ACCT_VIEW = SB_USER ? "profil" : "login"; }
 let MSG_ID = "aMsg";   // zone de message du formulaire en cours (plusieurs formulaires sur la même page)
 const aMsg = (t, ok) => { const e = $(MSG_ID) || $("aMsg"); if (e) { e.textContent = t; e.className = "acctmsg " + (ok ? "ok" : "err"); } };
 const pwOk = pw => pw && pw.length >= 8 && /[A-Za-zÀ-ÿ]/.test(pw) && /\d/.test(pw);
@@ -10532,7 +10533,7 @@ $("acctBody").addEventListener("scroll", () => requestAnimationFrame(acctSpy), {
         } else mail = !!(r.data && r.data.courriel);
       } catch (_) { ({ error } = await SB.rpc("supprimer_mon_compte")); }
       if (error) { go.disabled = false; $("aDelBox").insertAdjacentHTML("beforeend", `<p class="acctmsg err">${esc(acctErr(error))}</p>`); return; }
-      await SB.auth.signOut(); ACCT_VIEW = "login"; ACCT_JUMP = true; ACCT_NOTE = mail ? "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé." : "Votre compte a été supprimé."; return renderAccount();
+      await SB.auth.signOut(); ACCT_VIEW = "login"; ACCT_JUMP = true; ACCT_NOTE_KEEP = mail ? "Votre compte a été supprimé. Un courriel de confirmation vous a été envoyé." : "Votre compte a été supprimé."; return renderAccount();
     }
   });
   m.addEventListener("change", e => {
