@@ -662,6 +662,7 @@
   rev653     2026-12-17  Avantages du secteur : au clic, le lieu est cherché dans OpenStreetMap (Nominatim, une demande au clic, gardée en mémoire); s'il est trouvé à moins de 400 m, sa fiche affiche l'adresse, le téléphone, les heures, le site Web et « Fiche OpenStreetMap », comme les points d'intérêt; sinon « Voir dans OpenStreetMap » ouvre la carte centrée sur le lieu.
   rev654     2026-12-17  Glossaire : chaque couche montre les symboles de sa légende (couleurs, icônes, images officielles), dans un encadré au thème, sous sa description; remplis au fil du défilement, sans toucher à la carte ni aux couches cochées; adapté au cellulaire.
   rev655     2026-12-17  Glossaire : les images officielles des légendes sont recolorées au thème comme dans la légende de la carte (fond transparent, texte gris adapté au thème) au lieu de garder leur fond blanc.
+  rev656     2026-12-17  Légendes officielles sur fond transparent (ex. courbes de niveau des cartes topographiques) : le contour blanc autour des lettres est retiré, le texte prend la couleur du thème (carte et glossaire).
 -->
 <html lang="fr-CA">
 <head>
@@ -6576,7 +6577,7 @@ function lgThemeSrc(src, col) {
       for (let Y = 0; Y < h; Y++) for (let X = x0[Y]; X < w; X++) { const p = (Y * w + X) * 4; if (!d[p + 3]) continue; const r = d[p], g2 = d[p + 1], b = d[p + 2];
         if (Math.max(r, g2, b) - Math.min(r, g2, b) > 24) continue;   // en couleur : symbole, pas du texte
         const L = (r + g2 + b) / 3;
-        if (bgT) { if (L > 150) continue; } else d[p + 3] = Math.max(0, Math.min(255, 255 * (1 - L / bl)));
+        if (bgT) { const a = Math.max(0, Math.min(1, (235 - L) / 150)); d[p + 3] = Math.round(d[p + 3] * a); if (!d[p + 3]) continue; } else d[p + 3] = Math.max(0, Math.min(255, 255 * (1 - L / bl)));
         d[p] = m[0]; d[p + 1] = m[1]; d[p + 2] = m[2]; }
       x.putImageData(D, 0, 0); ok(c.toDataURL("image/png"));
     } catch (e) { if (try2) { try2 = false; im.src = src + (src.includes("?") ? "&" : "?") + "lgt=1"; } else ok(false); } };   // image d'un autre site sans autorisation : pas recolorable
