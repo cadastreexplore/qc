@@ -661,6 +661,7 @@
   rev652     2026-12-17  Avantages du secteur : un clic sur un lieu le montre sur la carte avec l'icône de sa catégorie (même style que les points d'intérêt) et ouvre sa fiche avec « Itinéraire (Google Maps) » et « Voir dans OpenStreetMap »; un clic sur l'icône rouvre la fiche; le nom s'affiche au survol.
   rev653     2026-12-17  Avantages du secteur : au clic, le lieu est cherché dans OpenStreetMap (Nominatim, une demande au clic, gardée en mémoire); s'il est trouvé à moins de 400 m, sa fiche affiche l'adresse, le téléphone, les heures, le site Web et « Fiche OpenStreetMap », comme les points d'intérêt; sinon « Voir dans OpenStreetMap » ouvre la carte centrée sur le lieu.
   rev654     2026-12-17  Glossaire : chaque couche montre les symboles de sa légende (couleurs, icônes, images officielles), dans un encadré au thème, sous sa description; remplis au fil du défilement, sans toucher à la carte ni aux couches cochées; adapté au cellulaire.
+  rev655     2026-12-17  Glossaire : les images officielles des légendes sont recolorées au thème comme dans la légende de la carte (fond transparent, texte gris adapté au thème) au lieu de garder leur fond blanc.
 -->
 <html lang="fr-CA">
 <head>
@@ -9665,6 +9666,7 @@ function glLegendFor(k) {
   box.querySelectorAll(".li").forEach(li => { if (li.classList.contains("dimnote") || !li.querySelector("img,svg,.ic,.lgbar,.lgramp")) li.remove(); });
   const hs = box.querySelectorAll(":scope > .lg"); if (hs.length === 1) hs[0].remove();
   box.querySelectorAll(".lg").forEach(g => { const nx = g.nextElementSibling; if (!nx || nx.classList.contains("lg")) g.remove(); });
+  box.querySelectorAll("img").forEach(i => { if (i.dataset.src0) i.setAttribute("src", i.dataset.src0); ["lgw", "lgcol", "src0"].forEach(a => delete i.dataset[a]); i.classList.remove("lgpad", "lgt"); });
   const n = box.querySelectorAll(".li").length, h = n && !(n === 1 && glIco(k)) ? box.innerHTML : "";
   box.remove(); return { h, wait };
 }
