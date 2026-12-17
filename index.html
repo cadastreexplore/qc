@@ -659,6 +659,7 @@
   rev650     2026-12-17  Symboles au goût du jour pour les couches dessinées par le site, dans le style des points d'intérêt : terrains contaminés (baril), émetteurs de polluants (cheminée), industries à risque (usine), lieux d'enfouissement (poubelle), eau potable (robinet), stations d'épuration (goutte), postes électriques (éclair); pastille carrée arrondie à partir de l'échelle d'un quartier, point coloré de plus loin; couleurs et clics inchangés. Point analysé : épingle. Légendes assorties; conditions : « Les symboles des points sont dessinés par Cadastre explore ».
   rev651     2026-12-17  Glossaire : l'icône de la carte s'affiche devant le nom des couches qui en ont une (points d'intérêt, terrains contaminés, émetteurs, industries à risque, lieux d'enfouissement, eau potable, stations d'épuration, postes électriques); la recherche dans le glossaire les garde.
   rev652     2026-12-17  Avantages du secteur : un clic sur un lieu le montre sur la carte avec l'icône de sa catégorie (même style que les points d'intérêt) et ouvre sa fiche avec « Itinéraire (Google Maps) » et « Voir dans OpenStreetMap »; un clic sur l'icône rouvre la fiche; le nom s'affiche au survol.
+  rev653     2026-12-17  Avantages du secteur : au clic, le lieu est cherché dans OpenStreetMap (Nominatim, une demande au clic, gardée en mémoire); s'il est trouvé à moins de 400 m, sa fiche affiche l'adresse, le téléphone, les heures, le site Web et « Fiche OpenStreetMap », comme les points d'intérêt; sinon « Voir dans OpenStreetMap » ouvre la carte centrée sur le lieu.
 -->
 <html lang="fr-CA">
 <head>
@@ -6817,7 +6818,7 @@ function catFeat(c, o, ll) {
 }
 CAT.forEach(c => { if (c.q && c.v === "c") FEAT[c.id] = ll => wmsFeat(c.q, ll).then(o => o && catFeat(c, o, ll)); });
 FEAT.k_zonage = ll => Promise.resolve(zonHit(ll));   // en dernier : un point d'une autre couche passe avant la zone
-let featPop = null;
+let featPop = null, FEAT_OFF = null;
 function featPopup(f) {
   if (!f || f.lat == null || f.lng == null || !isFinite(f.lat)) return false;
   if (featPop) map.closePopup(featPop);
@@ -6828,7 +6829,7 @@ function featPopup(f) {
     + `<button type="button" class="tapxy featxy" data-c="${c}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${c}</button>`
     + (links.length ? `<div class="featl">${links.map(([t, u]) => `<a href="${esc(featUrl(u))}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>` : "")
     + (f.go ? `<button type="button" class="tapgo featgo">${LG("Analyser ce lieu", "Analyze this place")}</button>` : "");
-  featPop = L.popup({ className: "tappop featpop", closeButton: false, autoPanPadding: [20, 90], minWidth: 180, maxWidth: 280, ...(f.off ? { offset: f.off } : {}) }).setLatLng([f.lat, f.lng]).setContent(el).openOn(map);
+  featPop = L.popup({ className: "tappop featpop", closeButton: false, autoPanPadding: [20, 90], minWidth: 180, maxWidth: 280, ...(f.off || FEAT_OFF ? { offset: f.off || FEAT_OFF } : {}) }).setLatLng([f.lat, f.lng]).setContent(el).openOn(map);
   el.querySelector(".featx").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); map.closePopup(featPop); featPop = null; });
   const go = el.querySelector(".featgo");   // zone de zonage : le lieu cliqué peut quand même être analysé
   if (go) go.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); map.closePopup(featPop); featPop = null; previewAt(f.lat, f.lng, { origin: "Point choisi sur la carte", reverse: true }); });
@@ -7119,15 +7120,33 @@ function amenIco(key) {
   return [a[0], `<svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="${GLY[a[1]]}"/></svg>`];
 }
 let amenPop = null;
+const AMEN_OSM = new Map();
+async function amenFind(nom, lat, lng) {
+  const k = nom + "|" + (+lat).toFixed(4) + "," + (+lng).toFixed(4); if (AMEN_OSM.has(k)) return AMEN_OSM.get(k);
+  const q = String(nom).replace(/\b(inc|lt[ée]e|limit[ée]e|enr|s\.?e\.?n\.?c|senc|corp|cie)\b\.?/gi, "").replace(/[,.\s]+$/, "").replace(/\s{2,}/g, " ").trim();
+  let best = null;
+  if (q && !/^\d{4}-\d{4}/.test(q)) try {
+    const d = 0.012, j = await fetch(`${SVC.nominatim}/search?` + new URLSearchParams({ q, format: "jsonv2", addressdetails: 1, extratags: 1, limit: 5, bounded: 1,
+      viewbox: [lng - d, lat + d, lng + d, lat - d].map(v => (+v).toFixed(5)).join(","), "accept-language": LANG === "en" ? "en" : "fr" }), { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(r => r.json());
+    (j || []).forEach(x => { const dd = haversine([lat, lng], [+x.lat, +x.lon]); if (dd <= 400 && x.osm_type && x.osm_id && (!best || dd < best.dd)) best = { x, dd }; });
+  } catch (e) { best = null; }
+  const r = best ? best.x : null; AMEN_OSM.set(k, r); return r;
+}
 function showAmen(lat, lng, nom, btn) {
   hideAmen();
   const cd = btn && btn.closest ? btn.closest('[id^="c-"]') : null, key = cd ? cd.id : "", ttl = cd && cd.querySelector("h3 span") ? cd.querySelector("h3 span").textContent.trim() : "";
   const [col, svg] = amenIco(key);
-  const pop = () => { featPopup({ kind: ttl, name: nom, lat, lng, off: [0, -9], links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`],
+  let pop = () => { featPopup({ kind: ttl, name: nom, lat, lng, off: [0, -9], links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`],
     [LG("Voir dans OpenStreetMap", "View in OpenStreetMap"), `https://www.openstreetmap.org/?mlat=${(+lat).toFixed(6)}&mlon=${(+lng).toFixed(6)}#map=18/${(+lat).toFixed(6)}/${(+lng).toFixed(6)}`]] }); amenPop = featPop; };
   const mk = amenMark = L.marker([lat, lng], { pane: anaPane(), keyboard: false, riseOnHover: true, title: nom,
     icon: L.divIcon({ className: "amenmk", html: `<span class="poi" style="--c:${col}">${svg}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map)
     .bindTooltip(nom, { direction: "top", offset: [0, -14], className: "amentip" });
+  let osm;   // fiche OpenStreetMap trouvée : adresse, téléphone, heures, site Web et lien vers la fiche, comme les points d'intérêt
+  const full = () => { if (amenMark !== mk || !osm) return false; const x = osm, a = x.address || {}, e = x.extratags || {};
+    const t = { name: nom, "addr:housenumber": a.house_number, "addr:street": a.road, "addr:city": a.city || a.town || a.village || a.municipality, phone: e.phone || e["contact:phone"], website: e.website || e["contact:website"], opening_hours: e.opening_hours, cuisine: e.cuisine, brand: e.brand };
+    FEAT_OFF = [0, -9]; try { poiCard({ s: [ttl || nom, ttl || nom] }, { type: x.osm_type, id: x.osm_id }, t, +lat, +lng); } finally { FEAT_OFF = null; } amenPop = featPop; return true; };
+  const pop0 = pop; pop = () => { if (!full()) pop0(); };
+  amenFind(nom, lat, lng).then(x => { osm = x; if (x && amenMark === mk && amenPop && featPop === amenPop) full(); });
   mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); pop(); });
   if (btn) btn.classList.add("on");
   let op = false; const open = () => { if (op || amenMark !== mk) return; op = true; pop(); };
