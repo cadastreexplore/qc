@@ -664,6 +664,7 @@
   rev655     2026-12-17  Glossaire : les images officielles des légendes sont recolorées au thème comme dans la légende de la carte (fond transparent, texte gris adapté au thème) au lieu de garder leur fond blanc.
   rev656     2026-12-17  Légendes officielles sur fond transparent (ex. courbes de niveau des cartes topographiques) : le contour blanc autour des lettres est retiré, le texte prend la couleur du thème (carte et glossaire).
   rev657     2026-12-17  Légendes officielles en images (environ 190 couches) : chaque ligne s'affiche avec le symbole découpé de l'image et le texte dans la police du site (textes relus et corrigés), dans la légende de la carte et le glossaire; titres de groupe en sous-titres; si l'image du serveur change, retour à l'image recolorée.
+  rev658     2026-12-17  Légendes redessinées : une image déjà en mémoire sans autorisation est redemandée, et un échec passager n'est plus retenu (quelques légendes restaient en image).
 -->
 <html lang="fr-CA">
 <head>
@@ -6598,8 +6599,8 @@ function lgSplitRows(src, l) {
   const key = l + "|" + src; if (LGS_CACHE.has(key)) return LGS_CACHE.get(key);
   const pr = new Promise(ok => {
     const lab = LG_TXT[l]; if (!lab) return ok(null);
-    const im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = "anonymous";
-    im.onerror = () => ok(null);
+    const im = new Image(); let try2 = !/^data:/.test(src); if (try2) im.crossOrigin = "anonymous";
+    im.onerror = () => { if (try2) { try2 = false; im.src = src + (src.includes("?") ? "&" : "?") + "lgs=1"; } else ok(null); };
     im.onload = () => { try {
       const w = im.naturalWidth, h = im.naturalHeight; if (w < 30 && h < 30) return ok(null);
       const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
@@ -6619,9 +6620,9 @@ function lgSplitRows(src, l) {
         tx.putImageData(S, 0, 0);
         return `<div class="li lgsplit"><span class="lgsymw"><img class="lgsym" data-lgfix="1" src="${t.toDataURL("image/png")}" width="${cw}" height="${ch}" alt=""></span><span>${esc(lab[i])}</span></div>`;
       }).join(""));
-    } catch (e) { ok(null); } };
+    } catch (e) { if (try2) { try2 = false; im.src = src + (src.includes("?") ? "&" : "?") + "lgs=1"; } else ok(null); } };
     im.src = src; });
-  LGS_CACHE.set(key, pr); return pr;
+  LGS_CACHE.set(key, pr); pr.then(h => { if (!h) LGS_CACHE.delete(key); }); return pr;
 }
 function lgLayerOf(img) { if (img.dataset.lgl) return img.dataset.lgl; const m = String(img.dataset.src0 || img.getAttribute("src") || "").match(/[?&]LAYER=([^&]+)/i); return m ? decodeURIComponent(m[1]) : ""; }
 function lgSplit(img, root, l) {
