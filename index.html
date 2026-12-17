@@ -658,6 +658,7 @@
   rev649     2026-12-17  Points d'intérêt : nouvelles icônes au goût du jour (pastille carrée arrondie, symbole blanc plein dessiné pour le site, couleurs plus franches; dépanneur en cyan), point coloré quand on dézoome (l'icône revient au survol), même style dans la légende et en 3D; zones de clic inchangées.
   rev650     2026-12-17  Symboles au goût du jour pour les couches dessinées par le site, dans le style des points d'intérêt : terrains contaminés (baril), émetteurs de polluants (cheminée), industries à risque (usine), lieux d'enfouissement (poubelle), eau potable (robinet), stations d'épuration (goutte), postes électriques (éclair); pastille carrée arrondie à partir de l'échelle d'un quartier, point coloré de plus loin; couleurs et clics inchangés. Point analysé : épingle. Légendes assorties; conditions : « Les symboles des points sont dessinés par Cadastre explore ».
   rev651     2026-12-17  Glossaire : l'icône de la carte s'affiche devant le nom des couches qui en ont une (points d'intérêt, terrains contaminés, émetteurs, industries à risque, lieux d'enfouissement, eau potable, stations d'épuration, postes électriques); la recherche dans le glossaire les garde.
+  rev652     2026-12-17  Avantages du secteur : un clic sur un lieu le montre sur la carte avec l'icône de sa catégorie (même style que les points d'intérêt) et ouvre sa fiche avec « Itinéraire (Google Maps) » et « Voir dans OpenStreetMap »; un clic sur l'icône rouvre la fiche; le nom s'affiche au survol.
 -->
 <html lang="fr-CA">
 <head>
@@ -1061,6 +1062,10 @@
   .leaflet-container.poismall .poimk:hover .poi svg{display:block}
   .glsrct th .glic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25);margin-top:-1px}
   .glsrct th .glthw{display:flex;align-items:flex-start;gap:8px}
+  .amenmk{background:none;border:0}
+  .amenmk .poi{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--c);border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 0 3px rgba(var(--accr,159,211,176),.6),0 2px 8px rgba(0,0,0,.4);cursor:pointer;transition:transform .15s}
+  .amenmk:hover .poi{transform:scale(1.1)}
+  .amenmk::before{content:"";position:absolute;inset:-8px;border-radius:50%}
   .legend .li .ic.glysw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .legend .li .ic.pwrsq{width:16px;height:16px;border-radius:5px}
   .legend .li .ic.anlg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:none;box-shadow:none}
@@ -3333,6 +3338,7 @@ const RESTORE = (() => {
 })();
 // Couches dessinées par le site (rev650) : pastille carrée arrondie et symbole blanc plein à partir de l'échelle d'un quartier; point coloré de plus loin
 const GLY = {"barrel": "M5 4.5C5 3 8 2 12 2s7 1 7 2.5v15C19 21 16 22 12 22s-7-1-7-2.5zM5 8.6c1.6.9 4.2 1.4 7 1.4s5.4-.5 7-1.4v2c-1.6.9-4.2 1.4-7 1.4s-5.4-.5-7-1.4zM5 15c1.6.9 4.2 1.4 7 1.4s5.4-.5 7-1.4v2c-1.6.9-4.2 1.4-7 1.4s-5.4-.5-7-1.4z", "chimney": "M3 22V11l5 3V11l5 3V4h4l1.5 18zM16 1.5a2.5 2.5 0 0 1 4.6-.2 2.2 2.2 0 0 1 1.4 4 2 2 0 0 1-2.5 1.2A2.4 2.4 0 0 1 16 5z", "factory": "M2 22V10.5l6 3.5V10.5l6 3.5V3h3.5l1 7.5H22V22zM6 17h2.5v2.5H6zM11 17h2.5v2.5H11zM16 17h2.5v2.5H16z", "trash": "M8.5 2h7l.8 2H21v2.5H3V4h4.7zM4.5 8h15l-1.3 12.5A2 2 0 0 1 16.2 22H7.8a2 2 0 0 1-2-1.5zM9 10.5v9h1.8v-9zM13.2 10.5v9H15v-9z", "faucet": "M3 6h7V3.5h4V6h5a3 3 0 0 1 3 3v3.5h-4V10H3zM20 15s-2 2.4-2 3.8a2 2 0 0 0 4 0c0-1.4-2-3.8-2-3.8z", "waves": "M12 1.5S6.5 7.8 6.5 11.5a5.5 5.5 0 0 0 11 0C17.5 7.8 12 1.5 12 1.5zM1.5 18.5c2.2 0 2.2-1.5 4.4-1.5s2.2 1.5 4.4 1.5 2.2-1.5 4.4-1.5 2.2 1.5 4.4 1.5 2.2-1.5 3.4-1.5v2.4c-1.2 0-1.2 1.5-3.4 1.5s-2.2-1.5-4.4-1.5-2.2 1.5-4.4 1.5-2.2-1.5-4.4-1.5-2.2 1.5-4.4 1.5z", "bolt": "M13.5 1.5L4 14h7l-1.5 8.5L20 10h-7.2z"};
+Object.assign(GLY, {"tree": "M12 1.5l6.5 8.5h-3l4.5 6h-6.5V22h-3v-6H4l4.5-6h-3z", "bus": "M5 2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-1.5 1.9V22h-3v-2h-9v2h-3v-2.1A2 2 0 0 1 3 18V4a2 2 0 0 1 2-2zM5.5 5v6h13V5zM7.5 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM16.5 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z", "cap": "M12 3l11 5.5L12 14 1 8.5zM5.5 12.3l6.5 3.3 6.5-3.3V17c0 1.8-3 3.5-6.5 3.5S5.5 18.8 5.5 17zM21 9.5h1.5v6H21z", "child": "M12 1.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6.5 8.5h11l3 6.5-2.2 1-2.3-4.5V22h-2.7v-6.5h-2.6V22H8V11.5l-2.3 4.5-2.2-1z", "flame": "M12.5 1.5c.5 3.5 6.5 6.5 6.5 12.5a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5 0 2.5 1 4 2.5 4.5C10 9 12 6 12.5 1.5zM12 14.5c-1.8 2-2.5 3.2-2.5 4.5a2.5 2.5 0 0 0 5 0c0-1.3-.7-2.5-2.5-4.5z", "paw": "M12 11.5c3 0 6.5 4 6.5 6.8 0 2.4-2 3.2-3.6 3.2-1.4 0-1.9-.7-2.9-.7s-1.5.7-2.9.7c-1.6 0-3.6-.8-3.6-3.2 0-2.8 3.5-6.8 6.5-6.8zM8.7 2.5c1.5 0 2.5 1.7 2.5 3.5S10.2 9.5 8.7 9.5 6.2 7.8 6.2 6s1-3.5 2.5-3.5zM15.3 2.5c1.5 0 2.5 1.7 2.5 3.5s-1 3.5-2.5 3.5-2.5-1.7-2.5-3.5 1-3.5 2.5-3.5zM3.5 8.5c1.3 0 2.3 1.4 2.3 2.9S5 14 3.6 14 1.2 12.7 1.2 11.2 2.2 8.5 3.5 8.5zM20.5 8.5c1.3 0 2.3 1.4 2.3 2.9s-1 2.6-2.4 2.6-2.4-1.3-2.4-2.8 1.2-2.7 2.5-2.7z", "tent": "M12 2l1.2 1.6L11.9 5 22.5 21H1.5L10.7 5.8 9.6 3.6 10.8 2l1.2 1.6zM12 11.5l-4 9.5h8z", "barn": "M12 1.5l9 5.5 1.5 4.5H20V22H4V11.5H1.5L3 7zM9.5 5.8v2.4h5V5.8zM7 12.5V22h10v-9.5zM8.3 13.8l3.7 3.7 3.7-3.7v1.5L13.5 17.5l2.2 2.2v1.5L12 17.5l-3.7 3.7v-1.5l2.2-2.2-2.2-2.2z", "pin": "M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 13.5 7.5 13.5s7.5-8.1 7.5-13.5A7.5 7.5 0 0 0 12 1.5zM12 6a3 3 0 1 1 0 6 3 3 0 0 1 0-6z", "mountain": "M8.5 4.5l4 6.3 2.5-3.3L23 21H1zM8.5 9.2l-1.8 2.8 1.8 1.3 1.8-1.3z"});
 const glyP = {}, glyPath = k => glyP[k] || (glyP[k] = new Path2D(GLY[k]));
 const glySw = (c, k) => `<span class="ic glysw" style="--c:${c}"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="${GLY[k]}"/></svg></span>`;
 L.IconCircle = L.CircleMarker.extend({
@@ -6822,7 +6828,7 @@ function featPopup(f) {
     + `<button type="button" class="tapxy featxy" data-c="${c}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${c}</button>`
     + (links.length ? `<div class="featl">${links.map(([t, u]) => `<a href="${esc(featUrl(u))}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>` : "")
     + (f.go ? `<button type="button" class="tapgo featgo">${LG("Analyser ce lieu", "Analyze this place")}</button>` : "");
-  featPop = L.popup({ className: "tappop featpop", closeButton: false, autoPanPadding: [20, 90], minWidth: 180, maxWidth: 280 }).setLatLng([f.lat, f.lng]).setContent(el).openOn(map);
+  featPop = L.popup({ className: "tappop featpop", closeButton: false, autoPanPadding: [20, 90], minWidth: 180, maxWidth: 280, ...(f.off ? { offset: f.off } : {}) }).setLatLng([f.lat, f.lng]).setContent(el).openOn(map);
   el.querySelector(".featx").addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); map.closePopup(featPop); featPop = null; });
   const go = el.querySelector(".featgo");   // zone de zonage : le lieu cliqué peut quand même être analysé
   if (go) go.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); map.closePopup(featPop); featPop = null; previewAt(f.lat, f.lng, { origin: "Point choisi sur la carte", reverse: true }); });
@@ -7103,12 +7109,29 @@ const CUBF1 = { 1: "Résidentiel", 2: "Industrie manufacturière", 3: "Industrie
 const CUBF = { "1000": "Logement", "1100": "Chalet ou maison de villégiature", "9100": "Terrain vacant (non aménagé, non exploité)" };
 // Avantages du secteur : un lieu montré sur la carte à la fois, sans toucher au point analysé ni à la fiche
 let amenMark = null;
-function hideAmen() { if (amenMark) { map.removeLayer(amenMark); amenMark = null; } document.querySelectorAll(".amenlink.on").forEach(b => b.classList.remove("on")); }
+function hideAmen() { if (amenPop && featPop === amenPop) { map.closePopup(featPop); featPop = null; } amenPop = null; if (amenMark) { map.removeLayer(amenMark); amenMark = null; } document.querySelectorAll(".amenlink.on").forEach(b => b.classList.remove("on")); }
+// icône de la catégorie de la carte (même style que les points d'intérêt)
+const AMEN_ICO = { "c-epic": ["poi", "poiepic"], "c-garage": ["poi", "poigarage"], "c-gas": ["poi", "poifuel"], "c-mall": ["poi", "poidep"], "c-park": ["#16A34A", "tree"], "c-dogpark": ["#9A5B34", "paw"],
+  "c-ecole": ["#4F46E5", "cap"], "c-garderie": ["#F59E0B", "child"], "c-caserne": ["#DC2626", "flame"], "c-transit": ["#334155", "bus"], "c-plein": ["#15803D", "tent"], "c-local": ["#B45309", "barn"], "c-sentiers": ["#475569", "mountain"] };
+function amenIco(key) {
+  const a = AMEN_ICO[key] || ["#1f5f8b", "pin"];
+  if (a[0] === "poi") { const p = POI.find(x => x.id === a[1]); if (p) return [p.c, poiSvg(p, 15)]; }
+  return [a[0], `<svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="${GLY[a[1]]}"/></svg>`];
+}
+let amenPop = null;
 function showAmen(lat, lng, nom, btn) {
   hideAmen();
-  amenMark = L.circleMarker([lat, lng], { radius: 8, color: "#10201a", weight: 2, fillColor: "#9fd3b0", fillOpacity: 1 }).addTo(map)
-    .bindTooltip(nom, { permanent: true, direction: "top", offset: [0, -8], className: "amentip" });
+  const cd = btn && btn.closest ? btn.closest('[id^="c-"]') : null, key = cd ? cd.id : "", ttl = cd && cd.querySelector("h3 span") ? cd.querySelector("h3 span").textContent.trim() : "";
+  const [col, svg] = amenIco(key);
+  const pop = () => { featPopup({ kind: ttl, name: nom, lat, lng, off: [0, -9], links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`],
+    [LG("Voir dans OpenStreetMap", "View in OpenStreetMap"), `https://www.openstreetmap.org/?mlat=${(+lat).toFixed(6)}&mlon=${(+lng).toFixed(6)}#map=18/${(+lat).toFixed(6)}/${(+lng).toFixed(6)}`]] }); amenPop = featPop; };
+  const mk = amenMark = L.marker([lat, lng], { pane: anaPane(), keyboard: false, riseOnHover: true, title: nom,
+    icon: L.divIcon({ className: "amenmk", html: `<span class="poi" style="--c:${col}">${svg}</span>`, iconSize: [28, 28], iconAnchor: [14, 14] }) }).addTo(map)
+    .bindTooltip(nom, { direction: "top", offset: [0, -14], className: "amentip" });
+  mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); pop(); });
   if (btn) btn.classList.add("on");
+  let op = false; const open = () => { if (op || amenMark !== mk) return; op = true; pop(); };
+  map.once("moveend", open); setTimeout(open, 900);   // la fiche s'ouvre une fois la carte recentrée
   const pts = [[lat, lng]]; if (marker) pts.push(marker.getLatLng());
   const a = document.querySelector("aside"), side = !isMobile() && a && !a.classList.contains("hidden") ? a.getBoundingClientRect().right + 20 : 40;
   if (isMobile()) setSheet("peek");
