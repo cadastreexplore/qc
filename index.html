@@ -655,6 +655,7 @@
   rev646     2026-12-17  Conditions, « Licences et modifications » : licences précisées (CC BY 4.0 pour la plupart; CC BY-ND 4.0 pour les limites de charge du MTMD, affichées sans modification) (FR/EN).
   rev647     2026-12-17  iPhone et iPad : l'écran ne s'agrandit plus quand on touche un champ pour écrire (tous les champs du site); le zoom à deux doigts reste possible. Aucun changement sur ordinateur ni sur Android.
   rev648     2026-12-17  Geoapify (forfait gratuit, usage commercial) remplace OSRM (distances en voiture) et Photon (recherche d'adresses de secours), et précède Nominatim (adresse de secours d'un point), par la fonction Supabase « geo » (clé sur le serveur, mémoire temporaire, IP du visiteur jamais transmise); distances en voiture pour les 6 lieux les plus proches; Overpass : Private.coffee d'abord, autres serveurs en secours seulement; sources « Powered by Geoapify », vérification des services, conditions et confidentialité à jour (FR/EN).
+  rev649     2026-12-17  Points d'intérêt : nouvelles icônes au goût du jour (pastille carrée arrondie, symbole blanc plein dessiné pour le site, couleurs plus franches; dépanneur en cyan), point coloré quand on dézoome (l'icône revient au survol), même style dans la légende et en 3D; zones de clic inchangées.
 -->
 <html lang="fr-CA">
 <head>
@@ -1040,9 +1041,9 @@
   .dynmode{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:24px;height:28px;padding:0 12px;font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
   .dynmode:hover{background:rgba(var(--fg,255,255,255),.12)}
   .dyn3d .dynrz{display:none}
-  /* points d'intérêt : pastille ronde de la couleur de la catégorie, icône blanche; nom de près */
+  /* points d'intérêt : pastille carrée arrondie de la couleur de la catégorie, symbole blanc plein; point coloré de loin; nom de près */
   .poimk{background:none;border:0}
-  .poimk .poi{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s;cursor:pointer}
+  .poimk .poi{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--c);border:2px solid #fff;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .15s,border-radius .15s;cursor:pointer}
   .poimk:hover .poi{transform:scale(1.15)}
   .poimk .poin{display:none;position:absolute;left:50%;top:25px;transform:translateX(-50%);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--c);filter:brightness(.8);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
   .leaflet-container.poilab .poimk .poin{display:block}
@@ -1052,9 +1053,11 @@
     .poimk::before{content:"";position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px;border-radius:50%}
     .pwrsq,.measpt{position:relative} .pwrsq::before,.measpt::before{content:"";position:absolute;inset:-15px;border-radius:50%}
   }
-  .leaflet-container.poismall .poimk .poi{transform:scale(.72);border-width:1.5px}
-  .leaflet-container.poismall .poimk:hover .poi{transform:scale(.9)}
-  .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--c);border:1.5px solid #fff;box-sizing:border-box}
+  .leaflet-container.poismall .poimk .poi{transform:scale(.46);border-radius:50%;border-width:4px}
+  .leaflet-container.poismall .poimk .poi svg{display:none}
+  .leaflet-container.poismall .poimk:hover .poi{transform:scale(.9);border-radius:8px;border-width:2px}
+  .leaflet-container.poismall .poimk:hover .poi svg{display:block}
+  .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .dyn3d{container-type:inline-size}
   .dynfond{-webkit-appearance:none;appearance:none;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;height:28px;padding:0 26px 0 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:200px;text-overflow:ellipsis}
   .dynfond:hover{background-color:rgba(var(--fg,255,255,255),.12)}
@@ -5350,37 +5353,37 @@ const POI_Z = 12;   // affichés à partir de l'échelle d'une petite ville (pas
 { const pn = map.createPane("poiP"); pn.style.zIndex = 615; }
 // Téléphone et tablette (pointeur imprécis) : zones de toucher agrandies autour des points de la carte, sans changer leur dessin
 const TAP_COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches), TAP_TOL = TAP_COARSE ? 14 : 7, tapCanvas = L.canvas({ padding: 0.3, tolerance: TAP_TOL });   // zone de clic élargie autour des points, à la souris comme au doigt
-const POI_IC = {
-  resto: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 0-3 2-3 5v4h3v9"/>',
-  cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
-  fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M7 8h6M15 10h2a1 1 0 0 1 1 1v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
-  plug: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
-  bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.5"/>',
-  cart: '<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/>',
-  shop: '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
-  cross: '<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
-  bank: '<path d="M12 3l9 5H3zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
-  tool: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 1-2-2z"/>',
-  bottle: '<path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-  book: '<path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"/>',
-  car: '<path d="M5 16l1.5-5h11L19 16M4 16h16v3H4zM7 19v1M17 19v1"/>'
+const POI_IC = {   // symboles pleins dessinés pour Cadastre explore (rev649)
+  resto: 'M6 2h1.4v6h1.1V2h1.4v6H11V2h1.4v7a2.6 2.6 0 0 1-2 2.5V22H8.4V11.5a2.6 2.6 0 0 1-2-2.5zM15.5 2C18 2 19.5 4.6 19.5 8.5V13h-2v9h-2z',
+  cafe: 'M7 1.5h2v4H7zM11 1.5h2v4h-2zM3 7.5h13V13a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM16.6 8.5h.9a3.3 3.3 0 0 1 0 6.6h-1.4a7 7 0 0 0 .4-2.1h1a1.2 1.2 0 0 0 0-2.4h-.9zM2.5 20.5h16V22h-16z',
+  fuel: 'M4 4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16H4zM6.5 4.5v4.5h6V4.5zM3 20h13v2.5H3zM15.5 9h1.7a1.8 1.8 0 0 1 1.8 1.8v5a.9.9 0 0 0 1.8 0V8.6l-2.4-2.4 1.3-1.3 3 3V15.8a2.8 2.8 0 0 1-5.5 0v-5h-1.7z',
+  plug: 'M13.5 1.5L4 14h7l-1.5 8.5L20 10h-7.2z',
+  bed: 'M2 5h2.2v8H22v6.5h-2.2V17H4.2v2.5H2zM7.3 7a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM11 7.5h7.5A3.5 3.5 0 0 1 22 11v.8H11z',
+  cart: 'M1 2.5h3.7l.7 3H22.5l-2.6 9.5H7.5zM9 17.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM18 17.5a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z',
+  shop: 'M3.5 2.5h17l2 6.3a3.2 3.2 0 0 1-5.4 2.6 3.3 3.3 0 0 1-5.1 0 3.3 3.3 0 0 1-5.1 0A3.2 3.2 0 0 1 1.5 8.8zM4 13.3a5 5 0 0 0 3.5-.4 5.1 5.1 0 0 0 4.5 0 5.1 5.1 0 0 0 4.5 0 5 5 0 0 0 3.5.4V22h-6v-5.5h-4V22H4z',
+  cross: 'M9 2.5h6v6.5h6.5v6H15v6.5H9V15H2.5V9H9z',
+  bank: 'M12 1.5l10.5 5.3V9H1.5V6.8zM3.5 10.5h3.2v7.5H3.5zM10.4 10.5h3.2v7.5h-3.2zM17.3 10.5h3.2v7.5h-3.2zM1.5 19.5h21V22h-21z',
+  tool: 'M21.6 5.6a6 6 0 0 1-7.9 6.4L6.6 19.1a2.5 2.5 0 0 1-3.6-3.6l7.1-7.1A6 6 0 0 1 16.6 0.5l-3.4 3.4 1 3.9 3.9 1z',
+  bottle: 'M10 .8h4V5.3l2.3 3.1a3.5 3.5 0 0 1 .7 2.1V21.2A2 2 0 0 1 15 23.2H9a2 2 0 0 1-2-2V10.5a3.5 3.5 0 0 1 .7-2.1L10 5.3zM9.3 12.8v5.4h5.4v-5.4z',
+  mail: 'M2 6.2A2.2 2.2 0 0 1 4.2 4h15.6A2.2 2.2 0 0 1 22 6.2v.5l-10 6.5L2 6.7zM2 9.3l10 6.4 10-6.4v8.5a2.2 2.2 0 0 1-2.2 2.2H4.2A2.2 2.2 0 0 1 2 17.8z',
+  book: 'M11 5.2C9 3.7 5.8 3.1 1.5 3.6v15.5c4.3-.5 7.5.1 9.5 1.6zM13 5.2c2-1.5 5.2-2.1 9.5-1.6v15.5c-4.3-.5-7.5.1-9.5 1.6z',
+  car: 'M5.8 4.5h12.4l2.8 7v8h-3.2V18H6.2v1.5H3v-8zM7.4 6.8l-1.6 4.2h12.4l-1.6-4.2zM6.8 13.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM17.2 13.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z'
 };
 const POI = [
-  { id: "poiresto", v: ["restaurant", "fast_food", "food_court"], s: ["Restaurant", "Restaurant"], c: "#e8710a", ic: "resto", q: ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], m: t => /^(restaurant|fast_food|food_court)$/.test(t.amenity) },
-  { id: "poicafe", v: ["cafe", "bakery", "pastry"], s: ["Café ou boulangerie", "Café or bakery"], c: "#a0522d", ic: "cafe", q: ['nwr["amenity"="cafe"]', 'nwr["shop"~"^(bakery|pastry)$"]'], m: t => t.amenity === "cafe" || /^(bakery|pastry)$/.test(t.shop) },
-  { id: "poifuel", v: ["fuel"], s: ["Station-service", "Gas station"], c: "#1a73e8", ic: "fuel", q: ['nwr["amenity"="fuel"]'], m: t => t.amenity === "fuel" },
-  { id: "poicharge", v: ["charging_station"], s: ["Borne de recharge", "EV charging station"], c: "#188038", ic: "plug", q: ['nwr["amenity"="charging_station"]'], m: t => t.amenity === "charging_station" },
-  { id: "poihotel", v: ["hotel", "motel", "guest_house", "hostel", "chalet", "apartment"], s: ["Hébergement", "Lodging"], c: "#c2185b", ic: "bed", q: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|chalet|apartment)$"]'], m: t => /^(hotel|motel|guest_house|hostel|chalet|apartment)$/.test(t.tourism) },
-  { id: "poiepic", v: ["supermarket", "greengrocer", "butcher", "deli", "grocery", "farm"], s: ["Épicerie", "Grocery store"], c: "#00897b", ic: "cart", q: ['nwr["shop"~"^(supermarket|greengrocer|butcher|deli|grocery|farm)$"]'], m: t => /^(supermarket|greengrocer|butcher|deli|grocery|farm)$/.test(t.shop) },
-  { id: "poidep", v: ["convenience"], s: ["Dépanneur", "Convenience store"], c: "#26a69a", ic: "shop", q: ['nwr["shop"="convenience"]'], m: t => t.shop === "convenience" },
-  { id: "poipharma", v: ["pharmacy", "chemist"], s: ["Pharmacie", "Pharmacy"], c: "#d93025", ic: "cross", q: ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], m: t => t.amenity === "pharmacy" || t.shop === "chemist" },
-  { id: "poibank", v: ["bank", "atm"], s: ["Banque ou guichet", "Bank or ATM"], c: "#3949ab", ic: "bank", q: ['nwr["amenity"~"^(bank|atm)$"]'], m: t => /^(bank|atm)$/.test(t.amenity) },
-  { id: "poiquinc", v: ["hardware", "doityourself"], s: ["Quincaillerie", "Hardware store"], c: "#795548", ic: "tool", q: ['nwr["shop"~"^(hardware|doityourself)$"]'], m: t => /^(hardware|doityourself)$/.test(t.shop) },
-  { id: "poisaq", v: ["alcohol", "wine"], s: ["SAQ ou boutique d'alcool", "SAQ or liquor store"], c: "#8e24aa", ic: "bottle", q: ['nwr["shop"~"^(alcohol|wine)$"]'], m: t => /^(alcohol|wine)$/.test(t.shop) },
-  { id: "poiposte", v: ["post_office"], s: ["Bureau de poste", "Post office"], c: "#b8860b", ic: "mail", q: ['nwr["amenity"="post_office"]'], m: t => t.amenity === "post_office" },
-  { id: "poibiblio", v: ["library"], s: ["Bibliothèque", "Library"], c: "#827717", ic: "book", q: ['nwr["amenity"="library"]'], m: t => t.amenity === "library" },
-  { id: "poigarage", v: ["car_repair", "tyres"], s: ["Garage", "Car repair shop"], c: "#546e7a", ic: "car", q: ['nwr["shop"~"^(car_repair|tyres)$"]'], m: t => /^(car_repair|tyres)$/.test(t.shop) }
+  { id: "poiresto", v: ["restaurant", "fast_food", "food_court"], s: ["Restaurant", "Restaurant"], c: "#EA580C", ic: "resto", q: ['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]'], m: t => /^(restaurant|fast_food|food_court)$/.test(t.amenity) },
+  { id: "poicafe", v: ["cafe", "bakery", "pastry"], s: ["Café ou boulangerie", "Café or bakery"], c: "#9A5B34", ic: "cafe", q: ['nwr["amenity"="cafe"]', 'nwr["shop"~"^(bakery|pastry)$"]'], m: t => t.amenity === "cafe" || /^(bakery|pastry)$/.test(t.shop) },
+  { id: "poifuel", v: ["fuel"], s: ["Station-service", "Gas station"], c: "#2563EB", ic: "fuel", q: ['nwr["amenity"="fuel"]'], m: t => t.amenity === "fuel" },
+  { id: "poicharge", v: ["charging_station"], s: ["Borne de recharge", "EV charging station"], c: "#16A34A", ic: "plug", q: ['nwr["amenity"="charging_station"]'], m: t => t.amenity === "charging_station" },
+  { id: "poihotel", v: ["hotel", "motel", "guest_house", "hostel", "chalet", "apartment"], s: ["Hébergement", "Lodging"], c: "#DB2777", ic: "bed", q: ['nwr["tourism"~"^(hotel|motel|guest_house|hostel|chalet|apartment)$"]'], m: t => /^(hotel|motel|guest_house|hostel|chalet|apartment)$/.test(t.tourism) },
+  { id: "poiepic", v: ["supermarket", "greengrocer", "butcher", "deli", "grocery", "farm"], s: ["Épicerie", "Grocery store"], c: "#0D9488", ic: "cart", q: ['nwr["shop"~"^(supermarket|greengrocer|butcher|deli|grocery|farm)$"]'], m: t => /^(supermarket|greengrocer|butcher|deli|grocery|farm)$/.test(t.shop) },
+  { id: "poidep", v: ["convenience"], s: ["Dépanneur", "Convenience store"], c: "#0891B2", ic: "shop", q: ['nwr["shop"="convenience"]'], m: t => t.shop === "convenience" },
+  { id: "poipharma", v: ["pharmacy", "chemist"], s: ["Pharmacie", "Pharmacy"], c: "#DC2626", ic: "cross", q: ['nwr["amenity"="pharmacy"]', 'nwr["shop"="chemist"]'], m: t => t.amenity === "pharmacy" || t.shop === "chemist" },
+  { id: "poibank", v: ["bank", "atm"], s: ["Banque ou guichet", "Bank or ATM"], c: "#4F46E5", ic: "bank", q: ['nwr["amenity"~"^(bank|atm)$"]'], m: t => /^(bank|atm)$/.test(t.amenity) },
+  { id: "poiquinc", v: ["hardware", "doityourself"], s: ["Quincaillerie", "Hardware store"], c: "#B45309", ic: "tool", q: ['nwr["shop"~"^(hardware|doityourself)$"]'], m: t => /^(hardware|doityourself)$/.test(t.shop) },
+  { id: "poisaq", v: ["alcohol", "wine"], s: ["SAQ ou boutique d'alcool", "SAQ or liquor store"], c: "#9333EA", ic: "bottle", q: ['nwr["shop"~"^(alcohol|wine)$"]'], m: t => /^(alcohol|wine)$/.test(t.shop) },
+  { id: "poiposte", v: ["post_office"], s: ["Bureau de poste", "Post office"], c: "#CA8A04", ic: "mail", q: ['nwr["amenity"="post_office"]'], m: t => t.amenity === "post_office" },
+  { id: "poibiblio", v: ["library"], s: ["Bibliothèque", "Library"], c: "#65A30D", ic: "book", q: ['nwr["amenity"="library"]'], m: t => t.amenity === "library" },
+  { id: "poigarage", v: ["car_repair", "tyres"], s: ["Garage", "Car repair shop"], c: "#475569", ic: "car", q: ['nwr["shop"~"^(car_repair|tyres)$"]'], m: t => /^(car_repair|tyres)$/.test(t.shop) }
 ];
 /* Points d'intérêt : tuiles vectorielles OpenFreeMap (données OpenStreetMap, gratuites, sans compte, servies par un réseau de cache).
    Les tuiles du niveau 14 contiennent tous les points d'intérêt; la fiche détaillée (adresse, téléphone, heures) vient de Nominatim au clic. */
@@ -5449,7 +5452,7 @@ async function poiOpen(p, el, t, lat, lng) {
   poiCard(p, el, t, lat, lng);
 }
 let poiPartial = false;
-const poiSvg = (p, w) => `<svg viewBox="0 0 24 24" width="${w || 14}" height="${w || 14}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${POI_IC[p.ic]}</svg>`;
+const poiSvg = (p, w) => `<svg viewBox="0 0 24 24" width="${w || 14}" height="${w || 14}" fill="#fff" fill-rule="evenodd" aria-hidden="true"><path d="${POI_IC[p.ic]}"/></svg>`;
 const poiOn = () => POI.filter(p => $(p.id) && $(p.id).checked);
 let poiTimer = 0, poiCtrl = null;
 // Heures d'OpenStreetMap (« Mo-Fr 09:00-17:00 ») en français
@@ -5514,7 +5517,7 @@ function poiSync() {
 map.on("moveend", () => { if (poiOn().length) { clearTimeout(poiTimer); poiTimer = setTimeout(poiLoad, 400); } });
 function poiLegend() {
   const on = poiOn(); if (!on.length) return "";
-  return `<div class="lg">${LG("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)")}</div>` + on.map(p => `<div class="li"><span class="ic poilg" style="--c:${p.c}">${poiSvg(p, 11)}</span>${esc(LG(...POI_NAMES[p.id]))}</div>`).join("")
+  return `<div class="lg">${LG("Points d'intérêt (OpenStreetMap)", "Points of interest (OpenStreetMap)")}</div>` + on.map(p => `<div class="li"><span class="ic poilg" style="--c:${p.c}">${poiSvg(p, 12)}</span>${esc(LG(...POI_NAMES[p.id]))}</div>`).join("")
     + (map.getZoom() < POI_Z ? `<div class="li dimnote">${LG("Visibles en zoomant à l'échelle d'une ville.", "Visible when zoomed in to town level.")}</div>` : poiPartial ? `<div class="li dimnote">${LG("Zoomez pour les voir sur toute la carte.", "Zoom in to see them across the whole map.")}</div>` : "");
 }
 const POI_NAMES = {poibiblio: ["Bibliothèques", "Libraries"], poiresto: ["Restaurants", "Restaurants"], poicafe: ["Cafés et boulangeries", "Cafés and bakeries"], poifuel: ["Stations-service", "Gas stations"], poicharge: ["Bornes de recharge", "EV charging stations"], poihotel: ["Hébergement", "Lodging"], poiepic: ["Épiceries", "Grocery stores"], poidep: ["Dépanneurs", "Convenience stores"], poipharma: ["Pharmacies", "Pharmacies"], poibank: ["Banques et guichets", "Banks and ATMs"], poiquinc: ["Quincailleries", "Hardware stores"], poisaq: ["SAQ et alcool", "SAQ and liquor stores"], poiposte: ["Bureaux de poste", "Post offices"], poigarage: ["Garages", "Car repair shops"]};
