@@ -660,6 +660,7 @@
   rev651     2026-12-17  Glossaire : l'icône de la carte s'affiche devant le nom des couches qui en ont une (points d'intérêt, terrains contaminés, émetteurs, industries à risque, lieux d'enfouissement, eau potable, stations d'épuration, postes électriques); la recherche dans le glossaire les garde.
   rev652     2026-12-17  Avantages du secteur : un clic sur un lieu le montre sur la carte avec l'icône de sa catégorie (même style que les points d'intérêt) et ouvre sa fiche avec « Itinéraire (Google Maps) » et « Voir dans OpenStreetMap »; un clic sur l'icône rouvre la fiche; le nom s'affiche au survol.
   rev653     2026-12-17  Avantages du secteur : au clic, le lieu est cherché dans OpenStreetMap (Nominatim, une demande au clic, gardée en mémoire); s'il est trouvé à moins de 400 m, sa fiche affiche l'adresse, le téléphone, les heures, le site Web et « Fiche OpenStreetMap », comme les points d'intérêt; sinon « Voir dans OpenStreetMap » ouvre la carte centrée sur le lieu.
+  rev654     2026-12-17  Glossaire : chaque couche montre les symboles de sa légende (couleurs, icônes, images officielles), dans un encadré au thème, sous sa description; remplis au fil du défilement, sans toucher à la carte ni aux couches cochées; adapté au cellulaire.
 -->
 <html lang="fr-CA">
 <head>
@@ -2320,6 +2321,44 @@ html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
   .lpadd[data-opreset]:hover,.lpadd[data-opreset]:focus-visible,.lpadd[data-opgo]:hover,.lpadd[data-opgo]:focus-visible,.acctprojbar .acctbtn2:hover,#pdfF .pdflogo .acctbtn2:hover,.lphead .acctbtn2[data-lpedit]:hover,.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amedit]:hover,.lphead .acctbtn2[data-amdel]:hover,.lphead .acctbtn2[data-amdup]:hover,.lphead .acctbtn2[data-lpsave]:hover,.lphead .acctbtn2[data-lpcancel]:hover,.lphead .acctbtn2[data-amsave]:hover,.lphead .acctbtn2[data-amcancel]:hover,#acctModal .pcall:hover,.acctfine a:hover,#acctModal a.privlink:hover,.glsrct td a:hover,.acctprojbar .acctbtn2:focus-visible,#pdfF .pdflogo .acctbtn2:focus-visible,.lphead .acctbtn2[data-lpedit]:focus-visible,.lphead .acctbtn2[data-lpdel]:focus-visible,.lphead .acctbtn2[data-amedit]:focus-visible,.lphead .acctbtn2[data-amdel]:focus-visible,.lphead .acctbtn2[data-amdup]:focus-visible,#acctModal .pcall:focus-visible{color:var(--fgc,#fff)!important;outline:none}
   .lphead.amlinks{gap:14px;justify-content:flex-start}
   .lphead .acctbtn2.tlconf[data-lpdel],.lphead .acctbtn2.tlconf[data-amdel],.lphead .acctbtn2[data-lpdel]:hover,.lphead .acctbtn2[data-amdel]:hover{color:#ff9d8c!important}
+
+  /* glossaire : symboles de la légende de chaque couche (mêmes styles que la légende, encadré au thème) */
+  .gllg .lgfoot{margin-top:8px;padding-top:7px;border-top:1px solid rgba(var(--fg,255,255,255),.15)}
+  .gllg .lgfoot a{color:var(--acc2,#bfe6cc);font-weight:600;font-size:11.5px;text-decoration:none;opacity:.9}
+  .gllg .lgfoot a:hover{text-decoration:underline;text-underline-offset:2px}
+  .gllg .lgfoot a:hover{opacity:1}
+  .gllg .li .ic.glysw{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .gllg .li .ic.pwrsq{width:16px;height:16px;border-radius:5px}
+  .gllg .li .ic.anlg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:none;box-shadow:none}
+  .gllg .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .gllg .lg{margin:6px 0 2px;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .gllg .li{display:flex;align-items:center;gap:7px;margin:3px 0;line-height:1.25}
+  .gllg .li img{width:18px;height:18px;flex:none}
+  .gllg .li img.lgfull{width:auto;height:auto;max-width:100%}
+  .gllg .lgramp{display:block}
+  .gllg .lgbar{display:block;height:9px;border-radius:5px;border:1px solid rgba(var(--fg,255,255,255),.45)}
+  .gllg .lgticks{display:flex;justify-content:space-between;margin-top:3px;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--fgc,#fff)}
+  .gllg .ic{width:18px;height:14px;flex:none;display:inline-block}
+  .gllg .lgcat .li img{width:auto;height:auto;max-width:100%}
+  .gllg .lg{color:rgba(var(--fg,255,255,255),.7)!important}
+  .gllg .li img{background:rgba(var(--fg,255,255,255),.1);border-radius:4px;padding:1px}
+  .gllg .li img.lgt{background:none;padding:0}
+  .gllg .li img.lgpad{background:rgba(var(--fg,255,255,255),.88)}
+  .gllg{margin:8px 0 2px;padding:6px 10px 7px;border-radius:10px;background:rgba(var(--fg,255,255,255),.06);border:1px solid rgba(var(--fg,255,255,255),.12);font-size:12.5px;max-width:100%;box-sizing:border-box;overflow:hidden}
+  .gllg .lg{margin:6px 0 2px}
+  .gllg > .lg:first-child{margin-top:2px}
+  .gllg .li{min-width:0;overflow-wrap:anywhere}
+  .gllg .li img{max-width:100%}
+  .gllg .lgscroll{max-height:none!important;overflow:visible!important}
+  .recbox .glsec .rectable th{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+  @media (max-width:600px){
+    .gllg{font-size:12px;padding:6px 8px}
+    .recbox .glsec .rectable,.recbox .glsec .rectable tbody{display:block;width:100%}
+    .recbox .glsec .rectable tr{display:block;padding:10px 0 11px;border-bottom:1px solid rgba(var(--fg,255,255,255),.12)}
+    .recbox .glsec .rectable tr[hidden]{display:none}
+    .recbox .glsec .rectable th,.recbox .glsec .rectable td{display:block;width:auto;padding:0;border-bottom:0}
+    .recbox .glsec .rectable th{margin-bottom:4px;color:var(--fgc,#fff);font-size:14px}
+  }
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
@@ -6556,8 +6595,8 @@ function lgThemeAll(root) {
   });
 }
 let LGT_OBS = null;
-function renderLegend() {
-  const box = $("lgb"); if (!box) return;
+function renderLegend(target) {
+  const box = target || $("lgb"); if (!box) return;
   const active = [...document.querySelectorAll("input[data-l]")].filter(i => i.checked).flatMap(i => i.dataset.l.split(",").map(Number));
   let h = `<div class="lg">Analyse</div>
     <div class="li"><span class="ic anlg"><svg viewBox="0 0 30 36" width="13" height="16" aria-hidden="true"><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="#1f5f8b" stroke="#fff" stroke-width="3"/><circle cx="15" cy="13.8" r="4.6" fill="#fff"/></svg></span>Point analysé</div>
@@ -6651,7 +6690,7 @@ function renderLegend() {
     [...box.children].forEach(el => { if (el.classList.contains("lg")) { cur = { r: ORD.indexOf(el.textContent.trim()), els: [] }; if (cur.r < 0) cur.r = ORD.length - 1.5; groups.push(cur); } if (cur) cur.els.push(el); });
     groups.sort((a, b) => a.r - b.r).forEach(g => g.els.forEach(el => box.appendChild(el))); }
   box.insertAdjacentHTML("beforeend", `<div class="lgfoot"><a href="#" class="glosslink">Glossaire</a></div>`);
-  try { lgThemeAll(box); if (!LGT_OBS && window.MutationObserver) { LGT_OBS = new MutationObserver(() => lgThemeAll(box)); LGT_OBS.observe(box, { childList: true, subtree: true }); } } catch (e) { /* rien */ }
+  try { lgThemeAll(box); if (!target && !LGT_OBS && window.MutationObserver) { LGT_OBS = new MutationObserver(() => lgThemeAll(box)); LGT_OBS.observe(box, { childList: true, subtree: true }); } } catch (e) { /* rien */ }
 }
 // Pastilles du menu des couches : mêmes symboles officiels que la légende
 function syncSwatches() {
@@ -9615,10 +9654,29 @@ function glIco(k) {
   } catch (e) { /* rien */ }
   return "";
 }
+function glLegendFor(k) {
+  const ins = [...document.querySelectorAll('#lyrPanel input[type="checkbox"]')].filter(i => i.name !== "fond"), me = ins.find(i => (window.lyrKey ? window.lyrKey(i) : i.id) === k); if (!me) return { h: "", wait: false };
+  const st = ins.map(i => i.checked), box = document.createElement("div"); box.className = "gllgtmp"; box.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden"; document.body.appendChild(box);
+  let wait = false;
+  try { ins.forEach(i => { i.checked = i === me; }); renderLegend(box); } catch (e) { /* rien */ } finally { ins.forEach((i, n) => { i.checked = st[n]; }); }
+  wait = /Chargement|Loading/.test(box.textContent);
+  const kids = [...box.children]; let drop = false;   // retire le bloc « Analyse », les notes et le lien du glossaire
+  kids.forEach((el, n) => { if (el.classList.contains("lg")) drop = n === 0; if (drop || el.classList.contains("lgfoot")) el.remove(); });
+  box.querySelectorAll(".li").forEach(li => { if (li.classList.contains("dimnote") || !li.querySelector("img,svg,.ic,.lgbar,.lgramp")) li.remove(); });
+  const hs = box.querySelectorAll(":scope > .lg"); if (hs.length === 1) hs[0].remove();
+  box.querySelectorAll(".lg").forEach(g => { const nx = g.nextElementSibling; if (!nx || nx.classList.contains("lg")) g.remove(); });
+  const n = box.querySelectorAll(".li").length, h = n && !(n === 1 && glIco(k)) ? box.innerHTML : "";
+  box.remove(); return { h, wait };
+}
+function glLegendFill(el, tries) {
+  const r = glLegendFor(el.dataset.k); el.innerHTML = r.h; el.hidden = !r.h;
+  if (r.h) try { lgThemeAll(el); } catch (e) { /* rien */ }
+  if (r.wait && (tries || 0) < 4) setTimeout(() => { if (el.isConnected) glLegendFill(el, (tries || 0) + 1); }, 1500);   // symboles encore en chargement
+}
 function glSrcRows(list) {   // list : [{ k, n }] — une ligne par couche : nom, liens vers la source
   return list.filter(x => GL_SRC[x.k] || GL_DESC[x.k] || GL_SRC_TXT[x.k]).map(x => { const d = GL_DESC[x.k] ? LG(GL_DESC[x.k][0], GL_DESC[x.k][1]) : "", l = glSrcLinks(x.k);
     const ic = glIco(x.k);
-    return `<tr class="glsrcrow"><th data-t="${esc(x.n)}">${ic ? `<span class="glthw">${ic}<span class="glnm">${esc(x.n)}</span></span>` : esc(x.n)}</th><td data-t="${esc(d + " " + glSrcTxt(x.k) + " " + (GL_SRC[x.k] || []).map(glSrcUrl).map(glSrcLab).join(" "))}">${d ? `<p class="gldtxt">${esc(d)}</p>` : ""}${l ? `<p class="gldsrc">${esc(LG("Source : ", "Source: "))}${l}</p>` : ""}</td></tr>`; }).join("");
+    return `<tr class="glsrcrow"><th data-t="${esc(x.n)}">${ic ? `<span class="glthw">${ic}<span class="glnm">${esc(x.n)}</span></span>` : esc(x.n)}</th><td data-t="${esc(d + " " + glSrcTxt(x.k) + " " + (GL_SRC[x.k] || []).map(glSrcUrl).map(glSrcLab).join(" "))}">${d ? `<p class="gldtxt">${esc(d)}</p>` : ""}${l ? `<p class="gldsrc">${esc(LG("Source : ", "Source: "))}${l}</p>` : ""}<div class="gllg" data-k="${esc(x.k)}" hidden></div></td></tr>`; }).join("");
 }
 function glAllLayers() {
   const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return [];
@@ -9644,6 +9702,9 @@ function openGloss() {
     + GLOSS.map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + srcTbl(LG("Description et sources des couches", "Layer descriptions and sources"), glSrcRows(AL), "") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
   const B = $("recBody"), q = B.querySelector(".glsrch");
   q.addEventListener("input", () => glFilter(B, q.value));
+  { const els = [...B.querySelectorAll(".gllg[data-k]")];   // symboles de la légende de chaque couche, remplis à l'affichage
+    if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); glLegendFill(e.target._gl || e.target); } }), { root: null, rootMargin: "300px 0px" }); els.forEach(el => { const t = el.closest("tr") || el; t._gl = el; io.observe(t); }); }
+    else els.forEach(el => glLegendFill(el)); }
   m.hidden = false; requestAnimationFrame(() => m.classList.add("show")); $("recClose").focus();
 }
 document.addEventListener("click", e => {   // glossaire : « Détail » ouvre ou ferme la description de la couche
