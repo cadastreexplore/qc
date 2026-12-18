@@ -689,6 +689,7 @@
   rev680     2026-12-18  Carte dynamique agrandie : les pastilles « regarder » et « se déplacer » côte à côte, centrées au-dessus de la barre du bas.
   rev681     2026-12-18  Carte dynamique en fenêtre : pastilles « regarder » et « se déplacer » côte à côte, centrées en bas de la fenêtre.
   rev682     2026-12-18  Carte dynamique : un clic sur une icône, un sentier, une ligne ou une zone de la carte ouvre la même fiche qu'en 2D (élément cliquable le plus proche, à environ 8 pixels près); la souris prend la forme d'une main au-dessus d'un élément cliquable; ailleurs, le clic analyse le lieu comme avant.
+  rev683     2026-12-18  Carte dynamique : le clic sur un sentier, une ligne, une zone ou un point se fait sur l'élément réellement dessiné sur le relief (à 7 pixels près), puis sur les icônes; point analysé affiché avec notre épingle (vert du logo), comme en 2D.
 -->
 <html lang="fr-CA">
 <head>
@@ -4432,7 +4433,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!ml || !ready) return;
     const F = [], mk = [];
     try { if (lotShape && map.hasLayer(lotShape)) { const g = lotShape.toGeoJSON(); (g.type === "FeatureCollection" ? g.features : [g]).forEach(f => F.push({ type: "Feature", geometry: f.geometry, properties: { c: "#1f5f8b", w: 3, o: 0.08 } })); } } catch (e) { /* rien */ }
-    try { if (marker && map.hasLayer(marker)) mk.push([marker.getLatLng(), '<div class="dynpt"></div>']); } catch (e) { /* rien */ }
+    try { if (marker && map.hasLayer(marker)) mk.push([marker.getLatLng(), '<div class="anpin">' + ANA_PIN + '</div>', null, "bottom"]); } catch (e) { /* rien */ }
     const G = window.MEAS_GEO && window.MEAS_GEO();
     if (G) {
       const ll = G.pts.map(p => [p[1], p[0]]), poly = G.mode !== "line" && ll.length >= 3;
@@ -4444,11 +4445,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const src = ml.getSource("sel"); if (src) src.setData({ type: "FeatureCollection", features: F });
     selMk.forEach(m => m.remove());
     try { POI.forEach(pc => { if (pc.grp && map.hasLayer(pc.grp)) pc.grp.eachLayer(lm => mk.push([lm.getLatLng(), `<span class="poi" style="--c:${pc.c};opacity:${opOf(pc.id, 1)}">${poiSvg(pc)}</span>`, lm])); }); } catch (e) { /* rien */ }   // points d'intérêt
-    selMk = mk.map(([p, h, lm]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
+    selMk = mk.map(([p, h, lm, an]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
       if (lm && lm._poi) { e.classList.add("poimk"); e.style.pointerEvents = "auto"; e.style.cursor = "pointer"; e.title = lm.options.title || "";
         ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(t => e.addEventListener(t, ev => ev.stopPropagation()));
         e.addEventListener("click", ev => { ev.stopPropagation(); const z = lm._poi; poiOpen(z.p, z.el, z.t, p.lat, p.lng); }); }
-      return new maplibregl.Marker({ element: e, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(ml); });
+      return new maplibregl.Marker({ element: e, anchor: an || "center", offset: an === "bottom" ? [0, 1] : [0, 0] }).setLngLat([p.lng, p.lat]).addTo(ml); });
   };
   // Couches de la carte 2D reproduites sur la 3D : images (services WMS, tuiles, exports ArcGIS) et dessins (points, lignes, surfaces).
   // WebGL exige que le service permette la lecture de ses images (CORS) : un essai par service; les couches refusées restent visibles en 2D.
@@ -4491,20 +4492,21 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     });
     CORS.set(key, p); return p;
   };
+  let OVL = [];   // éléments de la carte 2D reproduits en 3D (index dans les propriétés des dessins)
   const ovPaint = async () => {
     if (!ml || !ready) return;
-    const fonds = ovFonds(), want = [], feats = [];
+    const fonds = ovFonds(), want = [], feats = []; OVL = [];
     map.eachLayer(l => {
       if (fonds.has(l) || l === lotShape || l === marker) return;
       try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
       const r = ovRaster(l);
       if (r) { want.push({ id: "ov-" + (r.url.length.toString(36) + r.url.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7).toString(36)), r, op: (l.options.opacity ?? 1) * ovPaneOp(l), nm: ovName(l) }); return; }
       if (!(l instanceof L.Path) || l.options.opacity === 0 && !l.options.fill) return;
-      const o = l.options, po = ovPaneOp(l);
+      const o = l.options, po = ovPaneOp(l), I = OVL.push(l) - 1;
       try {
-        if (l instanceof L.CircleMarker) { const p = l.getLatLng(); feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [p.lng, p.lat] }, properties: { r: l.getRadius ? l.getRadius() : (o.radius || 5), fc: o.fillColor || o.color || "#3388ff", fo: (o.fill === false ? 0 : (o.fillOpacity ?? 0.2)) * po, sc: o.color || "#3388ff", sw: o.stroke === false ? 0 : (o.weight ?? 3), so: (o.opacity ?? 1) * po } }); return; }
+        if (l instanceof L.CircleMarker) { const p = l.getLatLng(); feats.push({ type: "Feature", geometry: { type: "Point", coordinates: [p.lng, p.lat] }, properties: { i: I, r: l.getRadius ? l.getRadius() : (o.radius || 5), fc: o.fillColor || o.color || "#3388ff", fo: (o.fill === false ? 0 : (o.fillOpacity ?? 0.2)) * po, sc: o.color || "#3388ff", sw: o.stroke === false ? 0 : (o.weight ?? 3), so: (o.opacity ?? 1) * po } }); return; }
         const g = l.toGeoJSON(); (g.type === "FeatureCollection" ? g.features : [g]).forEach(f => { if (!f.geometry) return;
-          feats.push({ type: "Feature", geometry: f.geometry, properties: { fc: o.fillColor || o.color || "#3388ff", fo: (o.fill ? (o.fillOpacity ?? 0.2) : 0) * po, sc: o.color || "#3388ff", sw: o.stroke === false ? 0 : (o.weight ?? 3), so: (o.opacity ?? 1) * po } }); });
+          feats.push({ type: "Feature", geometry: f.geometry, properties: { i: I, fc: o.fillColor || o.color || "#3388ff", fo: (o.fill ? (o.fillOpacity ?? 0.2) : 0) * po, sc: o.color || "#3388ff", sw: o.stroke === false ? 0 : (o.weight ?? 3), so: (o.opacity ?? 1) * po } }); });
       } catch (e) { /* rien */ }
     });
     const src = ml.getSource("ovv"); if (src) src.setData({ type: "FeatureCollection", features: feats });
@@ -4751,8 +4753,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         if (!l.listens("click", true)) return;
         try {
           if (l instanceof L.Marker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * 16) take(l, d, 0, p); }
-          else if (l instanceof L.CircleMarker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * ((l.getRadius ? l.getRadius() : 6) + 6)) take(l, d, 1, p); }
-          else if (l instanceof L.Polyline) {
+          else if (l instanceof L.Polyline && false) {
             if (!l.getBounds().intersects(box)) return;
             const rs = rings(l.getLatLngs()), poly = l instanceof L.Polygon; let dm = Infinity;
             rs.forEach(r => { for (let i = 1; i < r.length; i++) dm = Math.min(dm, seg(r[i - 1], r[i])); if (poly && r.length > 2) dm = Math.min(dm, seg(r[r.length - 1], r[0])); });
@@ -4763,16 +4764,22 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       });
       return best;
     };
+    const pick3d = pt => {
+      const ids = ["ovv-pt", "ovv-line", "ovv-fill"].filter(id => ml.getLayer(id)); if (!ids.length) return null;
+      let fs = []; try { fs = ml.queryRenderedFeatures([[pt.x - 7, pt.y - 7], [pt.x + 7, pt.y + 7]], { layers: ids }); } catch (e) { return null; }
+      for (const id of ids) for (const f of fs) { if (f.layer.id !== id || !f.properties) continue; const l = OVL[f.properties.i]; if (l && map.hasLayer(l) && l.listens && l.listens("click", true)) return l; }
+      return null;
+    };
     const mppAt = (pt, ll) => { const q = ml.unproject([pt.x + 10, pt.y]); return Math.max(0.02, ll.distanceTo(L.latLng(q.lat, q.lng)) / 10); };
     { let hvT = 0; ml.on("mousemove", e => {   // curseur « main » au-dessus d'un élément cliquable
         if (e.originalEvent && e.originalEvent.buttons) return; const now = Date.now(); if (now - hvT < 120) return; hvT = now;
-        const ll = L.latLng(e.lngLat.lat, e.lngLat.lng), h = hit2d(ll, mppAt(e.point, ll)); ml.getCanvas().style.cursor = h ? "pointer" : ""; }); }
+        const ll = L.latLng(e.lngLat.lat, e.lngLat.lng), h = pick3d(e.point) || hit2d(ll, mppAt(e.point, ll)); ml.getCanvas().style.cursor = h ? "pointer" : ""; }); }
     ml.on("click", e => {   // clic sur la vue 3D : comme un clic sur la carte (analyse du lieu ou fiche de l'élément); un menu ouvert se ferme seulement
       const t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest(".dynpop")) return;
       if (Date.now() - dragAt < 350) return;   // fin d'une rotation ou d'un déplacement : pas d'analyse
       if (menusOpen()) { closeMenus(); return; }
       const ll = L.latLng(e.lngLat.lat, e.lngLat.lng);
-      const h = hit2d(ll, mppAt(e.point, ll));
+      const lp = pick3d(e.point), h = lp ? { l: lp, at: ll } : hit2d(ll, mppAt(e.point, ll));
       if (h) { const at = h.at || ll; h.l.fire("click", { latlng: at, layerPoint: map.latLngToLayerPoint(at), containerPoint: map.latLngToContainerPoint(at), originalEvent: e.originalEvent }, true); return; }
       map.fire("preclick", { latlng: ll, originalEvent: e.originalEvent }); map.fire("click", { latlng: ll, originalEvent: e.originalEvent });
     });
