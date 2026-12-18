@@ -668,6 +668,7 @@
   rev659     2026-12-17  Menu des couches : « Lots du cadastre (zoom rapproché) » devient « Lots du cadastre » avec la mention « vue rapprochée » et la loupe, comme les autres couches, affichée tant qu'on est trop loin pour voir les lots; textes « zoom rapproché » restants remplacés par « vue rapprochée ».
   rev660     2026-12-17  Légendes : tous les symboles ont la même grosseur (case de 22 × 16 px) dans la légende et le glossaire; les dernières légendes en image sont refaites dans la police du site : symboles demandés un par un au serveur (pannes et interruptions d'Hydro-Québec, garderies, arénas, palais de justice, chemins forestiers, etc.), lignes découpées (radars photo, haltes routières, traversiers, dépôts de surface) ou légendes dessinées (vigilance crues, entraves, débits de circulation, mines et projets miniers, feuillets).
   rev661     2026-12-18  Nouvelle couche « Sentiers de randonnée » (Territoires et plein air), d'après OpenStreetMap (Overpass, cases de 0,1° à partir du niveau 12, mention « vue rapprochée »); orange plein : sentiers balisés d'un réseau de randonnée; tirets jaunes : autres sentiers pédestres; infobulle et fiche (nom, réseau, difficulté, surface, longueur du tronçon, liens OpenStreetMap) avec « Mesurer ce sentier (distance et relief) » qui ouvre la Mesure dynamique sur le sentier (tronçons du même réseau mis bout à bout); reproduite sur la Carte dynamique; légende, glossaire et attribution OpenStreetMap.
+  rev662     2026-12-18  Sentiers de randonnée : correction de la requête OpenStreetMap (seuls les sentiers balisés d'un réseau arrivaient; les autres sentiers pédestres s'affichent maintenant); visibles à partir du niveau 13 (environ 0,5 Mo de sentiers par case de 0,1° en forêt).
 -->
 <html lang="fr-CA">
 <head>
@@ -2886,7 +2887,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
 <label><input type="checkbox" id="patchk"><span>Patrimoine culturel<small class="lsrc">MCC</small></span></label>
 <div class="lh2" data-sec="plein">Territoires et plein air</div>
 <div id="xtraLyr"></div>
-<label data-cz="12"><input type="checkbox" id="trlchk"><span>Sentiers de randonnée<small class="lsrc">OSM</small><em class="lzt"></em></span></label>
+<label data-cz="13"><input type="checkbox" id="trlchk"><span>Sentiers de randonnée<small class="lsrc">OSM</small><em class="lzt"></em></span></label>
 <div class="catlyr" data-cat="plein"></div>
 <div class="lh2" data-sec="amenag">Aménagement et zonage</div>
 <div class="catlyr" data-cat="amenag"></div>
@@ -5754,7 +5755,7 @@ function pwrSync() {
 }
 // Sentiers de randonnée (rev661) : OpenStreetMap par Overpass, à partir du niveau 12 (cases de 0,1°), comme les lignes électriques.
 // Sentiers balisés d'un réseau de randonnée (relation route=hiking/foot) en orange plein; autres sentiers pédestres en tirets.
-const TRL = { z: 12, done: new Set(), seen: new Set(), busy: false, again: false, tm: null, att: "", rel: {}, geo: {} };
+const TRL = { z: 13, done: new Set(), seen: new Set(), busy: false, again: false, tm: null, att: "", rel: {}, geo: {} };
 let trlG = null, trlSvg = null;
 const TRL_SAC = { hiking: ["Facile (randonnée)", "Easy (hiking)"], mountain_hiking: ["Intermédiaire (randonnée de montagne)", "Intermediate (mountain hiking)"], demanding_mountain_hiking: ["Difficile", "Difficult"],
   alpine_hiking: ["Très difficile (alpin)", "Very difficult (alpine)"], demanding_alpine_hiking: ["Extrême", "Extreme"], difficult_alpine_hiking: ["Extrême", "Extreme"] };
@@ -5795,13 +5796,13 @@ function trlShow() {
 async function trlLoad() {
   if (!$("trlchk").checked || map.getZoom() < TRL.z) return trlShow();
   if (TRL.busy) { TRL.again = true; return; }
-  const cells = pwrCells(map.getBounds().pad(0.1), 0.1, TRL.done, 40);
+  const cells = pwrCells(map.getBounds().pad(0.1), 0.1, TRL.done, 16);
   if (!cells || !cells.length) return trlShow();
   TRL.busy = true; busy("trl", true);
   try {
     const as = cells.map(c => c[0]), os = cells.map(c => c[1]);
     const bb = [Math.min(...as) * 0.1, Math.min(...os) * 0.1, (Math.max(...as) + 1) * 0.1, (Math.max(...os) + 1) * 0.1].map(x => x.toFixed(4)).join(",");
-    const q = `[out:json][timeout:60];rel["route"~"^(hiking|foot)$"](${bb})->.r;.r out body qt;way(r.r)(${bb})->.w;(way["highway"="path"]["access"!~"^(private|no)$"]["foot"!="no"](${bb});way["highway"~"^(footway|track|bridleway|steps)$"]["sac_scale"](${bb});way["highway"="footway"]["name"]["footway"!~"^(sidewalk|crossing)$"](${bb}););(.w;._;);out tags geom qt;`;
+    const q = `[out:json][timeout:60];rel["route"~"^(hiking|foot)$"](${bb})->.r;.r out body qt;way(r.r)(${bb})->.w;(way["highway"="path"]["access"!~"^(private|no)$"]["foot"!="no"](${bb});way["highway"~"^(footway|track|bridleway|steps)$"]["sac_scale"](${bb});way["highway"="footway"]["name"]["footway"!~"^(sidewalk|crossing)$"](${bb});)->.p;(.w;.p;);out tags geom qt;`;
     const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 60000);
     try { const d = await overpass(q, ctrl); trlDraw(d.elements || []); cells.forEach(c => TRL.done.add(c[0] + "," + c[1])); }
     catch (e) { /* OpenStreetMap indisponible : nouvel essai au prochain déplacement */ }
