@@ -690,6 +690,7 @@
   rev681     2026-12-18  Carte dynamique en fenêtre : pastilles « regarder » et « se déplacer » côte à côte, centrées en bas de la fenêtre.
   rev682     2026-12-18  Carte dynamique : un clic sur une icône, un sentier, une ligne ou une zone de la carte ouvre la même fiche qu'en 2D (élément cliquable le plus proche, à environ 8 pixels près); la souris prend la forme d'une main au-dessus d'un élément cliquable; ailleurs, le clic analyse le lieu comme avant.
   rev683     2026-12-18  Carte dynamique : le clic sur un sentier, une ligne, une zone ou un point se fait sur l'élément réellement dessiné sur le relief (à 7 pixels près), puis sur les icônes; point analysé affiché avec notre épingle (vert du logo), comme en 2D.
+  rev684     2026-12-18  Carte dynamique : clic sur un sentier, une ligne ou une zone mesuré à l'écran, sur le tracé tel qu'il est dessiné sur le relief (6 pixels de tolérance autour du trait).
 -->
 <html lang="fr-CA">
 <head>
@@ -4765,10 +4766,25 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       return best;
     };
     const pick3d = pt => {
-      const ids = ["ovv-pt", "ovv-line", "ovv-fill"].filter(id => ml.getLayer(id)); if (!ids.length) return null;
-      let fs = []; try { fs = ml.queryRenderedFeatures([[pt.x - 7, pt.y - 7], [pt.x + 7, pt.y + 7]], { layers: ids }); } catch (e) { return null; }
-      for (const id of ids) for (const f of fs) { if (f.layer.id !== id || !f.properties) continue; const l = OVL[f.properties.i]; if (l && map.hasLayer(l) && l.listens && l.listens("click", true)) return l; }
-      return null;
+      const c = ml.unproject([pt.x, pt.y]), ll = L.latLng(c.lat, c.lng), mpp = mppAt(pt, ll), R = mpp * 120;
+      const k = Math.cos(ll.lat * Math.PI / 180) * 111320, ky = 110574, box = L.latLngBounds([ll.lat - R / ky, ll.lng - R / k], [ll.lat + R / ky, ll.lng + R / k]);
+      const P = q => { const s2 = ml.project([q.lng, q.lat]); return [s2.x - pt.x, s2.y - pt.y]; };
+      const seg = (a, b) => { const [x1, y1] = a, [x2, y2] = b, dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; let t = L2 ? -(x1 * dx + y1 * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x1 + t * dx, y1 + t * dy); };
+      const rings = a => !a || !a.length ? [] : a[0] instanceof L.LatLng ? [a] : a.flatMap(rings);
+      let best = null; const take = (l, d, pr) => { if (!best || pr < best.pr || (pr === best.pr && d < best.d)) best = { l, d, pr }; };
+      map.eachLayer(l => {
+        if (!(l instanceof L.Path) || l === lotShape || !l.listens || l.options.interactive === false || !l.listens("click", true)) return;
+        try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
+        try {
+          if (l instanceof L.CircleMarker) { if (!box.contains(l.getLatLng())) return; const d = Math.hypot(...P(l.getLatLng())); if (d < (l.getRadius ? l.getRadius() : 6) + 6) take(l, d, 1); return; }
+          if (!l.getBounds().intersects(box)) return;
+          const rs = rings(l.getLatLngs()).map(r => r.map(P)), poly = l instanceof L.Polygon; let dm = Infinity;
+          rs.forEach(r => { for (let i = 1; i < r.length; i++) dm = Math.min(dm, seg(r[i - 1], r[i])); if (poly && r.length > 2) dm = Math.min(dm, seg(r[r.length - 1], r[0])); });
+          if (dm < (l.options.weight || 3) / 2 + 6) { take(l, dm, 2); return; }
+          if (poly && l.options.fill !== false) { let inn = false; rs.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > 0) !== (yj > 0) && 0 < (xj - xi) * (0 - yi) / (yj - yi) + xi) inn = !inn; } }); if (inn) take(l, 0, 3); }
+        } catch (e) { /* élément illisible : ignoré */ }
+      });
+      return best && best.l;
     };
     const mppAt = (pt, ll) => { const q = ml.unproject([pt.x + 10, pt.y]); return Math.max(0.02, ll.distanceTo(L.latLng(q.lat, q.lng)) / 10); };
     { let hvT = 0; ml.on("mousemove", e => {   // curseur « main » au-dessus d'un élément cliquable
