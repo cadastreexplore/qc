@@ -676,6 +676,7 @@
   rev667     2026-12-18  Fiche d'un élément cliqué (sentier, lieu, commerce) : texte centré dans la bulle. « Mesurer ce sentier » : les points sont des sommets du sentier et suivent sa forme (simplification à 2 m, au plus 250 points) au lieu de 80 points répartis. Tracé, superficie et lot dynamiques : case « Eau », lacs, réservoirs et cours d'eau d'OpenStreetMap drapés sur le relief. Point analysé : épingle aux couleurs du logo (vert, lignes de relief) et bulle « Analyser » ouverte au-dessus de l'épingle. Plus d'encadré autour d'un tracé cliqué. Clic sur un sentier ou lieu choisi dans la recherche : l'épingle, la bulle et le lot du point précédent s'enlèvent.
   rev668     2026-12-18  Point de suivi de la mesure au vert du logo (contour blanc) partout : carte, Carte dynamique, Tracé, Superficie et Lot dynamiques; il apparaît aussi sur la courbe du profil de relief. Point analysé de la Carte dynamique au même vert.
   rev669     2026-12-18  Sentiers de randonnée visibles à toutes les échelles : sous le niveau 13, les sentiers balisés du Québec d'après une copie d'OpenStreetMap (sentiers.json, simplifiée à 12 m, mise à jour chaque lundi par GitHub Actions), un clic donne le nom, le réseau et « Voir le sentier de près »; dès le niveau 13, le détail habituel. Plus de loupe « vue rapprochée » sur la couche.
+  rev670     2026-12-18  Carte dynamique comme Google Earth : glisser déplace la carte; clic droit (ou molette, ou Maj/Ctrl + clic) et glisser fait pivoter et incliner; commandes à l'écran aux couleurs du site : pastille « regarder » (N, incliner, pivoter, œil à glisser) et pastille « se déplacer » (flèches, main à glisser comme une manette, plus loin = plus vite); maintenir une flèche continue le mouvement. Tactile inchangé.
 -->
 <html lang="fr-CA">
 <head>
@@ -1153,6 +1154,18 @@
   .dyn3d.dynwin .dynrz{display:block;position:absolute;right:5px;bottom:5px;width:16px;height:16px;z-index:6;cursor:nwse-resize;opacity:.75;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.95) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.95) 66% 74%,transparent 74%)}
   .dynpop .leaflet-popup{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
   .dynbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
+  .dynnav{position:absolute;top:30px;right:78px;z-index:8;display:flex;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .dyn3d.dynwin .dynnav{top:80px;right:24px}
+  .dyn3d.dyntabfull .dynnav{top:82px;right:18px}
+  .dnpad{position:relative;width:76px;height:76px;border-radius:50%;box-sizing:border-box;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.25);color:rgba(var(--fg,255,255,255),.85)}
+  .dnpad .dnar{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:rotate(var(--r)) translateY(-26px) }
+  .dnpad .dnar:hover,.dnpad .dnar.on{color:var(--acc2,#bfe6cc);background:rgba(var(--fg,255,255,255),.12)}
+  .dnpad .dnc{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--fg,255,255,255),.1);border:1px solid rgba(var(--fg,255,255,255),.3);cursor:grab;transition:transform .15s}
+  .dnpad .dnc.on{cursor:grabbing;transition:none;color:var(--acc2,#bfe6cc);background:rgba(var(--fg,255,255,255),.2)}
+  .dnpad .dnc:hover{color:var(--acc2,#bfe6cc)}
+  .dnpad .dnn{position:absolute;left:50%;top:-21px;width:22px;height:18px;margin-left:-11px;padding:0;border-radius:9px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.9);color:var(--acc2,#bfe6cc);font:800 10.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+  .dnpad .dnn:hover{background:rgba(var(--glass2,22,34,28),.95)}
+  @container (max-width:420px){.dyn3d.dynwin .dynnav{transform:scale(.8);transform-origin:top right}}
   .dynrose{position:relative;flex:none;width:40px;height:40px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
   .dynrose .rosein{position:absolute;inset:1px;border-radius:50%;transform:rotate(var(--rb,0deg))}
   .dynrose .rosein span{position:absolute;font:600 9.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:rgba(var(--fg,255,255,255),.85)}
@@ -4597,7 +4610,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     finally { btn.classList.remove("busy"); btn.removeAttribute("aria-busy"); }
     const touch = matchMedia("(pointer:coarse)").matches;
     box = document.createElement("div"); box.className = "dyn3d";
-    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dyntitle">${LG("Carte dynamique", "Dynamic map")}</div><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Clic maintenu : pivoter et incliner · clic droit maintenu : déplacer", "Click and drag: rotate and tilt · right-click and drag: move")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dyntab"></button><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="dynic dynfull"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
+    box.innerHTML = `<div class="dynmap"></div><div class="dynfoot"><div class="dyntitle">${LG("Carte dynamique", "Dynamic map")}</div><div class="dynbar"><span class="dyngrip" title="${LG("Déplacer la fenêtre", "Move the window")}" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><b>${LG("Carte dynamique", "Dynamic map")}</b><span class="dynhint">${touch ? LG("Deux doigts : pivoter et incliner", "Two fingers: rotate and tilt") : LG("Glisser : déplacer · clic droit et glisser : pivoter et incliner", "Drag: move · right-click and drag: rotate and tilt")}</span><div class="dynfwrap"><button type="button" class="dynfbtn" aria-haspopup="true" aria-expanded="false" title="${LG("Fonds de carte de la 3D", "Base maps of the 3D view")}"><span class="dynfi">${IC.fond}</span><span class="dynft"></span><svg class="dynfch" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="lyrpanel dynfpop" hidden><div class="lh2">${LG("Fonds de la 3D", "3D base maps")}</div><label><input type="checkbox" data-same>${LG("Comme la carte", "Same as map")}</label>${ORDER().map(k => `<label><input type="checkbox" data-f="${k}">${({ plan: LG("Plan", "Map"), relief: "Relief", photo: LG("Photo aérienne", "Aerial photo"), topo: LG("Topographique", "Topographic") })[k] || k}</label><div class="lyrop" data-f="${k}" hidden><input type="range" min="5" max="100" step="5" value="100" data-f="${k}" aria-label="${LG("Opacité", "Opacity")}"><span>100 %</span></div>`).join("")}<div class="dynfnote">${LG("Cochez plusieurs fonds pour les superposer : le plus haut dans la liste passe dessus.", "Check several base maps to stack them: the highest in the list goes on top.")}</div></div></div><button type="button" class="dynic dyntab"></button><button type="button" class="dynic dynlink"></button><button type="button" class="dynic dynmode"></button><button type="button" class="dynic dynfull"></button><button type="button" class="measx dynx" aria-label="${LG("Fermer la 3D", "Close the 3D view")}" title="${LG("Fermer la 3D", "Close the 3D view")}">&times;</button><button type="button" class="dynback"><span class="dynlong">${LG("Revenir à la carte 2D", "Back to the 2D map")}</span><span class="dynshort">${LG("Retour 2D", "2D")}</span></button></div></div>`;
     (document.querySelector(".mapwrap") || document.body).appendChild(box);
     const c = map.getCenter();
     try {
@@ -4619,13 +4632,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const turn = () => { if (!ml || !rose) return; rose.style.setProperty("--rb", (-ml.getBearing()) + "deg"); };
     ml.on("rotate", turn); turn();
     ml.on("error", () => { /* tuile ou service manquant : la vue reste utilisable */ });
-    // Souris : clic maintenu et glisser = pivoter (gauche-droite) et incliner (haut-bas); clic droit maintenu = déplacer la carte. Tactile : gestes habituels.
-    ml.dragRotate.disable();
+    // Souris comme Google Earth : clic gauche et glisser = déplacer la carte; clic droit, molette enfoncée ou Maj/Ctrl + clic gauche et glisser = pivoter (gauche-droite) et incliner (haut-bas). Tactile : gestes habituels.
+    ml.dragRotate.disable(); ml.boxZoom.disable();
     { const host = box.querySelector(".dynmap"), cv = ml.getCanvas(); let d = null;
       host.addEventListener("mousedown", e => {
-        if (!ml || (e.button !== 0 && e.button !== 2) || (e.target.closest && e.target.closest(".dynpop"))) return;
-        if (e.button === 0) ml.dragPan.disable();
-        d = { b: e.button, x: e.clientX, y: e.clientY }; cv.style.cursor = e.button === 0 ? "grabbing" : "move";
+        if (!ml || e.button > 2 || (e.target.closest && e.target.closest(".dynpop"))) return;
+        if (e.button === 0 && !e.shiftKey && !e.ctrlKey) return;   // clic gauche : la carte se déplace (glisser habituel)
+        ml.dragPan.disable(); if (e.button === 1) e.preventDefault();
+        d = { b: 0, x: e.clientX, y: e.clientY }; cv.style.cursor = "grabbing";
       }, true);
       host.addEventListener("contextmenu", e => e.preventDefault());
       dragMv = e => {
@@ -4635,6 +4649,53 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       };
       dragUp = () => { if (!d) return; d = null; cv.style.cursor = ""; if (ml) ml.dragPan.enable(); };
       document.addEventListener("mousemove", dragMv); document.addEventListener("mouseup", dragUp); }
+    // Commandes à l'écran comme Google Earth : pastille « regarder » (N, incliner, pivoter, œil à glisser) et pastille « se déplacer » (flèches, main à glisser comme une manette)
+    if (!touch) {
+      const nav = document.createElement("div"); nav.className = "dynnav";
+      const ar = (a, rot, t) => `<button type="button" class="dnar" data-a="${a}" style="--r:${rot}deg" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 6.5l5.5 7.5h-11z"/></svg></button>`;
+      const EYE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+      const HAND = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v6m0-3.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1.3a6 6 0 0 1-4.6-2.2L4.2 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15"/></svg>';
+      nav.innerHTML = `<div class="dnpad dnlook"><button type="button" class="dnn" data-a="n" title="${LG("Remettre le nord en haut", "Put north up")}" aria-label="${LG("Remettre le nord en haut", "Put north up")}">N</button>`
+        + ar("tu", 0, LG("Incliner vers l'horizon", "Tilt toward the horizon")) + ar("rr", 90, LG("Pivoter vers la droite", "Rotate right")) + ar("td", 180, LG("Incliner vers le sol", "Tilt toward the ground")) + ar("rl", 270, LG("Pivoter vers la gauche", "Rotate left"))
+        + `<span class="dnc" data-a="eye" title="${LG("Glisser : pivoter et incliner", "Drag: rotate and tilt")}">${EYE}</span></div>`
+        + `<div class="dnpad dnmove">` + ar("mu", 0, LG("Avancer", "Move forward")) + ar("mr", 90, LG("Aller à droite", "Move right")) + ar("md", 180, LG("Reculer", "Move back")) + ar("ml", 270, LG("Aller à gauche", "Move left"))
+        + `<span class="dnc" data-a="joy" title="${LG("Glisser : se déplacer (plus loin = plus vite)", "Drag: move (farther = faster)")}">${HAND}</span></div>`;
+      box.appendChild(nav);
+      ["mousedown", "dblclick", "wheel", "touchstart", "click", "contextmenu"].forEach(ev => nav.addEventListener(ev, e => { e.stopPropagation(); if (ev === "contextmenu") e.preventDefault(); }));
+      let act = null, raf = 0;
+      const step = () => {
+        if (!act || !ml) { raf = 0; return; }
+        const s = Math.max(3, ml.getCanvas().clientWidth / 110);
+        const P = (x, y) => ml.panBy([x, y], { duration: 0 });
+        switch (act.a) {
+          case "tu": ml.jumpTo({ pitch: Math.min(75, ml.getPitch() + 0.9) }); break;
+          case "td": ml.jumpTo({ pitch: Math.max(0, ml.getPitch() - 0.9) }); break;
+          case "rl": ml.jumpTo({ bearing: ml.getBearing() - 1.4 }); break;
+          case "rr": ml.jumpTo({ bearing: ml.getBearing() + 1.4 }); break;
+          case "mu": P(0, -s); break; case "md": P(0, s); break; case "ml": P(-s, 0); break; case "mr": P(s, 0); break;
+          case "joy": if (act.dx || act.dy) P(act.dx / 22 * s * 1.6, act.dy / 22 * s * 1.6); break;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      const knob = (el, dx, dy) => { if (el) el.style.transform = dx || dy ? `translate(${dx}px,${dy}px)` : ""; };
+      nav.addEventListener("pointerdown", e => {
+        const t = e.target.closest("[data-a]"); if (!t || !ml || e.button > 0) return;
+        e.preventDefault(); e.stopPropagation();
+        const a = t.dataset.a;
+        if (a === "n") { ml.easeTo({ bearing: 0, duration: 700 }); return; }
+        try { nav.setPointerCapture(e.pointerId); } catch (x) { /* rien */ }
+        const r = t.closest(".dnpad").getBoundingClientRect();
+        act = { a, el: t, x: e.clientX, y: e.clientY, cx: r.left + r.width / 2, cy: r.top + r.height / 2, dx: 0, dy: 0 };
+        t.classList.add("on"); if (!raf) raf = requestAnimationFrame(step);
+      });
+      nav.addEventListener("pointermove", e => {
+        if (!act || !ml) return;
+        if (act.a === "eye") { const dx = e.clientX - act.x, dy = e.clientY - act.y; act.x = e.clientX; act.y = e.clientY; ml.jumpTo({ bearing: ml.getBearing() + dx * 0.5, pitch: Math.max(0, Math.min(75, ml.getPitch() - dy * 0.4)) }); }
+        else if (act.a === "joy") { let dx = e.clientX - act.cx, dy = e.clientY - act.cy; const d = Math.hypot(dx, dy), m = 22; if (d > m) { dx *= m / d; dy *= m / d; } act.dx = dx; act.dy = dy; knob(act.el, dx, dy); }
+      });
+      const end = () => { if (!act) return; act.el.classList.remove("on"); knob(act.el, 0, 0); act = null; };
+      nav.addEventListener("pointerup", end); nav.addEventListener("pointercancel", end); nav.addEventListener("lostpointercapture", end);
+    }
     ml.on("moveend", () => { clearTimeout(syncT); syncT = setTimeout(to2d, 250); });
     ml.on("click", e => {   // clic sur la vue 3D : comme un clic sur la carte (analyse du lieu ou fiche de l'élément); un menu ouvert se ferme seulement
       const t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest(".dynpop")) return;
