@@ -697,6 +697,7 @@
   rev688     2026-12-18  Sentiers en vue d'ensemble : bouton « Mesurer ce sentier » comme de près (tronçons du sentier mis bout à bout, distance et relief), la carte se rapproche du sentier mesuré; réseau affiché en clair (national, régional, local).
   rev689     2026-12-18  Carte dynamique : la bulle « Analyser » s'ouvre au-dessus de l'épingle (même décalage qu'en 2D) au lieu de la chevaucher.
   rev690     2026-12-18  Dimensions des côtés du lot : affichées dès que le lot fait 80 pixels de diagonale à l'écran (un petit lot les montrait seulement de très près); affichées aussi dans la Carte dynamique, avec la même règle.
+  rev691     2026-12-18  Dimensions du lot : toujours visibles en vue rapprochée (niveau 17 et plus, aussi pour un petit lot) et, de plus loin, quand le lot fait au moins 80 pixels à l'écran; même règle dans la Carte dynamique.
 -->
 <html lang="fr-CA">
 <head>
@@ -4451,7 +4452,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     try { if (marker && map.hasLayer(marker)) mk.push([marker.getLatLng(), '<div class="anpin">' + ANA_PIN + '</div>', null, "bottom"]); } catch (e) { /* rien */ }
     try { if (lotShape && map.hasLayer(lotShape) && lotLabels.getLayers().length) {
       const b = lotShape.getBounds(), a = ml.project([b.getWest(), b.getSouth()]), c = ml.project([b.getEast(), b.getNorth()]);
-      if (Math.hypot(a.x - c.x, a.y - c.y) >= 80) lotLabels.eachLayer(t => { const q = t.getLatLng && t.getLatLng(); if (q) mk.push([q, `<div class="maplabel lotdim">${esc(String(t.getContent() || ""))}</div>`]); });
+      const dg = Math.hypot(a.x - c.x, a.y - c.y); if (dg >= 80 || (ml.getZoom() + 1 >= 17 && dg >= 24)) lotLabels.eachLayer(t => { const q = t.getLatLng && t.getLatLng(); if (q) mk.push([q, `<div class="maplabel lotdim">${esc(String(t.getContent() || ""))}</div>`]); });
     } } catch (e) { /* rien */ }
     const G = window.MEAS_GEO && window.MEAS_GEO();
     if (G) {
@@ -8127,7 +8128,7 @@ const fmtArea = a => `${Math.round(a).toLocaleString(LOC())} m²` + (a >= 2000 ?
 let lotLabels = L.layerGroup();
 function lotDimsSync() {   // côtés lisibles seulement si le lot fait au moins 80 pixels de diagonale à l'écran
   let on = false;
-  try { if (lotShape && map.hasLayer(lotShape)) { const b = lotShape.getBounds(), a = map.latLngToContainerPoint(b.getSouthWest()), c = map.latLngToContainerPoint(b.getNorthEast()); on = Math.hypot(a.x - c.x, a.y - c.y) >= 80; } } catch (e) { /* rien */ }
+  try { if (lotShape && map.hasLayer(lotShape)) { const b = lotShape.getBounds(), a = map.latLngToContainerPoint(b.getSouthWest()), c = map.latLngToContainerPoint(b.getNorthEast()); const dg = Math.hypot(a.x - c.x, a.y - c.y); on = dg >= 80 || (map.getZoom() >= 17 && dg >= 24); } } catch (e) { /* rien */ }
   map.getContainer().classList.toggle("lotdimoff", !on);
 }
 map.on("zoomend", lotDimsSync);
