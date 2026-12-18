@@ -688,6 +688,7 @@
   rev679     2026-12-18  Tracé, superficie et lot dynamiques, case « Lots » : tous les lots de la zone sont affichés (le service en donne 2 000 par demande : dans les secteurs denses, les autres manquaient; lecture par pages, au plus 12 000).
   rev680     2026-12-18  Carte dynamique agrandie : les pastilles « regarder » et « se déplacer » côte à côte, centrées au-dessus de la barre du bas.
   rev681     2026-12-18  Carte dynamique en fenêtre : pastilles « regarder » et « se déplacer » côte à côte, centrées en bas de la fenêtre.
+  rev682     2026-12-18  Carte dynamique : un clic sur une icône, un sentier, une ligne ou une zone de la carte ouvre la même fiche qu'en 2D (élément cliquable le plus proche, à environ 8 pixels près); la souris prend la forme d'une main au-dessus d'un élément cliquable; ailleurs, le clic analyse le lieu comme avant.
 -->
 <html lang="fr-CA">
 <head>
@@ -4735,11 +4736,44 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       nav.addEventListener("pointerup", end); nav.addEventListener("pointercancel", end); nav.addEventListener("lostpointercapture", end);
     }
     ml.on("moveend", () => { clearTimeout(syncT); syncT = setTimeout(to2d, 250); });
+    // Clic dans la vue 3D sur un élément de la carte (icône, sentier, ligne, zone) : même fiche qu'en 2D. On cherche l'élément cliquable de la carte 2D
+    // le plus proche du point cliqué, à environ 8 pixels près à l'échelle de la vue 3D; sinon, clic ordinaire (analyse du lieu).
+    const hit2d = (ll, mpp) => {
+      const k = Math.cos(ll.lat * Math.PI / 180) * 111320, ky = 110574, X = p => [(p.lng - ll.lng) * k, (p.lat - ll.lat) * ky];
+      const seg = (a, b) => { const [x1, y1] = X(a), [x2, y2] = X(b), dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; let t = L2 ? -(x1 * dx + y1 * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(x1 + t * dx, y1 + t * dy); };
+      const rings = a => !a || !a.length ? [] : a[0] instanceof L.LatLng ? [a] : a.flatMap(rings);
+      const inside = rs => { let c = false; rs.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.lat > ll.lat) !== (b.lat > ll.lat) && ll.lng < (b.lng - a.lng) * (ll.lat - a.lat) / (b.lat - a.lat) + a.lng) c = !c; } }); return c; };
+      const R = mpp * 40, box = L.latLngBounds([ll.lat - R / ky, ll.lng - R / k], [ll.lat + R / ky, ll.lng + R / k]);
+      let best = null; const take = (l, d, pr, at) => { if (!best || pr < best.pr || (pr === best.pr && d < best.d)) best = { l, d, pr, at }; };
+      map.eachLayer(l => {
+        if (l === marker || l === lotShape || !l.listens || (l.options && l.options.interactive === false)) return;
+        try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
+        if (!l.listens("click", true)) return;
+        try {
+          if (l instanceof L.Marker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * 16) take(l, d, 0, p); }
+          else if (l instanceof L.CircleMarker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * ((l.getRadius ? l.getRadius() : 6) + 6)) take(l, d, 1, p); }
+          else if (l instanceof L.Polyline) {
+            if (!l.getBounds().intersects(box)) return;
+            const rs = rings(l.getLatLngs()), poly = l instanceof L.Polygon; let dm = Infinity;
+            rs.forEach(r => { for (let i = 1; i < r.length; i++) dm = Math.min(dm, seg(r[i - 1], r[i])); if (poly && r.length > 2) dm = Math.min(dm, seg(r[r.length - 1], r[0])); });
+            if (dm < ((l.options.weight || 3) / 2 + 7) * mpp) take(l, dm, 2, ll);
+            else if (poly && l.options.fill !== false && inside(rs)) take(l, 0, 3, ll);
+          }
+        } catch (e) { /* élément illisible : ignoré */ }
+      });
+      return best;
+    };
+    const mppAt = (pt, ll) => { const q = ml.unproject([pt.x + 10, pt.y]); return Math.max(0.02, ll.distanceTo(L.latLng(q.lat, q.lng)) / 10); };
+    { let hvT = 0; ml.on("mousemove", e => {   // curseur « main » au-dessus d'un élément cliquable
+        if (e.originalEvent && e.originalEvent.buttons) return; const now = Date.now(); if (now - hvT < 120) return; hvT = now;
+        const ll = L.latLng(e.lngLat.lat, e.lngLat.lng), h = hit2d(ll, mppAt(e.point, ll)); ml.getCanvas().style.cursor = h ? "pointer" : ""; }); }
     ml.on("click", e => {   // clic sur la vue 3D : comme un clic sur la carte (analyse du lieu ou fiche de l'élément); un menu ouvert se ferme seulement
       const t = e.originalEvent && e.originalEvent.target; if (t && t.closest && t.closest(".dynpop")) return;
       if (Date.now() - dragAt < 350) return;   // fin d'une rotation ou d'un déplacement : pas d'analyse
       if (menusOpen()) { closeMenus(); return; }
       const ll = L.latLng(e.lngLat.lat, e.lngLat.lng);
+      const h = hit2d(ll, mppAt(e.point, ll));
+      if (h) { const at = h.at || ll; h.l.fire("click", { latlng: at, layerPoint: map.latLngToLayerPoint(at), containerPoint: map.latLngToContainerPoint(at), originalEvent: e.originalEvent }, true); return; }
       map.fire("preclick", { latlng: ll, originalEvent: e.originalEvent }); map.fire("click", { latlng: ll, originalEvent: e.originalEvent });
     });
     ml.on("moveend", selLater);
