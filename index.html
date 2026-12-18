@@ -698,6 +698,7 @@
   rev689     2026-12-18  Carte dynamique : la bulle « Analyser » s'ouvre au-dessus de l'épingle (même décalage qu'en 2D) au lieu de la chevaucher.
   rev690     2026-12-18  Dimensions des côtés du lot : affichées dès que le lot fait 80 pixels de diagonale à l'écran (un petit lot les montrait seulement de très près); affichées aussi dans la Carte dynamique, avec la même règle.
   rev691     2026-12-18  Dimensions du lot : toujours visibles en vue rapprochée (niveau 17 et plus, aussi pour un petit lot) et, de plus loin, quand le lot fait au moins 80 pixels à l'écran; même règle dans la Carte dynamique.
+  rev692     2026-12-18  Carte dynamique en plein écran : dans le menu Couches, les fonds de carte (Relief, Lidar, Satellite) et les couches dont le service refuse l'affichage en 3D sont grisés et bloqués, avec la raison en bulle d'aide et une note; tout redevient normal en fenêtre ou en 2D.
 -->
 <html lang="fr-CA">
 <head>
@@ -4473,7 +4474,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   };
   // Couches de la carte 2D reproduites sur la 3D : images (services WMS, tuiles, exports ArcGIS) et dessins (points, lignes, surfaces).
   // WebGL exige que le service permette la lecture de ses images (CORS) : un essai par service; les couches refusées restent visibles en 2D.
-  const OVS = new Map(), CORS = new Map(), OVBAD = new Set();
+  const OVS = new Map(), CORS = new Map(), OVBAD = new Set(), CORSV = new Map(), BADID = new Set();
   let ovT = 0;
   const ovFonds = () => { const s = new Set(); Object.keys(FONDS).forEach(k => { try { fondEach(k, l => s.add(l)); } catch (e) { /* rien */ } }); return s; };
   const ovPaneOp = l => { try { const p = l.options.pane && map.getPane(l.options.pane); const v = p ? parseFloat(p.style.opacity) : NaN; return isFinite(v) ? v : 1; } catch (e) { return 1; } };
@@ -4510,8 +4511,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       const im = new Image(), t = setTimeout(() => ok(true), 9000);   // service lent : on l'essaie quand même
       im.crossOrigin = "anonymous"; im.onload = () => { clearTimeout(t); ok(true); }; im.onerror = () => { clearTimeout(t); ok(false); }; im.src = u;
     });
-    CORS.set(key, p); return p;
+    CORS.set(key, p); p.then(v => { CORSV.set(key, v); if (!v) setTimeout(grey, 0); }); return p;
   };
+  const corsKey = url => { try { const u = new URL(String(url).replace(/\{[^}]+\}/g, "0")); return u.origin + u.pathname; } catch (e) { return String(url); } };
+  const ovId = l => { try {
+    for (const c of CAT) if (CAT_OV[c.id] === l) return c.id;
+    if (typeof XTRA_OV !== "undefined") for (const x of XTRA) if (XTRA_OV[x.id] === l) return x.id;
+    if (typeof INFRA_OV !== "undefined") for (const w of INFRA_WMS) if (INFRA_OV[w.id] === l) return w.id;
+  } catch (e) { /* rien */ } return ""; };
   let OVL = [];   // éléments de la carte 2D reproduits en 3D (index dans les propriétés des dessins)
   const ovPaint = async () => {
     if (!ml || !ready) return;
@@ -4520,7 +4527,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       if (fonds.has(l) || l === lotShape || l === marker) return;
       try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
       const r = ovRaster(l);
-      if (r) { want.push({ id: "ov-" + (r.url.length.toString(36) + r.url.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7).toString(36)), r, op: (l.options.opacity ?? 1) * ovPaneOp(l), nm: ovName(l) }); return; }
+      if (r) { want.push({ lid: ovId(l), id: "ov-" + (r.url.length.toString(36) + r.url.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7).toString(36)), r, op: (l.options.opacity ?? 1) * ovPaneOp(l), nm: ovName(l) }); return; }
       if (!(l instanceof L.Path) || l.options.opacity === 0 && !l.options.fill) return;
       const o = l.options, po = ovPaneOp(l), I = OVL.push(l) - 1;
       try {
@@ -4536,7 +4543,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     for (const w of want) {
       if (OVS.has(w.id)) { try { ml.setPaintProperty(w.id, "raster-opacity", w.op); } catch (e) { /* rien */ } continue; }
       const ok = await ovProbe(w.r.url); if (!ml || !ready) return;
-      if (!ok) { if (w.nm) bad.push(w.nm); continue; }
+      if (!ok) { if (w.nm) bad.push(w.nm); if (w.lid) { BADID.add(w.lid); setTimeout(grey, 0); } continue; }
       if (OVS.has(w.id)) continue;
       try {
         ml.addSource(w.id, { type: "raster", tiles: [w.r.url], tileSize: 256, minzoom: w.r.min || 0, maxzoom: w.r.max || 22 });
@@ -4640,7 +4647,16 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   };
   let WIN = (() => { try { return localStorage.getItem("cadastreExplore.dynWin") === "1"; } catch (e) { return false; } })();
   const grey = () => {
-    return;   // rev612 : les couches cochées s'affichent aussi sur la 3D; plus rien n'est grisé
+    if (!ml || (WIN && !CHILD)) return;
+    ungrey();
+    const off = new Map(), why = LG("Non disponible en carte dynamique (3D)", "Not available in the dynamic map (3D)");
+    ["relief", "lidar", "sat"].forEach(k => { const i = document.querySelector(`#lyrPanel input[name="fond"][value="${k}"]`); if (i) off.set(i, LG("Ce fond n'existe pas en 3D (la 3D montre le Plan ombré ou la Photo à la place)", "This base map is not available in 3D (the 3D view shows the shaded Map or the Photo instead)")); });
+    try { CAT.forEach(c => { if (c.v === "x") return; const i = document.getElementById(c.id), u = CAT_SVC[c.v]; if (i && u && CORSV.get(corsKey(u)) === false) off.set(i, why); }); } catch (e) { /* rien */ }
+    BADID.forEach(id => { const i = document.getElementById(id); if (i) off.set(i, why); });
+    lyrOff = [...off.keys()].filter(i => !i.disabled);
+    lyrOff.forEach(i => { i.disabled = true; const lb = i.closest("label"); if (lb) { lb.classList.add("dynoff"); lb.dataset.dynT = lb.getAttribute("title") || ""; lb.title = off.get(i); } });
+    if (lyrOff.length) { const h = document.querySelector("#lyrPanel .lh2"); if (h) { lyrNote = document.createElement("div"); lyrNote.className = "dynlyrnote"; lyrNote.textContent = LG("Carte dynamique : les fonds et les couches grisés ne peuvent pas s'afficher en 3D (ils restent sur la carte 2D).", "Dynamic map: greyed base maps and layers cannot be shown in 3D (they stay on the 2D map)."); { const sc = h.closest(".lsec"); if (sc) sc.before(lyrNote); else h.after(lyrNote); } } }
+    return;
     if (lyrOff.length || lyrNote) return;
     // Menu Couches : seuls les fonds de carte s'appliquent à la 3D; le reste est grisé (l'état coché est gardé pour le retour en 2D)
     const isFond = i => i.name === "fond" || /^poi/.test(i.id || "") || (() => { const o = i.closest(".lyrop"), pv = o && o.previousElementSibling; return !!(pv && pv.querySelector && pv.querySelector('input[name="fond"], input[id^="poi"]')); })();   // case d'un fond ou son curseur d'opacité
