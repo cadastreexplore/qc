@@ -701,6 +701,7 @@
   rev692     2026-12-18  Carte dynamique en plein écran : dans le menu Couches, les fonds de carte (Relief, Lidar, Satellite) et les couches dont le service refuse l'affichage en 3D sont grisés et bloqués, avec la raison en bulle d'aide et une note; tout redevient normal en fenêtre ou en 2D.
   rev693     2026-12-18  Tracé dynamique : pastilles des points plus petites, de taille fixe à l'écran (moins chargé); curseur d'exagération plus fluide (pendant le glissement, seulement le relief; éclairage, graduations, tracé et lots refaits au relâchement).
   rev694     2026-12-18  Tracé dynamique : pastilles plus petites et au plus 60, réparties le long du tracé (départ et arrivée toujours affichés).
+  rev695     2026-12-18  Vues dynamiques : la valeur d'exagération a une largeur fixe; le curseur ne change plus de longueur en glissant.
 -->
 <html lang="fr-CA">
 <head>
@@ -1295,6 +1296,7 @@
   .m3dbar .m3dbld.off{opacity:.4;cursor:not-allowed}
   .m3dbar .m3dbld.off input{cursor:not-allowed}
   .m3dbar .m3dreset{flex:none;margin-left:2px}
+  .m3dbar>b{display:inline-block;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
   .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
   .measbox.measmove{cursor:move}
   .measbox.measmove button,.measbox.measmove select,.measbox.measmove input,.measbox.measmove label,.measbox.measmove a{cursor:pointer}
