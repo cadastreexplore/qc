@@ -685,6 +685,7 @@
   rev676     2026-12-18  Tracé, superficie et lot dynamiques : l'eau (lacs et cours d'eau) est toujours affichée; la case « Eau » est retirée.
   rev677     2026-12-18  Fiche d'un sentier : bouton « Mesurer ce sentier » (texte raccourci).
   rev678     2026-12-18  Bulles de la carte : plus de trait entre la bulle et sa pointe, une seule forme. Fiche d'un élément : coordonnées centrées.
+  rev679     2026-12-18  Tracé, superficie et lot dynamiques, case « Lots » : tous les lots de la zone sont affichés (le service en donne 2 000 par demande : dans les secteurs denses, les autres manquaient; lecture par pages, au plus 12 000).
 -->
 <html lang="fr-CA">
 <head>
@@ -3999,7 +4000,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       yChk.addEventListener("change", () => { if (yMesh) yMesh.visible = yChk.checked; place(); });
     }
     if (Wm * Hm > 9e6) offL(lLbl, LG("Zone trop grande pour afficher les lots (plus de 3 km × 3 km)", "Area too large to show lots (over 3 km × 3 km)"));   // plus de 3 km × 3 km : trop de lots pour la vue
-    else arcgis(`${SVC.cadastre}/0/query`, { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015 })
+    else (async () => {   // pages de 2 000 lots (au plus 12 000)
+      const P = { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015, orderByFields: "OBJECTID" };
+      let all = [];
+      for (let k = 0; k < 6; k++) { const d = await arcgis(`${SVC.cadastre}/0/query`, { ...P, resultOffset: all.length, resultRecordCount: 2000 }); const f = d.features || []; all = all.concat(f); if (!d.exceededTransferLimit || !f.length) break; if (!m3 || m3.el !== el) break; }
+      return { features: all };
+    })()
       .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { offL(lLbl, LG("Aucun lot dans la zone", "No lots in the area")); return; } buildLots(); place(); })
       .catch(() => { if (m3 && m3.el === el) offL(lLbl, LG("Lots non disponibles pour le moment", "Lots unavailable for now")); });
     // Eau (OpenStreetMap) drapée sur le relief : lacs, réservoirs et cours d'eau de la zone affichée
