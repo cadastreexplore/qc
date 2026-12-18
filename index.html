@@ -671,6 +671,7 @@
   rev662     2026-12-18  Sentiers de randonnée : correction de la requête OpenStreetMap (seuls les sentiers balisés d'un réseau arrivaient; les autres sentiers pédestres s'affichent maintenant); visibles à partir du niveau 13 (environ 0,5 Mo de sentiers par case de 0,1° en forêt).
   rev663     2026-12-18  Ordre alphabétique : dans le menu Couches, les couches de chaque section (la barre d'opacité suit sa couche; Fond de carte inchangé); dans le glossaire, les rubriques, leurs termes et la liste « Description et sources des couches » (accents et majuscules ignorés, nombres dans l'ordre naturel; en anglais, selon le nom anglais).
   rev664     2026-12-18  Recherche : en plus des adresses, les lieux par leur nom (commerces, montagnes, lacs, parcs, attraits, villes) : suggestions pendant la saisie (Geoapify, épingle et municipalité), un lieu dont le nom contient tous les mots tapés passe avant les adresses; touche Entrée : lieux, puis Nominatim en dernier recours; un lieu choisi centre la carte et ouvre sa fiche (itinéraire, OpenStreetMap, « Analyser ce lieu »); une même saisie n'est demandée qu'une fois; la touche Entrée lance toujours la recherche complète; confidentialité mise à jour. Carte dynamique : s'ouvre toujours en fenêtre (Agrandir et les autres options restent offerts).
+  rev665     2026-12-18  Recherche de lieux : un commerce qui a un numéro civique reste proposé comme lieu (ex. Costco à Sherbrooke); les lieux dont le nom contient tous les mots tapés passent en tête et les homonymes lointains sont écartés.
 -->
 <html lang="fr-CA">
 <head>
@@ -7552,11 +7553,13 @@ const PLC_KIND = { amenity: ["Lieu", "Place"], city: ["Ville", "City"], locality
 const plcNorm = t => norm(t).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 async function placeSuggest(text) {
   const fs = await photon(text, 12).catch(() => []), seen = new Set(), out = [];
-  fs.forEach(f => { const q = f.properties || {}; if (/^(house|street|postcode)$/.test(q.type) || !q.name) return;
+  fs.forEach(f => { const q = f.properties || {}; if (/^(street|postcode|building)$/.test(q.result_type || "") || !q.name || (q.type === "house" && !q.result_type)) return;
     const city = q.city || q.town || q.village || "", k = plcNorm(q.name) + "|" + plcNorm(city);
     if (seen.has(k)) return; seen.add(k);
     out.push({ label: q.name, sub: [city !== q.name ? city : "", ""].filter(Boolean).join(""), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], place: true, kind: q.result_type || "amenity" }); });
-  return out.slice(0, 6);
+  const w = plcNorm(text).split(" ").filter(x => x.length > 1), hit = i => { const n = plcNorm(i.label + " " + (i.sub || "")); return w.every(x => n.includes(x)); };
+  const good = out.filter(hit), rest = out.filter(i => !hit(i));
+  return good.concat(good.length >= 3 ? [] : rest).slice(0, 6);
 }
 async function placeSearchNom(text) {   // Nominatim : sommets, lacs, rivières et autres lieux que Geoapify ne connaît pas (une demande, à la touche Entrée)
   const j = await fetch(`${SVC.nominatim}/search?` + new URLSearchParams({ q: text, format: "jsonv2", countrycodes: "ca", viewbox: "-79.8,62.6,-57.1,44.9", bounded: 1, limit: 8, addressdetails: 1, "accept-language": LANG === "en" ? "en" : "fr" }),
