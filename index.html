@@ -678,6 +678,7 @@
   rev669     2026-12-18  Sentiers de randonnée visibles à toutes les échelles : sous le niveau 13, les sentiers balisés du Québec d'après une copie d'OpenStreetMap (sentiers.json, simplifiée à 12 m, mise à jour chaque lundi par GitHub Actions), un clic donne le nom, le réseau et « Voir le sentier de près »; dès le niveau 13, le détail habituel. Plus de loupe « vue rapprochée » sur la couche.
   rev670     2026-12-18  Carte dynamique comme Google Earth : glisser déplace la carte; clic droit (ou molette, ou Maj/Ctrl + clic) et glisser fait pivoter et incliner; commandes à l'écran aux couleurs du site : pastille « regarder » (N, incliner, pivoter, œil à glisser) et pastille « se déplacer » (flèches, main à glisser comme une manette, plus loin = plus vite); maintenir une flèche continue le mouvement. Tactile inchangé.
   rev671     2026-12-18  Propositions de recherche à la manière de Google : une ligne par proposition avec icône (épingle, horloge pour les recherches récentes, cible pour Ma position), partie tapée en gras et précision en gris (municipalité, QC); villes et municipalités d'abord dès les premières lettres (ex. « stuke » : Stukely-Sud); recherches récentes (8, gardées sur cet appareil seulement) proposées dès le clic dans la barre et retirables (×).
+  rev672     2026-12-18  Bulles de la carte : la pointe a la même teinte et le même contour que la bulle (l'ombre sous la pointe translucide la foncait; ombre de la bulle et flou sous la pointe retirés).
 -->
 <html lang="fr-CA">
 <head>
@@ -1443,7 +1444,9 @@
   .rolego:hover{background:rgba(var(--fg,255,255,255),.22)}
   /* Téléphone : confirmation avant d'analyser un terrain touché sur la carte */
   .tappop .leaflet-popup-content-wrapper{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
-  .tappop .leaflet-popup-tip{background:rgba(var(--glass,16,26,22),.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .tappop .leaflet-popup-tip{background:rgba(var(--glass,16,26,22),.55);box-shadow:none;border-right:1px solid rgba(var(--fg,255,255,255),.45);border-bottom:1px solid rgba(var(--fg,255,255,255),.45);box-sizing:border-box}
+  .tappop .leaflet-popup-tip-container{margin-top:-1px}
+  .tappop .leaflet-popup-content-wrapper{box-shadow:none}
   .tappop .leaflet-popup-content-wrapper{position:relative}
   .tappop .tapaddr{font-weight:650;font-size:12.5px;line-height:1.25;margin:0 12px 3px;white-space:normal;text-wrap:balance}
   .tappop .tapaddr.wait{font-weight:400;opacity:.75;font-size:11.5px}
