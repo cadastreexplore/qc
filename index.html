@@ -681,6 +681,7 @@
   rev672     2026-12-18  Bulles de la carte : la pointe a la même teinte et le même contour que la bulle (l'ombre sous la pointe translucide la foncait; ombre de la bulle et flou sous la pointe retirés).
   rev673     2026-12-18  Tracé, superficie et lot dynamiques : le point de suivi est vert du logo avec contour blanc, comme sur la carte (le contour blanc le recouvrait).
   rev674     2026-12-18  Tracé dynamique plus esthétique : ligne fine et lisse aux couleurs du thème (sans le liseré sombre en dents de scie) et points de la mesure en pastilles blanches cerclées, comme sur la carte et dans la Carte dynamique.
+  rev675     2026-12-18  Carte dynamique : la pastille « regarder » remplace la rose des vents (son N tourne autour d'elle avec la carte, un clic remet le nord en haut); les deux pastilles sont placées en bas de la vue.
 -->
 <html lang="fr-CA">
 <head>
@@ -1158,16 +1159,17 @@
   .dyn3d.dynwin .dynrz{display:block;position:absolute;right:5px;bottom:5px;width:16px;height:16px;z-index:6;cursor:nwse-resize;opacity:.75;background:linear-gradient(135deg,transparent 0 46%,rgba(var(--fg,255,255,255),.95) 46% 54%,transparent 54% 66%,rgba(var(--fg,255,255,255),.95) 66% 74%,transparent 74%)}
   .dynpop .leaflet-popup{position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
   .dynbtn.on{box-shadow:0 0 0 2px var(--acc,#9fd3b0),0 4px 18px rgba(0,0,0,.18)}
-  .dynnav{position:absolute;top:30px;right:78px;z-index:8;display:flex;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none;touch-action:none}
-  .dyn3d.dynwin .dynnav{top:80px;right:24px}
-  .dyn3d.dyntabfull .dynnav{top:82px;right:18px}
+  .dynnav{position:absolute;top:auto;bottom:34px;left:auto;right:190px;z-index:8;display:flex;flex-direction:column;gap:22px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .dyn3d.dynwin .dynnav{bottom:26px;left:auto;right:26px;gap:20px}
+  .dyn3d.dyntabfull .dynnav{bottom:26px;left:auto;right:22px}
+  .dyn3d.dynhasnav .dynrose{display:none}
   .dnpad{position:relative;width:76px;height:76px;border-radius:50%;box-sizing:border-box;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.25);color:rgba(var(--fg,255,255,255),.85)}
   .dnpad .dnar{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:rotate(var(--r)) translateY(-26px) }
   .dnpad .dnar:hover,.dnpad .dnar.on{color:var(--acc2,#bfe6cc);background:rgba(var(--fg,255,255,255),.12)}
   .dnpad .dnc{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(var(--fg,255,255,255),.1);border:1px solid rgba(var(--fg,255,255,255),.3);cursor:grab;transition:transform .15s}
   .dnpad .dnc.on{cursor:grabbing;transition:none;color:var(--acc2,#bfe6cc);background:rgba(var(--fg,255,255,255),.2)}
   .dnpad .dnc:hover{color:var(--acc2,#bfe6cc)}
-  .dnpad .dnn{position:absolute;left:50%;top:-21px;width:22px;height:18px;margin-left:-11px;padding:0;border-radius:9px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.9);color:var(--acc2,#bfe6cc);font:800 10.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+  .dnpad .dnn{position:absolute;left:50%;top:50%;transform:rotate(var(--rb,0deg)) translateY(-47px) rotate(calc(-1 * var(--rb,0deg)));width:22px;height:18px;margin:-9px 0 0 -11px;padding:0;border-radius:9px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.9);color:var(--acc2,#bfe6cc);font:800 10.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .dnpad .dnn:hover{background:rgba(var(--glass2,22,34,28),.95)}
   @container (max-width:420px){.dyn3d.dynwin .dynnav{transform:scale(.8);transform-origin:top right}}
   .dynrose{position:relative;flex:none;width:40px;height:40px;box-sizing:border-box;padding:0;border-radius:50%;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
@@ -4681,7 +4683,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         + `<span class="dnc" data-a="eye" title="${LG("Glisser : pivoter et incliner", "Drag: rotate and tilt")}">${EYE}</span></div>`
         + `<div class="dnpad dnmove">` + ar("mu", 0, LG("Avancer", "Move forward")) + ar("mr", 90, LG("Aller à droite", "Move right")) + ar("md", 180, LG("Reculer", "Move back")) + ar("ml", 270, LG("Aller à gauche", "Move left"))
         + `<span class="dnc" data-a="joy" title="${LG("Glisser : se déplacer (plus loin = plus vite)", "Drag: move (farther = faster)")}">${HAND}</span></div>`;
-      box.appendChild(nav);
+      box.appendChild(nav); box.classList.add("dynhasnav");
+      { const look = nav.querySelector(".dnlook"), rb = () => { if (ml) look.style.setProperty("--rb", (-ml.getBearing()) + "deg"); }; ml.on("rotate", rb); rb(); }
       ["mousedown", "dblclick", "wheel", "touchstart", "click", "contextmenu"].forEach(ev => nav.addEventListener(ev, e => { e.stopPropagation(); if (ev === "contextmenu") e.preventDefault(); }));
       let act = null, raf = 0;
       const step = () => {
