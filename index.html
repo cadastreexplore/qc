@@ -684,6 +684,7 @@
   rev675     2026-12-18  Carte dynamique : la pastille « regarder » remplace la rose des vents (son N tourne autour d'elle avec la carte, un clic remet le nord en haut); les deux pastilles sont placées en bas de la vue.
   rev676     2026-12-18  Tracé, superficie et lot dynamiques : l'eau (lacs et cours d'eau) est toujours affichée; la case « Eau » est retirée.
   rev677     2026-12-18  Fiche d'un sentier : bouton « Mesurer ce sentier » (texte raccourci).
+  rev678     2026-12-18  Bulles de la carte : plus de trait entre la bulle et sa pointe, une seule forme. Fiche d'un élément : coordonnées centrées.
 -->
 <html lang="fr-CA">
 <head>
@@ -1451,8 +1452,9 @@
   /* Téléphone : confirmation avant d'analyser un terrain touché sur la carte */
   .tappop .leaflet-popup-content-wrapper{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
   .tappop .leaflet-popup-tip{background:rgba(var(--glass,16,26,22),.55);box-shadow:none;border-right:1px solid rgba(var(--fg,255,255,255),.45);border-bottom:1px solid rgba(var(--fg,255,255,255),.45);box-sizing:border-box}
-  .tappop .leaflet-popup-tip-container{margin-top:-1px}
-  .tappop .leaflet-popup-content-wrapper{box-shadow:none}
+  .tappop .leaflet-popup-tip-container{margin-top:0}
+  .tappop .leaflet-popup-content-wrapper{box-shadow:none;border-color:transparent}
+  .tappop .leaflet-popup-content-wrapper::after{content:"";position:absolute;inset:-1px;border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat;mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat}
   .tappop .leaflet-popup-content-wrapper{position:relative}
   .tappop .tapaddr{font-weight:650;font-size:12.5px;line-height:1.25;margin:0 12px 3px;white-space:normal;text-wrap:balance}
   .tappop .tapaddr.wait{font-weight:400;opacity:.75;font-size:11.5px}
@@ -1473,7 +1475,7 @@
   .tappop.featpop .featk{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin:0 20px}
   .tappop.featpop .featn{font-weight:650;font-size:13px;line-height:1.25;margin:2px 20px 3px}
   .tappop.featpop .featsub{font-size:12px;opacity:.85;line-height:1.35;margin-bottom:3px}
-  .tappop.featpop .featxy{display:block;margin:3px 0 0;font-size:12px;opacity:.9}
+  .tappop.featpop .featxy{display:block;margin:3px auto 0;font-size:12px;opacity:.9}
   .tappop.featpop .featl{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:7px}
   .tappop.featpop .tapgo{text-align:center}
   .tappop.featpop .featl a{color:var(--acc2,#bfe6cc);text-decoration-color:rgba(var(--accr2,191,230,204),.5);text-underline-offset:2px;font-size:12.5px}
