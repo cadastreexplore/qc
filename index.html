@@ -704,6 +704,7 @@
   rev695     2026-12-18  Vues dynamiques : la valeur d'exagération a une largeur fixe; le curseur ne change plus de longueur en glissant.
   rev696     2026-12-18  Tracé dynamique : pastilles des points à l'échelle du tracé (plus grandes, environ deux fois la largeur de la ligne, de près comme de loin); ligne un peu plus fine.
   rev697     2026-12-18  Tracé dynamique : pastilles des points toujours lisibles (taille fixe à l'écran de loin, elles grossissent avec le tracé quand on zoome).
+  rev698     2026-12-18  Tracé dynamique : pastilles un peu plus grandes de près (nettement plus larges que la ligne).
 -->
 <html lang="fr-CA">
 <head>
@@ -4077,7 +4078,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     }
     let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
     const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes();
-      if (dotSp.length) { const k = Math.max(Math.max(Wm, Hm) * 0.008, dist * 0.014); dotSp.forEach(sp => sp.scale.set(k, k, 1)); }   // pastilles : au moins ~7 pixels de loin, à l'échelle du tracé de près
+      if (dotSp.length) { const k = Math.max(Math.max(Wm, Hm) * 0.012, dist * 0.015); dotSp.forEach(sp => sp.scale.set(k, k, 1)); }   // pastilles : au moins ~7 pixels de loin, à l'échelle du tracé de près
       rnd.render(scene, cam); };
     place();
     let drag = null, pinch = null, mid = null, anim = 0;
