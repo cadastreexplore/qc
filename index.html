@@ -693,6 +693,7 @@
   rev684     2026-12-18  Carte dynamique : clic sur un sentier, une ligne ou une zone mesuré à l'écran, sur le tracé tel qu'il est dessiné sur le relief (6 pixels de tolérance autour du trait).
   rev685     2026-12-18  Dimensions des côtés d'un lot affichées seulement en vue rapprochée (lot d'au moins 130 pixels de diagonale à l'écran), cachées de plus loin.
   rev686     2026-12-18  Vues dynamiques : la case cachée de l'eau n'apparaît plus au bout de la barre « Exagération verticale »; le curseur d'exagération glisse sans saccade (relief mis à jour à chaque image, tracé, points et lots refaits au relâchement).
+  rev687     2026-12-18  Carte dynamique : clic sur un sentier ou une icône plus facile (marge d'environ 11 pixels réels de l'écran, aussi quand le navigateur est dézoomé).
 -->
 <html lang="fr-CA">
 <head>
@@ -4763,7 +4764,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
         if (!l.listens("click", true)) return;
         try {
-          if (l instanceof L.Marker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * 16) take(l, d, 0, p); }
+          if (l instanceof L.Marker) { const p = l.getLatLng(), d = Math.hypot(...X(p)); if (d < mpp * Math.max(16, 22 / (window.devicePixelRatio || 1))) take(l, d, 0, p); }
           else if (l instanceof L.Polyline && false) {
             if (!l.getBounds().intersects(box)) return;
             const rs = rings(l.getLatLngs()), poly = l instanceof L.Polygon; let dm = Infinity;
@@ -4775,6 +4776,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       });
       return best;
     };
+    const TOL = () => Math.max(6, 11 / (window.devicePixelRatio || 1));   // environ 11 pixels réels autour du trait
     const pick3d = pt => {
       const c = ml.unproject([pt.x, pt.y]), ll = L.latLng(c.lat, c.lng), mpp = mppAt(pt, ll), R = mpp * 120;
       const k = Math.cos(ll.lat * Math.PI / 180) * 111320, ky = 110574, box = L.latLngBounds([ll.lat - R / ky, ll.lng - R / k], [ll.lat + R / ky, ll.lng + R / k]);
@@ -4786,11 +4788,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         if (!(l instanceof L.Path) || l === lotShape || !l.listens || l.options.interactive === false || !l.listens("click", true)) return;
         try { if (window.MEAS_GRP && window.MEAS_GRP.hasLayer(l)) return; } catch (e) { /* rien */ }
         try {
-          if (l instanceof L.CircleMarker) { if (!box.contains(l.getLatLng())) return; const d = Math.hypot(...P(l.getLatLng())); if (d < (l.getRadius ? l.getRadius() : 6) + 6) take(l, d, 1); return; }
+          if (l instanceof L.CircleMarker) { if (!box.contains(l.getLatLng())) return; const d = Math.hypot(...P(l.getLatLng())); if (d < (l.getRadius ? l.getRadius() : 6) + TOL()) take(l, d, 1); return; }
           if (!l.getBounds().intersects(box)) return;
           const rs = rings(l.getLatLngs()).map(r => r.map(P)), poly = l instanceof L.Polygon; let dm = Infinity;
           rs.forEach(r => { for (let i = 1; i < r.length; i++) dm = Math.min(dm, seg(r[i - 1], r[i])); if (poly && r.length > 2) dm = Math.min(dm, seg(r[r.length - 1], r[0])); });
-          if (dm < (l.options.weight || 3) / 2 + 6) { take(l, dm, 2); return; }
+          if (dm < (l.options.weight || 3) / 2 + TOL()) { take(l, dm, 2); return; }
           if (poly && l.options.fill !== false) { let inn = false; rs.forEach(r => { for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > 0) !== (yj > 0) && 0 < (xj - xi) * (0 - yi) / (yj - yi) + xi) inn = !inn; } }); if (inn) take(l, 0, 3); }
         } catch (e) { /* élément illisible : ignoré */ }
       });
