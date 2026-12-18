@@ -695,6 +695,7 @@
   rev686     2026-12-18  Vues dynamiques : la case cachée de l'eau n'apparaît plus au bout de la barre « Exagération verticale »; le curseur d'exagération glisse sans saccade (relief mis à jour à chaque image, tracé, points et lots refaits au relâchement).
   rev687     2026-12-18  Carte dynamique : clic sur un sentier ou une icône plus facile (marge d'environ 11 pixels réels de l'écran, aussi quand le navigateur est dézoomé).
   rev688     2026-12-18  Sentiers en vue d'ensemble : bouton « Mesurer ce sentier » comme de près (tronçons du sentier mis bout à bout, distance et relief), la carte se rapproche du sentier mesuré; réseau affiché en clair (national, régional, local).
+  rev689     2026-12-18  Carte dynamique : la bulle « Analyser » s'ouvre au-dessus de l'épingle (même décalage qu'en 2D) au lieu de la chevaucher.
 -->
 <html lang="fr-CA">
 <head>
@@ -4609,7 +4610,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const w = document.createElement("div"); w.className = "dynpop"; w.appendChild(c);
     ["mousedown", "pointerdown", "touchstart", "dblclick", "wheel", "click", "contextmenu"].forEach(t => w.addEventListener(t, e => e.stopPropagation()));
     const ll = p.getLatLng();
-    pm = new maplibregl.Marker({ element: w, anchor: "bottom" }).setLngLat([ll.lng, ll.lat]).addTo(ml); pm._pop = p; pm._ap = p.options.autoPan; p.options.autoPan = false;
+    const of = L.point(p.options.offset || [0, 7]);   // décalage Leaflet (7 px par défaut, déjà compris dans la pointe)
+    pm = new maplibregl.Marker({ element: w, anchor: "bottom", offset: [of.x, of.y - 7] }).setLngLat([ll.lng, ll.lat]).addTo(ml); pm._pop = p; pm._ap = p.options.autoPan; p.options.autoPan = false;
   };
   map.on("popupopen", e => { if (ml && (!WIN || CHILD)) { popT = Date.now(); popIn(e.popup); } });
   map.on("popupclose", e => { if (pm && pm._pop === e.popup) popOut(false); });
