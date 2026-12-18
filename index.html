@@ -694,6 +694,7 @@
   rev685     2026-12-18  Dimensions des côtés d'un lot affichées seulement en vue rapprochée (lot d'au moins 130 pixels de diagonale à l'écran), cachées de plus loin.
   rev686     2026-12-18  Vues dynamiques : la case cachée de l'eau n'apparaît plus au bout de la barre « Exagération verticale »; le curseur d'exagération glisse sans saccade (relief mis à jour à chaque image, tracé, points et lots refaits au relâchement).
   rev687     2026-12-18  Carte dynamique : clic sur un sentier ou une icône plus facile (marge d'environ 11 pixels réels de l'écran, aussi quand le navigateur est dézoomé).
+  rev688     2026-12-18  Sentiers en vue d'ensemble : bouton « Mesurer ce sentier » comme de près (tronçons du sentier mis bout à bout, distance et relief), la carte se rapproche du sentier mesuré; réseau affiché en clair (national, régional, local).
 -->
 <html lang="fr-CA">
 <head>
@@ -6008,6 +6009,24 @@ function trlDraw(els) {
 }
 // Petite échelle (sous le niveau 13) : sentiers balisés du Québec, copie hebdomadaire d'OpenStreetMap (sentiers.json, mise à jour par GitHub Actions)
 const TRLO = { st: 0, g: null, r: null, date: "" };
+const TRL_NET = { iwn: ["international", "international"], nwn: ["national", "national"], rwn: ["régional", "regional"], lwn: ["local", "local"] };
+function trlMeasureLines(lines) {   // tronçons [[lat, lng], …] mis bout à bout à partir du plus long, puis simplifiés (sommets du sentier, au plus 250)
+  const pool = lines.filter(g => g && g.length > 1).map(g => g.slice()).sort((a, b) => trlLen(b) - trlLen(a)); if (!pool.length) return;
+  let line = pool.shift(); const near = (a, b) => haversine(a, b) < 25;
+  for (let grow = true; grow && pool.length;) { grow = false;
+    for (let i = 0; i < pool.length; i++) { const w = pool[i], a = line[0], z = line[line.length - 1];
+      if (near(z, w[0])) line = line.concat(w.slice(1)); else if (near(z, w[w.length - 1])) line = line.concat(w.slice(0, -1).reverse());
+      else if (near(a, w[w.length - 1])) line = w.slice(0, -1).concat(line); else if (near(a, w[0])) line = w.slice(1).reverse().concat(line); else continue;
+      pool.splice(i, 1); grow = true; break; } }
+  const k0 = Math.cos(line[0][0] * Math.PI / 180) * 111320, xy = q => [q[1] * k0, q[0] * 110574];
+  const dp = (a, tol) => { const keep = new Uint8Array(a.length); keep[0] = keep[a.length - 1] = 1; const st = [[0, a.length - 1]];
+    while (st.length) { const [i, j] = st.pop(), [x1, y1] = xy(a[i]), [x2, y2] = xy(a[j]), dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; let m = -1, md = tol;
+      for (let k = i + 1; k < j; k++) { const [x, y] = xy(a[k]); let t = L2 ? ((x - x1) * dx + (y - y1) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - x1 - t * dx, y - y1 - t * dy); if (d > md) { md = d; m = k; } }
+      if (m > 0) { keep[m] = 1; st.push([i, m], [m, j]); } }
+    return a.filter((_, i) => keep[i]); };
+  let tol = 2, pts = dp(line, tol); while (pts.length > 250 && tol < 60) { tol *= 1.5; pts = dp(line, tol); }
+  if (window.measLoad) window.measLoad({ type: "line", pts }, null, true);   // la mesure cadre la carte sur le sentier (vue rapprochée)
+}
 function trlLoUrl() { return /(^|\.)cadastreexplore\.ca$/.test(location.hostname) ? "/sentiers.json" : "https://www.cadastreexplore.ca/sentiers.json"; }
 async function trlLoLoad() {
   if (TRLO.st) return; TRLO.st = 1; busy("trlo", true);
@@ -6021,9 +6040,9 @@ async function trlLoLoad() {
       L.polyline(ps, { renderer: TRLO.r, color: "#ff6a00", weight: 2.6, opacity: 0.95, lineCap: "round", lineJoin: "round", bubblingMouseEvents: false, smoothFactor: 1.5 })
         .bindTooltip(`<b>${esc(name)}</b>`, { sticky: true, className: "maplabel pwrtip" })
         .on("click", ev => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); selDrop();
-          featPopup({ kind: LG("Sentier de randonnée balisé", "Marked hiking trail"), name, sub: esc(net ? LG("Réseau ", "Network ") + net : ""), lat: ev.latlng.lat, lng: ev.latlng.lng,
+          featPopup({ kind: LG("Sentier de randonnée balisé", "Marked hiking trail"), name, sub: esc(net ? LG("Réseau ", "Network ") + (TRL_NET[net] ? LG(...TRL_NET[net]) : net) : ""), lat: ev.latlng.lat, lng: ev.latlng.lng,
             links: [[LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/relation/${id}`]],
-            act: [LG("Voir le sentier de près (détail et mesure)", "View the trail up close (detail and measure)"), () => map.setView(ev.latlng, Math.max(14, map.getZoom()))] }); })
+            act: window.measLoad ? [LG("Mesurer ce sentier", "Measure this trail"), () => trlMeasureLines(ps)] : null }); })
         .addTo(TRLO.g);
     });
     TRLO.st = 2;
