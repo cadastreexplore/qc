@@ -683,6 +683,7 @@
   rev674     2026-12-18  Tracé dynamique plus esthétique : ligne fine et lisse aux couleurs du thème (sans le liseré sombre en dents de scie) et points de la mesure en pastilles blanches cerclées, comme sur la carte et dans la Carte dynamique.
   rev675     2026-12-18  Carte dynamique : la pastille « regarder » remplace la rose des vents (son N tourne autour d'elle avec la carte, un clic remet le nord en haut); les deux pastilles sont placées en bas de la vue.
   rev676     2026-12-18  Tracé, superficie et lot dynamiques : l'eau (lacs et cours d'eau) est toujours affichée; la case « Eau » est retirée.
+  rev677     2026-12-18  Fiche d'un sentier : bouton « Mesurer ce sentier » (texte raccourci).
 -->
 <html lang="fr-CA">
 <head>
@@ -5920,7 +5921,7 @@ function trlDraw(els) {
       rs.slice(0, 2).forEach(r => links.push([LG("Réseau : ", "Network: ") + (r.t.name || r.t.ref || r.id), `https://www.openstreetmap.org/relation/${r.id}`]));
       if (t.website || (rs[0] && rs[0].t.website)) links.push([LG("Site Web", "Website"), t.website || rs[0].t.website]);
       selDrop(); featPopup({ kind: rs.length ? LG("Sentier de randonnée balisé", "Marked hiking trail") : LG("Sentier pédestre", "Footpath"), name: nm, sub, lat: ev.latlng.lat, lng: ev.latlng.lng, links,
-        act: window.measLoad ? [LG("Mesurer ce sentier (distance et relief)", "Measure this trail (distance and relief)"), () => trlMeasure(e.id)] : null });
+        act: window.measLoad ? [LG("Mesurer ce sentier", "Measure this trail"), () => trlMeasure(e.id)] : null });
     });
   });
 }
