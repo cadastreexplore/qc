@@ -1,0 +1,31 @@
+name: Sentiers (OpenStreetMap)
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - "outils/sentiers.py"
+      - ".github/workflows/sentiers.yml"
+permissions:
+  contents: write
+concurrency:
+  group: sentiers
+  cancel-in-progress: false
+jobs:
+  sentiers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger et simplifier les sentiers
+        run: python3 outils/sentiers.py
+      - name: Publier sentiers.json
+        run: |
+          git config user.name "cadastreexplore"
+          git config user.email "cadastre.explore@outlook.com"
+          git add sentiers.json
+          if git diff --cached --quiet; then echo "aucun changement"; exit 0; fi
+          git commit -m "Sentiers OpenStreetMap : mise à jour automatique"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 10; done
+          exit 1
