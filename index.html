@@ -673,6 +673,7 @@
   rev664     2026-12-18  Recherche : en plus des adresses, les lieux par leur nom (commerces, montagnes, lacs, parcs, attraits, villes) : suggestions pendant la saisie (Geoapify, épingle et municipalité), un lieu dont le nom contient tous les mots tapés passe avant les adresses; touche Entrée : lieux, puis Nominatim en dernier recours; un lieu choisi centre la carte et ouvre sa fiche (itinéraire, OpenStreetMap, « Analyser ce lieu »); une même saisie n'est demandée qu'une fois; la touche Entrée lance toujours la recherche complète; confidentialité mise à jour. Carte dynamique : s'ouvre toujours en fenêtre (Agrandir et les autres options restent offerts).
   rev665     2026-12-18  Recherche de lieux : un commerce qui a un numéro civique reste proposé comme lieu (ex. Costco à Sherbrooke); les lieux dont le nom contient tous les mots tapés passent en tête et les homonymes lointains sont écartés.
   rev666     2026-12-18  Recherche de lieux : correspondance par mots entiers (le dernier mot peut être incomplet), « Mont Sutton » ne propose plus les « Sutton » de Montréal.
+  rev667     2026-12-18  Fiche d'un élément cliqué (sentier, lieu, commerce) : texte centré dans la bulle. « Mesurer ce sentier » : les points sont des sommets du sentier et suivent sa forme (simplification à 2 m, au plus 250 points) au lieu de 80 points répartis. Tracé, superficie et lot dynamiques : case « Eau », lacs, réservoirs et cours d'eau d'OpenStreetMap drapés sur le relief. Point analysé : épingle aux couleurs du logo (vert, lignes de relief) et bulle « Analyser » ouverte au-dessus de l'épingle. Plus d'encadré autour d'un tracé cliqué. Clic sur un sentier ou lieu choisi dans la recherche : l'épingle, la bulle et le lot du point précédent s'enlèvent.
 -->
 <html lang="fr-CA">
 <head>
@@ -1084,6 +1085,7 @@
   .legend .li .ic.pwrsq{width:16px;height:16px;border-radius:5px}
   .legend .li .ic.anlg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:none;box-shadow:none}
   .anpin{background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  .leaflet-container path.leaflet-interactive:focus,.leaflet-container .leaflet-interactive:focus:not(.leaflet-marker-icon){outline:none}
   .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .dyn3d{container-type:inline-size}
   .dynfond{-webkit-appearance:none;appearance:none;border:1px solid rgba(var(--fg,255,255,255),.35);border-radius:24px;height:28px;padding:0 26px 0 12px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fgc,#fff);font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;max-width:200px;text-overflow:ellipsis}
@@ -1442,12 +1444,13 @@
   .tappop .tapmeta{margin:2px -6px 0;font-size:10.5px;line-height:1.35;opacity:.72}
   .tappop .tapmeta:hover{opacity:.95}
   .tappop .tapxy{border:0;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:0;cursor:copy}
-  .tappop.featpop .leaflet-popup-content{text-align:left}
-  .tappop.featpop .featk{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin-right:20px}
-  .tappop.featpop .featn{font-weight:650;font-size:13px;line-height:1.25;margin:2px 20px 3px 0}
+  .tappop.featpop .leaflet-popup-content{text-align:center}
+  .tappop.featpop .featk{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;opacity:.75;margin:0 20px}
+  .tappop.featpop .featn{font-weight:650;font-size:13px;line-height:1.25;margin:2px 20px 3px}
   .tappop.featpop .featsub{font-size:12px;opacity:.85;line-height:1.35;margin-bottom:3px}
   .tappop.featpop .featxy{display:block;margin:3px 0 0;font-size:12px;opacity:.9}
-  .tappop.featpop .featl{display:flex;flex-direction:column;gap:3px;margin-top:7px}
+  .tappop.featpop .featl{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:7px}
+  .tappop.featpop .tapgo{text-align:center}
   .tappop.featpop .featl a{color:var(--acc2,#bfe6cc);text-decoration-color:rgba(var(--accr2,191,230,204),.5);text-underline-offset:2px;font-size:12.5px}
   .tappop .tapwx{margin-top:3px}
   .tappop .tapwx a{display:block;color:inherit;text-decoration:none}
@@ -3422,7 +3425,7 @@ L.Canvas.include({
     c.translate(p.x - 6, p.y - 6); c.scale(0.5, 0.5); c.fillStyle = "#fff"; c.fill(glyPath(o.glyph), "evenodd"); c.restore();
   }
 });
-const ANA_PIN = '<svg viewBox="0 0 30 36" width="30" height="36" aria-hidden="true"><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="#1f5f8b" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="13.8" r="4.6" fill="#fff"/></svg>';
+const ANA_PIN = '<svg viewBox="0 0 30 36" width="30" height="36" aria-hidden="true"><defs><clipPath id="anaPinC"><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z"/></clipPath></defs><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="#163628"/><g clip-path="url(#anaPinC)" fill="none" stroke="#9fd3b0" stroke-width=".95" stroke-linecap="round" opacity=".62"><path d="M2 9C6 6.5 8 10.5 11 8.5S16 3 21 3.5"/><path d="M19 1.5C21 4.5 24.5 5 27.5 8"/><path d="M21 9.5C24.5 9.5 26 13 29 14.5"/><path d="M1 18C4.5 16 6 19.5 8.5 21S13 24.5 17 22 23 19.5 28 21"/><path d="M3 23.5C6 22.5 8 25 11 26.5S17 29 20 26.5 25 24 29 25.5"/><path d="M6 29C9 28.5 11 31 14 31.5S19 31 22 29"/><path d="M1 14C3 13 4.5 14.5 6 16.5"/></g><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="13.8" r="5" fill="#fff"/><circle cx="15" cy="13.8" r="2" fill="#163628"/></svg>';
 const anaPane = () => { if (!map.getPane("anaP")) map.createPane("anaP").style.zIndex = 640; return "anaP"; };   // au-dessus des points d'intérêt
 const map = L.map("map", { zoomControl: false }).setView(MRCS[0].center, MRCS[0].zoom);
 // Fonds de carte du gouvernement du Québec (licence ouverte, sans compte ni clé)
@@ -3739,7 +3742,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     // ordinateur : fenêtre flottante, la carte reste utilisable autour (déplacer, zoomer, ajouter ou glisser des points)
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) el.classList.add("m3dfree");
     el.innerHTML = `<div class="infobox m3dbox" style="width:min(560px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div></div>`;
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3deau"><input type="checkbox" checked> ${LG("Eau", "Water")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div></div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
     el.addEventListener("click", e => { if (el.dataset.drag === "1" && !e.target.closest(".infoclose")) return; if (e.target === el || e.target.closest(".infoclose")) close3d(); });   // un glisser qui finit hors de la fenêtre ne la ferme pas
@@ -3956,6 +3959,48 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     else arcgis(`${SVC.cadastre}/0/query`, { geometry: JSON.stringify({ xmin: w0, ymin: s0, xmax: e0, ymax: n0, spatialReference: { wkid: 4326 } }), geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "NO_LOT", returnGeometry: "true", outSR: 4326, geometryPrecision: 6, maxAllowableOffset: 0.000015 })
       .then(d => { if (!m3 || m3.el !== el) return; lotRings = (d.features || []).flatMap(f => (f.geometry && f.geometry.rings) || []); if (!lotRings.length) { offL(lLbl, LG("Aucun lot dans la zone", "No lots in the area")); return; } buildLots(); place(); })
       .catch(() => { if (m3 && m3.el === el) offL(lLbl, LG("Lots non disponibles pour le moment", "Lots unavailable for now")); });
+    // Eau (OpenStreetMap) drapée sur le relief : lacs, réservoirs et cours d'eau de la zone affichée
+    { const wChk = el.querySelector(".m3deau input"), wLbl = el.querySelector(".m3deau"); let wMesh = null;
+      wChk.addEventListener("change", () => { if (wMesh) wMesh.visible = wChk.checked; place(); });
+      if ((e0 - w0) * (n0 - s0) > 0.09) offL(wLbl, LG("Zone trop grande pour afficher l'eau", "Area too large to show water"));
+      else {
+        const bb = [s0, w0, n0, e0].map(v => (+v).toFixed(5)).join(",");
+        overpass(`[out:json][timeout:40];(way["natural"="water"](${bb});rel["natural"="water"](${bb});way["landuse"="reservoir"](${bb});way["waterway"~"^(river|stream|canal|brook|ditch|drain)$"](${bb}););out geom qt;`).then(j => {
+          if (!m3 || m3.el !== el) return;
+          const SZ = 1536, cv = document.createElement("canvas"); cv.width = cv.height = SZ; const g = cv.getContext("2d");
+          const X = lng => (lng - w0) / (e0 - w0) * SZ, Y = lat => (n0 - lat) / (n0 - s0) * SZ, f = SZ / 700;
+          const key = p => p.lat.toFixed(7) + "," + p.lon.toFixed(7);
+          const rings = ws => {   // relation : morceaux de contour réunis en anneaux fermés
+            const out = [], pool = ws.filter(w => w && w.length > 1).map(w => w.slice());
+            while (pool.length) { let r = pool.shift();
+              for (let grow = true; grow && key(r[0]) !== key(r[r.length - 1]);) { grow = false;
+                for (let i = 0; i < pool.length; i++) { const w = pool[i], z = key(r[r.length - 1]);
+                  if (key(w[0]) === z) r = r.concat(w.slice(1)); else if (key(w[w.length - 1]) === z) r = r.concat(w.slice(0, -1).reverse()); else continue;
+                  pool.splice(i, 1); grow = true; break; } }
+              out.push(r); }
+            return out;
+          };
+          let nA = 0, nL = 0; g.beginPath();
+          (j.elements || []).forEach(o => {
+            if (o.tags && o.tags.waterway) return;
+            const rs = o.type === "way" ? [o.geometry || []] : rings((o.members || []).filter(m => m.type === "way").map(m => m.geometry));
+            rs.forEach(r => { if (r.length < 3) return; r.forEach((p, i) => i ? g.lineTo(X(p.lon), Y(p.lat)) : g.moveTo(X(p.lon), Y(p.lat))); g.closePath(); nA++; });
+          });
+          if (nA) { g.globalAlpha = 0.85; g.fillStyle = "#5aa9e6"; g.fill("evenodd"); g.globalAlpha = 1; g.strokeStyle = "#2f7fc0"; g.lineWidth = Math.max(1, 1.2 * f); g.stroke(); }
+          g.lineJoin = g.lineCap = "round"; g.strokeStyle = "#3d93d6";
+          (j.elements || []).forEach(o => {
+            if (!o.tags || !o.tags.waterway || !o.geometry) return;
+            const t = o.tags.waterway; g.lineWidth = (t === "river" ? 4 : t === "canal" ? 3 : t === "stream" || t === "brook" ? 1.8 : 1.2) * f;
+            g.beginPath(); o.geometry.forEach((p, i) => i ? g.lineTo(X(p.lon), Y(p.lat)) : g.moveTo(X(p.lon), Y(p.lat))); g.stroke(); nL++;
+          });
+          if (!nA && !nL) { offL(wLbl, LG("Aucune eau dans la zone", "No water in the area")); return; }
+          const tex = new T.CanvasTexture(cv); if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+          wMesh = new T.Mesh(geo, new T.MeshLambertMaterial(Object.assign({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, mtex ? { alphaMap: mtex } : {})));
+          wMesh.rotation.x = -Math.PI / 2; wMesh.renderOrder = 2; wMesh.visible = wChk.checked; scene.add(wMesh); place();
+          wLbl.title = LG("Lacs et cours d'eau : données des contributeurs d'OpenStreetMap (ODbL)", "Lakes and streams: OpenStreetMap contributors (ODbL)");
+        }).catch(() => { if (m3 && m3.el === el) offL(wLbl, LG("Eau non disponible pour le moment", "Water unavailable for now")); });
+      }
+    }
     let az = -0.6, el2 = 0.6, dist = Math.max(Wm, Hm) * 2.1; const tgt = new T.Vector3(0, zr * ex / 3, 0);
     const place = () => { cam.position.set(tgt.x + dist * Math.cos(el2) * Math.sin(az), tgt.y + dist * Math.sin(el2), tgt.z + dist * Math.cos(el2) * Math.cos(az)); cam.lookAt(tgt); updAxes(); rnd.render(scene, cam); };
     place();
@@ -5785,7 +5830,7 @@ function trlDraw(els) {
       const links = [[LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/way/${e.id}`]];
       rs.slice(0, 2).forEach(r => links.push([LG("Réseau : ", "Network: ") + (r.t.name || r.t.ref || r.id), `https://www.openstreetmap.org/relation/${r.id}`]));
       if (t.website || (rs[0] && rs[0].t.website)) links.push([LG("Site Web", "Website"), t.website || rs[0].t.website]);
-      featPopup({ kind: rs.length ? LG("Sentier de randonnée balisé", "Marked hiking trail") : LG("Sentier pédestre", "Footpath"), name: nm, sub, lat: ev.latlng.lat, lng: ev.latlng.lng, links,
+      selDrop(); featPopup({ kind: rs.length ? LG("Sentier de randonnée balisé", "Marked hiking trail") : LG("Sentier pédestre", "Footpath"), name: nm, sub, lat: ev.latlng.lat, lng: ev.latlng.lng, links,
         act: window.measLoad ? [LG("Mesurer ce sentier (distance et relief)", "Measure this trail (distance and relief)"), () => trlMeasure(e.id)] : null });
     });
   });
@@ -5825,7 +5870,14 @@ function trlMeasure(id) {
       if (near(z, w[0])) line = line.concat(w.slice(1)); else if (near(z, w[w.length - 1])) line = line.concat(w.slice(0, -1).reverse());
       else if (near(a, w[w.length - 1])) line = w.slice(0, -1).concat(line); else if (near(a, w[0])) line = w.slice(1).reverse().concat(line); else continue;
       pool.splice(i, 1); grow = true; break; } }
-  const N = 80, pts = line.length <= N ? line : Array.from({ length: N }, (_, i) => line[Math.round(i * (line.length - 1) / (N - 1))]);
+  // Douglas-Peucker : chaque point est un sommet du sentier; la tolérance (2 m au départ) grandit seulement si le sentier est très long
+  const k0 = Math.cos(line[0][0] * Math.PI / 180) * 111320, xy = q => [q[1] * k0, q[0] * 110574];
+  const dp = (a, tol) => { const keep = new Uint8Array(a.length); keep[0] = keep[a.length - 1] = 1; const st = [[0, a.length - 1]];
+    while (st.length) { const [i, j] = st.pop(), [x1, y1] = xy(a[i]), [x2, y2] = xy(a[j]), dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; let m = -1, md = tol;
+      for (let k = i + 1; k < j; k++) { const [x, y] = xy(a[k]); let t = L2 ? ((x - x1) * dx + (y - y1) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); const d = Math.hypot(x - x1 - t * dx, y - y1 - t * dy); if (d > md) { md = d; m = k; } }
+      if (m > 0) { keep[m] = 1; st.push([i, m], [m, j]); } }
+    return a.filter((_, i) => keep[i]); };
+  let tol = 2, pts = dp(line, tol); while (pts.length > 250 && tol < 60) { tol *= 1.5; pts = dp(line, tol); }
   window.measLoad({ type: "line", pts }, null, true);
 }
 // Profondeur au point cliqué (SHC, NONNA) : service WCS, grille de 10 m d'abord, sinon 100 m; valeur négative = sous le zéro des cartes
@@ -7197,7 +7249,7 @@ function previewAt(lat, lng, ctx, wait = false) {
   const open = () => {
     if (TAP_CTX !== tok) return;   // autre lieu choisi entre-temps, ou sélection effacée
     if (tapPop) map.closePopup(tapPop);
-    tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90], minWidth: 140, maxWidth: 230 }).setLatLng([lat, lng])
+    tapPop = L.popup({ className: "tappop", closeButton: false, autoPanPadding: [20, 90], minWidth: 140, maxWidth: 230, offset: [0, -29] }).setLatLng([lat, lng])
       .setContent(Object.assign(document.createElement("div"), { innerHTML: `<button type="button" class="tapx" aria-label="Fermer" title="Fermer">&times;</button><div class="tapaddr" hidden></div><div class="tapmeta"><button type="button" class="tapxy" data-c="${lat.toFixed(5)}, ${lng.toFixed(5)}" title="${LG("Copier les coordonnées", "Copy the coordinates")}">${lat.toFixed(5)}, ${lng.toFixed(5)}</button><div class="tapwx" hidden></div><div class="tapdep" hidden></div></div><button type="button" class="tapgo" data-lat="${lat}" data-lng="${lng}">${tr("Analyser")}</button>` })).openOn(map);
     // contenu passé comme élément : pop.update() garde l'adresse inscrite (une chaîne serait réécrite à chaque mise à jour)
     // adresse du lieu dans la bulle : celle de l'en-tête de la fiche, mise à jour dès que l'adresse officielle est trouvée
@@ -7432,6 +7484,13 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation(); amenToggle(b);
 }, true);
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("amenlink")) { e.preventDefault(); amenToggle(e.target); } });
+function selDrop() {   // enlève de la carte la sélection précédente (épingle, bulle « Analyser », lot), sans effacer la fiche
+  if (tapPop) { map.closePopup(tapPop); tapPop = null; }
+  TAP_CTX = null;
+  if (marker) { map.removeLayer(marker); marker = null; }
+  if (lotShape) { map.removeLayer(lotShape); lotShape = null; }
+  lotLabels.clearLayers();
+}
 function clearSelection() {
   if (tapPop) { map.closePopup(tapPop); tapPop = null; }
   TAP_CTX = null;
@@ -7582,7 +7641,7 @@ function plcMerge(addr, plc, text) {
 }
 function placeGo(it) {
   setMsg(""); hideSuggestions(); $("q").value = it.label + (it.sub ? ", " + it.sub : "");
-  map.setView([it.lat, it.lng], 15);
+  selDrop(); map.setView([it.lat, it.lng], 15);
   const k = it.kind && PLC_KIND[it.kind] ? LG(...PLC_KIND[it.kind]) : LG("Lieu", "Place");
   featPopup({ kind: k, name: it.label, sub: esc(it.sub || ""), lat: it.lat, lng: it.lng, go: true,
     links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${(+it.lat).toFixed(6)},${(+it.lng).toFixed(6)}`],
