@@ -691,6 +691,7 @@
   rev682     2026-12-18  Carte dynamique : un clic sur une icône, un sentier, une ligne ou une zone de la carte ouvre la même fiche qu'en 2D (élément cliquable le plus proche, à environ 8 pixels près); la souris prend la forme d'une main au-dessus d'un élément cliquable; ailleurs, le clic analyse le lieu comme avant.
   rev683     2026-12-18  Carte dynamique : le clic sur un sentier, une ligne, une zone ou un point se fait sur l'élément réellement dessiné sur le relief (à 7 pixels près), puis sur les icônes; point analysé affiché avec notre épingle (vert du logo), comme en 2D.
   rev684     2026-12-18  Carte dynamique : clic sur un sentier, une ligne ou une zone mesuré à l'écran, sur le tracé tel qu'il est dessiné sur le relief (6 pixels de tolérance autour du trait).
+  rev685     2026-12-18  Dimensions des côtés d'un lot affichées seulement en vue rapprochée (lot d'au moins 130 pixels de diagonale à l'écran), cachées de plus loin.
 -->
 <html lang="fr-CA">
 <head>
@@ -1102,6 +1103,7 @@
   .legend .li .ic.pwrsq{width:16px;height:16px;border-radius:5px}
   .legend .li .ic.anlg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:none;box-shadow:none}
   .anpin{background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  .lotdimoff .leaflet-tooltip.lotdim{display:none!important}
   .leaflet-container path.leaflet-interactive:focus,.leaflet-container .leaflet-interactive:focus:not(.leaflet-marker-icon){outline:none}
   .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .dyn3d{container-type:inline-size}
@@ -4661,6 +4663,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       return setMsg(LG("La carte dynamique demande WebGL, que ce navigateur ou cet appareil n'offre pas.", "The dynamic map needs WebGL, which this browser or device does not offer."), true);
     }
     btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+    try { Object.defineProperty(window, "DYN_ML", { get: () => ml, configurable: true }); } catch (e) { /* rien */ }
     att = LG("Relief 3D : Terrain Tiles (Mapzen, AWS; Licence du gouvernement ouvert – Canada; USGS) | Bâtiments : OpenFreeMap, © contributeurs d'OpenStreetMap", "3D terrain: Terrain Tiles (Mapzen, AWS; Open Government Licence – Canada; USGS) | Buildings: OpenFreeMap, © OpenStreetMap contributors");
     try { map.attributionControl.addAttribution(att); } catch (e) { /* rien */ }
     // Rose des vents (à gauche de la barre du bas) : N, E, S, O tournent avec la carte; un clic remet le nord en haut
@@ -8086,6 +8089,12 @@ const fmtAcre = a => { const ac = a / 4046.8564; return `${ac.toLocaleString(LOC
 const fmtFt = m => `${Math.round(m * 3.28084).toLocaleString(LOC())} ${LG("pi", "ft")}`;
 const fmtArea = a => `${Math.round(a).toLocaleString(LOC())} m²` + (a >= 2000 ? ` (${(a / 10000).toFixed(2).replace(".", LANG === "en" ? "." : ",")} ha)` : "");
 let lotLabels = L.layerGroup();
+function lotDimsSync() {   // côtés lisibles seulement si le lot fait au moins 130 pixels de diagonale à l'écran
+  let on = false;
+  try { if (lotShape && map.hasLayer(lotShape)) { const b = lotShape.getBounds(), a = map.latLngToContainerPoint(b.getSouthWest()), c = map.latLngToContainerPoint(b.getNorthEast()); on = Math.hypot(a.x - c.x, a.y - c.y) >= 130; } } catch (e) { /* rien */ }
+  map.getContainer().classList.toggle("lotdimoff", !on);
+}
+map.on("zoomend", lotDimsSync);
 function drawLot(f, dims = true) {
   if (lotShape) map.removeLayer(lotShape);
   lotLabels.clearLayers(); lotLabels.addTo(map);
@@ -8094,6 +8103,7 @@ function drawLot(f, dims = true) {
   const m = lotMeasures(f.geometry);
   if (dims && m && m.sides) m.sides.forEach(s => lotLabels.addLayer(L.tooltip({ permanent: true, direction: "center", className: "maplabel lotdim", interactive: false })
     .setLatLng([(s.a[1] + s.b[1]) / 2, (s.a[0] + s.b[0]) / 2]).setContent(fmtFt(s.d))));
+  lotDimsSync();
 }
 
 /* ---------- Analyse ---------- */
