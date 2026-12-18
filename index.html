@@ -672,6 +672,7 @@
   rev663     2026-12-18  Ordre alphabétique : dans le menu Couches, les couches de chaque section (la barre d'opacité suit sa couche; Fond de carte inchangé); dans le glossaire, les rubriques, leurs termes et la liste « Description et sources des couches » (accents et majuscules ignorés, nombres dans l'ordre naturel; en anglais, selon le nom anglais).
   rev664     2026-12-18  Recherche : en plus des adresses, les lieux par leur nom (commerces, montagnes, lacs, parcs, attraits, villes) : suggestions pendant la saisie (Geoapify, épingle et municipalité), un lieu dont le nom contient tous les mots tapés passe avant les adresses; touche Entrée : lieux, puis Nominatim en dernier recours; un lieu choisi centre la carte et ouvre sa fiche (itinéraire, OpenStreetMap, « Analyser ce lieu »); une même saisie n'est demandée qu'une fois; la touche Entrée lance toujours la recherche complète; confidentialité mise à jour. Carte dynamique : s'ouvre toujours en fenêtre (Agrandir et les autres options restent offerts).
   rev665     2026-12-18  Recherche de lieux : un commerce qui a un numéro civique reste proposé comme lieu (ex. Costco à Sherbrooke); les lieux dont le nom contient tous les mots tapés passent en tête et les homonymes lointains sont écartés.
+  rev666     2026-12-18  Recherche de lieux : correspondance par mots entiers (le dernier mot peut être incomplet), « Mont Sutton » ne propose plus les « Sutton » de Montréal.
 -->
 <html lang="fr-CA">
 <head>
@@ -7557,7 +7558,7 @@ async function placeSuggest(text) {
     const city = q.city || q.town || q.village || "", k = plcNorm(q.name) + "|" + plcNorm(city);
     if (seen.has(k)) return; seen.add(k);
     out.push({ label: q.name, sub: [city !== q.name ? city : "", ""].filter(Boolean).join(""), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0], place: true, kind: q.result_type || "amenity" }); });
-  const w = plcNorm(text).split(" ").filter(x => x.length > 1), hit = i => { const n = plcNorm(i.label + " " + (i.sub || "")); return w.every(x => n.includes(x)); };
+  const hit = i => plcHit(i, text);
   const good = out.filter(hit), rest = out.filter(i => !hit(i));
   return good.concat(good.length >= 3 ? [] : rest).slice(0, 6);
 }
@@ -7570,7 +7571,9 @@ async function placeSearchNom(text) {   // Nominatim : sommets, lacs, rivières 
     .filter(x => { const k = plcNorm(x.label) + "|" + plcNorm(x.sub); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
 }
 // un lieu dont le nom contient tous les mots tapés passe avant les adresses
-const plcStrong = (items, text) => { const w = plcNorm(text).split(" ").filter(x => x.length > 1); return items.some(i => { const n = plcNorm(i.label + " " + (i.sub || "")); return w.every(x => n.includes(x)); }); };
+const plcHit = (i, text) => { const w = plcNorm(text).split(" ").filter(x => x.length > 1), n = plcNorm(i.label + " " + (i.sub || "")).split(" ");
+  return w.length > 0 && w.every((x, k) => k === w.length - 1 && !/\s$/.test(text) ? n.some(y => y.startsWith(x)) : n.includes(x)); };
+const plcStrong = (items, text) => items.some(i => plcHit(i, text));
 function plcMerge(addr, plc, text) {
   if (!plc.length) return addr;
   if (!addr.length) return plc;
