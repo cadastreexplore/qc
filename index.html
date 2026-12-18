@@ -696,6 +696,7 @@
   rev687     2026-12-18  Carte dynamique : clic sur un sentier ou une icône plus facile (marge d'environ 11 pixels réels de l'écran, aussi quand le navigateur est dézoomé).
   rev688     2026-12-18  Sentiers en vue d'ensemble : bouton « Mesurer ce sentier » comme de près (tronçons du sentier mis bout à bout, distance et relief), la carte se rapproche du sentier mesuré; réseau affiché en clair (national, régional, local).
   rev689     2026-12-18  Carte dynamique : la bulle « Analyser » s'ouvre au-dessus de l'épingle (même décalage qu'en 2D) au lieu de la chevaucher.
+  rev690     2026-12-18  Dimensions des côtés du lot : affichées dès que le lot fait 80 pixels de diagonale à l'écran (un petit lot les montrait seulement de très près); affichées aussi dans la Carte dynamique, avec la même règle.
 -->
 <html lang="fr-CA">
 <head>
@@ -1108,6 +1109,7 @@
   .legend .li .ic.anlg{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;background:none;box-shadow:none}
   .anpin{background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
   .lotdimoff .leaflet-tooltip.lotdim{display:none!important}
+  .dynmk .maplabel.lotdim{font-size:10.5px;padding:1px 6px;background:rgba(var(--glass,16,26,22),.62);border-color:rgba(var(--fg,255,255,255),.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none}
   .leaflet-container path.leaflet-interactive:focus,.leaflet-container .leaflet-interactive:focus:not(.leaflet-marker-icon){outline:none}
   .legend .li .ic.poilg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:6px;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;box-shadow:0 1px 3px rgba(0,0,0,.25)}
   .dyn3d{container-type:inline-size}
@@ -4447,6 +4449,10 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const F = [], mk = [];
     try { if (lotShape && map.hasLayer(lotShape)) { const g = lotShape.toGeoJSON(); (g.type === "FeatureCollection" ? g.features : [g]).forEach(f => F.push({ type: "Feature", geometry: f.geometry, properties: { c: "#1f5f8b", w: 3, o: 0.08 } })); } } catch (e) { /* rien */ }
     try { if (marker && map.hasLayer(marker)) mk.push([marker.getLatLng(), '<div class="anpin">' + ANA_PIN + '</div>', null, "bottom"]); } catch (e) { /* rien */ }
+    try { if (lotShape && map.hasLayer(lotShape) && lotLabels.getLayers().length) {
+      const b = lotShape.getBounds(), a = ml.project([b.getWest(), b.getSouth()]), c = ml.project([b.getEast(), b.getNorth()]);
+      if (Math.hypot(a.x - c.x, a.y - c.y) >= 80) lotLabels.eachLayer(t => { const q = t.getLatLng && t.getLatLng(); if (q) mk.push([q, `<div class="maplabel lotdim">${esc(String(t.getContent() || ""))}</div>`]); });
+    } } catch (e) { /* rien */ }
     const G = window.MEAS_GEO && window.MEAS_GEO();
     if (G) {
       const ll = G.pts.map(p => [p[1], p[0]]), poly = G.mode !== "line" && ll.length >= 3;
@@ -8119,9 +8125,9 @@ const fmtAcre = a => { const ac = a / 4046.8564; return `${ac.toLocaleString(LOC
 const fmtFt = m => `${Math.round(m * 3.28084).toLocaleString(LOC())} ${LG("pi", "ft")}`;
 const fmtArea = a => `${Math.round(a).toLocaleString(LOC())} m²` + (a >= 2000 ? ` (${(a / 10000).toFixed(2).replace(".", LANG === "en" ? "." : ",")} ha)` : "");
 let lotLabels = L.layerGroup();
-function lotDimsSync() {   // côtés lisibles seulement si le lot fait au moins 130 pixels de diagonale à l'écran
+function lotDimsSync() {   // côtés lisibles seulement si le lot fait au moins 80 pixels de diagonale à l'écran
   let on = false;
-  try { if (lotShape && map.hasLayer(lotShape)) { const b = lotShape.getBounds(), a = map.latLngToContainerPoint(b.getSouthWest()), c = map.latLngToContainerPoint(b.getNorthEast()); on = Math.hypot(a.x - c.x, a.y - c.y) >= 130; } } catch (e) { /* rien */ }
+  try { if (lotShape && map.hasLayer(lotShape)) { const b = lotShape.getBounds(), a = map.latLngToContainerPoint(b.getSouthWest()), c = map.latLngToContainerPoint(b.getNorthEast()); on = Math.hypot(a.x - c.x, a.y - c.y) >= 80; } } catch (e) { /* rien */ }
   map.getContainer().classList.toggle("lotdimoff", !on);
 }
 map.on("zoomend", lotDimsSync);
