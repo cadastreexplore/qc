@@ -686,6 +686,7 @@
   rev677     2026-12-18  Fiche d'un sentier : bouton « Mesurer ce sentier » (texte raccourci).
   rev678     2026-12-18  Bulles de la carte : plus de trait entre la bulle et sa pointe, une seule forme. Fiche d'un élément : coordonnées centrées.
   rev679     2026-12-18  Tracé, superficie et lot dynamiques, case « Lots » : tous les lots de la zone sont affichés (le service en donne 2 000 par demande : dans les secteurs denses, les autres manquaient; lecture par pages, au plus 12 000).
+  rev680     2026-12-18  Carte dynamique agrandie : les pastilles « regarder » et « se déplacer » côte à côte, centrées au-dessus de la barre du bas.
 -->
 <html lang="fr-CA">
 <head>
@@ -1167,6 +1168,8 @@
   .dyn3d.dynwin .dynnav{bottom:26px;left:auto;right:26px;gap:20px}
   .dyn3d.dyntabfull .dynnav{bottom:26px;left:auto;right:22px}
   .dyn3d.dynhasnav .dynrose{display:none}
+  .dyn3d:not(.dynwin) .dynnav{flex-direction:row;gap:26px;bottom:100px;right:auto;left:50%;transform:translateX(-50%)}
+  html.dyn3don:has(aside:not(.hidden)) .dyn3d:not(.dynwin) .dynnav{left:calc(50% + 112px)}
   .dnpad{position:relative;width:76px;height:76px;border-radius:50%;box-sizing:border-box;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--glass,16,26,22),.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.25);color:rgba(var(--fg,255,255,255),.85)}
   .dnpad .dnar{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;transform:rotate(var(--r)) translateY(-26px) }
   .dnpad .dnar:hover,.dnpad .dnar.on{color:var(--acc2,#bfe6cc);background:rgba(var(--fg,255,255,255),.12)}
