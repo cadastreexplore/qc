@@ -679,6 +679,7 @@
   rev670     2026-12-18  Carte dynamique comme Google Earth : glisser déplace la carte; clic droit (ou molette, ou Maj/Ctrl + clic) et glisser fait pivoter et incliner; commandes à l'écran aux couleurs du site : pastille « regarder » (N, incliner, pivoter, œil à glisser) et pastille « se déplacer » (flèches, main à glisser comme une manette, plus loin = plus vite); maintenir une flèche continue le mouvement. Tactile inchangé.
   rev671     2026-12-18  Propositions de recherche à la manière de Google : une ligne par proposition avec icône (épingle, horloge pour les recherches récentes, cible pour Ma position), partie tapée en gras et précision en gris (municipalité, QC); villes et municipalités d'abord dès les premières lettres (ex. « stuke » : Stukely-Sud); recherches récentes (8, gardées sur cet appareil seulement) proposées dès le clic dans la barre et retirables (×).
   rev672     2026-12-18  Bulles de la carte : la pointe a la même teinte et le même contour que la bulle (l'ombre sous la pointe translucide la foncait; ombre de la bulle et flou sous la pointe retirés).
+  rev673     2026-12-18  Tracé, superficie et lot dynamiques : le point de suivi est vert du logo avec contour blanc, comme sur la carte (le contour blanc le recouvrait).
 -->
 <html lang="fr-CA">
 <head>
@@ -4068,8 +4069,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const hv = new T.Group(), S3 = Math.max(Wm, Hm);
     // même allure que le point de la carte : cœur aux couleurs du thème, contour blanc (différent du point blanc de départ)
     hv.add(new T.Mesh(new T.SphereGeometry(S3 * 0.011, 20, 14), new T.MeshBasicMaterial({ color: 0x163628, depthTest: false })));
-    hv.add(new T.Mesh(new T.SphereGeometry(S3 * 0.016, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false })));
-    hv.children.forEach(c => { c.renderOrder = 20; }); hv.visible = false; scene.add(hv);
+    hv.add(new T.Mesh(new T.SphereGeometry(S3 * 0.016, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false })));
+    hv.children[0].renderOrder = 21; hv.children[1].renderOrder = 20; hv.visible = false; scene.add(hv);
     M.hov3d = q => {
       if (!q) { if (hv.visible) { hv.visible = false; place(); } return; }
       hv.position.set((q.lng - w0) * kx - Wm / 2, (zRaw(q.lat, q.lng) - zlo) * ex + Math.max(1, zr * ex * 0.02), -((q.lat - s0) * ky - Hm / 2));
