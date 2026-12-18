@@ -705,6 +705,7 @@
   rev696     2026-12-18  Tracé dynamique : pastilles des points à l'échelle du tracé (plus grandes, environ deux fois la largeur de la ligne, de près comme de loin); ligne un peu plus fine.
   rev697     2026-12-18  Tracé dynamique : pastilles des points toujours lisibles (taille fixe à l'écran de loin, elles grossissent avec le tracé quand on zoome).
   rev698     2026-12-18  Tracé dynamique : pastilles un peu plus grandes de près (nettement plus larges que la ligne).
+  rev699     2026-12-18  Vues dynamiques : curseur d'exagération plus court; Bâtiments, Lots et Couches sur la même ligne; valeur (2 ×) collée au curseur.
 -->
 <html lang="fr-CA">
 <head>
@@ -1299,7 +1300,9 @@
   .m3dbar .m3dbld.off{opacity:.4;cursor:not-allowed}
   .m3dbar .m3dbld.off input{cursor:not-allowed}
   .m3dbar .m3dreset{flex:none;margin-left:2px}
-  .m3dbar>b{display:inline-block;min-width:3.6em;text-align:right;font-variant-numeric:tabular-nums}
+  .m3dbar>b{display:inline-block;min-width:2.7em;text-align:left;margin-left:-6px;font-variant-numeric:tabular-nums}
+  .m3dbar input[type=range]{flex:1 1 70px;max-width:100px}
+  .infobox.m3dbox .m3dbar{column-gap:9px}
   .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
   .measbox.measmove{cursor:move}
   .measbox.measmove button,.measbox.measmove select,.measbox.measmove input,.measbox.measmove label,.measbox.measmove a{cursor:pointer}
