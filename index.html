@@ -702,6 +702,7 @@
   rev693     2026-12-18  Tracé dynamique : pastilles des points plus petites, de taille fixe à l'écran (moins chargé); curseur d'exagération plus fluide (pendant le glissement, seulement le relief; éclairage, graduations, tracé et lots refaits au relâchement).
   rev694     2026-12-18  Tracé dynamique : pastilles plus petites et au plus 60, réparties le long du tracé (départ et arrivée toujours affichés).
   rev695     2026-12-18  Vues dynamiques : la valeur d'exagération a une largeur fixe; le curseur ne change plus de longueur en glissant.
+  rev696     2026-12-18  Tracé dynamique : pastilles des points à l'échelle du tracé (plus grandes, environ deux fois la largeur de la ligne, de près comme de loin); ligne un peu plus fine.
 -->
 <html lang="fr-CA">
 <head>
@@ -3859,14 +3860,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         const S2 = Math.max(Wm, Hm);
         outline = new T.Group();
         const tseg = Math.min(3000, pl.length * 3);
-        outline.add(new T.Mesh(new T.TubeGeometry(cp, tseg, S2 * 0.0026, 8, false), new T.MeshBasicMaterial({ color: acc })));
+        outline.add(new T.Mesh(new T.TubeGeometry(cp, tseg, S2 * 0.0022, 8, false), new T.MeshBasicMaterial({ color: acc })));
       } else outline = new T.Line(new T.BufferGeometry().setFromPoints(pl), new T.LineBasicMaterial({ color: acc }));
       { // points de la mesure : pastille blanche cerclée de la couleur du thème, tournée vers la caméra
         const G = outline instanceof T.Group ? outline : (() => { const g = new T.Group(); g.add(outline); return g; })(); outline = G;
         if (!dotMat) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
           x.beginPath(); x.arc(32, 32, 24, 0, 2 * Math.PI); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 11; x.strokeStyle = "#" + acc.getHexString(); x.stroke();
-          const tx = new T.CanvasTexture(c); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; dotMat = new T.SpriteMaterial({ map: tx, depthWrite: false, sizeAttenuation: false }); }
-        const S2 = Math.max(Wm, Hm), d = 0.011, up = S2 * 0.004, st = Math.max(1, Math.ceil(M.pts.length / 60));   // taille fixe à l'écran; au plus 60 pastilles
+          const tx = new T.CanvasTexture(c); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; dotMat = new T.SpriteMaterial({ map: tx, depthWrite: false }); }
+        const S2 = Math.max(Wm, Hm), d = S2 * 0.012, up = S2 * 0.004, st = Math.max(1, Math.ceil(M.pts.length / 60));   // taille fixe à l'écran; au plus 60 pastilles
         M.pts.forEach((q, i) => { if (i % st && i !== M.pts.length - 1) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); });
       }
       scene.add(outline);
