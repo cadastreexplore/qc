@@ -669,6 +669,7 @@
   rev660     2026-12-17  Légendes : tous les symboles ont la même grosseur (case de 22 × 16 px) dans la légende et le glossaire; les dernières légendes en image sont refaites dans la police du site : symboles demandés un par un au serveur (pannes et interruptions d'Hydro-Québec, garderies, arénas, palais de justice, chemins forestiers, etc.), lignes découpées (radars photo, haltes routières, traversiers, dépôts de surface) ou légendes dessinées (vigilance crues, entraves, débits de circulation, mines et projets miniers, feuillets).
   rev661     2026-12-18  Nouvelle couche « Sentiers de randonnée » (Territoires et plein air), d'après OpenStreetMap (Overpass, cases de 0,1° à partir du niveau 12, mention « vue rapprochée »); orange plein : sentiers balisés d'un réseau de randonnée; tirets jaunes : autres sentiers pédestres; infobulle et fiche (nom, réseau, difficulté, surface, longueur du tronçon, liens OpenStreetMap) avec « Mesurer ce sentier (distance et relief) » qui ouvre la Mesure dynamique sur le sentier (tronçons du même réseau mis bout à bout); reproduite sur la Carte dynamique; légende, glossaire et attribution OpenStreetMap.
   rev662     2026-12-18  Sentiers de randonnée : correction de la requête OpenStreetMap (seuls les sentiers balisés d'un réseau arrivaient; les autres sentiers pédestres s'affichent maintenant); visibles à partir du niveau 13 (environ 0,5 Mo de sentiers par case de 0,1° en forêt).
+  rev663     2026-12-18  Ordre alphabétique : dans le menu Couches, les couches de chaque section (la barre d'opacité suit sa couche; Fond de carte inchangé); dans le glossaire, les rubriques, leurs termes et la liste « Description et sources des couches » (accents et majuscules ignorés, nombres dans l'ordre naturel; en anglais, selon le nom anglais).
 -->
 <html lang="fr-CA">
 <head>
@@ -6471,6 +6472,18 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
     if (!pin) h.insertAdjacentHTML("afterbegin", `<button type="button" class="lhgrip" aria-label="${esc(LG("Déplacer la section (glisser, ou flèches haut et bas)", "Move the section (drag, or up and down arrows)"))}" title="${esc(LG("Glisser pour déplacer", "Drag to move"))}">${GRIP}</button>`);
     h.insertAdjacentHTML("beforeend", `<span class="lhn" aria-hidden="true"></span><button type="button" class="secbtn lhfold" aria-expanded="true" aria-label="${esc(LG("Replier ou déplier la section", "Collapse or expand the section"))}" title="${esc(LG("Replier ou déplier", "Collapse or expand"))}">${CHEV}</button>`);
   });
+  {
+    const COL = new Intl.Collator(LANG === "en" ? "en" : "fr", { sensitivity: "base", numeric: true, ignorePunctuation: true });
+    const nm = lab => { const sp = lab.querySelector("span") || lab, t = [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() || sp.textContent.trim();
+      return (LANG === "en" && typeof I18N_EXACT !== "undefined" && I18N_EXACT[t]) || t; };
+    pan.querySelectorAll(":scope > .lsec:not(.lfix)").forEach(sc => {
+      sc.querySelectorAll(":scope > div").forEach(d => { if (!d.classList.length && d.children.length && [...d.children].every(c => c.tagName === "LABEL" || c.classList.contains("lyrop"))) d.replaceWith(...d.childNodes); });   // conteneur de cases rempli une seule fois (ex. infrastructures)
+      let run = [];
+      const flush = () => { if (run.length > 1) { const ph = document.createComment(""); run[0][0].before(ph); run.slice().sort((a, b) => COL.compare(nm(a[0]), nm(b[0]))).forEach(u => u.forEach(el => ph.before(el))); ph.remove(); } run = []; };
+      [...sc.children].forEach(el => { if (el.tagName === "LABEL" && el.querySelector('input[type="checkbox"]')) run.push([el]); else if (el.classList.contains("lyrop") && run.length) run[run.length - 1].push(el); else flush(); });
+      flush();
+    });
+  }
   const secs = () => [...pan.querySelectorAll(":scope > .lsec")], mov = () => secs().filter(sc => !sc.classList.contains("lfix") && !sc.classList.contains("lpin"));
   const count = () => secs().forEach(sc => { const b = sc.querySelector(".lhn"), k = sc.querySelectorAll('input[type="checkbox"]:checked').length; if (b) { b.textContent = k; b.classList.toggle("on", k > 0); b.title = LG(k + " couche(s) affichée(s)", k + " layer(s) shown"); } });
   const setPlie = (sc, off) => { sc.classList.toggle("plie", off); const b = sc.querySelector(".lhfold"); if (b) b.setAttribute("aria-expanded", String(!off)); };
@@ -9909,13 +9922,14 @@ function openGloss() {
     const rows = whole ? items : items.filter(([t]) => A.some(ly => hit(t, ly)));
     if (rows.length) top.push([g, rows, whole]);
   });
-  const tbl = (g, items, cls) => `<div class="glsec${cls || ""}"${cls === " gldup" ? " hidden" : ""}><h3 class="glossh">${esc(g)}</h3><table class="rectable">${items.map(([t, d]) => `<tr><th data-t="${esc(t)}">${esc(t)}</th><td data-t="${esc(d)}">${esc(d)}</td></tr>`).join("")}</table></div>`;
+  const GLC = new Intl.Collator(LANG === "en" ? "en" : "fr", { sensitivity: "base", numeric: true, ignorePunctuation: true }), az = (a, b) => GLC.compare(String(LANG === "en" ? tr(a) : a), String(LANG === "en" ? tr(b) : b));   // tr() traduit toujours vers l anglais : seulement en anglais
+  const tbl = (g, items, cls) => `<div class="glsec${cls || ""}"${cls === " gldup" ? " hidden" : ""}><h3 class="glossh">${esc(g)}</h3><table class="rectable">${[...items].sort((a, b) => az(a[0], b[0])).map(([t, d]) => `<tr><th data-t="${esc(t)}">${esc(t)}</th><td data-t="${esc(d)}">${esc(d)}</td></tr>`).join("")}</table></div>`;
   const dup = g => top.some(x => x[2] && x[0] === g);   // rubrique déjà en tête : cachée plus bas, sauf pendant une recherche
-  const AL = glAllLayers(), act = AL.filter(x => A.some(a => a.k === x.k)), srcTbl = (g, rows, cls) => rows ? `<div class="glsec${cls}"><h3 class="glossh">${esc(g)}</h3><table class="rectable glsrct">${rows}</table></div>` : "";
+  const AL = glAllLayers().sort((a, b) => az(a.n, b.n)), act = AL.filter(x => A.some(a => a.k === x.k)), srcTbl = (g, rows, cls) => rows ? `<div class="glsec${cls}"><h3 class="glossh">${esc(g)}</h3><table class="rectable glsrct">${rows}</table></div>` : "";
   $("recTitle").textContent = LG("Glossaire", "Glossary");
   $("recBody").innerHTML = `<div class="glsbar"><input type="search" class="lpsrch glsrch" placeholder="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" aria-label="${esc(LG("Rechercher dans le glossaire", "Search the glossary"))}" autocomplete="off" spellcheck="false"><div class="glsn" aria-live="polite"></div></div>`
     + (top.length || act.length ? `<div class="glact"><div class="glacth">${esc(LG("Couches affichées sur la carte", "Layers shown on the map"))}</div>${srcTbl(LG("Description et sources des couches affichées", "Description and sources of the layers shown"), glSrcRows(act), " glsact")}${top.map(([g, r]) => tbl(g, r, " glsact")).join("")}</div><div class="glacth glall">${esc(LG("Tout le glossaire", "Full glossary"))}</div>` : "")
-    + GLOSS.map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + srcTbl(LG("Description et sources des couches", "Layer descriptions and sources"), glSrcRows(AL), "") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
+    + [...GLOSS].sort((a, b) => az(a[0], b[0])).map(([g, items]) => tbl(g, items, dup(g) ? " gldup" : "")).join("") + srcTbl(LG("Description et sources des couches", "Layer descriptions and sources"), glSrcRows(AL), "") + `<p class="glnone" hidden>${esc(LG("Aucun résultat.", "No results."))}</p>`;
   const B = $("recBody"), q = B.querySelector(".glsrch");
   q.addEventListener("input", () => glFilter(B, q.value));
   { const els = [...B.querySelectorAll(".gllg[data-k]")];   // symboles de la légende de chaque couche, remplis à l'affichage
