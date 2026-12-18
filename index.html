@@ -700,6 +700,7 @@
   rev691     2026-12-18  Dimensions du lot : toujours visibles en vue rapprochée (niveau 17 et plus, aussi pour un petit lot) et, de plus loin, quand le lot fait au moins 80 pixels à l'écran; même règle dans la Carte dynamique.
   rev692     2026-12-18  Carte dynamique en plein écran : dans le menu Couches, les fonds de carte (Relief, Lidar, Satellite) et les couches dont le service refuse l'affichage en 3D sont grisés et bloqués, avec la raison en bulle d'aide et une note; tout redevient normal en fenêtre ou en 2D.
   rev693     2026-12-18  Tracé dynamique : pastilles des points plus petites, de taille fixe à l'écran (moins chargé); curseur d'exagération plus fluide (pendant le glissement, seulement le relief; éclairage, graduations, tracé et lots refaits au relâchement).
+  rev694     2026-12-18  Tracé dynamique : pastilles plus petites et au plus 60, réparties le long du tracé (départ et arrivée toujours affichés).
 -->
 <html lang="fr-CA">
 <head>
@@ -3863,8 +3864,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         if (!dotMat) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
           x.beginPath(); x.arc(32, 32, 24, 0, 2 * Math.PI); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 11; x.strokeStyle = "#" + acc.getHexString(); x.stroke();
           const tx = new T.CanvasTexture(c); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; dotMat = new T.SpriteMaterial({ map: tx, depthWrite: false, sizeAttenuation: false }); }
-        const S2 = Math.max(Wm, Hm), d = 0.016, up = S2 * 0.004;   // taille fixe à l'écran (environ 1,6 % de la hauteur de la vue)
-        M.pts.forEach(q => { const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); });
+        const S2 = Math.max(Wm, Hm), d = 0.011, up = S2 * 0.004, st = Math.max(1, Math.ceil(M.pts.length / 60));   // taille fixe à l'écran; au plus 60 pastilles
+        M.pts.forEach((q, i) => { if (i % st && i !== M.pts.length - 1) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); });
       }
       scene.add(outline);
     };
