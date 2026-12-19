@@ -708,6 +708,7 @@
   rev699     2026-12-18  Vues dynamiques : curseur d'exagération plus court; Bâtiments, Lots et Couches sur la même ligne; valeur (2 ×) collée au curseur.
   rev700     2026-12-19  Sentiers sur iPad et cellulaire : zone de toucher élargie (14 pixels autour du trait, dessin sur canevas) pour pouvoir toucher une ligne de sentier; ordinateur inchangé.
   rev701     2026-12-19  Outil de mesure : bouton « Ajouter un point » entre « Annuler le point » et « Effacer » : un clic près du tracé ou du contour de la superficie y insère un point entre ses deux voisins (le bouton reste actif jusqu'à un second clic). Bulles de la carte : un seul verre flou pour la bulle et sa pointe, la pointe a la même teinte que le reste, aussi sur les photos aériennes.
+  rev702     2026-12-19  Légende : « Point analysé » montre la même épingle que sur la carte (vert du logo, lignes de relief).
 -->
 <html lang="fr-CA">
 <head>
@@ -7179,7 +7180,7 @@ function renderLegend(target) {
   const box = target || $("lgb"); if (!box) return;
   const active = [...document.querySelectorAll("input[data-l]")].filter(i => i.checked).flatMap(i => i.dataset.l.split(",").map(Number));
   let h = `<div class="lg">Analyse</div>
-    <div class="li"><span class="ic anlg"><svg viewBox="0 0 30 36" width="13" height="16" aria-hidden="true"><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="#1f5f8b" stroke="#fff" stroke-width="3"/><circle cx="15" cy="13.8" r="4.6" fill="#fff"/></svg></span>Point analysé</div>
+    <div class="li"><span class="ic anlg">${ANA_PIN.replace('width="30" height="36"', 'width="14" height="17"')}</span>Point analysé</div>
     <div class="li"><span class="ic" style="border:3px solid #1f5f8b;background:rgba(31,95,139,.08)"></span>Lot sélectionné</div>`;
   if ($("mhchk").checked) {
     h += `<div class="lg">Milieux humides potentiels (CMHPQ 2023)</div>`;
