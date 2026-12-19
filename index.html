@@ -707,6 +707,7 @@
   rev698     2026-12-18  Tracé dynamique : pastilles un peu plus grandes de près (nettement plus larges que la ligne).
   rev699     2026-12-18  Vues dynamiques : curseur d'exagération plus court; Bâtiments, Lots et Couches sur la même ligne; valeur (2 ×) collée au curseur.
   rev700     2026-12-19  Sentiers sur iPad et cellulaire : zone de toucher élargie (14 pixels autour du trait, dessin sur canevas) pour pouvoir toucher une ligne de sentier; ordinateur inchangé.
+  rev701     2026-12-19  Outil de mesure : bouton « Ajouter un point » entre « Annuler le point » et « Effacer » : un clic près du tracé ou du contour de la superficie y insère un point entre ses deux voisins (le bouton reste actif jusqu'à un second clic). Bulles de la carte : un seul verre flou pour la bulle et sa pointe, la pointe a la même teinte que le reste, aussi sur les photos aériennes.
 -->
 <html lang="fr-CA">
 <head>
@@ -1220,7 +1221,7 @@
   @media (max-width:760px){.measbox{top:70px;bottom:auto;left:8px;right:8px;max-height:62vh;overflow:auto}}
   /* cellulaire : × en haut à droite, modes en haut à gauche, « Annuler le point » et « Effacer » en bas de la bulle */
   @media (max-width:760px){
-    .measbox{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"modes modes modes x" "hint hint hint hint" "ro ro ro ro" "res res res res" "save save save save" "undo clear unit .";column-gap:6px;align-items:center}
+    .measbox{display:grid;grid-template-columns:auto auto auto 1fr auto;grid-template-areas:"modes modes modes modes x" "hint hint hint hint hint" "ro ro ro ro ro" "res res res res res" "save save save save save" "undo ins clear unit .";column-gap:6px;align-items:center}
     .measbox[hidden]{display:none}
     .measbox .meashead{display:contents}
     .measbox .meassp{display:none}
@@ -1232,10 +1233,11 @@
     .measbox #measRes{grid-area:res}
     .measbox #measSave{grid-area:save}
     .measbox #measUndo{grid-area:undo;margin-top:10px}
+    .measbox #measIns{grid-area:ins;margin-top:10px}
     .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
     .measbox .measunit{grid-area:unit;margin-top:10px;justify-self:end}
     /* bulle réduite (flèche à côté du ×) : modes, résultat principal, Annuler le point et Effacer; la carte reste visible pour tracer */
-    .measbox{grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"modes modes modes fold x" "hint hint hint hint hint" "ro ro ro ro ro" "res res res res res" "save save save save save" "undo clear unit unit ."}
+    .measbox{grid-template-columns:auto auto auto 1fr auto auto;grid-template-areas:"modes modes modes modes fold x" "hint hint hint hint hint hint" "ro ro ro ro ro ro" "res res res res res res" "save save save save save save" "undo ins clear unit unit ."}
     .measbox #measFold{display:inline-flex;grid-area:fold;align-self:start;margin-right:6px;position:sticky;top:0;z-index:3}
     .measbox.mini{max-height:none;overflow:visible;padding-top:10px;padding-bottom:10px}
     .measbox.mini #measRO,.measbox.mini .measbody,.measbox.mini #measSave{display:none!important}
@@ -1251,6 +1253,7 @@
   .meassp{flex:1}
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
+  .measact.on{background:var(--acc2,#bfe6cc);border-color:transparent;color:#10201a}
   .measbox .measact:disabled,.measbox .measmodes button:disabled{opacity:.4;cursor:default;pointer-events:none}
   .measx{width:26px;height:26px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);cursor:pointer;transition:background .3s}   /* même bouton de fermeture que les fenêtres du site, en plus petit */
   .measx:hover{background:rgba(var(--fg,255,255,255),.22)}
@@ -1482,6 +1485,8 @@
   .tappop .leaflet-popup-content-wrapper{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
   .tappop .leaflet-popup-tip{background:rgba(var(--glass,16,26,22),.55);box-shadow:none;border-right:1px solid rgba(var(--fg,255,255,255),.45);border-bottom:1px solid rgba(var(--fg,255,255,255),.45);box-sizing:border-box}
   .tappop .leaflet-popup-tip-container{margin-top:0}
+  .leaflet-popup.tappop.tipglass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .tappop.tipglass .leaflet-popup-content-wrapper,.tappop.tipglass .leaflet-popup-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .tappop .leaflet-popup-content-wrapper{box-shadow:none;border-color:transparent}
   .tappop .leaflet-popup-content-wrapper::after{content:"";position:absolute;inset:-1px;border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat;mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat}
   .tappop .leaflet-popup-content-wrapper{position:relative}
@@ -2621,7 +2626,7 @@ Object.assign(I18N_EXACT, { "Lignes électriques": "Power lines", "Sentiers de r
   "Carte topographique du Canada (CanVec) : lignes principales au 1/250 000 de loin, toutes les lignes cartographiées au 1/50 000 de près. Les lignes de distribution le long des rues n'y sont pas.": "Canada topographic map (CanVec): main lines at 1:250,000 from afar, all mapped lines at 1:50,000 close up. Distribution lines along streets are not included.",
   "Profondeur des eaux": "Water depth", "Profondeur des eaux (SHC)": "Water depth (CHS)", "SHC": "CHS",
   "Profondeur en mètres sous le zéro des cartes (les valeurs négatives découvrent à marée basse). Eaux navigables relevées par le Service hydrographique du Canada : fleuve, grands lacs et rivières; la plupart des petits lacs ne sont pas couverts. Ne pas utiliser pour la navigation.": "Depth in metres below chart datum (negative values dry at low tide). Navigable waters surveyed by the Canadian Hydrographic Service: St. Lawrence, large lakes and rivers; most small lakes are not covered. Not for navigation.",
-  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Carte dynamique (pivoter, incliner, relief et bâtiments 3D)": "Dynamic map (rotate, tilt, 3D terrain and buildings)", "Carte dynamique": "Dynamic map", "Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.": "Dynamic map: MapLibre GL JS (open-source software); terrain: Terrain Tiles (Mapzen, Amazon Web Services), which contain information licensed under the Open Government Licence – Canada and USGS SRTM and GMTED2010 data; buildings: OpenStreetMap contributors (ODbL licence), via OpenFreeMap.", "Mesure dynamique": "Dynamic measurement", "Points d'intérêt": "Points of interest", "Cafés et boulangeries": "Cafés and bakeries", "Stations-service": "Gas stations", "Bornes de recharge": "EV charging stations", "Hébergement": "Lodging", "Épiceries": "Grocery stores", "Dépanneurs": "Convenience stores", "Banques et guichets": "Banks and ATMs", "Quincailleries": "Hardware stores", "SAQ et alcool": "SAQ and liquor stores", "Bureaux de poste": "Post offices", "Bibliothèques": "Libraries", "Bibliothèque": "Library", "Garages": "Car repair shops", "Unités": "Units", "Unités : mètres ou pieds": "Units: metres or feet", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
+  "Modifier": "Edit", "Réinitialiser": "Reset", "Enregistrer dans un dossier": "Save in a case", "Zone autour du tracé": "Area around the path", "Voir tracé dynamique": "View dynamic path", "Voir superficie dynamique": "View dynamic area", "Voir lot dynamique": "View dynamic lot", "Lot": "Lot", "Modéliser le lot sélectionné": "Model the selected lot", "Mesure dynamique (distance, superficie, lot, relief)": "Dynamic measurement (distance, area, lot, relief)", "Carte dynamique (pivoter, incliner, relief et bâtiments 3D)": "Dynamic map (rotate, tilt, 3D terrain and buildings)", "Carte dynamique": "Dynamic map", "Carte dynamique : MapLibre GL JS (logiciel libre); relief : Terrain Tiles (Mapzen, Amazon Web Services), qui contiennent de l'information visée par la Licence du gouvernement ouvert – Canada ainsi que des données SRTM et GMTED2010 de l'USGS; bâtiments : contributeurs d'OpenStreetMap (licence ODbL), par OpenFreeMap.": "Dynamic map: MapLibre GL JS (open-source software); terrain: Terrain Tiles (Mapzen, Amazon Web Services), which contain information licensed under the Open Government Licence – Canada and USGS SRTM and GMTED2010 data; buildings: OpenStreetMap contributors (ODbL licence), via OpenFreeMap.", "Mesure dynamique": "Dynamic measurement", "Points d'intérêt": "Points of interest", "Cafés et boulangeries": "Cafés and bakeries", "Stations-service": "Gas stations", "Bornes de recharge": "EV charging stations", "Hébergement": "Lodging", "Épiceries": "Grocery stores", "Dépanneurs": "Convenience stores", "Banques et guichets": "Banks and ATMs", "Quincailleries": "Hardware stores", "SAQ et alcool": "SAQ and liquor stores", "Bureaux de poste": "Post offices", "Bibliothèques": "Libraries", "Bibliothèque": "Library", "Garages": "Car repair shops", "Unités": "Units", "Unités : mètres ou pieds": "Units: metres or feet", "Distance": "Distance", "Superficie": "Area", "Annuler le point": "Undo point", "Ajouter un point": "Add a point", "Effacer": "Clear", "Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.": "Click the map to add points; drag a point to move it.", "Plein écran": "Full screen", "Quitter le plein écran": "Exit full screen", "E : dépôts meubles exposés à l'érosion · FR / FRL : roc sujet aux reculs et effondrements · NA1 / NS1 : sols argileux / sableux exposés aux glissements; « L » : aussi au recul par l'érosion · « talus » : la pente elle-même.": "E: loose deposits exposed to erosion · FR / FRL: rock subject to retreat and collapses · NA1 / NS1: clay / sandy soils exposed to landslides; “L”: also to retreat from erosion · “talus”: the slope itself.", "Cuivre": "Copper", "Topographique": "Topographic", "Relief": "Relief", "Superposer": "Overlay", "Aucun": "None", "Opacité": "Opacity", "Opacité du fond superposé": "Overlay base map opacity" });
 Object.assign(I18N_EXACT, { "Lignes électriques (OpenStreetMap, RNCan)": "Power lines (OpenStreetMap, NRCan)", "Postes électriques (OpenStreetMap, RNCan)": "Substations (OpenStreetMap, NRCan)", "300 kV et plus": "300 kV and over", "200 à 299 kV": "200 to 299 kV", "69 à 199 kV": "69 to 199 kV", "Moins de 69 kV (distribution, de près)": "Under 69 kV (distribution, close up)", "Tension non indiquée": "Voltage not given", "Ligne CanVec (vue éloignée ou secours)": "CanVec line (zoomed out or fallback)", "De près (niveau de zoom 10 et plus) : OpenStreetMap, cartographie bénévole; survolez une ligne pour sa tension, son exploitant et son nom. Lignes de distribution à partir du niveau 13, là où elles sont cartographiées. De loin, ou si OpenStreetMap ne répond pas : carte CanVec de Ressources naturelles Canada.": "Close up (zoom level 10 and over): OpenStreetMap, volunteer mapping; hover over a line for its voltage, operator and name. Distribution lines from level 13, where they are mapped. Zoomed out, or if OpenStreetMap does not respond: Natural Resources Canada's CanVec map.", "Poste satellite (départ des lignes de distribution)": "Distribution substation (feeds distribution lines)", "Poste de transport": "Transmission substation", "Poste privé ou type non indiqué": "Private substation or type not given", "Poste CanVec (vue éloignée ou secours)": "CanVec substation (zoomed out or fallback)", "Un clic sur l'eau donne la profondeur à cet endroit dans la bulle.": "Click on the water to see the depth at that spot in the bubble." });
 Object.assign(I18N_EXACT, { "Alertes météo publiques d'Environnement et Changement climatique Canada (MSC GeoMet), relevées chaque heure et archivées par Cadastre explore": "Public weather alerts from Environment and Climate Change Canada (MSC GeoMet), recorded every hour and archived by Cadastre explore" });
 Object.assign(I18N_EXACT, { "Infrastructures et services": "Infrastructure and services", "Établissements de santé": "Health facilities", "Écoles, cégeps et universités": "Schools, CEGEPs and universities", "Stations d'épuration": "Wastewater treatment plants", "Barrages": "Dams", "OSM, RNCan": "OSM, NRCan", "Prises d'eau potable municipales": "Municipal drinking water intakes", "Prises d'eau potable municipales : aires de protection (MELCCFP)": "Municipal drinking water intakes: protection areas (MELCCFP)", "Aires de protection des prélèvements municipaux d'eau potable (catégorie 1). Dans l'aire immédiate, toute activité à risque est interdite, sauf celles nécessaires à l'exploitation de l'installation.": "Protection areas of municipal drinking water withdrawals (category 1). In the immediate area, any risky activity is prohibited except those needed to operate the facility.", "Établissements de santé (MSSS)": "Health facilities (MSSS)", "Écoles, cégeps et universités (MEQ)": "Schools, CEGEPs and universities (MEQ)", "Barrages (MELCCFP)": "Dams (MELCCFP)", "Stations d'épuration (MELCCFP)": "Wastewater treatment plants (MELCCFP)", "Station d'épuration municipale": "Municipal wastewater treatment plant", "Installation du réseau de la santé (hôpital, CLSC, CHSLD, centre de réadaptation…)": "Health network facility (hospital, CLSC, long-term care centre, rehabilitation centre…)", "Couleur selon l'ordre d'enseignement, forme selon le réseau (public francophone, anglophone, privé, statut particulier).": "Colour by level of education, shape by network (French public, English public, private, special status).", "Répertoire des barrages (1 m de hauteur et plus). Le cercle de couleur sous un barrage à forte contenance indique le niveau des conséquences d'une rupture, selon ce qui se trouve en aval.": "Dam register (1 m high and over). The coloured circle under a high-capacity dam shows the consequence level of a failure, based on what lies downstream.", "Survolez un point : nom, type de traitement, taille et population desservie (dernière année de suivi du ministère de l'Environnement).": "Hover over a point: name, treatment type, size and population served (latest monitoring year of the Ministère de l'Environnement)." });
@@ -2892,7 +2897,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
     <button type="button" class="locbtn fsbtn" id="fsBtn" aria-label="Plein écran" title="Plein écran" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="fsin"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g><g class="fsout"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></svg></button>
     <div class="measbox" id="measBox" hidden role="dialog" aria-label="Mesure dynamique">
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
-        <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
+        <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measIns" aria-pressed="false">Ajouter un point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
@@ -3493,6 +3498,21 @@ L.Canvas.include({
 const ANA_PIN = '<svg viewBox="0 0 30 36" width="30" height="36" aria-hidden="true"><defs><clipPath id="anaPinC"><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z"/></clipPath></defs><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="#163628"/><g clip-path="url(#anaPinC)" fill="none" stroke="#9fd3b0" stroke-width=".95" stroke-linecap="round" opacity=".62"><path d="M2 9C6 6.5 8 10.5 11 8.5S16 3 21 3.5"/><path d="M19 1.5C21 4.5 24.5 5 27.5 8"/><path d="M21 9.5C24.5 9.5 26 13 29 14.5"/><path d="M1 18C4.5 16 6 19.5 8.5 21S13 24.5 17 22 23 19.5 28 21"/><path d="M3 23.5C6 22.5 8 25 11 26.5S17 29 20 26.5 25 24 29 25.5"/><path d="M6 29C9 28.5 11 31 14 31.5S19 31 22 29"/><path d="M1 14C3 13 4.5 14.5 6 16.5"/></g><path d="M15 1.5C7.8 1.5 2.5 7 2.5 13.8 2.5 23 15 34.5 15 34.5S27.5 23 27.5 13.8C27.5 7 22.2 1.5 15 1.5z" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="15" cy="13.8" r="5" fill="#fff"/><circle cx="15" cy="13.8" r="2" fill="#163628"/></svg>';
 const anaPane = () => { if (!map.getPane("anaP")) map.createPane("anaP").style.zIndex = 640; return "anaP"; };   // au-dessus des points d'intérêt
 const map = L.map("map", { zoomControl: false }).setView(MRCS[0].center, MRCS[0].zoom);
+// bulles : le flou du verre couvre la bulle et sa pointe d'un seul tenant (la pointe paraissait plus foncée sur les photos aériennes)
+function tipClip(pop) {
+  try {
+    const el = pop.getElement && pop.getElement(); if (!el || !el.classList.contains("tappop")) return;
+    const w = el.querySelector(".leaflet-popup-content-wrapper"); if (!w) return;
+    const W = w.offsetWidth, H = w.offsetHeight, r = Math.min(18, H / 2), cx = W / 2, t = 10.5; if (!W || !H) return;
+    el.style.clipPath = `path("M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - r} A${r},${r} 0 0 1 ${W - r},${H} H${cx + t} L${cx},${H + t} L${cx - t},${H} H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z")`;
+    el.classList.add("tipglass");
+  } catch (e) { /* rien */ }
+}
+map.on("popupopen", e => {
+  tipClip(e.popup);
+  const el = e.popup.getElement && e.popup.getElement(), w = el && el.querySelector(".leaflet-popup-content-wrapper");
+  if (w && window.ResizeObserver) { const ro = new ResizeObserver(() => tipClip(e.popup)); ro.observe(w); e.popup.once("remove", () => ro.disconnect()); }
+});
 // Fonds de carte du gouvernement du Québec (licence ouverte, sans compte ni clé)
 const plan = L.tileLayer("https://geoegl.msp.gouv.qc.ca/carto/wmts/1.0.0/carte_gouv_qc_public/default/EPSG_3857/{z}/{y}/{x}.png", {
   maxZoom: 19, maxNativeZoom: 18, attribution: LG("Fond de carte et données : © Gouvernement du Québec (CC BY 4.0)", "Base map and data: © Gouvernement du Québec (CC BY 4.0)")
@@ -3590,7 +3610,31 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
     M.marks.push(mk); draw(); summary(); schedule();
   }
+  // « Ajouter un point » : un clic près du tracé (ou du contour de la superficie) y insère un point entre ses deux voisins
+  function insOff() { M.ins = false; const b = $("measIns"); if (b) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } }
+  function insSet(on) {
+    if (!on) { insOff(); hint(M.mode === "lot" ? "lot" : M.mode); return; }
+    if (M.mode === "lot" || M.pts.length < 2) { insOff(); $("measHint").textContent = LG("Tracez d'abord au moins deux points, puis ajoutez-en entre eux.", "Draw at least two points first, then add points between them."); return; }
+    M.ins = true; const b = $("measIns"); if (b) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
+    $("measHint").textContent = LG("Cliquez sur le tracé (ou le contour) pour y ajouter un point. Recliquez sur « Ajouter un point » pour terminer.", "Click the line (or the outline) to add a point there. Click “Add a point” again to finish.");
+  }
+  function insPt(latlng) {
+    const n = M.pts.length, closed = M.mode === "area" && n >= 3, P = map.latLngToContainerPoint(latlng); let best = null;
+    for (let i = 0; i < n - 1 + (closed ? 1 : 0); i++) {
+      const a = map.latLngToContainerPoint([M.pts[i].lat, M.pts[i].lng]), q = M.pts[(i + 1) % n], b = map.latLngToContainerPoint([q.lat, q.lng]);
+      const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy; let t = L2 ? ((P.x - a.x) * dx + (P.y - a.y) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(a.x + t * dx - P.x, a.y + t * dy - P.y); if (!best || d < best.d) best = { i, t, d };
+    }
+    if (!best || best.d > 24) { $("measHint").textContent = LG("Cliquez plus près du tracé pour y ajouter un point.", "Click closer to the line to add a point there."); return; }
+    const a = M.pts[best.i], b = M.pts[(best.i + 1) % n], p = { lat: a.lat + (b.lat - a.lat) * best.t, lng: a.lng + (b.lng - a.lng) * best.t };
+    const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
+    mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
+    mk.on("dragend", () => schedule());
+    mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
+    M.pts.splice(best.i + 1, 0, p); M.marks.splice(best.i + 1, 0, mk); draw(); summary(); schedule();
+  }
   function clearAll(keepPts) {
+    insOff();
     M.run++; clearTimeout(M.timer); M.prof = null; M.grid = null; M.counted = false; hideHov();
     if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; SEG = []; }
     $("measRes").innerHTML = ""; summary();
@@ -3787,7 +3831,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   function applyLock() {
     const lk = !!(window.MEAS_FROZEN || window.MEAS_RO);
     M.marks.forEach(mk => { if (mk.dragging) { if (lk) mk.dragging.disable(); else mk.dragging.enable(); } });
-    box.querySelectorAll(".measmodes button, #measUndo, #measClear").forEach(b => { b.disabled = lk; });
+    box.querySelectorAll(".measmodes button, #measUndo, #measIns, #measClear").forEach(b => { b.disabled = lk; }); if (lk) insOff();
     if (window.MEAS_ON) { map.getContainer().style.cursor = lk ? "" : "crosshair"; if (lk) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); }
     roPaint();
   }
@@ -4271,7 +4315,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const S = $("measSave"); if (S) { S.hidden = false; S.querySelector(".msform").hidden = true; $("measSaveBtn").hidden = true; setTimeout(() => { $("measSaveBtn").hidden = false; saveVis(); }, 2500); }
   }
   const unlockIfPro = () => { const l = document.querySelector("#measRes .measlock"); if (l && isPro()) { l.remove(); hint(M.mode === "lot" ? "lot" : M.mode); } return true; };
-  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || window.MEAS_RO || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else addPt(e.latlng); };
+  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || window.MEAS_RO || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else if (M.ins) insPt(e.latlng); else addPt(e.latlng); };
   const HINT = { line: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], area: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], lot: ["Lot modélisé. Cliquez sur un autre lot de la carte pour le modéliser à son tour.", "Lot modelled. Click another lot on the map to model it."], nolot: ["Cliquez sur un lot de la carte pour le modéliser.", "Click a lot on the map to model it."], seek: ["Recherche du lot…", "Finding the lot…"], nofound: ["Aucun lot à cet endroit. Cliquez sur un lot de la carte.", "No lot here. Click a lot on the map."] };
   const hint = k => { $("measHint").textContent = LG(HINT[k][0], HINT[k][1]) + baseNote(); };
   // mode « Lot » : le contour du lot sélectionné (anneau extérieur) devient la zone mesurée
@@ -4340,11 +4384,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const was = M.mode; M.mode = b.dataset.m; M.counted = false;
     box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
     if (M.mode === "lot") return useLot();
-    if (was === "lot") clearAll();   // on quitte le lot : on repart d'un tracé vide
+    insOff(); if (was === "lot") clearAll();   // on quitte le lot : on repart d'un tracé vide
     hint(M.mode);
     $("measRes").innerHTML = ""; M.prof = null; M.grid = null; hideHov(); draw(); summary(); schedule();
   }));
   $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
+  $("measIns").addEventListener("click", () => insSet(!M.ins));
   $("measClear").addEventListener("click", () => clearAll());
   $("measClose").addEventListener("click", () => setOn(false));
   // « Passer à la version Pro » (message de la version de base) : dès que la version Pro est active, l'outil se déverrouille
