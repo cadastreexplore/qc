@@ -725,6 +725,7 @@
   rev716     2026-12-19  Mesure qui suit les sentiers : les points se déplacent; le tracé se recalcule le long des sentiers jusqu'aux points voisins (un point du tracé déplacé devient un point de passage).
   rev717     2026-12-19  Thème Explore : fin contour blanc autour des pastilles vertes des points de mesure (carte, Carte dynamique, vues 3D).
   rev718     2026-12-19  Outil de mesure, « Ajouter un point » : près du tracé le point se pose sur le tracé; plus loin il se pose où l'on clique, entre les deux points les plus proches (au-delà d'un bout, le tracé se prolonge); plus de message « Cliquez plus près ». Suivi des sentiers : le point ajouté se déplace en recalculant le tracé.
+  rev719     2026-12-19  Outil de mesure : « Suivre les sentiers, chemins et routes » fonctionne peu importe les couches affichées et suit aussi les routes (autoroutes, nationales, régionales, collectrices, locales, d'accès aux ressources, autres) en plus des sentiers balisés, quad, motoneige, chemins forestiers et Route verte.
 -->
 <html lang="fr-CA">
 <head>
@@ -2993,7 +2994,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measIns" aria-pressed="false">Ajouter un point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
-      <label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers et chemins affichés</span></label>
+      <label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers, chemins et routes</span></label>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
       <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
@@ -4516,7 +4517,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   // calcule le tracé le long des sentiers depuis le point précédent (le plus court chemin sur le réseau); loin de tout sentier : segment droit
   M.auto = false; M.autoQ = Promise.resolve(); M.chunks = [];
   try { M.auto = sessionStorage.getItem("cadastreExplore.measAuto") === "1"; } catch (e) { /* rien */ }
-  const AUTO_H = [LG("Cliquez sur un sentier ou un chemin affiché pour le départ, puis plus loin : le tracé suit le sentier et se calcule.", "Click a displayed trail or road for the start, then further along: the path follows the trail and is computed."),
+  const AUTO_H = [LG("Cliquez sur un sentier, un chemin ou une route pour le départ, puis plus loin : le tracé les suit et se calcule.", "Click a trail, track or road for the start, then further along: the path follows them and is computed."),
     LG("Affichez d'abord une couche de sentiers ou de chemins (Couches : sentiers de randonnée, quad, motoneige, chemins forestiers, Route verte).", "First display a trail or road layer (Layers: hiking trails, ATV, snowmobile, forest roads, Route verte).")];
   function autoVis() { const a = $("measAuto"); if (!a) return; a.hidden = M.mode !== "line"; const c = a.querySelector("input"); c.checked = M.auto; a.classList.toggle("on", M.auto); }
   function autoHint() { if (M.mode !== "line" || window.MEAS_FROZEN || window.MEAS_RO) return; if (M.auto) $("measHint").textContent = trailOn() ? AUTO_H[0] : AUTO_H[1]; else hint("line"); }
@@ -4581,9 +4582,9 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (my !== M.run && !M.pts.length && A) return;   // mesure effacée pendant le calcul
     const r = trailRoute(lines, A, ll, tol);
     autoHint();
-    if (!A) { addPt(r && r.snapB ? r.snapB : ll, true); M.chunks.push(1); if (!r) $("measHint").textContent = LG("Aucun sentier affiché sous le clic : point posé tel quel. Cliquez sur un sentier pour le suivre.", "No displayed trail under the click: point placed as is. Click on a trail to follow it."); return; }
+    if (!A) { addPt(r && r.snapB ? r.snapB : ll, true); M.chunks.push(1); if (!r) $("measHint").textContent = LG("Aucun sentier, chemin ou route sous le clic : point posé tel quel. Cliquez sur un sentier ou une route pour le suivre.", "No trail, track or road under the click: point placed as is. Click on a trail or road to follow it."); return; }
     if (!r || !r.path || r.path.length < 2) {
-      $("measHint").textContent = r ? LG("Ces deux points ne sont pas reliés par les sentiers affichés : segment droit.", "These two points are not connected by the displayed trails: straight segment.") : LG("Aucun sentier affiché sous le clic : segment droit.", "No displayed trail under the click: straight segment.");
+      $("measHint").textContent = r ? LG("Ces deux points ne sont pas reliés par un sentier, un chemin ou une route : segment droit.", "These two points are not connected by a trail, track or road: straight segment.") : LG("Aucun sentier, chemin ou route sous le clic : segment droit.", "No trail, track or road under the click: straight segment.");
       addPt(r && r.snapB ? r.snapB : ll, true); M.chunks.push(1); return; }
     const pts = r.path.slice(1); addMany(pts); M.chunks.push(pts.length);
   }
@@ -6549,20 +6550,21 @@ function trlSync() { const c = $("trlchk"); if (!c) return; if (c.checked && !TR
 // Mesure « Suivre les sentiers » : lignes des couches de sentiers et de chemins affichées dans une zone (OSM, quad, motoneige, chemins forestiers, Route verte)
 async function trailLines(b) {
   const out = [], inB = g => g.some(q => b.contains(q)), jobs = [];
-  if ($("trlchk") && $("trlchk").checked) {
+  if (!TRLO.st) { try { await trlLoLoad(); } catch (e) { /* hors ligne : sans les sentiers balisés */ } }
+  {
     try { Object.values(TRL.geo || {}).forEach(o => { if (o && o.g && o.g.length > 1 && inB(o.g)) out.push(o.g); }); } catch (e) { /* rien */ }
     try { if (TRLO.g) TRLO.g.eachLayer(l => { if (!l.getLatLngs) return; const ls = l.getLatLngs(); (ls.length && Array.isArray(ls[0]) ? ls : [ls]).forEach(r => { const g = r.map(p => [p.lat, p.lng]); if (g.length > 1 && inB(g)) out.push(g); }); }); } catch (e) { /* rien */ }
   }
   const env = JSON.stringify({ xmin: b.getWest(), ymin: b.getSouth(), xmax: b.getEast(), ymax: b.getNorth(), spatialReference: { wkid: 4326 } });
-  [["xquad", [116]], ["xmoto", [113]], ["k_cheminfor", [32, 33, 34, 35]], ["k_routeverte", [16]]].forEach(([id, ls]) => {
-    const c = $(id); if (!c || !c.checked) return;
+  // AQréseau+ : quad, motoneige, chemins forestiers, Route verte, autoroutes, routes nationales, régionales, collectrices, d'accès aux ressources, locales, rues piétonnes, autres routes, routes blanches et de la Sépaq (avec les bretelles)
+  [["q", [116, 113, 32, 33, 34, 35, 16, 62, 65, 70, 73, 77, 80, 85, 88, 91, 93, 97, 98, 101, 104, 107]]].forEach(([id, ls]) => {
     ls.forEach(l => jobs.push(arcgis(`${SVC.aqp}/${l}/query`, { geometry: env, geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "OBJECTID", returnGeometry: "true", outSR: 4326 })
       .then(d => (d.features || []).forEach(f => ((f.geometry && f.geometry.paths) || []).forEach(p => { if (p.length > 1) out.push(p.map(c => [c[1], c[0]])); }))).catch(() => {})));
   });
   await Promise.all(jobs);
   return out;
 }
-function trailOn() { return ["trlchk", "xquad", "xmoto", "k_cheminfor", "k_routeverte"].some(id => $(id) && $(id).checked); }
+function trailOn() { return true; }
 // Chemin le plus court sur le réseau des lignes, du point A (déjà tracé) au clic B, chacun ramené sur la ligne la plus proche (tolérance en mètres)
 function trailRoute(lines, A, B, tol) {
   const kx = 111320 * Math.cos(B.lat * Math.PI / 180), ky = 110574, X = q => [(q[1] - B.lng) * kx, (q[0] - B.lat) * ky], toLL = (x, y) => L.latLng(B.lat + y / ky, B.lng + x / kx);
