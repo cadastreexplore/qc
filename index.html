@@ -706,6 +706,7 @@
   rev697     2026-12-18  Tracé dynamique : pastilles des points toujours lisibles (taille fixe à l'écran de loin, elles grossissent avec le tracé quand on zoome).
   rev698     2026-12-18  Tracé dynamique : pastilles un peu plus grandes de près (nettement plus larges que la ligne).
   rev699     2026-12-18  Vues dynamiques : curseur d'exagération plus court; Bâtiments, Lots et Couches sur la même ligne; valeur (2 ×) collée au curseur.
+  rev700     2026-12-19  Sentiers sur iPad et cellulaire : zone de toucher élargie (14 pixels autour du trait, dessin sur canevas) pour pouvoir toucher une ligne de sentier; ordinateur inchangé.
 -->
 <html lang="fr-CA">
 <head>
@@ -6018,7 +6019,8 @@ const TRL = { z: 13, done: new Set(), seen: new Set(), busy: false, again: false
 let trlG = null, trlSvg = null;
 const TRL_SAC = { hiking: ["Facile (randonnée)", "Easy (hiking)"], mountain_hiking: ["Intermédiaire (randonnée de montagne)", "Intermediate (mountain hiking)"], demanding_mountain_hiking: ["Difficile", "Difficult"],
   alpine_hiking: ["Très difficile (alpin)", "Very difficult (alpine)"], demanding_alpine_hiking: ["Extrême", "Extreme"], difficult_alpine_hiking: ["Extrême", "Extreme"] };
-function trlInit() { if (trlSvg) return; const p = map.createPane("trlL"); p.style.zIndex = 405; trlSvg = L.svg({ pane: "trlL", padding: 0.3 }); trlG = L.layerGroup(); }
+const TRL_TOUCH = !!(window.matchMedia && matchMedia("(any-pointer:coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
+function trlInit() { if (trlSvg) return; const p = map.createPane("trlL"); p.style.zIndex = 405; trlSvg = TRL_TOUCH ? L.canvas({ pane: "trlL", padding: 0.3, tolerance: 14 }) : L.svg({ pane: "trlL", padding: 0.3 }); trlG = L.layerGroup(); }
 function trlLen(g) { let d = 0; for (let i = 1; i < g.length; i++) d += haversine(g[i - 1], g[i]); return d; }
 function trlDraw(els) {
   trlInit();
@@ -6070,7 +6072,7 @@ async function trlLoLoad() {
   if (TRLO.st) return; TRLO.st = 1; busy("trlo", true);
   try {
     const j = await fetch(trlLoUrl()).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    trlInit(); TRLO.date = j.date || ""; TRLO.r = L.canvas({ pane: "trlL", padding: 0.3, tolerance: 5 }); TRLO.g = L.layerGroup();
+    trlInit(); TRLO.date = j.date || ""; TRLO.r = L.canvas({ pane: "trlL", padding: 0.3, tolerance: TRL_TOUCH ? 14 : 5 }); TRLO.g = L.layerGroup();
     const R = j.r || [], parts = R.map(() => []);
     (j.w || []).forEach(w => { const d = w[2], g = []; let a = 0, o = 0; for (let i = 0; i + 1 < d.length; i += 2) { a += d[i]; o += d[i + 1]; g.push([a / 1e5, o / 1e5]); } if (g.length > 1) parts[w[1][0]].push(g); });
     parts.forEach((ps, k) => {
