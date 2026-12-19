@@ -722,6 +722,7 @@
   rev713     2026-12-19  Outil de mesure (Distance) : case « Suivre les sentiers et chemins affichés » : un clic se pose sur le sentier, chaque clic plus loin calcule le tracé le long des sentiers (randonnée OSM, quad, motoneige, chemins forestiers, Route verte affichés); « Annuler le point » retire le tronçon calculé. Bulle de la carte : sans la petite ligne claire sous le bord du haut.
   rev714     2026-12-19  Nouveau thème « Explore » (Mon compte > Personnalisation, à côté du thème officiel) : fonds du thème officiel, pastilles et icônes aux verts du thème Sable, effet verre sur tout le site (panneau, boutons, menus, fenêtres, légende, bulles).
   rev715     2026-12-19  Mesure qui suit les sentiers : les points du tracé calculé ont la même grosseur que les points cliqués.
+  rev716     2026-12-19  Mesure qui suit les sentiers : les points se déplacent; le tracé se recalcule le long des sentiers jusqu'aux points voisins (un point du tracé déplacé devient un point de passage).
 -->
 <html lang="fr-CA">
 <head>
@@ -3709,7 +3710,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const p = { lat: latlng.lat, lng: latlng.lng }; M.pts.push(p);
     const mk = L.marker(latlng, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
     mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
-    mk.on("dragend", () => schedule());
+    mk.on("dragend", () => { if (!autoDragEnd(mk)) schedule(); });
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
     M.marks.push(mk); draw(); summary(); schedule();
   }
@@ -4510,13 +4511,52 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     LG("Affichez d'abord une couche de sentiers ou de chemins (Couches : sentiers de randonnée, quad, motoneige, chemins forestiers, Route verte).", "First display a trail or road layer (Layers: hiking trails, ATV, snowmobile, forest roads, Route verte).")];
   function autoVis() { const a = $("measAuto"); if (!a) return; a.hidden = M.mode !== "line"; const c = a.querySelector("input"); c.checked = M.auto; a.classList.toggle("on", M.auto); }
   function autoHint() { if (M.mode !== "line" || window.MEAS_FROZEN || window.MEAS_RO) return; if (M.auto) $("measHint").textContent = trailOn() ? AUTO_H[0] : AUTO_H[1]; else hint("line"); }
+  // Suivi automatique : un point déplacé recalcule le tracé le long des sentiers avec ses voisins (points cliqués); un point du tracé déplacé devient un point cliqué
+  function mkAutoMark(p) {
+    const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
+    mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
+    mk.on("dragend", () => { if (!autoDragEnd(mk)) schedule(); });
+    mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
+    return mk;
+  }
+  const autoOk = () => M.auto && M.mode === "line" && !window.MEAS_RO && M.chunks.length && M.chunks.reduce((a, b) => a + b, 0) === M.pts.length;
+  function autoDragEnd(mk) {
+    if (!autoOk() || !trailOn()) return false;
+    M.autoQ = M.autoQ.then(() => autoReroute(mk)).catch(() => schedule());
+    return true;
+  }
+  async function autoReroute(mk) {
+    let i = M.marks.indexOf(mk); if (i < 0 || !autoOk()) { schedule(); return; }
+    const anc = () => { let a = 0; return M.chunks.map(c => (a += c) - 1); };
+    let A = anc(), k = A.indexOf(i);
+    if (k < 0) { const kk = A.findIndex(a => a > i), pa = kk > 0 ? A[kk - 1] : -1; M.chunks.splice(kk, 1, i - pa, A[kk] - i); A = anc(); k = A.indexOf(i); }
+    $("measHint").textContent = LG("Calcul du tracé le long des sentiers…", "Computing the path along the trails…");
+    if (k < A.length - 1) await autoLeg(A[k], A[k + 1], k + 1);
+    A = anc(); i = M.marks.indexOf(mk); k = A.indexOf(i);
+    if (k > 0) await autoLeg(A[k - 1], A[k], k);
+    autoHint(); draw(); summary(); schedule();
+  }
+  async function autoLeg(a, b, ck) {
+    const P = M.pts[a], Q = M.pts[b]; if (!P || !Q) return;
+    const A = L.latLng(P.lat, P.lng), B = L.latLng(Q.lat, Q.lng), span = A.distanceTo(B);
+    let mids = [];
+    if (span <= 40000) {
+      const z = map.getZoom(), mpp = 40075016.686 * Math.cos(B.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(6, 22 * mpp);
+      const m = Math.max(250, span * 0.35), dla = m / 110574, dlo = m / (111320 * Math.cos(B.lat * Math.PI / 180)), bb = L.latLngBounds([A, B]);
+      const r = trailRoute(await trailLines(L.latLngBounds([bb.getSouth() - dla, bb.getWest() - dlo], [bb.getNorth() + dla, bb.getEast() + dlo])), A, B, tol);
+      if (r && r.path && r.path.length >= 2) {
+        const s0 = r.path[0], s1 = r.path[r.path.length - 1];
+        P.lat = s0.lat; P.lng = s0.lng; M.marks[a].setLatLng(s0); Q.lat = s1.lat; Q.lng = s1.lng; M.marks[b].setLatLng(s1);
+        mids = r.path.slice(1, -1);
+      }
+    }
+    const n = b - a - 1; M.marks.splice(a + 1, n).forEach(m => grp.removeLayer(m)); M.pts.splice(a + 1, n);
+    const ps = mids.map(q => ({ lat: q.lat, lng: q.lng }));
+    M.pts.splice(a + 1, 0, ...ps); M.marks.splice(a + 1, 0, ...ps.map(mkAutoMark));
+    M.chunks[ck] = ps.length + 1;
+  }
   function addMany(list) {
-    list.forEach((q, k) => { const p = { lat: q.lat, lng: q.lng }, mid = k < list.length - 1;
-      const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: `<div class="measpt${mid ? " measmid" : ""}"></div>`, iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: mid ? 900 : 1000 }).addTo(grp);
-      mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
-      mk.on("dragend", () => schedule());
-      mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
-      M.pts.push(p); M.marks.push(mk); });
+    list.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); M.marks.push(mkAutoMark(p)); });
     draw(); summary(); schedule();
   }
   function autoAdd(ll) { M.autoQ = M.autoQ.then(() => autoStep(ll)).catch(() => { addPt(ll); M.chunks.push(1); }); }
