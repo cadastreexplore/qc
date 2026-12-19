@@ -730,6 +730,7 @@
   rev721     2026-12-19  Points de mesure déplaçables en tout temps : carte, Carte dynamique (glisser la pastille) et vues Tracé / Superficie dynamiques (sans activer « Modifier »); mesure d'un dossier : « Modifier » d'abord. Symboles des couches dessinés (rev706) : correction de la demande au service (zone non carrée), les symboles s'affichent de nouveau partout.
   rev722     2026-12-19  Outil de mesure (Distance) : case « Afficher les points » à côté du suivi des sentiers; décochée, seuls les points de départ et d'arrivée restent visibles, sans les distances des segments (carte, Carte dynamique, vues 3D).
   rev723     2026-12-19  Couleurs du thème : bouton actif de l'outil de mesure (« Ajouter un point », « Modifier le tracé ») aux couleurs des pastilles du thème; thème Explore : cases cochées, interrupteurs et curseurs au vert des pastilles.
+  rev724     2026-12-19  Mesure : le tracé passe toujours par-dessus les couches à traits (sentiers, routes, quad…). Suivi des sentiers : les sentiers et chemins des couches affichées passent avant les réseaux cachés (le clic se pose sur la ligne visible et le tracé la suit plutôt qu'un chemin forestier non affiché).
 -->
 <html lang="fr-CA">
 <head>
@@ -3682,6 +3683,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   const M = { mode: "line", pts: [], marks: [], line: null, run: 0, prof: null, grid: null, hov: null, timer: null, margin: 250 };
   window.MEAS_ON = false;
   const grp = L.layerGroup(); window.MEAS_GRP = grp;
+  if (!map.getPane("measL")) { const pn = map.createPane("measL"); pn.style.zIndex = 590; pn.style.pointerEvents = "none"; }
   const accent = () => (getComputedStyle(document.documentElement).getPropertyValue("--acc") || "#9fd3b0").trim() || "#9fd3b0";
   const nf = (v, d = 0) => v.toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
   // Unités des distances et superficies : mètres ou pieds (choix gardé sur l'appareil); les altitudes restent en mètres
@@ -3702,7 +3704,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   function draw() {
     if (M.line) { grp.removeLayer(M.line); M.line = null; }
     const ll = M.pts.map(p => [p.lat, p.lng]), col = accent();
-    if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
+    if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { pane: "measL", color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { pane: "measL", color: col, weight: 3.5, interactive: false })).addTo(grp);
     M.marks.forEach(m => m.bringToFront && m.bringToFront());
     segLabels(); endLabels(); ptsVis();
     if (M.upd3d) M.upd3d();
@@ -6635,14 +6637,16 @@ async function trailLines(b) {
   const out = [], inB = g => g.some(q => b.contains(q)), jobs = [];
   if (!TRLO.st) { try { await trlLoLoad(); } catch (e) { /* hors ligne : sans les sentiers balisés */ } }
   {
-    try { Object.values(TRL.geo || {}).forEach(o => { if (o && o.g && o.g.length > 1 && inB(o.g)) out.push(o.g); }); } catch (e) { /* rien */ }
-    try { if (TRLO.g) TRLO.g.eachLayer(l => { if (!l.getLatLngs) return; const ls = l.getLatLngs(); (ls.length && Array.isArray(ls[0]) ? ls : [ls]).forEach(r => { const g = r.map(p => [p.lat, p.lng]); if (g.length > 1 && inB(g)) out.push(g); }); }); } catch (e) { /* rien */ }
+    const wo = $("trlchk") && $("trlchk").checked ? 1 : 1.4;
+    try { Object.values(TRL.geo || {}).forEach(o => { if (o && o.g && o.g.length > 1 && inB(o.g)) out.push({ g: o.g, w: wo }); }); } catch (e) { /* rien */ }
+    try { if (TRLO.g) TRLO.g.eachLayer(l => { if (!l.getLatLngs) return; const ls = l.getLatLngs(); (ls.length && Array.isArray(ls[0]) ? ls : [ls]).forEach(r => { const g = r.map(p => [p.lat, p.lng]); if (g.length > 1 && inB(g)) out.push({ g, w: wo }); }); }); } catch (e) { /* rien */ }
   }
   const env = JSON.stringify({ xmin: b.getWest(), ymin: b.getSouth(), xmax: b.getEast(), ymax: b.getNorth(), spatialReference: { wkid: 4326 } });
   // AQréseau+ : quad, motoneige, chemins forestiers, Route verte, autoroutes, routes nationales, régionales, collectrices, d'accès aux ressources, locales, rues piétonnes, autres routes, routes blanches et de la Sépaq (avec les bretelles)
+  const on = id => $(id) && $(id).checked ? 1 : 1.8, wl = { 116: on("xquad"), 113: on("xmoto"), 32: on("k_cheminfor"), 33: on("k_cheminfor"), 34: on("k_cheminfor"), 35: on("k_cheminfor"), 16: on("k_routeverte") };
   [["q", [116, 113, 32, 33, 34, 35, 16, 62, 65, 70, 73, 77, 80, 85, 88, 91, 93, 97, 98, 101, 104, 107]]].forEach(([id, ls]) => {
     ls.forEach(l => jobs.push(arcgis(`${SVC.aqp}/${l}/query`, { geometry: env, geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "OBJECTID", returnGeometry: "true", outSR: 4326 })
-      .then(d => (d.features || []).forEach(f => ((f.geometry && f.geometry.paths) || []).forEach(p => { if (p.length > 1) out.push(p.map(c => [c[1], c[0]])); }))).catch(() => {})));
+      .then(d => (d.features || []).forEach(f => ((f.geometry && f.geometry.paths) || []).forEach(p => { if (p.length > 1) out.push({ g: p.map(c => [c[1], c[0]]), w: wl[l] || 1.15 }); }))).catch(() => {})));
   });
   await Promise.all(jobs);
   return out;
@@ -6654,8 +6658,8 @@ function trailRoute(lines, A, B, tol) {
   const nodes = [], key = new Map(), adj = [], segs = [], ends = [];
   const nid = (x, y) => { const k = Math.round(x * 2) + "," + Math.round(y * 2); let i = key.get(k); if (i == null) { i = nodes.length; key.set(k, i); nodes.push([x, y]); adj.push([]); } return i; };
   const link = (i, j, w) => { if (i === j) return; adj[i].push(j, w); adj[j].push(i, w); };
-  lines.forEach(g => { let p = null, first = null;
-    g.forEach(q => { const [x, y] = X(q), i = nid(x, y); if (first == null) first = i; if (p != null && p !== i) { const a = nodes[p], c = nodes[i]; link(p, i, Math.hypot(c[0] - a[0], c[1] - a[1])); segs.push([p, i]); } p = i; });
+  lines.forEach(gl => { const g = Array.isArray(gl) ? gl : gl.g, w = Array.isArray(gl) ? 1 : (gl.w || 1); let p = null, first = null;
+    g.forEach(q => { const [x, y] = X(q), i = nid(x, y); if (first == null) first = i; if (p != null && p !== i) { const a = nodes[p], c = nodes[i]; link(p, i, Math.hypot(c[0] - a[0], c[1] - a[1]) * w); segs.push([p, i, w]); } p = i; });
     if (first != null) ends.push(first, p); });
   if (!segs.length) return null;
   // jonctions : un bout de ligne à moins de 5 m d'un sommet d'une autre ligne
@@ -6664,15 +6668,15 @@ function trailRoute(lines, A, B, tol) {
   ends.forEach(e => { const [x, y] = nodes[e], cx = Math.floor(x / 6), cy = Math.floor(y / 6);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) (cell.get((cx + dx) + "," + (cy + dy)) || []).forEach(j => { if (j !== e) { const d = Math.hypot(nodes[j][0] - x, nodes[j][1] - y); if (d < 5) link(e, j, d); } }); });
   const snap = (P, t) => { const [px, py] = X([P.lat, P.lng]); let best = null;
-    for (const [i, j] of segs) { const a = nodes[i], c = nodes[j], dx = c[0] - a[0], dy = c[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
-      const x = a[0] + u * dx, y = a[1] + u * dy, d = Math.hypot(x - px, y - py); if (!best || d < best.d) best = { i, j, u, x, y, d }; }
+    for (const [i, j, w] of segs) { const a = nodes[i], c = nodes[j], dx = c[0] - a[0], dy = c[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const x = a[0] + u * dx, y = a[1] + u * dy, d = Math.hypot(x - px, y - py); if (d <= t && (!best || d * w < best.d * best.w)) best = { i, j, u, x, y, d, w }; }
     return best && best.d <= t ? best : null; };
   const sB = snap(B, tol); if (!sB) return null;
   const snapB = toLL(sB.x, sB.y); if (!A) return { snapB };
   const sA = snap(A, Math.max(tol, 25)); if (!sA) return { snapB };
-  const add = s => { const v = nodes.length; nodes.push([s.x, s.y]); adj.push([]); const a = nodes[s.i], c = nodes[s.j], Lg = Math.hypot(c[0] - a[0], c[1] - a[1]); link(v, s.i, Lg * s.u); link(v, s.j, Lg * (1 - s.u)); return v; };
+  const add = s => { const v = nodes.length; nodes.push([s.x, s.y]); adj.push([]); const a = nodes[s.i], c = nodes[s.j], Lg = Math.hypot(c[0] - a[0], c[1] - a[1]) * s.w; link(v, s.i, Lg * s.u); link(v, s.j, Lg * (1 - s.u)); return v; };
   const va = add(sA), vb = add(sB);
-  if ((sA.i === sB.i && sA.j === sB.j) || (sA.i === sB.j && sA.j === sB.i)) link(va, vb, Math.hypot(sA.x - sB.x, sA.y - sB.y));
+  if ((sA.i === sB.i && sA.j === sB.j) || (sA.i === sB.j && sA.j === sB.i)) link(va, vb, Math.hypot(sA.x - sB.x, sA.y - sB.y) * sA.w);
   // Dijkstra (tas binaire)
   const n = nodes.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), hk = [], hv = [];
   const push = (k, v) => { hk.push(k); hv.push(v); let i = hk.length - 1; while (i) { const p = (i - 1) >> 1; if (hk[p] <= hk[i]) break; [hk[p], hk[i]] = [hk[i], hk[p]]; [hv[p], hv[i]] = [hv[i], hv[p]]; i = p; } };
