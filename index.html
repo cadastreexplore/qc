@@ -727,6 +727,9 @@
   rev718     2026-12-19  Outil de mesure, « Ajouter un point » : près du tracé le point se pose sur le tracé; plus loin il se pose où l'on clique, entre les deux points les plus proches (au-delà d'un bout, le tracé se prolonge); plus de message « Cliquez plus près ». Suivi des sentiers : le point ajouté se déplace en recalculant le tracé.
   rev719     2026-12-19  Outil de mesure : « Suivre les sentiers, chemins et routes » fonctionne peu importe les couches affichées et suit aussi les routes (autoroutes, nationales, régionales, collectrices, locales, d'accès aux ressources, autres) en plus des sentiers balisés, quad, motoneige, chemins forestiers et Route verte.
   rev720     2026-12-19  Tracés : étiquettes « Départ » et « Arrivée » au premier et au dernier point (carte, Carte dynamique, vue 3D). Icônes des couches (symboles et points d'intérêt) affichées dans toutes les cartes dynamiques : Carte dynamique (pleine page, fenêtre, onglet) et vues Tracé, Superficie et Lot dynamiques (case « Couches »).
+  rev721     2026-12-19  Points de mesure déplaçables en tout temps : carte, Carte dynamique (glisser la pastille) et vues Tracé / Superficie dynamiques (sans activer « Modifier »); mesure d'un dossier : « Modifier » d'abord. Symboles des couches dessinés (rev706) : correction de la demande au service (zone non carrée), les symboles s'affichent de nouveau partout.
+  rev722     2026-12-19  Outil de mesure (Distance) : case « Afficher les points » à côté du suivi des sentiers; décochée, seuls les points de départ et d'arrivée restent visibles, sans les distances des segments (carte, Carte dynamique, vues 3D).
+  rev723     2026-12-19  Couleurs du thème : bouton actif de l'outil de mesure (« Ajouter un point », « Modifier le tracé ») aux couleurs des pastilles du thème; thème Explore : cases cochées, interrupteurs et curseurs au vert des pastilles.
 -->
 <html lang="fr-CA">
 <head>
@@ -1247,7 +1250,7 @@
     .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
     .measbox #measClose{grid-row:1 / -1;position:sticky;top:0;z-index:3;background:rgba(var(--fg,255,255,255),.1)}
     .measbox #measHint{grid-area:hint}
-    .measbox #measAuto{grid-area:trl}
+    .measbox #measOpts{grid-area:trl}
     .measbox #measRO{grid-area:ro}
     .measbox #measRes{grid-area:res}
     .measbox #measSave{grid-area:save}
@@ -1276,7 +1279,7 @@
   .meassp{flex:1}
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
-  .measact.on{background:var(--acc2,#bfe6cc);border-color:transparent;color:#10201a}
+  .measact.on{background:var(--accg,linear-gradient(135deg,#bfe6cc,#9fd3b0 55%,#8ec9c4));border-color:transparent;color:var(--acct,#10201a)}
   .measrow.measclr{justify-content:flex-end;margin-top:8px}
   .measrow.measclr:empty{display:none}
   .measbox .measclr #measClear{margin-top:0}
@@ -1348,6 +1351,9 @@
   .measbox.measmove{cursor:move}
   .measauto{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:rgba(var(--fg,255,255,255),.8);cursor:pointer;width:max-content;max-width:100%}
   .measauto[hidden]{display:none}
+  .measopts{display:flex;flex-wrap:wrap;align-items:center;column-gap:18px}
+  .measopts[hidden]{display:none}
+  .measopts .measauto{margin-top:6px}
   .measend{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 9px));padding:1px 7px 2px;border-radius:9px;border:1.5px solid #fff;font:700 10.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .measend.dn{transform:translate(-50%,9px)}
   .measend.dep{background:#2e7d4f}
@@ -2551,6 +2557,11 @@ html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
   :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc:not(.open){background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
   :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc.open{background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
   :where(html[data-theme="explore"]) aside{background-image:var(--xsheen)!important}
+  html[data-theme="explore"] :is(input[type="checkbox"],input[type="radio"],.acctform .acctchk input,.m3dbar input,.measauto input,.lyrpanel input){accent-color:#3d7558}
+  html[data-theme="explore"] :is(.opn input:checked,.pcl input[type="checkbox"]:checked,.lyrpanel input[type="checkbox"]:checked,.lyrpanel input[type="radio"]:checked){background:#3d7558;border-color:#3d7558}
+  html[data-theme="explore"] :is(.lyrpanel,.opbox) .lyrop input::-webkit-slider-runnable-track{background:linear-gradient(to right,#3d7558 0 var(--p),rgba(var(--fg,255,255,255),.28) var(--p) 100%)}
+  html[data-theme="explore"] :is(.lyrpanel,.opbox) .lyrop input::-moz-range-progress{background:#3d7558}
+  html[data-theme="explore"] .amenlink.on{background:#3d7558;color:#f5f0e6}
   html[data-theme="explore"] .measpt{box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.45)}
   html[data-theme="explore"] .leaflet-popup.tappop.tipglass{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04)}
 </style>
@@ -2999,7 +3010,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measIns" aria-pressed="false">Ajouter un point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
-      <label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers, chemins et routes</span></label>
+      <div class="measopts" id="measOpts"><label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers, chemins et routes</span></label><label class="measauto" id="measPts"><input type="checkbox" checked> <span>Afficher les points</span></label></div>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
       <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
@@ -3693,7 +3704,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const ll = M.pts.map(p => [p.lat, p.lng]), col = accent();
     if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
     M.marks.forEach(m => m.bringToFront && m.bringToFront());
-    segLabels(); endLabels();
+    segLabels(); endLabels(); ptsVis();
     if (M.upd3d) M.upd3d();
   }
   // Tracé (distance) : « Départ » au premier point, « Arrivée » au dernier (sous le point quand les deux se touchent)
@@ -3709,7 +3720,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   let SEG = [];
   function segLabels() {
     SEG.forEach(m => grp.removeLayer(m)); SEG = [];
-    const P = M.pts, n = P.length; if (n < 2 || !map.hasLayer(grp)) return;
+    const P = M.pts, n = P.length; if (n < 2 || !map.hasLayer(grp) || (M.showPts === false && M.mode === "line")) return;   // points cachés : distances des segments cachées aussi
     const pairs = []; for (let i = 1; i < n; i++) pairs.push([P[i - 1], P[i]]);
     if (M.mode !== "line" && n >= 3) pairs.push([P[n - 1], P[0]]);
     if (pairs.length > 40) return;
@@ -3720,8 +3731,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }
   map.on("zoomend", () => { if (window.MEAS_ON) { segLabels(); endLabels(); } });
   // pour la Carte dynamique : la mesure en cours et le format des distances
-  window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent() } : null;
+  window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent(), hide: M.showPts === false && M.mode === "line" } : null;
   window.MEAS_LEN = m => fmtLen(m);
+  // Carte dynamique : un point glissé sur la 3D déplace le point de la mesure (fin du glisser : profil recalculé, ou tracé recalculé le long des sentiers)
+  window.measMove = (i, lat, lng, end) => { const p = M.pts[i], mk = M.marks[i]; if (!p || window.MEAS_RO || window.MEAS_FROZEN) return;
+    p.lat = lat; p.lng = lng; if (mk) mk.setLatLng([lat, lng]); window.MEAS_DYNDRAG = !end; draw(); summary();
+    if (end) { if (!(mk && autoDragEnd(mk))) schedule(); } };
   function addPt(latlng, force) {
     // double-clic : le deuxième clic au même endroit est ignoré
     const last = M.pts[M.pts.length - 1]; if (!force && last && map.latLngToContainerPoint([last.lat, last.lng]).distanceTo(map.latLngToContainerPoint(latlng)) < 5) return;
@@ -4058,7 +4073,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
           if (document.documentElement.dataset.theme === "explore") { x.beginPath(); x.arc(32, 32, 30.4, 0, 2 * Math.PI); x.lineWidth = 2.6; x.strokeStyle = "#fff"; x.stroke(); }
           const tx = new T.CanvasTexture(c); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; dotMat = new T.SpriteMaterial({ map: tx, depthWrite: false }); }
         const S2 = Math.max(Wm, Hm), d = S2 * 0.012, up = S2 * 0.004, st = Math.max(1, Math.ceil(M.pts.length / 60));   // taille fixe à l'écran; au plus 60 pastilles
-        dotSp = []; M.pts.forEach((q, i) => { if (i % st && i !== M.pts.length - 1) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); dotSp.push(sp); });
+        dotSp = []; M.pts.forEach((q, i) => { if ((i % st && i !== M.pts.length - 1) || ptsHide(i)) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); dotSp.push(sp); });
         // Départ et Arrivée : étiquettes au-dessus du premier et du dernier point, toujours visibles
         lblSp = [];
         if (isLine && M.pts.length >= 2) [[M.pts[0], LG("Départ", "Start"), "#2e7d4f"], [M.pts[M.pts.length - 1], LG("Arrivée", "Finish"), "#b42318"]].forEach(([q, t, bg]) => {
@@ -4389,8 +4404,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     // Modifier le tracé dans la fenêtre : glisser un point le déplace sur le relief; un clic sur le tracé y ajoute un point, ailleurs en ajoute un au bout
     if (M.mode !== "lot") {
       const eb = el.querySelector(".m3dedit"), ub = el.querySelector(".m3dundo"), eh = el.querySelector(".m3dedh");
-      const H3 = isLine ? LG("Glissez un point pour le déplacer. Clic sur le tracé : point ajouté; ailleurs : tracé prolongé.", "Drag a point to move it. Click on the path to add a point there; elsewhere, the path is extended.")
-        : LG("Glissez un point pour le déplacer. Clic sur le contour : point ajouté; ailleurs : nouveau point.", "Drag a point to move it. Click on the outline to add a point there; elsewhere, a point is added to the area.");
+      const H3 = isLine ? LG("Clic sur le tracé : point ajouté; ailleurs : tracé prolongé. Les points se glissent en tout temps.", "Click on the path to add a point there; elsewhere, the path is extended. Points can be dragged at any time.")
+        : LG("Clic sur le contour : point ajouté; ailleurs : nouveau point. Les points se glissent en tout temps.", "Click on the outline to add a point there; elsewhere, a point is added to the area. Points can be dragged at any time.");
       let ed = false, pd = null, dn = null;
       const setEd = on => { ed = on; eb.classList.toggle("on", on); eb.setAttribute("aria-pressed", on ? "true" : "false"); ub.hidden = !on; eh.dataset.h = on ? H3 : ""; if (eh.dataset.out !== "1") eh.textContent = eh.dataset.h; host.style.cursor = on ? "crosshair" : ""; };
       eb.addEventListener("click", e => { e.stopPropagation(); if (window.MEAS_RO) { eh.textContent = LG("Mesure d'un dossier : cliquez d'abord sur « Modifier » dans l'outil de mesure.", "Saved measurement: first click « Edit » in the measuring tool."); return; } setEd(!ed); });
@@ -4399,16 +4414,16 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         return v.z > 1 ? null : [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; };
       const toLL = h => L.latLng(Math.max(s0, Math.min(n0, (Hm / 2 - h.z) / ky + s0)), Math.max(w0, Math.min(e0, (h.x + Wm / 2) / kx + w0)));
       cvs.addEventListener("pointerdown", e => {
-        if (!ed || window.MEAS_RO || e.button > 0) return; dn = [e.clientX, e.clientY];
+        if (window.MEAS_RO || e.button > 0) return; dn = ed ? [e.clientX, e.clientY] : null;
         let best = -1, bd = e.pointerType === "touch" ? 22 : 12;
-        M.pts.forEach((q, i) => { const p = scr(q); if (!p) return; const d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (d < bd) { bd = d; best = i; } });
+        M.pts.forEach((q, i) => { if (ptsHide(i)) return; const p = scr(q); if (!p) return; const d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (d < bd) { bd = d; best = i; } });
         if (best < 0) return;
         pd = best; e.stopImmediatePropagation(); cvs.setPointerCapture(e.pointerId); host.style.cursor = "grabbing";
       }, true);
       cvs.addEventListener("pointermove", e => { if (pd == null) return; const h = hitAt(e), p = M.pts[pd]; if (!h || !p) return; const ll = toLL(h); p.lat = ll.lat; p.lng = ll.lng; const mk = M.marks[pd]; if (mk) mk.setLatLng(ll); draw(); summary(); });
       cvs.addEventListener("pointerup", e => {
+        if (pd != null) { const mk = M.marks[pd]; pd = null; dn = null; host.style.cursor = ed ? "crosshair" : ""; if (!(mk && autoDragEnd(mk))) schedule(); return; }
         if (!ed) return;
-        if (pd != null) { pd = null; dn = null; host.style.cursor = "crosshair"; schedule(); return; }
         const d0 = dn; dn = null; host.style.cursor = "crosshair";
         if (!d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 5 || window.MEAS_RO) return;
         const h = hitAt(e); if (!h) return; const ll = toLL(h), n = M.pts.length, cl = !isLine && n >= 3; let bs = null;
@@ -4559,7 +4574,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   try { M.auto = sessionStorage.getItem("cadastreExplore.measAuto") === "1"; } catch (e) { /* rien */ }
   const AUTO_H = [LG("Cliquez sur un sentier, un chemin ou une route pour le départ, puis plus loin : le tracé les suit et se calcule.", "Click a trail, track or road for the start, then further along: the path follows them and is computed."),
     LG("Affichez d'abord une couche de sentiers ou de chemins (Couches : sentiers de randonnée, quad, motoneige, chemins forestiers, Route verte).", "First display a trail or road layer (Layers: hiking trails, ATV, snowmobile, forest roads, Route verte).")];
-  function autoVis() { const a = $("measAuto"); if (!a) return; a.hidden = M.mode !== "line"; const c = a.querySelector("input"); c.checked = M.auto; a.classList.toggle("on", M.auto); }
+  M.showPts = true; try { M.showPts = sessionStorage.getItem("cadastreExplore.measPts") !== "0"; } catch (e) { /* rien */ }
+  function ptsHide(i) { return M.showPts === false && M.mode === "line" && i > 0 && i < M.pts.length - 1; }
+  function ptsVis() { M.marks.forEach((m, i) => { const el = m.getElement && m.getElement(); if (el) el.style.visibility = ptsHide(i) ? "hidden" : ""; }); }
+  function autoVis() { const o = $("measOpts"); if (o) o.hidden = M.mode !== "line"; const pc = $("measPts") && $("measPts").querySelector("input"); if (pc) { pc.checked = M.showPts !== false; $("measPts").classList.toggle("on", pc.checked); }
+    const a = $("measAuto"); if (!a) return; a.hidden = M.mode !== "line"; const c = a.querySelector("input"); c.checked = M.auto; a.classList.toggle("on", M.auto); }
   function autoHint() { if (M.mode !== "line" || window.MEAS_FROZEN || window.MEAS_RO) return; if (M.auto) $("measHint").textContent = trailOn() ? AUTO_H[0] : AUTO_H[1]; else hint("line"); }
   // Suivi automatique : un point déplacé recalcule le tracé le long des sentiers avec ses voisins (points cliqués); un point du tracé déplacé devient un point cliqué
   function mkAutoMark(p) {
@@ -4714,6 +4733,9 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (window.MutationObserver) { const mo = new MutationObserver(place); mo.observe(res, { childList: true, subtree: true }); mo.observe(sv, { attributes: true, attributeFilter: ["hidden"] }); }
     if (mq && mq.addEventListener) mq.addEventListener("change", place); }
   $("measClear").addEventListener("click", () => clearAll());
+  { const pc = $("measPts").querySelector("input");
+    pc.addEventListener("change", () => { M.showPts = pc.checked; try { sessionStorage.setItem("cadastreExplore.measPts", pc.checked ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); draw(); });
+    ["mousedown", "click", "touchstart"].forEach(t => $("measPts").addEventListener(t, e => e.stopPropagation())); }
   { const a = $("measAuto"), c = a.querySelector("input");
     c.addEventListener("change", () => { M.auto = c.checked; try { sessionStorage.setItem("cadastreExplore.measAuto", M.auto ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); autoHint(); });
     ["mousedown", "click", "touchstart"].forEach(t => a.addEventListener(t, e => e.stopPropagation()));
@@ -4848,16 +4870,23 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (G) {
       const ll = G.pts.map(p => [p[1], p[0]]), poly = G.mode !== "line" && ll.length >= 3;
       if (ll.length >= 2) F.push({ type: "Feature", geometry: poly ? { type: "Polygon", coordinates: [[...ll, ll[0]]] } : { type: "LineString", coordinates: ll }, properties: { c: G.col, w: 3, o: 0.15 } });
-      G.pts.forEach(p => mk.push([{ lat: p[0], lng: p[1] }, '<div class="measpt"></div>']));
+      G.pts.forEach((p, i) => { if (G.hide && i > 0 && i < G.pts.length - 1) return; mk.push([{ lat: p[0], lng: p[1] }, '<div class="measpt"></div>', null, null, i]); });
       if (G.mode === "line" && G.pts.length >= 2) { const a = G.pts[0], b = G.pts[G.pts.length - 1], pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]), dn = Math.hypot(pa.x - pb.x, pa.y - pb.y) < 44;
         mk.push([{ lat: a[0], lng: a[1] }, `<div class="measend dep">${LG("Départ", "Start")}</div>`]); mk.push([{ lat: b[0], lng: b[1] }, `<div class="measend arr${dn ? " dn" : ""}">${LG("Arrivée", "Finish")}</div>`]); }
       const pairs = []; for (let i = 1; i < G.pts.length; i++) pairs.push([G.pts[i - 1], G.pts[i]]); if (poly) pairs.push([G.pts[G.pts.length - 1], G.pts[0]]);
-      if (pairs.length <= 40) pairs.forEach(([a, b]) => { const pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]); if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 48) return; mk.push([{ lat: (a[0] + b[0]) / 2, lng: (a[1] + b[1]) / 2 }, `<div class="measseg">${window.MEAS_LEN(haversine(a, b))}</div>`]); });
+      if (pairs.length <= 40 && !G.hide) pairs.forEach(([a, b]) => { const pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]); if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 48) return; mk.push([{ lat: (a[0] + b[0]) / 2, lng: (a[1] + b[1]) / 2 }, `<div class="measseg">${window.MEAS_LEN(haversine(a, b))}</div>`]); });
     }
     const src = ml.getSource("sel"); if (src) src.setData({ type: "FeatureCollection", features: F });
+    if (window.MEAS_DYNDRAG) return;   // point en train d'être glissé : on garde les pastilles telles quelles
     selMk.forEach(m => m.remove());
     try { POI.forEach(pc => { if (pc.grp && map.hasLayer(pc.grp)) pc.grp.eachLayer(lm => mk.push([lm.getLatLng(), `<span class="poi" style="--c:${pc.c};opacity:${opOf(pc.id, 1)}">${poiSvg(pc)}</span>`, lm])); }); } catch (e) { /* rien */ }   // points d'intérêt
-    selMk = mk.map(([p, h, lm, an]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
+    const drg = window.MEAS_ON && !window.MEAS_RO && !window.MEAS_FROZEN && window.measMove;
+    selMk = mk.map(([p, h, lm, an, mi]) => { const e = document.createElement("div"); e.className = "dynmk"; e.style.pointerEvents = "none"; e.innerHTML = h;
+      if (mi != null && drg) { e.style.pointerEvents = "auto"; e.style.cursor = "grab"; ["mousedown", "pointerdown", "touchstart", "dblclick", "click"].forEach(t => e.addEventListener(t, ev => ev.stopPropagation()));
+        const m = new maplibregl.Marker({ element: e, anchor: "center", draggable: true }).setLngLat([p.lng, p.lat]).addTo(ml);
+        m.on("drag", () => { const q = m.getLngLat(); window.measMove(mi, q.lat, q.lng, false); });
+        m.on("dragend", () => { const q = m.getLngLat(); window.measMove(mi, q.lat, q.lng, true); selLater(); });
+        return m; }
       if (lm && lm._poi) { e.classList.add("poimk"); e.style.pointerEvents = "auto"; e.style.cursor = "pointer"; e.title = lm.options.title || "";
         ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(t => e.addEventListener(t, ev => ev.stopPropagation()));
         e.addEventListener("click", ev => { ev.stopPropagation(); const z = lm._poi; poiOpen(z.p, z.el, z.t, p.lat, p.lng); }); }
@@ -5852,9 +5881,10 @@ function vecPopup(c, f) {
   featPopup({ kind: catT(c), name, sub, lat: f.lat, lng: f.lng, go: true,
     links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${f.lat.toFixed(6)},${f.lng.toFixed(6)}`]].concat(web) });
 }
+function vecPx(s, w, n, e) { const r = (e - w) / Math.max(1e-9, n - s), W = r >= 1 ? Math.min(2000, Math.round(101 * r)) : 101, H = r >= 1 ? 101 : Math.min(2000, Math.round(101 / r)); return { WIDTH: W, HEIGHT: H, I: Math.floor(W / 2), J: Math.floor(H / 2) }; }
 async function vecFetch(lay, s, w, n, e) {
   const u = CAT_SVC.c + "?" + new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetFeatureInfo", LAYERS: lay, QUERY_LAYERS: lay, STYLES: "", CRS: "EPSG:4326",
-    BBOX: [s, w, n, e].map(v => v.toFixed(4)).join(","), WIDTH: 101, HEIGHT: 101, I: 50, J: 50, INFO_FORMAT: "application/vnd.ogc.gml", FEATURE_COUNT: VEC_MAX, RADIUS: "bbox" });
+    BBOX: [s, w, n, e].map(v => v.toFixed(4)).join(","), ...vecPx(s, w, n, e), INFO_FORMAT: "application/vnd.ogc.gml", FEATURE_COUNT: VEC_MAX, RADIUS: "bbox" });
   const r = await fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined }); if (!r.ok) throw new Error("HTTP " + r.status);
   return vecFeats(await r.text(), lay);
 }
