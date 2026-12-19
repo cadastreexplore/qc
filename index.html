@@ -721,6 +721,7 @@
   rev712     2026-12-19  Outil de mesure : la bulle se déplace aussi sur téléphone et tablette (poignée en haut, ou n'importe où hors des commandes quand elle ne défile pas); elle revient à sa place si l'écran tourne.
   rev713     2026-12-19  Outil de mesure (Distance) : case « Suivre les sentiers et chemins affichés » : un clic se pose sur le sentier, chaque clic plus loin calcule le tracé le long des sentiers (randonnée OSM, quad, motoneige, chemins forestiers, Route verte affichés); « Annuler le point » retire le tronçon calculé. Bulle de la carte : sans la petite ligne claire sous le bord du haut.
   rev714     2026-12-19  Nouveau thème « Explore » (Mon compte > Personnalisation, à côté du thème officiel) : fonds du thème officiel, pastilles et icônes aux verts du thème Sable, effet verre sur tout le site (panneau, boutons, menus, fenêtres, légende, bulles).
+  rev715     2026-12-19  Mesure qui suit les sentiers : les points du tracé calculé ont la même grosseur que les points cliqués.
 -->
 <html lang="fr-CA">
 <head>
@@ -1344,7 +1345,6 @@
   .measauto[hidden]{display:none}
   .measauto input{accent-color:var(--acc,#9fd3b0);margin:0;cursor:pointer}
   .measauto.on span{color:var(--fgc,#fff);font-weight:600}
-  .measpt.measmid{transform:scale(.55);opacity:.9}
   .measgrip{display:none}
   @media (hover:none),(pointer:coarse){
     .measgrip{display:block;position:absolute;top:0;left:50%;width:72px;height:18px;margin-left:-36px;touch-action:none;z-index:4;cursor:grab}
