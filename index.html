@@ -724,6 +724,7 @@
   rev715     2026-12-19  Mesure qui suit les sentiers : les points du tracé calculé ont la même grosseur que les points cliqués.
   rev716     2026-12-19  Mesure qui suit les sentiers : les points se déplacent; le tracé se recalcule le long des sentiers jusqu'aux points voisins (un point du tracé déplacé devient un point de passage).
   rev717     2026-12-19  Thème Explore : fin contour blanc autour des pastilles vertes des points de mesure (carte, Carte dynamique, vues 3D).
+  rev718     2026-12-19  Outil de mesure, « Ajouter un point » : près du tracé le point se pose sur le tracé; plus loin il se pose où l'on clique, entre les deux points les plus proches (au-delà d'un bout, le tracé se prolonge); plus de message « Cliquez plus près ». Suivi des sentiers : le point ajouté se déplace en recalculant le tracé.
 -->
 <html lang="fr-CA">
 <head>
@@ -3722,7 +3723,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!on) { insOff(); hint(M.mode === "lot" ? "lot" : M.mode); return; }
     if (M.mode === "lot" || M.pts.length < 2) { insOff(); $("measHint").textContent = LG("Tracez d'abord au moins deux points, puis ajoutez-en entre eux.", "Draw at least two points first, then add points between them."); return; }
     M.ins = true; const b = $("measIns"); if (b) { b.classList.add("on"); b.setAttribute("aria-pressed", "true"); }
-    $("measHint").textContent = LG("Cliquez sur le tracé (ou le contour) pour y ajouter un point. Recliquez sur « Ajouter un point » pour terminer.", "Click the line (or the outline) to add a point there. Click “Add a point” again to finish.");
+    $("measHint").textContent = LG("Cliquez sur le tracé (ou le contour) pour y ajouter un point, ou ailleurs pour l'ajouter entre les deux points les plus proches. Recliquez sur « Ajouter un point » pour terminer.", "Click the line (or the outline) to add a point there, or elsewhere to add it between the two nearest points. Click “Add a point” again to finish.");
   }
   function insPt(latlng) {
     const n = M.pts.length, closed = M.mode === "area" && n >= 3, P = map.latLngToContainerPoint(latlng); let best = null;
@@ -3731,13 +3732,18 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy; let t = L2 ? ((P.x - a.x) * dx + (P.y - a.y) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
       const d = Math.hypot(a.x + t * dx - P.x, a.y + t * dy - P.y); if (!best || d < best.d) best = { i, t, d };
     }
-    if (!best || best.d > 24) { $("measHint").textContent = LG("Cliquez plus près du tracé pour y ajouter un point.", "Click closer to the line to add a point there."); return; }
-    const a = M.pts[best.i], b = M.pts[(best.i + 1) % n], p = { lat: a.lat + (b.lat - a.lat) * best.t, lng: a.lng + (b.lng - a.lng) * best.t };
+    if (!best) return;
+    const far = best.d > 24, ok = (() => { try { return autoOk(); } catch (e) { return false; } })();
+    if (far && M.mode === "line" && best.i === n - 2 && best.t >= 1) { if (ok && M.auto) autoAdd(latlng); else { addPt(latlng, true); if (ok) M.chunks.push(1); } return; }
+    let at = best.i + 1;
+    if (far && M.mode === "line" && best.i === 0 && best.t <= 0) at = 0;
+    const a = M.pts[best.i], b = M.pts[(best.i + 1) % n], p = far ? { lat: latlng.lat, lng: latlng.lng } : { lat: a.lat + (b.lat - a.lat) * best.t, lng: a.lng + (b.lng - a.lng) * best.t };
     const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
     mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
-    mk.on("dragend", () => schedule());
+    mk.on("dragend", () => { if (!autoDragEnd(mk)) schedule(); });
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
-    M.pts.splice(best.i + 1, 0, p); M.marks.splice(best.i + 1, 0, mk); draw(); summary(); schedule();
+    if (ok) { if (at === 0) M.chunks.unshift(1); else { let c = 0, k = 0; for (; k < M.chunks.length; k++) { c += M.chunks[k]; if (c - 1 >= at) break; } M.chunks[Math.min(k, M.chunks.length - 1)]++; } }
+    M.pts.splice(at, 0, p); M.marks.splice(at, 0, mk); draw(); summary(); schedule();
   }
   // point ajouté à une position donnée du tracé (vue dynamique)
   function insAt(i, latlng) {
