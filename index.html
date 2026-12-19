@@ -733,6 +733,7 @@
   rev724     2026-12-19  Mesure : le tracé passe toujours par-dessus les couches à traits (sentiers, routes, quad…). Suivi des sentiers : les sentiers et chemins des couches affichées passent avant les réseaux cachés (le clic se pose sur la ligne visible et le tracé la suit plutôt qu'un chemin forestier non affiché).
   rev725     2026-12-19  Outil de mesure (Distance) : bouton « Inverser départ et arrivée » (profil, dénivelé et pentes recalculés dans l'autre sens). Suivi des sentiers : un point glissé (départ, arrivée ou autre) se recolle plus facilement sur le sentier, surtout au doigt.
   rev726     2026-12-19  Suivi des sentiers : un tracé ouvert d'une fiche (« Mesurer ce sentier ») ou d'un dossier se recalcule aussi quand on glisse son départ ou son arrivée.
+  rev727     2026-12-19  « Afficher les points » décochée : seule la distance totale est montrée (bulle de mesure sans le nombre de points; étiquette « Arrivée · distance » sur la carte, la Carte dynamique et la vue 3D).
 -->
 <html lang="fr-CA">
 <head>
@@ -3719,7 +3720,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     ENDS.forEach(m => grp.removeLayer(m)); ENDS = [];
     const P = M.pts, n = P.length; if (M.mode !== "line" || n < 2 || !map.hasLayer(grp)) return;
     const a = P[0], b = P[n - 1], near = map.latLngToContainerPoint([a.lat, a.lng]).distanceTo(map.latLngToContainerPoint([b.lat, b.lng])) < 44;
-    [[a, "dep", LG("Départ", "Start"), false], [b, "arr", LG("Arrivée", "Finish"), near]].forEach(([q, c, t, dn]) =>
+    [[a, "dep", LG("Départ", "Start"), false], [b, "arr", LG("Arrivée", "Finish") + (M.showPts === false ? " · " + fmtLen(lineLen(M.pts)) : ""), near]].forEach(([q, c, t, dn]) =>
       ENDS.push(L.marker([q.lat, q.lng], { interactive: false, keyboard: false, zIndexOffset: 1100, icon: L.divIcon({ className: "", html: `<div class="measend ${c}${dn ? " dn" : ""}">${t}</div>`, iconSize: null }) }).addTo(grp)));
   }
   // Distance de chaque segment, au milieu du segment (segments trop courts à l'écran : sans étiquette)
@@ -3737,7 +3738,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }
   map.on("zoomend", () => { if (window.MEAS_ON) { segLabels(); endLabels(); } });
   // pour la Carte dynamique : la mesure en cours et le format des distances
-  window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent(), hide: M.showPts === false && M.mode === "line" } : null;
+  window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent(), hide: M.showPts === false && M.mode === "line", tot: fmtLen(lineLen(M.pts)) } : null;
   window.MEAS_LEN = m => fmtLen(m);
   // Carte dynamique : un point glissé sur la 3D déplace le point de la mesure (fin du glisser : profil recalculé, ou tracé recalculé le long des sentiers)
   window.measMove = (i, lat, lng, end) => { const p = M.pts[i], mk = M.marks[i]; if (!p || window.MEAS_RO || window.MEAS_FROZEN) return;
@@ -3809,7 +3810,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const R = $("measRes"); let top = R.querySelector(".measmain");
     if (!M.pts.length) { R.innerHTML = ""; return; }
     if (!top) { R.innerHTML = '<div class="measmain"></div><div class="measbody"></div>'; top = R.querySelector(".measmain"); }
-    if (M.mode === "line") top.innerHTML = `${LG("Distance", "Distance")} : ${fmtLen(lineLen(M.pts))}<small>${M.pts.length} ${LG("points", "points")}</small>`;
+    if (M.mode === "line") top.innerHTML = `${LG("Distance", "Distance")} : ${fmtLen(lineLen(M.pts))}` + (M.showPts === false ? "" : `<small>${M.pts.length} ${LG("points", "points")}</small>`);
     else { const per = M.pts.length >= 3 ? lineLen([...M.pts, M.pts[0]]) : lineLen(M.pts); top.innerHTML = `${M.mode === "lot" ? LG("Lot sélectionné", "Selected lot") : LG("Superficie", "Area")} : ${M.pts.length >= 3 ? fmtArea(polyArea(M.pts)) : "—"}<small>${LG("périmètre", "perimeter")} ${fmtLen(per)}${M.pts.length >= 3 ? (UNIT === "pi" ? " · " + (polyArea(M.pts) < 10000 ? nf(polyArea(M.pts)) + " m²" : nf(polyArea(M.pts) / 10000, 2) + " ha") : polyArea(M.pts) < 100000 ? " · " + nf(polyArea(M.pts) * 10.7639) + " " + LG("pi²", "sq ft") : "") : ""}</small>`; }
   }
   // Version de base : 2 affichages dynamiques par jour (« Voir tracé / superficie / lot dynamique »); mesurer, le profil et l'enregistrement restent libres.
@@ -4082,7 +4083,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         dotSp = []; M.pts.forEach((q, i) => { if ((i % st && i !== M.pts.length - 1) || ptsHide(i)) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); dotSp.push(sp); });
         // Départ et Arrivée : étiquettes au-dessus du premier et du dernier point, toujours visibles
         lblSp = [];
-        if (isLine && M.pts.length >= 2) [[M.pts[0], LG("Départ", "Start"), "#2e7d4f"], [M.pts[M.pts.length - 1], LG("Arrivée", "Finish"), "#b42318"]].forEach(([q, t, bg]) => {
+        if (isLine && M.pts.length >= 2) [[M.pts[0], LG("Départ", "Start"), "#2e7d4f"], [M.pts[M.pts.length - 1], LG("Arrivée", "Finish") + (M.showPts === false ? " · " + fmtLen(lineLen(M.pts)) : ""), "#b42318"]].forEach(([q, t, bg]) => {
           const c = document.createElement("canvas"), x = c.getContext("2d"), fs = 40; x.font = `700 ${fs}px system-ui,-apple-system,Segoe UI,Roboto,sans-serif`;
           const w = Math.ceil(x.measureText(t).width) + 44, h = fs + 26; c.width = w; c.height = h;
           x.font = `700 ${fs}px system-ui,-apple-system,Segoe UI,Roboto,sans-serif`; x.beginPath(); if (x.roundRect) x.roundRect(3, 3, w - 6, h - 6, (h - 6) / 2); else x.rect(3, 3, w - 6, h - 6);
@@ -4747,7 +4748,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     M.chunks = ok ? [1, ...M.chunks.slice(1).reverse()] : [];
     draw(); summary(); schedule(); });
   { const pc = $("measPts").querySelector("input");
-    pc.addEventListener("change", () => { M.showPts = pc.checked; try { sessionStorage.setItem("cadastreExplore.measPts", pc.checked ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); draw(); });
+    pc.addEventListener("change", () => { M.showPts = pc.checked; try { sessionStorage.setItem("cadastreExplore.measPts", pc.checked ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); draw(); summary(); });
     ["mousedown", "click", "touchstart"].forEach(t => $("measPts").addEventListener(t, e => e.stopPropagation())); }
   { const a = $("measAuto"), c = a.querySelector("input");
     c.addEventListener("change", () => { M.auto = c.checked; try { sessionStorage.setItem("cadastreExplore.measAuto", M.auto ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); autoHint(); });
@@ -4885,7 +4886,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       if (ll.length >= 2) F.push({ type: "Feature", geometry: poly ? { type: "Polygon", coordinates: [[...ll, ll[0]]] } : { type: "LineString", coordinates: ll }, properties: { c: G.col, w: 3, o: 0.15 } });
       G.pts.forEach((p, i) => { if (G.hide && i > 0 && i < G.pts.length - 1) return; mk.push([{ lat: p[0], lng: p[1] }, '<div class="measpt"></div>', null, null, i]); });
       if (G.mode === "line" && G.pts.length >= 2) { const a = G.pts[0], b = G.pts[G.pts.length - 1], pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]), dn = Math.hypot(pa.x - pb.x, pa.y - pb.y) < 44;
-        mk.push([{ lat: a[0], lng: a[1] }, `<div class="measend dep">${LG("Départ", "Start")}</div>`]); mk.push([{ lat: b[0], lng: b[1] }, `<div class="measend arr${dn ? " dn" : ""}">${LG("Arrivée", "Finish")}</div>`]); }
+        mk.push([{ lat: a[0], lng: a[1] }, `<div class="measend dep">${LG("Départ", "Start")}</div>`]); mk.push([{ lat: b[0], lng: b[1] }, `<div class="measend arr${dn ? " dn" : ""}">${LG("Arrivée", "Finish")}${G.hide ? " · " + G.tot : ""}</div>`]); }
       const pairs = []; for (let i = 1; i < G.pts.length; i++) pairs.push([G.pts[i - 1], G.pts[i]]); if (poly) pairs.push([G.pts[G.pts.length - 1], G.pts[0]]);
       if (pairs.length <= 40 && !G.hide) pairs.forEach(([a, b]) => { const pa = ml.project([a[1], a[0]]), pb = ml.project([b[1], b[0]]); if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 48) return; mk.push([{ lat: (a[0] + b[0]) / 2, lng: (a[1] + b[1]) / 2 }, `<div class="measseg">${window.MEAS_LEN(haversine(a, b))}</div>`]); });
     }
