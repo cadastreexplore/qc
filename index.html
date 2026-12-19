@@ -716,6 +716,9 @@
   rev707     2026-12-19  Outil de mesure : « Effacer » placé sous « Voir tracé / superficie / lot dynamique » (à droite) dès qu'il y a un résultat. Couches de points : CHSLD, CLSC, centres communautaires, arénas, stations de vidange, belvédères, bases de plein air, sites de pêche, grandes cultures, apiculture, gares et phares gardent l'image du ministère (leur service ne fournit pas les points).
   rev708     2026-12-19  Outil de mesure : « Effacer » sur la ligne de « Enregistrer dans un dossier », à droite sous « Voir … dynamique » (moins d'espace); téléphone : « Annuler le point », « Ajouter un point » et « Effacer » sur une ligne en bas, m / pi à côté du texte d'aide. La bulle de mesure passe devant la fenêtre Carte dynamique.
   rev709     2026-12-19  Outil de mesure (ordinateur) : « Effacer » reste toujours au même endroit, en bas à droite de la bulle (sur la ligne de « Enregistrer dans un dossier » quand il est là).
+  rev710     2026-12-19  Tracé dynamique et Superficie dynamique : bouton « Modifier le tracé » / « Modifier la superficie » dans la fenêtre (glisser un point le déplace sur le relief, clic sur le tracé = point ajouté, ailleurs = tracé prolongé, « Annuler le point »). La mesure reste aussi modifiable sur la carte pendant que la vue est ouverte, et la vue suit. Le lot reste figé.
+  rev711     2026-12-19  Bulle de la carte : contour complet (pointe comprise) et effet verre : flou plus fort, couleurs du fond ravivées, reflet clair en haut à gauche.
+  rev712     2026-12-19  Outil de mesure : la bulle se déplace aussi sur téléphone et tablette (poignée en haut, ou n'importe où hors des commandes quand elle ne défile pas); elle revient à sa place si l'écran tourne.
 -->
 <html lang="fr-CA">
 <head>
@@ -1324,11 +1327,23 @@
   .m3dbar .m3dbld.off{opacity:.4;cursor:not-allowed}
   .m3dbar .m3dbld.off input{cursor:not-allowed}
   .m3dbar .m3dreset{flex:none;margin-left:2px}
+  .m3dbar .m3dedit,.m3dbar .m3dundo{flex:none}
+  .m3dbar .m3dundo[hidden]{display:none}
+  .m3dedh{margin-top:6px;padding-right:22px;font-size:12px;line-height:1.35;color:rgba(var(--fg,255,255,255),.7)}
+  .m3dedh:empty{display:none}
+  .m3dedh.warn{color:#f6c56b}
   .m3dbar>b{display:inline-block;min-width:2.7em;text-align:left;margin-left:-6px;font-variant-numeric:tabular-nums}
   .m3dbar input[type=range]{flex:1 1 70px;max-width:100px}
   .infobox.m3dbox .m3dbar{column-gap:9px}
   .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
   .measbox.measmove{cursor:move}
+  .measgrip{display:none}
+  @media (hover:none),(pointer:coarse){
+    .measgrip{display:block;position:absolute;top:0;left:50%;width:72px;height:18px;margin-left:-36px;touch-action:none;z-index:4;cursor:grab}
+    .measgrip::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(var(--fg,255,255,255),.45)}
+    .measbox{padding-top:18px}
+    .measbox.mini{padding-top:16px}
+  }
   .measbox.measmove button,.measbox.measmove select,.measbox.measmove input,.measbox.measmove label,.measbox.measmove a{cursor:pointer}
   .infobox.m3dmove .m3d,.infobox.m3dmove .m3dbar input,.infobox.m3dmove .m3dbar label,.infobox.m3dmove button{cursor:pointer}
   .infobox.m3dmove .m3d{cursor:grab}
@@ -1505,7 +1520,12 @@
   .tappop .leaflet-popup-content-wrapper{background:rgba(var(--glass,16,26,22),.55);color:var(--fgc,#fff);border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(0,0,0,.18)}
   .tappop .leaflet-popup-tip{background:rgba(var(--glass,16,26,22),.55);box-shadow:none;border-right:1px solid rgba(var(--fg,255,255,255),.45);border-bottom:1px solid rgba(var(--fg,255,255,255),.45);box-sizing:border-box}
   .tappop .leaflet-popup-tip-container{margin-top:0}
-  .leaflet-popup.tappop.tipglass{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .leaflet-popup.tappop.tipglass{padding-bottom:11px;margin-bottom:9px;-webkit-backdrop-filter:blur(18px) saturate(1.8) brightness(1.04);backdrop-filter:blur(18px) saturate(1.8) brightness(1.04);background:linear-gradient(158deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 34%,rgba(255,255,255,0) 58%,rgba(255,255,255,.06)),rgba(var(--glass,16,26,22),.46)}
+  .tappop.tipglass .leaflet-popup-content-wrapper,.tappop.tipglass .leaflet-popup-tip{background:transparent!important;border-color:transparent!important}
+  .tappop.tipglass .leaflet-popup-content-wrapper::after{display:none}
+  .tappop.tipglass .leaflet-popup-content-wrapper{text-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .tappop .tipedge{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}
+  .tappop .tipedge .tipsheen{stroke:rgba(var(--fg,255,255,255),.22);stroke-linecap:round}
   .tappop.tipglass .leaflet-popup-content-wrapper,.tappop.tipglass .leaflet-popup-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .tappop .leaflet-popup-content-wrapper{box-shadow:none;border-color:transparent}
   .tappop .leaflet-popup-content-wrapper::after{content:"";position:absolute;inset:-1px;border:1px solid rgba(var(--fg,255,255,255),.45);border-radius:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat;mask:linear-gradient(#000 0 0) top/100% calc(100% - 2px) no-repeat,linear-gradient(to right,#000 calc(50% - 9.5px),transparent calc(50% - 9.5px) calc(50% + 9.5px),#000 calc(50% + 9.5px)) bottom/100% 2px no-repeat}
@@ -3525,7 +3545,19 @@ function tipClip(pop) {
     const el = pop.getElement && pop.getElement(); if (!el || !el.classList.contains("tappop")) return;
     const w = el.querySelector(".leaflet-popup-content-wrapper"); if (!w) return;
     const W = w.offsetWidth, H = w.offsetHeight, r = Math.min(18, H / 2), cx = W / 2, t = 10.5; if (!W || !H) return;
-    el.style.clipPath = `path("M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - r} A${r},${r} 0 0 1 ${W - r},${H} H${cx + t} L${cx},${H + t} L${cx - t},${H} H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z")`;
+    const d = `M${r},0 H${W - r} A${r},${r} 0 0 1 ${W},${r} V${H - r} A${r},${r} 0 0 1 ${W - r},${H} H${cx + t} L${cx},${H + t} L${cx - t},${H} H${r} A${r},${r} 0 0 1 0,${H - r} V${r} A${r},${r} 0 0 1 ${r},0 Z`;
+    el.style.clipPath = `path("${d}")`;
+    // contour : trait de 2,4 px sur la forme de la découpe (la moitié extérieure est coupée : ~1,2 px visible), plus clair en haut à gauche comme un reflet
+    let sv = el.querySelector(":scope > svg.tipedge");
+    if (!sv) {
+      sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "tipedge"); sv.setAttribute("aria-hidden", "true");
+      sv.innerHTML = '<defs><linearGradient id="tipEdgeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.9"/><stop offset=".42" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.3"/><stop offset=".75" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.22"/><stop offset="1" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.6"/></linearGradient></defs><path fill="none" stroke="url(#tipEdgeG)" stroke-width="2.4"/><path class="tipsheen" fill="none" stroke-width="1"/>';
+      el.appendChild(sv);
+    }
+    sv.setAttribute("width", W); sv.setAttribute("height", H + t + 2); sv.setAttribute("viewBox", `0 0 ${W} ${H + t + 2}`);
+    sv.querySelector("path").setAttribute("d", d);
+    // reflet intérieur : un fin trait clair juste sous le bord du haut
+    sv.querySelector(".tipsheen").setAttribute("d", `M${r},2.2 H${W - r}`);
     el.classList.add("tipglass");
   } catch (e) { /* rien */ }
 }
@@ -3603,6 +3635,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (ll.length >= 2) M.line = (M.mode !== "line" && ll.length >= 3 ? L.polygon(ll, { color: col, weight: 3, fillColor: col, fillOpacity: 0.15, interactive: false }) : L.polyline(ll, { color: col, weight: 3, interactive: false })).addTo(grp);
     M.marks.forEach(m => m.bringToFront && m.bringToFront());
     segLabels();
+    if (M.upd3d) M.upd3d();
   }
   // Distance de chaque segment, au milieu du segment (segments trop courts à l'écran : sans étiquette)
   let SEG = [];
@@ -3621,9 +3654,9 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   // pour la Carte dynamique : la mesure en cours et le format des distances
   window.MEAS_GEO = () => window.MEAS_ON && M.pts.length ? { mode: M.mode, pts: M.pts.map(p => [p.lat, p.lng]), col: accent() } : null;
   window.MEAS_LEN = m => fmtLen(m);
-  function addPt(latlng) {
+  function addPt(latlng, force) {
     // double-clic : le deuxième clic au même endroit est ignoré
-    const last = M.pts[M.pts.length - 1]; if (last && map.latLngToContainerPoint([last.lat, last.lng]).distanceTo(map.latLngToContainerPoint(latlng)) < 5) return;
+    const last = M.pts[M.pts.length - 1]; if (!force && last && map.latLngToContainerPoint([last.lat, last.lng]).distanceTo(map.latLngToContainerPoint(latlng)) < 5) return;
     const p = { lat: latlng.lat, lng: latlng.lng }; M.pts.push(p);
     const mk = L.marker(latlng, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
     mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
@@ -3654,7 +3687,17 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
     M.pts.splice(best.i + 1, 0, p); M.marks.splice(best.i + 1, 0, mk); draw(); summary(); schedule();
   }
+  // point ajouté à une position donnée du tracé (vue dynamique)
+  function insAt(i, latlng) {
+    const p = { lat: latlng.lat, lng: latlng.lng };
+    const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
+    mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
+    mk.on("dragend", () => schedule());
+    mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
+    M.pts.splice(i, 0, p); M.marks.splice(i, 0, mk); draw(); summary(); schedule();
+  }
   function clearAll(keepPts) {
+    if (!keepPts && m3) close3d();
     insOff();
     M.run++; clearTimeout(M.timer); M.prof = null; M.grid = null; M.counted = false; hideHov();
     if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; SEG = []; }
@@ -3863,7 +3906,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (on) { if (h.dataset.prev == null) h.dataset.prev = h.textContent; h.textContent = LG("Vue dynamique ouverte : la mesure est figée (fermez la vue pour la modifier). Un clic sur la carte analyse un terrain.", "Dynamic view open: the measurement is locked (close the view to change it). A click on the map analyzes a property."); }
     else if (h.dataset.prev != null) { h.textContent = h.dataset.prev; delete h.dataset.prev; }
   }
-  function close3d() { if (!m3) return; const m = m3; m3 = null; M.hov3d = null; freeze(false); m.stop(); m.el.classList.remove("show"); setTimeout(() => m.el.remove(), 450); }
+  function close3d() { if (!m3) return; const m = m3; m3 = null; M.hov3d = null; M.upd3d = null; freeze(false); m.stop(); m.el.classList.remove("show"); setTimeout(() => m.el.remove(), 450); }
   async function open3d() {
     const G = M.grid; if (!G) return;
     if (!mesGate()) return;   // version de base : 2 affichages dynamiques par jour
@@ -3873,11 +3916,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     // ordinateur : fenêtre flottante, la carte reste utilisable autour (déplacer, zoomer, ajouter ou glisser des points)
     if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) el.classList.add("m3dfree");
     el.innerHTML = `<div class="infobox m3dbox" style="width:min(560px,100%)"><button type="button" class="infoclose" aria-label="${LG("Fermer", "Close")}">&times;</button><h2>${isLine ? LG("Tracé dynamique", "Dynamic path") : M.mode === "lot" ? LG("Lot dynamique", "Dynamic lot") : LG("Superficie dynamique", "Dynamic area")}</h2><div class="m3d"><div class="measnote" style="padding:14px"><span class="spin sm"></span> ${LG("Préparation de la vue 3D…", "Preparing the 3D view…")}</div></div>
-      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button></div></div>`;
+      <div class="m3dbar"><span>${LG("Exagération verticale", "Vertical exaggeration")}</span><input type="range" min="1" max="6" step="0.5" value="2"><b>2 ×</b><i class="m3dbr"></i><label class="m3dbld"><input type="checkbox" checked> ${LG("Bâtiments", "Buildings")}</label><label class="m3dbld m3dlot"><input type="checkbox" checked> ${LG("Lots", "Lots")}</label><label class="m3dbld m3dlyr"><input type="checkbox" checked> ${LG("Couches", "Layers")}</label><button type="button" class="measact m3dreset">${LG("Réinitialiser", "Reset")}</button>${M.mode === "lot" ? "" : `<button type="button" class="measact m3dedit" aria-pressed="false">${isLine ? LG("Modifier le tracé", "Edit the path") : LG("Modifier la superficie", "Edit the area")}</button><button type="button" class="measact m3dundo" hidden>${LG("Annuler le point", "Undo point")}</button>`}</div>${M.mode === "lot" ? "" : `<div class="m3dedh"></div>`}</div>`;
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("show"));
     ["mousedown", "dblclick", "wheel", "touchstart", "click"].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
     el.addEventListener("click", e => { if (el.dataset.drag === "1" && !e.target.closest(".infoclose")) return; if (e.target === el || e.target.closest(".infoclose")) close3d(); });   // un glisser qui finit hors de la fenêtre ne la ferme pas
-    m3 = { el, stop: () => {} }; freeze(true);
+    m3 = { el, stop: () => {} }; freeze(M.mode === "lot");
     let T; try { T = await three(); } catch (e) { el.querySelector(".m3d").innerHTML = `<div class="measnote" style="padding:14px">${esc(e.message)}</div>`; return; }
     if (!m3 || m3.el !== el) return;
     const host = el.querySelector(".m3d"); host.innerHTML = "";
@@ -3897,12 +3940,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     geo.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
     // seulement la zone tracée (ou le lot) : un masque dessiné avec le contour exact découpe le relief;
     // le terrain autour reste visible en transparence, comme repère
-    let mtex = null;
+    let mtex = null, drawMask = null;
     if (!isLine) {
       const mk = document.createElement("canvas"); mk.width = mk.height = 1024;
-      const mg = mk.getContext("2d"); mg.fillStyle = "#000"; mg.fillRect(0, 0, 1024, 1024); mg.fillStyle = "#fff"; mg.beginPath();
-      M.pts.forEach((q, i) => { const x = (q.lng - w0) / (e0 - w0) * 1024, y = (n0 - q.lat) / (n0 - s0) * 1024; i ? mg.lineTo(x, y) : mg.moveTo(x, y); });
-      mg.closePath(); mg.fill();
+      const mg = mk.getContext("2d");
+      drawMask = () => { mg.fillStyle = "#000"; mg.fillRect(0, 0, 1024, 1024); mg.fillStyle = "#fff"; mg.beginPath();
+        M.pts.forEach((q, i) => { const x = (q.lng - w0) / (e0 - w0) * 1024, y = (n0 - q.lat) / (n0 - s0) * 1024; i ? mg.lineTo(x, y) : mg.moveTo(x, y); });
+        mg.closePath(); mg.fill(); };
+      drawMask();
       mtex = new T.CanvasTexture(mk);
     }
     const mesh = new T.Mesh(geo, new T.MeshLambertMaterial(isLine ? { vertexColors: true, side: T.DoubleSide } : { vertexColors: true, side: T.DoubleSide, alphaMap: mtex, alphaTest: 0.5 })); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
@@ -4232,6 +4277,49 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       box3.addEventListener("pointerdown", e => { if (e.target.closest(".m3d, input, button, label, a, select, textarea, .m3drz")) return; drag(e, "move"); });
       box3.querySelector(".m3drz").addEventListener("pointerdown", e => drag(e, "size"));
     }
+    // la vue suit le tracé : points déplacés, ajoutés ou retirés (ici ou sur la carte)
+    let upR = 0;
+    M.upd3d = () => { if (upR) return; upR = requestAnimationFrame(() => { upR = 0; if (!m3 || m3.el !== el) return;
+      if (drawMask) { drawMask(); mtex.needsUpdate = true; }
+      setExag(ex); place();
+      const eh = el.querySelector(".m3dedh"), out = M.pts.some(q => q.lat < s0 || q.lat > n0 || q.lng < w0 || q.lng > e0);
+      if (eh) eh.classList.toggle("warn", out), eh.dataset.out = out ? "1" : "";
+      if (eh && out) eh.textContent = LG("Un point est hors de la zone affichée : fermez et rouvrez la vue pour l'agrandir.", "A point is outside the displayed area: close and reopen the view to enlarge it.");
+      else if (eh && eh.dataset.h) eh.textContent = eh.dataset.h; }); };
+    // Modifier le tracé dans la fenêtre : glisser un point le déplace sur le relief; un clic sur le tracé y ajoute un point, ailleurs en ajoute un au bout
+    if (M.mode !== "lot") {
+      const eb = el.querySelector(".m3dedit"), ub = el.querySelector(".m3dundo"), eh = el.querySelector(".m3dedh");
+      const H3 = isLine ? LG("Glissez un point pour le déplacer. Clic sur le tracé : point ajouté; ailleurs : tracé prolongé.", "Drag a point to move it. Click on the path to add a point there; elsewhere, the path is extended.")
+        : LG("Glissez un point pour le déplacer. Clic sur le contour : point ajouté; ailleurs : nouveau point.", "Drag a point to move it. Click on the outline to add a point there; elsewhere, a point is added to the area.");
+      let ed = false, pd = null, dn = null;
+      const setEd = on => { ed = on; eb.classList.toggle("on", on); eb.setAttribute("aria-pressed", on ? "true" : "false"); ub.hidden = !on; eh.dataset.h = on ? H3 : ""; if (eh.dataset.out !== "1") eh.textContent = eh.dataset.h; host.style.cursor = on ? "crosshair" : ""; };
+      eb.addEventListener("click", e => { e.stopPropagation(); if (window.MEAS_RO) { eh.textContent = LG("Mesure d'un dossier : cliquez d'abord sur « Modifier » dans l'outil de mesure.", "Saved measurement: first click « Edit » in the measuring tool."); return; } setEd(!ed); });
+      ub.addEventListener("click", e => { e.stopPropagation(); const u = $("measUndo"); if (u && !u.disabled) u.click(); });
+      const scr = q => { const r = cvs.getBoundingClientRect(), v = new T.Vector3((q.lng - w0) * kx - Wm / 2, (zRaw(q.lat, q.lng) - zlo) * ex + Math.max(1, zr * ex * 0.02), -((q.lat - s0) * ky - Hm / 2)).project(cam);
+        return v.z > 1 ? null : [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; };
+      const toLL = h => L.latLng(Math.max(s0, Math.min(n0, (Hm / 2 - h.z) / ky + s0)), Math.max(w0, Math.min(e0, (h.x + Wm / 2) / kx + w0)));
+      cvs.addEventListener("pointerdown", e => {
+        if (!ed || window.MEAS_RO || e.button > 0) return; dn = [e.clientX, e.clientY];
+        let best = -1, bd = e.pointerType === "touch" ? 22 : 12;
+        M.pts.forEach((q, i) => { const p = scr(q); if (!p) return; const d = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (d < bd) { bd = d; best = i; } });
+        if (best < 0) return;
+        pd = best; e.stopImmediatePropagation(); cvs.setPointerCapture(e.pointerId); host.style.cursor = "grabbing";
+      }, true);
+      cvs.addEventListener("pointermove", e => { if (pd == null) return; const h = hitAt(e), p = M.pts[pd]; if (!h || !p) return; const ll = toLL(h); p.lat = ll.lat; p.lng = ll.lng; const mk = M.marks[pd]; if (mk) mk.setLatLng(ll); draw(); summary(); });
+      cvs.addEventListener("pointerup", e => {
+        if (!ed) return;
+        if (pd != null) { pd = null; dn = null; host.style.cursor = "crosshair"; schedule(); return; }
+        const d0 = dn; dn = null; host.style.cursor = "crosshair";
+        if (!d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 5 || window.MEAS_RO) return;
+        const h = hitAt(e); if (!h) return; const ll = toLL(h), n = M.pts.length, cl = !isLine && n >= 3; let bs = null;
+        for (let i = 0; i < n - 1 + (cl ? 1 : 0); i++) {
+          const a = scr(M.pts[i]), b = scr(M.pts[(i + 1) % n]); if (!a || !b) continue;
+          const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; let t = L2 ? ((e.clientX - a[0]) * dx + (e.clientY - a[1]) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+          const d = Math.hypot(a[0] + t * dx - e.clientX, a[1] + t * dy - e.clientY); if (!bs || d < bs.d) bs = { i, d };
+        }
+        if (bs && bs.d < (e.pointerType === "touch" ? 18 : 10)) insAt(bs.i + 1, ll); else addPt(ll, true);
+      });
+    }
     m3.stop = () => { try { if (ro) ro.disconnect(); rnd.dispose(); geo.dispose(); if (mtex) mtex.dispose(); bList.forEach(o => o.m.geometry.dispose()); } catch (e) { /* rien */ } };
   }
   document.addEventListener("keydown", e => { if (e.key === "Escape" && m3) close3d(); });
@@ -4380,22 +4468,48 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const paint = () => { const on = mini && !!(mq && mq.matches); box.classList.toggle("mini", on); fb.setAttribute("aria-expanded", String(!on)); const t = on ? LG("Afficher les détails", "Show details") : LG("Réduire", "Collapse"); fb.title = t; fb.setAttribute("aria-label", t); };
     fb.addEventListener("click", e => { e.preventDefault(); mini = !box.classList.contains("mini"); try { sessionStorage.setItem("cadastreExplore.measMini", mini ? "1" : "0"); } catch (err) { /* rien */ } paint(); });
     paint(); if (mq && mq.addEventListener) mq.addEventListener("change", paint); }
-  // Ordinateur : la bulle se déplace en la prenant n'importe où, sauf sur ses commandes et le graphique; ancrée par le bas, elle grandit vers le haut
-  if (window.matchMedia && window.matchMedia("(min-width:1101px) and (hover:hover) and (pointer:fine)").matches) {
+  // La bulle se déplace : ordinateur, en la prenant n'importe où sauf sur ses commandes et le graphique (ancrée par le bas, elle grandit vers le haut);
+  // téléphone et tablette, par la poignée du haut, ou n'importe où hors des commandes quand la bulle ne défile pas (téléphone : ancrée par le haut)
+  {
     box.classList.add("measmove");
-    box.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || e.target.closest("button, input, select, textarea, label, a, canvas, .msform")) return;
-      e.preventDefault();
-      const par = box.offsetParent || box.parentElement, pr = par.getBoundingClientRect(), r = box.getBoundingClientRect();
-      const l0 = r.left - pr.left, b0 = pr.bottom - r.bottom, x0 = e.clientX, y0 = e.clientY;
-      box.style.transform = "none"; box.style.top = "auto"; box.style.left = l0 + "px"; box.style.bottom = b0 + "px";
-      const mv = ev => {
-        box.style.left = Math.max(0, Math.min(pr.width - 120, l0 + ev.clientX - x0)) + "px";
-        box.style.bottom = Math.max(0, Math.min(pr.height - 60, b0 - (ev.clientY - y0))) + "px";
+    const grip = document.createElement("div"); grip.className = "measgrip"; grip.setAttribute("aria-hidden", "true"); box.prepend(grip);
+    const NOGO = "button, input, select, textarea, label, a, canvas, .msform", phone = window.matchMedia ? window.matchMedia("(max-width:760px)") : null;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const begin = (x0, y0) => {
+      const par = box.offsetParent || box.parentElement, pr = par.getBoundingClientRect(), r = box.getBoundingClientRect(), top = !!(phone && phone.matches);
+      const l0 = r.left - pr.left, t0 = r.top - pr.top, b0 = pr.bottom - r.bottom;
+      box.style.transform = "none"; box.style.right = "auto"; box.style.width = r.width + "px"; box.style.left = l0 + "px";
+      if (top) { box.style.bottom = "auto"; box.style.top = t0 + "px"; } else { box.style.top = "auto"; box.style.bottom = b0 + "px"; }
+      document.documentElement.classList.add("m3ddrag");
+      return (x, y) => {
+        box.style.left = clamp(l0 + x - x0, 0, Math.max(0, pr.width - 120)) + "px";
+        if (top) box.style.top = clamp(t0 + y - y0, 0, Math.max(0, pr.height - 60)) + "px";
+        else box.style.bottom = clamp(b0 - (y - y0), 0, Math.max(0, pr.height - 60)) + "px";
       };
-      const up = () => { document.removeEventListener("pointermove", mv, true); document.removeEventListener("pointerup", up, true); document.documentElement.classList.remove("m3ddrag"); };
-      document.addEventListener("pointermove", mv, true); document.addEventListener("pointerup", up, true); document.documentElement.classList.add("m3ddrag");
+    };
+    const end = () => document.documentElement.classList.remove("m3ddrag");
+    box.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch" || e.button !== 0 || (e.target !== grip && e.target.closest(NOGO))) return;
+      e.preventDefault();
+      const mv = begin(e.clientX, e.clientY), m = ev => mv(ev.clientX, ev.clientY);
+      const up = () => { document.removeEventListener("pointermove", m, true); document.removeEventListener("pointerup", up, true); end(); };
+      document.addEventListener("pointermove", m, true); document.addEventListener("pointerup", up, true);
     });
+    box.addEventListener("touchstart", e => {
+      if (e.touches.length !== 1) return;
+      const t = e.target, onGrip = t === grip;
+      if (!onGrip && (t.closest(NOGO) || box.scrollHeight > box.clientHeight + 1)) return;   // bulle qui défile : seule la poignée la déplace
+      const t0 = e.touches[0]; let mv = null;
+      const m = ev => { if (ev.touches.length !== 1) return; const q = ev.touches[0];
+        if (!mv) { if (!onGrip && Math.hypot(q.clientX - t0.clientX, q.clientY - t0.clientY) < 6) return; mv = begin(t0.clientX, t0.clientY); }
+        ev.preventDefault(); mv(q.clientX, q.clientY); };
+      const up = () => { document.removeEventListener("touchmove", m, true); document.removeEventListener("touchend", up, true); document.removeEventListener("touchcancel", up, true); if (mv) end(); };
+      document.addEventListener("touchmove", m, { capture: true, passive: false }); document.addEventListener("touchend", up, true); document.addEventListener("touchcancel", up, true);
+    }, { passive: true });
+    // rotation de l'écran ou changement de taille : la bulle revient à sa place d'origine
+    const reset = () => { ["transform", "right", "width", "left", "top", "bottom"].forEach(k => { box.style[k] = ""; }); };
+    if (phone && phone.addEventListener) phone.addEventListener("change", reset);
+    window.addEventListener("orientationchange", reset);
   }
   { const us = box.querySelectorAll(".measunit button"), paintU = () => us.forEach(b => { b.setAttribute("aria-checked", String(b.dataset.u === UNIT)); if (b.dataset.u === "pi") b.textContent = LG("pi", "ft"); });
     paintU();
