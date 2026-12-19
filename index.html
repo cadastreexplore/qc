@@ -709,6 +709,7 @@
   rev700     2026-12-19  Sentiers sur iPad et cellulaire : zone de toucher élargie (14 pixels autour du trait, dessin sur canevas) pour pouvoir toucher une ligne de sentier; ordinateur inchangé.
   rev701     2026-12-19  Outil de mesure : bouton « Ajouter un point » entre « Annuler le point » et « Effacer » : un clic près du tracé ou du contour de la superficie y insère un point entre ses deux voisins (le bouton reste actif jusqu'à un second clic). Bulles de la carte : un seul verre flou pour la bulle et sa pointe, la pointe a la même teinte que le reste, aussi sur les photos aériennes.
   rev702     2026-12-19  Légende : « Point analysé » montre la même épingle que sur la carte (vert du logo, lignes de relief).
+  rev703     2026-12-19  Mesure en cours (tracé, superficie, ajout de points) : un clic sur un sentier, une icône ou un autre élément n'ouvre plus sa fiche; le clic sert à la mesure (point ajouté ou inséré).
 -->
 <html lang="fr-CA">
 <head>
@@ -6084,6 +6085,7 @@ function trlDraw(els) {
       .bindTooltip(`<b>${esc(nm)}</b>${routes.length && routes[0] !== nm ? "<br>" + routes.map(esc).join(" · ") : ""}${sac ? "<br>" + esc(sac) : ""}`, { sticky: true, className: "maplabel pwrtip" }).addTo(trlG);
     pl.on("click", ev => {
       if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
+      if (measGrab(ev)) return;
       const km = trlLen(g) / 1000, sub = [routes.filter(r => r !== nm).join(" · "), sac, t.surface && LG("surface : ", "surface: ") + t.surface, LG("tronçon de ", "segment of ") + (km < 1 ? Math.round(km * 1000) + " m" : km.toLocaleString(LANG === "en" ? "en-CA" : "fr-CA", { maximumFractionDigits: 1 }) + " km")].filter(Boolean).map(esc).join(" · ");
       const links = [[LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/way/${e.id}`]];
       rs.slice(0, 2).forEach(r => links.push([LG("Réseau : ", "Network: ") + (r.t.name || r.t.ref || r.id), `https://www.openstreetmap.org/relation/${r.id}`]));
@@ -6125,7 +6127,7 @@ async function trlLoLoad() {
       if (!ps.length) return; const [id, nm, net] = R[k], name = nm || LG("Sentier balisé", "Marked trail");
       L.polyline(ps, { renderer: TRLO.r, color: "#ff6a00", weight: 2.6, opacity: 0.95, lineCap: "round", lineJoin: "round", bubblingMouseEvents: false, smoothFactor: 1.5 })
         .bindTooltip(`<b>${esc(name)}</b>`, { sticky: true, className: "maplabel pwrtip" })
-        .on("click", ev => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); selDrop();
+        .on("click", ev => { if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent); if (measGrab(ev)) return; selDrop();
           featPopup({ kind: LG("Sentier de randonnée balisé", "Marked hiking trail"), name, sub: esc(net ? LG("Réseau ", "Network ") + (TRL_NET[net] ? LG(...TRL_NET[net]) : net) : ""), lat: ev.latlng.lat, lng: ev.latlng.lng,
             links: [[LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/relation/${id}`]],
             act: window.measLoad ? [LG("Mesurer ce sentier", "Measure this trail"), () => trlMeasureLines(ps)] : null }); })
@@ -7440,8 +7442,15 @@ function catFeat(c, o, ll) {
 CAT.forEach(c => { if (c.q && c.v === "c") FEAT[c.id] = ll => wmsFeat(c.q, ll).then(o => o && catFeat(c, o, ll)); });
 FEAT.k_zonage = ll => Promise.resolve(zonHit(ll));   // en dernier : un point d'une autre couche passe avant la zone
 let featPop = null, FEAT_OFF = null;
+function measEditing() { return !!(window.MEAS_ON && !window.MEAS_FROZEN && !window.MEAS_RO); }
+function measGrab(ev) {   // clic sur un élément pendant une mesure : transmis à la mesure (point ajouté ou inséré), sans fiche
+  if (!measEditing() || !ev || !ev.latlng) return false;
+  map.fire("click", { latlng: ev.latlng, layerPoint: map.latLngToLayerPoint(ev.latlng), containerPoint: map.latLngToContainerPoint(ev.latlng), originalEvent: ev.originalEvent });
+  return true;
+}
 function featPopup(f) {
   if (!f || f.lat == null || f.lng == null || !isFinite(f.lat)) return false;
+  if (measEditing() && !f.force) return false;   // mesure en cours : pas de fiche
   if (featPop) map.closePopup(featPop);
   const c = `${(+f.lat).toFixed(5)}, ${(+f.lng).toFixed(5)}`, links = (f.links || []).filter(l => featUrl(l[1]));
   const el = document.createElement("div");
@@ -7946,7 +7955,7 @@ function placeGo(it) {
   sugHistAdd(it); setMsg(""); hideSuggestions(); $("q").value = it.label + (it.sub ? ", " + it.sub : "");
   selDrop(); map.setView([it.lat, it.lng], 15);
   const k = it.kind && PLC_KIND[it.kind] ? LG(...PLC_KIND[it.kind]) : LG("Lieu", "Place");
-  featPopup({ kind: k, name: it.label, sub: esc(it.sub || ""), lat: it.lat, lng: it.lng, go: true,
+  featPopup({ force: true, kind: k, name: it.label, sub: esc(it.sub || ""), lat: it.lat, lng: it.lng, go: true,
     links: [[LG("Itinéraire (Google Maps)", "Directions (Google Maps)"), `https://www.google.com/maps/dir/?api=1&destination=${(+it.lat).toFixed(6)},${(+it.lng).toFixed(6)}`],
       it.osmRef ? [LG("Fiche OpenStreetMap", "OpenStreetMap record"), `https://www.openstreetmap.org/${it.osmRef}`] : [LG("Voir dans OpenStreetMap", "View in OpenStreetMap"), `https://www.openstreetmap.org/?mlat=${(+it.lat).toFixed(6)}&mlon=${(+it.lng).toFixed(6)}#map=16/${(+it.lat).toFixed(6)}/${(+it.lng).toFixed(6)}`]] });
 }
