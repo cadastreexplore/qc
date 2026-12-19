@@ -711,6 +711,7 @@
   rev702     2026-12-19  Légende : « Point analysé » montre la même épingle que sur la carte (vert du logo, lignes de relief).
   rev703     2026-12-19  Mesure en cours (tracé, superficie, ajout de points) : un clic sur un sentier, une icône ou un autre élément n'ouvre plus sa fiche; le clic sert à la mesure (point ajouté ou inséré).
   rev704     2026-12-19  Icônes de la carte (commerces, services, terrains contaminés, émetteurs, etc.) : de loin, elles restent dessinées avec leur symbole, un peu plus petites (16 à 19 px), au lieu de devenir de petits points difficiles à voir.
+  rev705     2026-12-19  Sentiers de près : les sentiers balisés (copie locale) s'affichent immédiatement pendant que le détail (tous les sentiers) se charge d'OpenStreetMap, ce qui peut prendre de quelques secondes à une vingtaine selon les serveurs publics.
 -->
 <html lang="fr-CA">
 <head>
@@ -6139,7 +6140,9 @@ async function trlLoLoad() {
   finally { busy("trlo", false); trlShow(); }
 }
 function trlShow() {
-  const chk = !!($("trlchk") && $("trlchk").checked), on = chk && map.getZoom() >= TRL.z, lo = chk && !on && TRLO.st === 2;
+  const chk = !!($("trlchk") && $("trlchk").checked), on = chk && map.getZoom() >= TRL.z;
+  let loaded = false; if (on) { const miss = pwrCells(map.getBounds(), 0.1, TRL.done, 64); loaded = !!miss && !miss.length; }
+  const lo = chk && TRLO.st === 2 && (!on || !loaded);   // de près, en attendant le détail : les sentiers balisés tout de suite
   if (on) { trlInit(); if (!map.hasLayer(trlG)) trlG.addTo(map); } else if (trlG && map.hasLayer(trlG)) map.removeLayer(trlG);
   if (lo) { if (!map.hasLayer(TRLO.g)) TRLO.g.addTo(map); } else if (TRLO.g && map.hasLayer(TRLO.g)) map.removeLayer(TRLO.g);
   const att = on || lo ? LG('Sentiers : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>', 'Trails: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors') : "";
@@ -6162,7 +6165,7 @@ async function trlLoad() {
     finally { clearTimeout(tm); }
   } finally { TRL.busy = false; busy("trl", false); trlShow(); if (TRL.again) { TRL.again = false; trlLoad(); } }
 }
-function trlSync() { const c = $("trlchk"); if (!c) return; if (c.checked && map.getZoom() < TRL.z && !TRLO.st) trlLoLoad(); trlShow(); clearTimeout(TRL.tm); if (c.checked && map.getZoom() >= TRL.z) TRL.tm = setTimeout(trlLoad, 400); }
+function trlSync() { const c = $("trlchk"); if (!c) return; if (c.checked && !TRLO.st) trlLoLoad(); trlShow(); clearTimeout(TRL.tm); if (c.checked && map.getZoom() >= TRL.z) TRL.tm = setTimeout(trlLoad, 400); }
 // Mesure dynamique d'un sentier : tronçons chargés du même réseau (ou du même nom) mis bout à bout, puis ouverts dans l'outil de mesure (distance, relief)
 function trlMeasure(id) {
   const me = TRL.geo[id]; if (!me) return;
