@@ -719,6 +719,7 @@
   rev710     2026-12-19  Tracé dynamique et Superficie dynamique : bouton « Modifier le tracé » / « Modifier la superficie » dans la fenêtre (glisser un point le déplace sur le relief, clic sur le tracé = point ajouté, ailleurs = tracé prolongé, « Annuler le point »). La mesure reste aussi modifiable sur la carte pendant que la vue est ouverte, et la vue suit. Le lot reste figé.
   rev711     2026-12-19  Bulle de la carte : contour complet (pointe comprise) et effet verre : flou plus fort, couleurs du fond ravivées, reflet clair en haut à gauche.
   rev712     2026-12-19  Outil de mesure : la bulle se déplace aussi sur téléphone et tablette (poignée en haut, ou n'importe où hors des commandes quand elle ne défile pas); elle revient à sa place si l'écran tourne.
+  rev713     2026-12-19  Outil de mesure (Distance) : case « Suivre les sentiers et chemins affichés » : un clic se pose sur le sentier, chaque clic plus loin calcule le tracé le long des sentiers (randonnée OSM, quad, motoneige, chemins forestiers, Route verte affichés); « Annuler le point » retire le tronçon calculé. Bulle de la carte : sans la petite ligne claire sous le bord du haut.
 -->
 <html lang="fr-CA">
 <head>
@@ -1239,6 +1240,7 @@
     .measbox #measClose{grid-area:x;justify-self:end;align-self:start}
     .measbox #measClose{grid-row:1 / -1;position:sticky;top:0;z-index:3;background:rgba(var(--fg,255,255,255),.1)}
     .measbox #measHint{grid-area:hint}
+    .measbox #measAuto{grid-area:trl}
     .measbox #measRO{grid-area:ro}
     .measbox #measRes{grid-area:res}
     .measbox #measSave{grid-area:save}
@@ -1247,10 +1249,10 @@
     .measbox #measClear{grid-area:clear;margin-top:10px;justify-self:start}
     .measbox .measunit{grid-area:unit;margin-top:10px;justify-self:end}
     /* bulle réduite (flèche à côté du ×) : modes, résultat principal, Annuler le point et Effacer; la carte reste visible pour tracer */
-    .measbox{grid-template-columns:auto auto auto 1fr auto auto;grid-template-areas:"modes modes modes modes fold x" "hint hint hint hint unit unit" "ro ro ro ro ro ro" "res res res res res res" "save save save save save save" "undo ins clear clear clear clear"}
+    .measbox{grid-template-columns:auto auto auto 1fr auto auto;grid-template-areas:"modes modes modes modes fold x" "hint hint hint hint unit unit" "trl trl trl trl trl trl" "ro ro ro ro ro ro" "res res res res res res" "save save save save save save" "undo ins clear clear clear clear"}
     .measbox .measunit{margin-top:0;align-self:start;margin-left:6px}
     .measbox #measUndo,.measbox #measIns,.measbox #measClear{white-space:nowrap;padding-left:10px;padding-right:10px}
-    .measbox.mini:has(#measRes:not(:empty)){grid-template-areas:"modes modes modes modes fold x" "hint hint hint hint hint hint" "ro ro ro ro ro ro" "res res res res unit unit" "save save save save save save" "undo ins clear clear clear clear"}
+    .measbox.mini:has(#measRes:not(:empty)){grid-template-areas:"modes modes modes modes fold x" "hint hint hint hint hint hint" "trl trl trl trl trl trl" "ro ro ro ro ro ro" "res res res res unit unit" "save save save save save save" "undo ins clear clear clear clear"}
     .measbox.mini:has(#measRes:not(:empty)) .measunit{align-self:center;margin-top:6px}
     .measbox #measFold{display:inline-flex;grid-area:fold;align-self:start;margin-right:6px;position:sticky;top:0;z-index:3}
     .measbox.mini{max-height:none;overflow:visible;padding-top:10px;padding-bottom:10px}
@@ -1337,6 +1339,11 @@
   .infobox.m3dbox .m3dbar{column-gap:9px}
   .infobox.m3dmove{cursor:move;-webkit-user-select:none;user-select:none}
   .measbox.measmove{cursor:move}
+  .measauto{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:rgba(var(--fg,255,255,255),.8);cursor:pointer;width:max-content;max-width:100%}
+  .measauto[hidden]{display:none}
+  .measauto input{accent-color:var(--acc,#9fd3b0);margin:0;cursor:pointer}
+  .measauto.on span{color:var(--fgc,#fff);font-weight:600}
+  .measpt.measmid{transform:scale(.55);opacity:.9}
   .measgrip{display:none}
   @media (hover:none),(pointer:coarse){
     .measgrip{display:block;position:absolute;top:0;left:50%;width:72px;height:18px;margin-left:-36px;touch-action:none;z-index:4;cursor:grab}
@@ -2939,6 +2946,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measIns" aria-pressed="false">Ajouter un point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
+      <label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers et chemins affichés</span></label>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
       <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
@@ -3551,13 +3559,11 @@ function tipClip(pop) {
     let sv = el.querySelector(":scope > svg.tipedge");
     if (!sv) {
       sv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "tipedge"); sv.setAttribute("aria-hidden", "true");
-      sv.innerHTML = '<defs><linearGradient id="tipEdgeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.9"/><stop offset=".42" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.3"/><stop offset=".75" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.22"/><stop offset="1" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.6"/></linearGradient></defs><path fill="none" stroke="url(#tipEdgeG)" stroke-width="2.4"/><path class="tipsheen" fill="none" stroke-width="1"/>';
+      sv.innerHTML = '<defs><linearGradient id="tipEdgeG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.9"/><stop offset=".42" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.3"/><stop offset=".75" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.22"/><stop offset="1" style="stop-color:rgb(var(--fg,255,255,255));stop-opacity:.6"/></linearGradient></defs><path fill="none" stroke="url(#tipEdgeG)" stroke-width="2.4"/>';
       el.appendChild(sv);
     }
     sv.setAttribute("width", W); sv.setAttribute("height", H + t + 2); sv.setAttribute("viewBox", `0 0 ${W} ${H + t + 2}`);
     sv.querySelector("path").setAttribute("d", d);
-    // reflet intérieur : un fin trait clair juste sous le bord du haut
-    sv.querySelector(".tipsheen").setAttribute("d", `M${r},2.2 H${W - r}`);
     el.classList.add("tipglass");
   } catch (e) { /* rien */ }
 }
@@ -3700,7 +3706,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!keepPts && m3) close3d();
     insOff();
     M.run++; clearTimeout(M.timer); M.prof = null; M.grid = null; M.counted = false; hideHov();
-    if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; SEG = []; }
+    if (!keepPts) { grp.clearLayers(); M.pts = []; M.marks = []; M.line = null; SEG = []; M.chunks = []; }
     $("measRes").innerHTML = ""; summary();
   }
   // « Enregistrer dans un dossier » : visible dès qu'il y a un tracé (2 points) ou une zone (3 points)
@@ -4424,7 +4430,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const S = $("measSave"); if (S) { S.hidden = false; S.querySelector(".msform").hidden = true; $("measSaveBtn").hidden = true; setTimeout(() => { $("measSaveBtn").hidden = false; saveVis(); }, 2500); }
   }
   const unlockIfPro = () => { const l = document.querySelector("#measRes .measlock"); if (l && isPro()) { l.remove(); hint(M.mode === "lot" ? "lot" : M.mode); } return true; };
-  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || window.MEAS_RO || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else if (M.ins) insPt(e.latlng); else addPt(e.latlng); };
+  const onClick = e => { if (!window.MEAS_ON || window.MEAS_FROZEN || window.MEAS_RO || !unlockIfPro()) return; if (M.mode === "lot") pickLot(e.latlng); else if (M.ins) insPt(e.latlng); else if (M.auto && M.mode === "line") autoAdd(e.latlng); else { addPt(e.latlng); M.chunks.push(1); } };
   const HINT = { line: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], area: ["Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.", "Click the map to add points; drag a point to move it."], lot: ["Lot modélisé. Cliquez sur un autre lot de la carte pour le modéliser à son tour.", "Lot modelled. Click another lot on the map to model it."], nolot: ["Cliquez sur un lot de la carte pour le modéliser.", "Click a lot on the map to model it."], seek: ["Recherche du lot…", "Finding the lot…"], nofound: ["Aucun lot à cet endroit. Cliquez sur un lot de la carte.", "No lot here. Click a lot on the map."] };
   const hint = k => { $("measHint").textContent = LG(HINT[k][0], HINT[k][1]) + baseNote(); };
   // mode « Lot » : le contour du lot sélectionné (anneau extérieur) devient la zone mesurée
@@ -4453,9 +4459,46 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!r || r.length < 3) { hint("nofound"); return; }
     setLot(r.map(q => ({ lat: q[1], lng: q[0] }))); M.lotNo = f.attributes && f.attributes.NO_LOT ? String(f.attributes.NO_LOT) : null;
   }
+  // « Suivre les sentiers » (Distance) : le premier clic se pose sur le sentier ou le chemin affiché le plus proche; chaque clic plus loin
+  // calcule le tracé le long des sentiers depuis le point précédent (le plus court chemin sur le réseau); loin de tout sentier : segment droit
+  M.auto = false; M.autoQ = Promise.resolve(); M.chunks = [];
+  try { M.auto = sessionStorage.getItem("cadastreExplore.measAuto") === "1"; } catch (e) { /* rien */ }
+  const AUTO_H = [LG("Cliquez sur un sentier ou un chemin affiché pour le départ, puis plus loin : le tracé suit le sentier et se calcule.", "Click a displayed trail or road for the start, then further along: the path follows the trail and is computed."),
+    LG("Affichez d'abord une couche de sentiers ou de chemins (Couches : sentiers de randonnée, quad, motoneige, chemins forestiers, Route verte).", "First display a trail or road layer (Layers: hiking trails, ATV, snowmobile, forest roads, Route verte).")];
+  function autoVis() { const a = $("measAuto"); if (!a) return; a.hidden = M.mode !== "line"; const c = a.querySelector("input"); c.checked = M.auto; a.classList.toggle("on", M.auto); }
+  function autoHint() { if (M.mode !== "line" || window.MEAS_FROZEN || window.MEAS_RO) return; if (M.auto) $("measHint").textContent = trailOn() ? AUTO_H[0] : AUTO_H[1]; else hint("line"); }
+  function addMany(list) {
+    list.forEach((q, k) => { const p = { lat: q.lat, lng: q.lng }, mid = k < list.length - 1;
+      const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: `<div class="measpt${mid ? " measmid" : ""}"></div>`, iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: mid ? 900 : 1000 }).addTo(grp);
+      mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
+      mk.on("dragend", () => schedule());
+      mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
+      M.pts.push(p); M.marks.push(mk); });
+    draw(); summary(); schedule();
+  }
+  function autoAdd(ll) { M.autoQ = M.autoQ.then(() => autoStep(ll)).catch(() => { addPt(ll); M.chunks.push(1); }); }
+  async function autoStep(ll) {
+    if (!trailOn()) { $("measHint").textContent = AUTO_H[1]; addPt(ll); M.chunks.push(1); return; }
+    const last = M.pts[M.pts.length - 1], A = last ? L.latLng(last.lat, last.lng) : null, span = A ? A.distanceTo(ll) : 0;
+    if (span > 40000) { $("measHint").textContent = LG("Trop loin pour suivre le sentier d'un coup : cliquez des points plus rapprochés (40 km au plus).", "Too far to follow the trail at once: click points closer together (40 km at most)."); addPt(ll); M.chunks.push(1); return; }
+    const z = map.getZoom(), mpp = 40075016.686 * Math.cos(ll.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(6, 22 * mpp);
+    const m = Math.max(250, span * 0.35), dla = m / 110574, dlo = m / (111320 * Math.cos(ll.lat * Math.PI / 180));
+    const bb = A ? L.latLngBounds([A, ll]) : L.latLngBounds([ll, ll]), b = L.latLngBounds([bb.getSouth() - dla, bb.getWest() - dlo], [bb.getNorth() + dla, bb.getEast() + dlo]);
+    $("measHint").textContent = LG("Calcul du tracé le long des sentiers…", "Computing the path along the trails…");
+    const my = M.run, lines = await trailLines(b);
+    if (my !== M.run && !M.pts.length && A) return;   // mesure effacée pendant le calcul
+    const r = trailRoute(lines, A, ll, tol);
+    autoHint();
+    if (!A) { addPt(r && r.snapB ? r.snapB : ll, true); M.chunks.push(1); if (!r) $("measHint").textContent = LG("Aucun sentier affiché sous le clic : point posé tel quel. Cliquez sur un sentier pour le suivre.", "No displayed trail under the click: point placed as is. Click on a trail to follow it."); return; }
+    if (!r || !r.path || r.path.length < 2) {
+      $("measHint").textContent = r ? LG("Ces deux points ne sont pas reliés par les sentiers affichés : segment droit.", "These two points are not connected by the displayed trails: straight segment.") : LG("Aucun sentier affiché sous le clic : segment droit.", "No displayed trail under the click: straight segment.");
+      addPt(r && r.snapB ? r.snapB : ll, true); M.chunks.push(1); return; }
+    const pts = r.path.slice(1); addMany(pts); M.chunks.push(pts.length);
+  }
   function setOn(on) {
     window.MEAS_ON = on; box.hidden = !on; btn.classList.toggle("on", on);
     if (on) hint(M.mode === "lot" ? "nolot" : M.mode);
+    if (on) { autoVis(); autoHint(); }
     if (on) { grp.addTo(map); map.on("click", onClick); map.doubleClickZoom.disable(); map.getContainer().style.cursor = "crosshair"; }
     else { M.src = null; window.MEAS_RO = false; roPaint(); clearAll(); map.removeLayer(grp); map.off("click", onClick); map.doubleClickZoom.enable(); map.getContainer().style.cursor = ""; close3d(); }
   }
@@ -4516,14 +4559,16 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     us.forEach(b => b.addEventListener("click", e => { e.stopPropagation(); if (UNIT === b.dataset.u) return; UNIT = b.dataset.u; try { localStorage.setItem("cadastreExplore.measUnit", UNIT); } catch (x) { /* rien */ } paintU(); draw(); summary(); if (M.pts.length >= 2) schedule(); document.dispatchEvent(new Event("measunit")); })); }
   box.querySelectorAll(".measmodes button").forEach(b => b.addEventListener("click", () => {
     if (M.mode === b.dataset.m && b.dataset.m !== "lot") return;
-    const was = M.mode; M.mode = b.dataset.m; M.counted = false;
+    const was = M.mode; M.mode = b.dataset.m; M.counted = false; autoVis();
     box.querySelectorAll(".measmodes button").forEach(x => x.setAttribute("aria-checked", String(x === b)));
     if (M.mode === "lot") return useLot();
     insOff(); if (was === "lot") clearAll();   // on quitte le lot : on repart d'un tracé vide
-    hint(M.mode);
+    hint(M.mode); autoHint();
     $("measRes").innerHTML = ""; M.prof = null; M.grid = null; hideHov(); draw(); summary(); schedule();
   }));
-  $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
+  $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return;
+    const ch = M.chunks.reduce((a, b) => a + b, 0) === M.pts.length && M.chunks.length ? M.chunks.pop() : (M.chunks = [], 1);
+    for (let k = 0; k < ch; k++) { const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); } draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
   $("measIns").addEventListener("click", () => insSet(!M.ins));
   { const clr = $("measClear"), home = $("measFold"), res = $("measRes"), sv = $("measSave"), sb = $("measSaveBtn"), mq = window.matchMedia ? window.matchMedia("(max-width:760px)") : null;
     const foot = document.createElement("div"); foot.className = "measrow measclr"; sv.after(foot);
@@ -4536,6 +4581,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (window.MutationObserver) { const mo = new MutationObserver(place); mo.observe(res, { childList: true, subtree: true }); mo.observe(sv, { attributes: true, attributeFilter: ["hidden"] }); }
     if (mq && mq.addEventListener) mq.addEventListener("change", place); }
   $("measClear").addEventListener("click", () => clearAll());
+  { const a = $("measAuto"), c = a.querySelector("input");
+    c.addEventListener("change", () => { M.auto = c.checked; try { sessionStorage.setItem("cadastreExplore.measAuto", M.auto ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); autoHint(); });
+    ["mousedown", "click", "touchstart"].forEach(t => a.addEventListener(t, e => e.stopPropagation()));
+    document.addEventListener("change", e => { if (M.auto && window.MEAS_ON && e.target && /^(trlchk|xquad|xmoto|k_cheminfor|k_routeverte)$/.test(e.target.id)) autoHint(); });
+    autoVis(); }
   $("measClose").addEventListener("click", () => setOn(false));
   // « Passer à la version Pro » (message de la version de base) : dès que la version Pro est active, l'outil se déverrouille
   $("measRes").addEventListener("click", e => { if (e.target.closest(".gopro")) setTimeout(unlockIfPro, 60); });
@@ -6404,6 +6454,66 @@ async function trlLoad() {
 }
 function trlSync() { const c = $("trlchk"); if (!c) return; if (c.checked && !TRLO.st) trlLoLoad(); trlShow(); clearTimeout(TRL.tm); if (c.checked && map.getZoom() >= TRL.z) TRL.tm = setTimeout(trlLoad, 400); }
 // Mesure dynamique d'un sentier : tronçons chargés du même réseau (ou du même nom) mis bout à bout, puis ouverts dans l'outil de mesure (distance, relief)
+// Mesure « Suivre les sentiers » : lignes des couches de sentiers et de chemins affichées dans une zone (OSM, quad, motoneige, chemins forestiers, Route verte)
+async function trailLines(b) {
+  const out = [], inB = g => g.some(q => b.contains(q)), jobs = [];
+  if ($("trlchk") && $("trlchk").checked) {
+    try { Object.values(TRL.geo || {}).forEach(o => { if (o && o.g && o.g.length > 1 && inB(o.g)) out.push(o.g); }); } catch (e) { /* rien */ }
+    try { if (TRLO.g) TRLO.g.eachLayer(l => { if (!l.getLatLngs) return; const ls = l.getLatLngs(); (ls.length && Array.isArray(ls[0]) ? ls : [ls]).forEach(r => { const g = r.map(p => [p.lat, p.lng]); if (g.length > 1 && inB(g)) out.push(g); }); }); } catch (e) { /* rien */ }
+  }
+  const env = JSON.stringify({ xmin: b.getWest(), ymin: b.getSouth(), xmax: b.getEast(), ymax: b.getNorth(), spatialReference: { wkid: 4326 } });
+  [["xquad", [116]], ["xmoto", [113]], ["k_cheminfor", [32, 33, 34, 35]], ["k_routeverte", [16]]].forEach(([id, ls]) => {
+    const c = $(id); if (!c || !c.checked) return;
+    ls.forEach(l => jobs.push(arcgis(`${SVC.aqp}/${l}/query`, { geometry: env, geometryType: "esriGeometryEnvelope", inSR: 4326, spatialRel: "esriSpatialRelIntersects", outFields: "OBJECTID", returnGeometry: "true", outSR: 4326 })
+      .then(d => (d.features || []).forEach(f => ((f.geometry && f.geometry.paths) || []).forEach(p => { if (p.length > 1) out.push(p.map(c => [c[1], c[0]])); }))).catch(() => {})));
+  });
+  await Promise.all(jobs);
+  return out;
+}
+function trailOn() { return ["trlchk", "xquad", "xmoto", "k_cheminfor", "k_routeverte"].some(id => $(id) && $(id).checked); }
+// Chemin le plus court sur le réseau des lignes, du point A (déjà tracé) au clic B, chacun ramené sur la ligne la plus proche (tolérance en mètres)
+function trailRoute(lines, A, B, tol) {
+  const kx = 111320 * Math.cos(B.lat * Math.PI / 180), ky = 110574, X = q => [(q[1] - B.lng) * kx, (q[0] - B.lat) * ky], toLL = (x, y) => L.latLng(B.lat + y / ky, B.lng + x / kx);
+  const nodes = [], key = new Map(), adj = [], segs = [], ends = [];
+  const nid = (x, y) => { const k = Math.round(x * 2) + "," + Math.round(y * 2); let i = key.get(k); if (i == null) { i = nodes.length; key.set(k, i); nodes.push([x, y]); adj.push([]); } return i; };
+  const link = (i, j, w) => { if (i === j) return; adj[i].push(j, w); adj[j].push(i, w); };
+  lines.forEach(g => { let p = null, first = null;
+    g.forEach(q => { const [x, y] = X(q), i = nid(x, y); if (first == null) first = i; if (p != null && p !== i) { const a = nodes[p], c = nodes[i]; link(p, i, Math.hypot(c[0] - a[0], c[1] - a[1])); segs.push([p, i]); } p = i; });
+    if (first != null) ends.push(first, p); });
+  if (!segs.length) return null;
+  // jonctions : un bout de ligne à moins de 5 m d'un sommet d'une autre ligne
+  const cell = new Map(), ck = (x, y) => Math.floor(x / 6) + "," + Math.floor(y / 6);
+  nodes.forEach((n, i) => { const k = ck(n[0], n[1]); (cell.get(k) || cell.set(k, []).get(k)).push(i); });
+  ends.forEach(e => { const [x, y] = nodes[e], cx = Math.floor(x / 6), cy = Math.floor(y / 6);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) (cell.get((cx + dx) + "," + (cy + dy)) || []).forEach(j => { if (j !== e) { const d = Math.hypot(nodes[j][0] - x, nodes[j][1] - y); if (d < 5) link(e, j, d); } }); });
+  const snap = (P, t) => { const [px, py] = X([P.lat, P.lng]); let best = null;
+    for (const [i, j] of segs) { const a = nodes[i], c = nodes[j], dx = c[0] - a[0], dy = c[1] - a[1], L2 = dx * dx + dy * dy; let u = L2 ? ((px - a[0]) * dx + (py - a[1]) * dy) / L2 : 0; u = Math.max(0, Math.min(1, u));
+      const x = a[0] + u * dx, y = a[1] + u * dy, d = Math.hypot(x - px, y - py); if (!best || d < best.d) best = { i, j, u, x, y, d }; }
+    return best && best.d <= t ? best : null; };
+  const sB = snap(B, tol); if (!sB) return null;
+  const snapB = toLL(sB.x, sB.y); if (!A) return { snapB };
+  const sA = snap(A, Math.max(tol, 25)); if (!sA) return { snapB };
+  const add = s => { const v = nodes.length; nodes.push([s.x, s.y]); adj.push([]); const a = nodes[s.i], c = nodes[s.j], Lg = Math.hypot(c[0] - a[0], c[1] - a[1]); link(v, s.i, Lg * s.u); link(v, s.j, Lg * (1 - s.u)); return v; };
+  const va = add(sA), vb = add(sB);
+  if ((sA.i === sB.i && sA.j === sB.j) || (sA.i === sB.j && sA.j === sB.i)) link(va, vb, Math.hypot(sA.x - sB.x, sA.y - sB.y));
+  // Dijkstra (tas binaire)
+  const n = nodes.length, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), hk = [], hv = [];
+  const push = (k, v) => { hk.push(k); hv.push(v); let i = hk.length - 1; while (i) { const p = (i - 1) >> 1; if (hk[p] <= hk[i]) break; [hk[p], hk[i]] = [hk[i], hk[p]]; [hv[p], hv[i]] = [hv[i], hv[p]]; i = p; } };
+  const pop = () => { const v = hv[0], k = hk[0], lk = hk.pop(), lv = hv.pop(); if (hk.length) { hk[0] = lk; hv[0] = lv; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < hk.length && hk[l] < hk[m]) m = l; if (r < hk.length && hk[r] < hk[m]) m = r; if (m === i) break; [hk[m], hk[i]] = [hk[i], hk[m]]; [hv[m], hv[i]] = [hv[i], hv[m]]; i = m; } } return [k, v]; };
+  dist[va] = 0; push(0, va);
+  while (hk.length) { const [d, u] = pop(); if (d > dist[u]) continue; if (u === vb) break; const a = adj[u]; for (let k = 0; k < a.length; k += 2) { const v = a[k], nd = d + a[k + 1]; if (nd < dist[v]) { dist[v] = nd; prev[v] = u; push(nd, v); } } }
+  if (!isFinite(dist[vb])) return { snapB, path: null };
+  const ids = []; for (let v = vb; v !== -1; v = prev[v]) ids.push(v); ids.reverse();
+  // allègement (sommets gardés à 1,5 m près, au plus 400 par tronçon)
+  const P = ids.map(i => nodes[i]);
+  const dp = tl => { const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length - 1]];
+    while (st.length) { const [i, j] = st.pop(), [x1, y1] = P[i], [x2, y2] = P[j], dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy; let m = -1, md = tl;
+      for (let k = i + 1; k < j; k++) { const [x, y] = P[k]; let t = L2 ? ((x - x1) * dx + (y - y1) * dy) / L2 : 0; t = Math.max(0, Math.min(1, t)); const dd = Math.hypot(x - x1 - t * dx, y - y1 - t * dy); if (dd > md) { md = dd; m = k; } }
+      if (m > 0) { keep[m] = 1; st.push([i, m], [m, j]); } }
+    return P.filter((_, i) => keep[i]); };
+  let tl = 1.5, Q = dp(tl); while (Q.length > 400 && tl < 60) { tl *= 1.5; Q = dp(tl); }
+  return { snapB, path: Q.map(([x, y]) => toLL(x, y)), len: dist[vb] };
+}
 function trlMeasure(id) {
   const me = TRL.geo[id]; if (!me) return;
   const same = k => { const o = TRL.geo[k]; return o && (me.r.length ? o.r.some(r => me.r.includes(r)) : (me.n && o.n === me.n)); };
