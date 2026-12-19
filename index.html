@@ -735,6 +735,7 @@
   rev726     2026-12-19  Suivi des sentiers : un tracé ouvert d'une fiche (« Mesurer ce sentier ») ou d'un dossier se recalcule aussi quand on glisse son départ ou son arrivée.
   rev727     2026-12-19  « Afficher les points » décochée : seule la distance totale est montrée (bulle de mesure sans le nombre de points; étiquette « Arrivée · distance » sur la carte, la Carte dynamique et la vue 3D).
   rev728     2026-12-19  Suivi des sentiers : un point glissé recalcule toujours le tracé, peu importe comment le tracé a été fait (clics, vue 3D, fiche « Mesurer ce sentier », dossier); message après le calcul (tracé recalculé, ou point trop loin d'un sentier : segment droit).
+  rev729     2026-12-19  Clics sur la carte : une couche dessinée par-dessus ne bloque plus le clic sur les sentiers ou symboles du dessous (de près, les sentiers redeviennent cliquables au doigt); zone de toucher des sentiers élargie au doigt.
 -->
 <html lang="fr-CA">
 <head>
@@ -3604,6 +3605,21 @@ L.IconCircle = L.CircleMarker.extend({
   _updatePath() { if (this._ico && this._renderer._updateGlyph) this._renderer._updateGlyph(this); else L.CircleMarker.prototype._updatePath.call(this); }
 });
 L.iconCircle = (ll, o) => new L.IconCircle(ll, o);
+(function () {
+  const P = L.Canvas.prototype, oc = P._onClick;
+  const hitOf = (r, e) => { if (!r._map || !r._drawFirst) return false; const pt = r._map.mouseEventToLayerPoint(e); for (let o = r._drawFirst; o; o = o.next) { const l = o.layer; if (l.options.interactive && l._containsPoint(pt)) return true; } return false; };
+  const zOf = r => { const p = r._container && r._container.parentNode; return (p && +getComputedStyle(p).zIndex) || 0; };
+  P._onClick = function (e) {
+    if (!e._cePass && this._map && !hitOf(this, e)) {
+      const mine = zOf(this); let best = null, bz = -Infinity;
+      this._map.eachLayer(l => { if (l instanceof L.Canvas && l !== this && l._container && l._container !== this._container && hitOf(l, e)) { const z = zOf(l); if (z <= mine && z > bz) { bz = z; best = l; } } });
+      if (best) { e._cePass = 1; return oc.call(best, e); }
+      if (e.type === "click" && document.elementsFromPoint) { const pth = document.elementsFromPoint(e.clientX, e.clientY).find(x => x instanceof SVGElement && x.classList && x.classList.contains("leaflet-interactive"));
+        if (pth) { pth.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, view: window })); return; } }
+    }
+    return oc.call(this, e);
+  };
+})();
 L.Canvas.include({
   _updateGlyph(layer) {
     if (!this._drawing || layer._empty()) return;
@@ -6553,7 +6569,7 @@ let trlG = null, trlSvg = null;
 const TRL_SAC = { hiking: ["Facile (randonnée)", "Easy (hiking)"], mountain_hiking: ["Intermédiaire (randonnée de montagne)", "Intermediate (mountain hiking)"], demanding_mountain_hiking: ["Difficile", "Difficult"],
   alpine_hiking: ["Très difficile (alpin)", "Very difficult (alpine)"], demanding_alpine_hiking: ["Extrême", "Extreme"], difficult_alpine_hiking: ["Extrême", "Extreme"] };
 const TRL_TOUCH = !!(window.matchMedia && matchMedia("(any-pointer:coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
-function trlInit() { if (trlSvg) return; const p = map.createPane("trlL"); p.style.zIndex = 405; trlSvg = TRL_TOUCH ? L.canvas({ pane: "trlL", padding: 0.3, tolerance: 14 }) : L.svg({ pane: "trlL", padding: 0.3 }); trlG = L.layerGroup(); }
+function trlInit() { if (trlSvg) return; const p = map.createPane("trlL"); p.style.zIndex = 405; trlSvg = TRL_TOUCH ? L.canvas({ pane: "trlL", padding: 0.3, tolerance: 20 }) : L.svg({ pane: "trlL", padding: 0.3 }); trlG = L.layerGroup(); }
 function trlLen(g) { let d = 0; for (let i = 1; i < g.length; i++) d += haversine(g[i - 1], g[i]); return d; }
 function trlDraw(els) {
   trlInit();
@@ -6606,7 +6622,7 @@ async function trlLoLoad() {
   if (TRLO.st) return; TRLO.st = 1; busy("trlo", true);
   try {
     const j = await fetch(trlLoUrl()).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    trlInit(); TRLO.date = j.date || ""; TRLO.r = L.canvas({ pane: "trlL", padding: 0.3, tolerance: TRL_TOUCH ? 14 : 5 }); TRLO.g = L.layerGroup();
+    trlInit(); TRLO.date = j.date || ""; TRLO.r = L.canvas({ pane: "trlL", padding: 0.3, tolerance: TRL_TOUCH ? 20 : 5 }); TRLO.g = L.layerGroup();
     const R = j.r || [], parts = R.map(() => []);
     (j.w || []).forEach(w => { const d = w[2], g = []; let a = 0, o = 0; for (let i = 0; i + 1 < d.length; i += 2) { a += d[i]; o += d[i + 1]; g.push([a / 1e5, o / 1e5]); } if (g.length > 1) parts[w[1][0]].push(g); });
     parts.forEach((ps, k) => {
