@@ -731,6 +731,7 @@
   rev722     2026-12-19  Outil de mesure (Distance) : case « Afficher les points » à côté du suivi des sentiers; décochée, seuls les points de départ et d'arrivée restent visibles, sans les distances des segments (carte, Carte dynamique, vues 3D).
   rev723     2026-12-19  Couleurs du thème : bouton actif de l'outil de mesure (« Ajouter un point », « Modifier le tracé ») aux couleurs des pastilles du thème; thème Explore : cases cochées, interrupteurs et curseurs au vert des pastilles.
   rev724     2026-12-19  Mesure : le tracé passe toujours par-dessus les couches à traits (sentiers, routes, quad…). Suivi des sentiers : les sentiers et chemins des couches affichées passent avant les réseaux cachés (le clic se pose sur la ligne visible et le tracé la suit plutôt qu'un chemin forestier non affiché).
+  rev725     2026-12-19  Outil de mesure (Distance) : bouton « Inverser départ et arrivée » (profil, dénivelé et pentes recalculés dans l'autre sens). Suivi des sentiers : un point glissé (départ, arrivée ou autre) se recolle plus facilement sur le sentier, surtout au doigt.
 -->
 <html lang="fr-CA">
 <head>
@@ -1355,6 +1356,8 @@
   .measopts{display:flex;flex-wrap:wrap;align-items:center;column-gap:18px}
   .measopts[hidden]{display:none}
   .measopts .measauto{margin-top:6px}
+  .measopts .measrev{margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;font-size:12px}
+  .measopts .measrev svg{flex:none}
   .measend{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 9px));padding:1px 7px 2px;border-radius:9px;border:1.5px solid #fff;font:700 10.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.35)}
   .measend.dn{transform:translate(-50%,9px)}
   .measend.dep{background:#2e7d4f}
@@ -3011,7 +3014,7 @@ document.addEventListener("DOMContentLoaded", () => { if (LANG === "en") { I18N_
       <div class="meashead"><div class="vswitch measmodes" role="radiogroup"><button type="button" role="radio" data-m="line" aria-checked="true">Distance</button><button type="button" role="radio" data-m="area" aria-checked="false">Superficie</button><button type="button" role="radio" data-m="lot" aria-checked="false" title="Modéliser le lot sélectionné">Lot</button></div><div class="vswitch measunit" role="radiogroup" aria-label="Unités" title="Unités : mètres ou pieds"><button type="button" role="radio" data-u="m" aria-checked="true">m</button><button type="button" role="radio" data-u="pi" aria-checked="false">pi</button></div>
         <span class="meassp"></span><button type="button" class="measact" id="measUndo">Annuler le point</button><button type="button" class="measact" id="measIns" aria-pressed="false">Ajouter un point</button><button type="button" class="measact" id="measClear">Effacer</button><button type="button" class="secbtn measfold" id="measFold" aria-expanded="true" aria-label="Réduire" title="Réduire"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="measx" id="measClose" aria-label="Fermer">&times;</button></div>
       <div class="meashint" id="measHint">Cliquez sur la carte pour ajouter des points; glissez un point pour le déplacer.</div>
-      <div class="measopts" id="measOpts"><label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers, chemins et routes</span></label><label class="measauto" id="measPts"><input type="checkbox" checked> <span>Afficher les points</span></label></div>
+      <div class="measopts" id="measOpts"><label class="measauto" id="measAuto"><input type="checkbox"> <span>Suivre les sentiers, chemins et routes</span></label><label class="measauto" id="measPts"><input type="checkbox" checked> <span>Afficher les points</span></label><button type="button" class="measact measrev" id="measRev" title="Inverser le départ et l'arrivée"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg> Inverser départ et arrivée</button></div>
       <div class="measro" id="measRO" hidden></div>
       <div class="measres" id="measRes"></div>
       <div class="meassave" id="measSave" hidden><button type="button" class="measact" id="measSaveBtn">Enregistrer dans un dossier</button><div class="msform" hidden></div><span class="msmsg"></span></div>
@@ -3985,7 +3988,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   function applyLock() {
     const lk = !!(window.MEAS_FROZEN || window.MEAS_RO);
     M.marks.forEach(mk => { if (mk.dragging) { if (lk) mk.dragging.disable(); else mk.dragging.enable(); } });
-    box.querySelectorAll(".measmodes button, #measUndo, #measIns, #measClear").forEach(b => { b.disabled = lk; }); if (lk) insOff();
+    box.querySelectorAll(".measmodes button, #measUndo, #measIns, #measClear, #measRev").forEach(b => { b.disabled = lk; }); if (lk) insOff();
     if (window.MEAS_ON) { map.getContainer().style.cursor = lk ? "" : "crosshair"; if (lk) map.doubleClickZoom.enable(); else map.doubleClickZoom.disable(); }
     roPaint();
   }
@@ -4612,7 +4615,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const A = L.latLng(P.lat, P.lng), B = L.latLng(Q.lat, Q.lng), span = A.distanceTo(B);
     let mids = [];
     if (span <= 40000) {
-      const z = map.getZoom(), mpp = 40075016.686 * Math.cos(B.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(6, 22 * mpp);
+      const z = map.getZoom(), mpp = 40075016.686 * Math.cos(B.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(10, (TAP_COARSE ? 56 : 40) * mpp);
       const m = Math.max(250, span * 0.35), dla = m / 110574, dlo = m / (111320 * Math.cos(B.lat * Math.PI / 180)), bb = L.latLngBounds([A, B]);
       const r = trailRoute(await trailLines(L.latLngBounds([bb.getSouth() - dla, bb.getWest() - dlo], [bb.getNorth() + dla, bb.getEast() + dlo])), A, B, tol);
       if (r && r.path && r.path.length >= 2) {
@@ -4635,7 +4638,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (!trailOn()) { $("measHint").textContent = AUTO_H[1]; addPt(ll); M.chunks.push(1); return; }
     const last = M.pts[M.pts.length - 1], A = last ? L.latLng(last.lat, last.lng) : null, span = A ? A.distanceTo(ll) : 0;
     if (span > 40000) { $("measHint").textContent = LG("Trop loin pour suivre le sentier d'un coup : cliquez des points plus rapprochés (40 km au plus).", "Too far to follow the trail at once: click points closer together (40 km at most)."); addPt(ll); M.chunks.push(1); return; }
-    const z = map.getZoom(), mpp = 40075016.686 * Math.cos(ll.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(6, 22 * mpp);
+    const z = map.getZoom(), mpp = 40075016.686 * Math.cos(ll.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(6, (TAP_COARSE ? 36 : 22) * mpp);
     const m = Math.max(250, span * 0.35), dla = m / 110574, dlo = m / (111320 * Math.cos(ll.lat * Math.PI / 180));
     const bb = A ? L.latLngBounds([A, ll]) : L.latLngBounds([ll, ll]), b = L.latLngBounds([bb.getSouth() - dla, bb.getWest() - dlo], [bb.getNorth() + dla, bb.getEast() + dlo]);
     $("measHint").textContent = LG("Calcul du tracé le long des sentiers…", "Computing the path along the trails…");
@@ -4735,6 +4738,12 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     if (window.MutationObserver) { const mo = new MutationObserver(place); mo.observe(res, { childList: true, subtree: true }); mo.observe(sv, { attributes: true, attributeFilter: ["hidden"] }); }
     if (mq && mq.addEventListener) mq.addEventListener("change", place); }
   $("measClear").addEventListener("click", () => clearAll());
+  $("measRev").addEventListener("click", e => { e.stopPropagation();
+    if (M.mode !== "line" || M.pts.length < 2 || window.MEAS_RO || window.MEAS_FROZEN) return;
+    const ok = M.chunks.length && M.chunks.reduce((a, b) => a + b, 0) === M.pts.length;
+    M.pts.reverse(); M.marks.reverse(); M.prof = null; M.grid = null;
+    M.chunks = ok ? [1, ...M.chunks.slice(1).reverse()] : [];
+    draw(); summary(); schedule(); });
   { const pc = $("measPts").querySelector("input");
     pc.addEventListener("change", () => { M.showPts = pc.checked; try { sessionStorage.setItem("cadastreExplore.measPts", pc.checked ? "1" : "0"); } catch (e) { /* rien */ } autoVis(); draw(); });
     ["mousedown", "click", "touchstart"].forEach(t => $("measPts").addEventListener(t, e => e.stopPropagation())); }
