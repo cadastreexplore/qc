@@ -720,6 +720,7 @@
   rev711     2026-12-19  Bulle de la carte : contour complet (pointe comprise) et effet verre : flou plus fort, couleurs du fond ravivées, reflet clair en haut à gauche.
   rev712     2026-12-19  Outil de mesure : la bulle se déplace aussi sur téléphone et tablette (poignée en haut, ou n'importe où hors des commandes quand elle ne défile pas); elle revient à sa place si l'écran tourne.
   rev713     2026-12-19  Outil de mesure (Distance) : case « Suivre les sentiers et chemins affichés » : un clic se pose sur le sentier, chaque clic plus loin calcule le tracé le long des sentiers (randonnée OSM, quad, motoneige, chemins forestiers, Route verte affichés); « Annuler le point » retire le tronçon calculé. Bulle de la carte : sans la petite ligne claire sous le bord du haut.
+  rev714     2026-12-19  Nouveau thème « Explore » (Mon compte > Personnalisation, à côté du thème officiel) : fonds du thème officiel, pastilles et icônes aux verts du thème Sable, effet verre sur tout le site (panneau, boutons, menus, fenêtres, légende, bulles).
 -->
 <html lang="fr-CA">
 <head>
@@ -2500,6 +2501,48 @@ html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
   .lgsq{display:block;width:16px;height:12px;border:1px solid;border-radius:3px;box-sizing:border-box}
   .legend .li.lgitem,.gllg .li.lgitem{padding-left:31px;margin:1px 0;font-size:.94em;color:rgba(var(--fg,255,255,255),.8)}
   .legend .li.lgsub,.gllg .li.lgsub{margin:7px 0 2px;font-weight:600;font-size:11px;letter-spacing:.02em;color:rgba(var(--fg,255,255,255),.7)}
+  /* Thème Explore : fonds du thème officiel, verts du thème Sable (pastilles, icônes, anneaux), effet verre partout */
+  html[data-theme="explore"]{--glow:46,93,69;--accr:46,93,69;--accr2:46,93,69;--accr3:46,93,69;--acc:#6fae8a;--acc2:#a9d1b8;--acct:#f5f0e6;--accg:linear-gradient(135deg,#3d7558,#2e5d45 55%,#2a5a50);--accgh:linear-gradient(135deg,#4a8566,#356a4f 55%,#30665b);--xsheen:linear-gradient(158deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 36%,rgba(255,255,255,0) 58%,rgba(255,255,255,.05));--xblur:blur(22px) saturate(1.8)}
+  :where(html[data-theme="explore"]) .acctbtn{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .locbtn{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .lyrbtn{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .ptoggle{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .topmenu{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .msearch input{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .msearch .msg{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .dynbar{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .dnpad{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .dynrose{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .dyntoast{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .chktoast .chkbox{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .leaflet-control-scale-line{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .mapspin{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .mbtn{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .vswitch{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .topmenu .vswitch{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) aside{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .infobox{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .measbox{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .lyrpanel{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .msearch .sug{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .favpop{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .appop{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .apdpop{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .evlist{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .tsel .evlist{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .opbox{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .opghost{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .iabbar{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .ficheload{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .dyn3d.dynwin{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .apview{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .uitip{background:var(--xsheen),rgba(16,26,22,.56);-webkit-backdrop-filter:var(--xblur);backdrop-filter:var(--xblur);border-color:rgba(255,255,255,.32)}
+  :where(html[data-theme="explore"]) .legend{background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
+  :where(html[data-theme="explore"]) .leaflet-control-zoom a{background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
+  :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc:not(.open){background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
+  :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc.open{background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
+  :where(html[data-theme="explore"]) aside{background-image:var(--xsheen)!important}
+  html[data-theme="explore"] .leaflet-popup.tappop.tipglass{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04)}
 </style>
 <script>
 /* Rafraîchissement : si le visiteur était sur la carte, on y reste (mémoire de l'onglet seulement) */
@@ -11233,7 +11276,7 @@ function acctOpenNext() {
   B.addEventListener("touchend", () => { y0 = null; }, { passive: true });
 })();
 // Mon compte, section Projets : liste des projets (même ordre que Gestion des projets); un clic ouvre le projet
-const PERSO_THEMES = [["foret", "Forêt", "#1d2a24", "#9fd3b0"], ["ardoise", "Ardoise", "#17212d", "#9cc8ee"], ["sable", "Sable", "#f5f0e6", "#2e5d45"], ["graphite", "Cuivre", "#1c1b1d", "#c98f78"], ["brume", "Brume", "#ecf1f6", "#1f4d7a"]];
+const PERSO_THEMES = [["foret", "Forêt", "#1d2a24", "#9fd3b0"], ["explore", "Explore", "#1d2a24", "#2e5d45"], ["ardoise", "Ardoise", "#17212d", "#9cc8ee"], ["sable", "Sable", "#f5f0e6", "#2e5d45"], ["graphite", "Cuivre", "#1c1b1d", "#c98f78"], ["brume", "Brume", "#ecf1f6", "#1f4d7a"]];
 const PERSO_PROFILS = [["", LG("Aucun", "None")], ["courtier", LG("Courtier", "Broker")], ["municipalite", LG("Municipalité", "Municipality")], ["assurance", LG("Assurance", "Insurance")], ["notaire", LG("Notaire", "Notary")], ["arpenteur", LG("Arpenteur", "Surveyor")], ["particulier", LG("Particulier", "Individual")], ["pleinair", LG("Plein air", "Outdoors")]];
 function persoCouches(P, off) {
   const pan = document.getElementById("lyrPanel"); if (!pan || !window.lyrKey) return "";
