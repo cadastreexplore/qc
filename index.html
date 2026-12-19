@@ -713,6 +713,7 @@
   rev704     2026-12-19  Icônes de la carte (commerces, services, terrains contaminés, émetteurs, etc.) : de loin, elles restent dessinées avec leur symbole, un peu plus petites (16 à 19 px), au lieu de devenir de petits points difficiles à voir.
   rev705     2026-12-19  Sentiers de près : les sentiers balisés (copie locale) s'affichent immédiatement pendant que le détail (tous les sentiers) se charge d'OpenStreetMap, ce qui peut prendre de quelques secondes à une vingtaine selon les serveurs publics.
   rev706     2026-12-19  48 couches de points du gouvernement (campings, plages, santé, sécurité, sports, plein air, agriculture, services, etc.) redessinées en vue rapprochée (niveau 10 et plus) avec des icônes modernes de Cadastre explore : symbole par thème, couleur par famille, nom au survol, fiche au clic (nom, adresse, téléphone, site Web, itinéraire); de loin, l'image du ministère. Données ouvertes (CC BY 4.0 Québec, Licence du gouvernement ouvert du Canada), source toujours citée. Non redessinées : Hydro-Québec, organismes privés ou à licence non précisée, couches mêlant points et surfaces, infrastructures sensibles. Outil de mesure : le × reste en haut à droite.
+  rev707     2026-12-19  Outil de mesure : « Effacer » placé sous « Voir tracé / superficie / lot dynamique » (à droite) dès qu'il y a un résultat. Couches de points : CHSLD, CLSC, centres communautaires, arénas, stations de vidange, belvédères, bases de plein air, sites de pêche, grandes cultures, apiculture, gares et phares gardent l'image du ministère (leur service ne fournit pas les points).
 -->
 <html lang="fr-CA">
 <head>
@@ -1258,6 +1259,8 @@
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
   .measact.on{background:var(--acc2,#bfe6cc);border-color:transparent;color:#10201a}
+  .measrow.measclr{justify-content:flex-end;margin-top:6px}
+  .measbox .measclr #measClear{margin-top:0}
   @media (min-width:761px){.measbox .meashead{padding-right:40px;row-gap:6px}.measbox #measClose{position:absolute;top:12px;right:14px}.measbox .meashead .measact{padding:4px 9px}}
   .measbox .measact:disabled,.measbox .measmodes button:disabled{opacity:.4;cursor:default;pointer-events:none}
   .measx{width:26px;height:26px;border:1px solid rgba(var(--fg,255,255,255),.45);background:rgba(var(--fg,255,255,255),.1);color:var(--fgc,#fff);cursor:pointer;transition:background .3s}   /* même bouton de fermeture que les fenêtres du site, en plus petit */
@@ -4396,6 +4399,11 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   }));
   $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
   $("measIns").addEventListener("click", () => insSet(!M.ins));
+  { const clr = $("measClear"), home = $("measFold"), res = $("measRes");
+    const place = () => { const v = res.querySelector("#meas3d"), row = v && v.closest(".measrow");
+      if (row) { let w = res.querySelector(".measclr"); if (!w) { w = document.createElement("div"); w.className = "measrow measclr"; row.after(w); } if (clr.parentNode !== w) w.appendChild(clr); }
+      else if (clr.parentNode !== home.parentNode) home.before(clr); };
+    if (window.MutationObserver) new MutationObserver(place).observe(res, { childList: true, subtree: true }); }
   $("measClear").addEventListener("click", () => clearAll());
   $("measClose").addEventListener("click", () => setOn(false));
   // « Passer à la version Pro » (message de la version de base) : dès que la version Pro est active, l'outil se déverrouille
@@ -5464,16 +5472,16 @@ function catOne(c) {
    De près (niveau 10 et plus), les points sont lus par GetFeatureInfo (RADIUS=bbox, tous les points de la zone) et dessinés par la page; de loin, l'image du ministère.
    Exclues : couches de Hydro-Québec, d'organismes privés ou à licence non précisée, couches mêlant points et surfaces, infrastructures sensibles. */
 const VEC = {
-  k_reperes: ["flood", "#0284c7"], k_depot: ["trash", "#57534e"], k_chsld: ["medical", "#dc2626"], k_clsc: ["medical", "#e11d48"], k_medecin: ["medical", "#b91c1c"],
+  k_reperes: ["flood", "#0284c7"], k_depot: ["trash", "#57534e"], k_medecin: ["medical", "#b91c1c"],
   k_dentiste: ["tooth", "#be123c"], k_optom: ["eye", "#9f1239"], k_veto: ["paw", "#0d9488"], k_garde: ["blocks", "#db2777"], k_hdv: ["townhall", "#334155"],
-  k_ccomm: ["people", "#7c3aed"], k_arena: ["skate", "#2563eb"], k_piscine: ["swim", "#0284c7"], k_patin: ["skate", "#0ea5e9"], k_ecocentre: ["recycle", "#15803d"],
-  k_vidange: ["rvdump", "#6b7280"], k_tours: ["antenna", "#475569"], k_radiometeo: ["radio", "#0369a1"], k_cimetiere: ["grave", "#57534e"], k_grc: ["shield", "#991b1b"],
+  k_piscine: ["swim", "#0284c7"], k_patin: ["skate", "#0ea5e9"], k_ecocentre: ["recycle", "#15803d"],
+  k_tours: ["antenna", "#475569"], k_radiometeo: ["radio", "#0369a1"], k_cimetiere: ["grave", "#57534e"], k_grc: ["shield", "#991b1b"],
   k_ssi: ["flame", "#dc2626"], k_bursc: ["civil", "#1e40af"], k_sauvetage: ["buoy", "#ea580c"], k_sumi: ["sos", "#ea580c"], k_palais: ["scales", "#6d28d9"],
-  k_detention: ["bars", "#374151"], k_camping: ["tent", "#15803d"], k_skialp: ["ski", "#0369a1"], k_plage: ["beach", "#0891b2"], k_belv: ["binoc", "#15803d"],
-  k_baseplein: ["pine", "#166534"], k_piquen: ["picnic", "#4d7c0f"], k_escal: ["climb", "#92400e"], k_peche: ["fish", "#0e7490"], k_abri: ["cabin", "#713f12"],
-  k_villeg: ["lodge", "#15803d"], k_marina: ["boat", "#0369a1"], k_golf: ["golf", "#16a34a"], k_elevage: ["cow", "#92400e"], k_cultures: ["wheat", "#a16207"],
-  k_fruits: ["apple", "#c2410c"], k_apic: ["bee", "#ca8a04"], k_abattoir: ["barn", "#7f1d1d"], k_erabl: ["maple", "#b45309"], k_commaut: ["homes", "#7c2d12"],
-  k_culte: ["church", "#6b7280"], k_gares: ["train", "#7c3aed"], k_phares: ["lighthouse", "#b91c1c"]
+  k_detention: ["bars", "#374151"], k_camping: ["tent", "#15803d"], k_skialp: ["ski", "#0369a1"], k_plage: ["beach", "#0891b2"], 
+  k_piquen: ["picnic", "#4d7c0f"], k_escal: ["climb", "#92400e"], k_abri: ["cabin", "#713f12"],
+  k_villeg: ["lodge", "#15803d"], k_marina: ["boat", "#0369a1"], k_golf: ["golf", "#16a34a"], k_elevage: ["cow", "#92400e"], 
+  k_fruits: ["apple", "#c2410c"], k_abattoir: ["barn", "#7f1d1d"], k_erabl: ["maple", "#b45309"], k_commaut: ["homes", "#7c2d12"],
+  k_culte: ["church", "#6b7280"]
 };
 const VEC_Z = 10, VEC_CELL = 0.25, VEC_MAX = 2000, VEC_S = {};
 const vecZ = c => Math.max(VEC_Z, c.z || 0);
