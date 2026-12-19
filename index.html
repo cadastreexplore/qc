@@ -732,6 +732,7 @@
   rev723     2026-12-19  Couleurs du thème : bouton actif de l'outil de mesure (« Ajouter un point », « Modifier le tracé ») aux couleurs des pastilles du thème; thème Explore : cases cochées, interrupteurs et curseurs au vert des pastilles.
   rev724     2026-12-19  Mesure : le tracé passe toujours par-dessus les couches à traits (sentiers, routes, quad…). Suivi des sentiers : les sentiers et chemins des couches affichées passent avant les réseaux cachés (le clic se pose sur la ligne visible et le tracé la suit plutôt qu'un chemin forestier non affiché).
   rev725     2026-12-19  Outil de mesure (Distance) : bouton « Inverser départ et arrivée » (profil, dénivelé et pentes recalculés dans l'autre sens). Suivi des sentiers : un point glissé (départ, arrivée ou autre) se recolle plus facilement sur le sentier, surtout au doigt.
+  rev726     2026-12-19  Suivi des sentiers : un tracé ouvert d'une fiche (« Mesurer ce sentier ») ou d'un dossier se recalcule aussi quand on glisse son départ ou son arrivée.
 -->
 <html lang="fr-CA">
 <head>
@@ -4593,7 +4594,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
     return mk;
   }
-  const autoOk = () => M.auto && M.mode === "line" && !window.MEAS_RO && M.chunks.length && M.chunks.reduce((a, b) => a + b, 0) === M.pts.length;
+  const autoOk = () => { if (M.auto && M.mode === "line" && !window.MEAS_RO && !M.chunks.length && M.pts.length >= 2) M.chunks = [1, M.pts.length - 1];
+    return M.auto && M.mode === "line" && !window.MEAS_RO && M.chunks.length && M.chunks.reduce((a, b) => a + b, 0) === M.pts.length; };
   function autoDragEnd(mk) {
     if (!autoOk() || !trailOn()) return false;
     M.autoQ = M.autoQ.then(() => autoReroute(mk)).catch(() => schedule());
