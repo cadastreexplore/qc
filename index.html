@@ -723,6 +723,7 @@
   rev714     2026-12-19  Nouveau thème « Explore » (Mon compte > Personnalisation, à côté du thème officiel) : fonds du thème officiel, pastilles et icônes aux verts du thème Sable, effet verre sur tout le site (panneau, boutons, menus, fenêtres, légende, bulles).
   rev715     2026-12-19  Mesure qui suit les sentiers : les points du tracé calculé ont la même grosseur que les points cliqués.
   rev716     2026-12-19  Mesure qui suit les sentiers : les points se déplacent; le tracé se recalcule le long des sentiers jusqu'aux points voisins (un point du tracé déplacé devient un point de passage).
+  rev717     2026-12-19  Thème Explore : fin contour blanc autour des pastilles vertes des points de mesure (carte, Carte dynamique, vues 3D).
 -->
 <html lang="fr-CA">
 <head>
@@ -2543,6 +2544,7 @@ html[data-theme="brume"] .pdflogo img{box-shadow:0 0 0 1px rgba(27,38,52,.25)}
   :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc:not(.open){background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
   :where(html[data-theme="explore"]) .leaflet-container .leaflet-control-attribution.attrc.open{background:var(--xsheen),rgba(16,26,22,.5)!important;-webkit-backdrop-filter:var(--xblur)!important;backdrop-filter:var(--xblur)!important;border-color:rgba(255,255,255,.32)!important}
   :where(html[data-theme="explore"]) aside{background-image:var(--xsheen)!important}
+  html[data-theme="explore"] .measpt{box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.45)}
   html[data-theme="explore"] .leaflet-popup.tappop.tipglass{background:var(--xsheen),rgba(16,26,22,.4);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);backdrop-filter:blur(22px) saturate(1.9) brightness(1.04)}
 </style>
 <script>
@@ -4032,6 +4034,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
         const G = outline instanceof T.Group ? outline : (() => { const g = new T.Group(); g.add(outline); return g; })(); outline = G;
         if (!dotMat) { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
           x.beginPath(); x.arc(32, 32, 24, 0, 2 * Math.PI); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 11; x.strokeStyle = "#" + acc.getHexString(); x.stroke();
+          if (document.documentElement.dataset.theme === "explore") { x.beginPath(); x.arc(32, 32, 30.4, 0, 2 * Math.PI); x.lineWidth = 2.6; x.strokeStyle = "#fff"; x.stroke(); }
           const tx = new T.CanvasTexture(c); if (T.SRGBColorSpace) tx.colorSpace = T.SRGBColorSpace; dotMat = new T.SpriteMaterial({ map: tx, depthWrite: false }); }
         const S2 = Math.max(Wm, Hm), d = S2 * 0.012, up = S2 * 0.004, st = Math.max(1, Math.ceil(M.pts.length / 60));   // taille fixe à l'écran; au plus 60 pastilles
         dotSp = []; M.pts.forEach((q, i) => { if (i % st && i !== M.pts.length - 1) return; const sp = new T.Sprite(dotMat), v = V(q.lat, q.lng); sp.position.set(v.x, v.y + up, v.z); sp.scale.set(d, d, 1); sp.renderOrder = 6; G.add(sp); dotSp.push(sp); });
