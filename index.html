@@ -734,6 +734,7 @@
   rev725     2026-12-19  Outil de mesure (Distance) : bouton « Inverser départ et arrivée » (profil, dénivelé et pentes recalculés dans l'autre sens). Suivi des sentiers : un point glissé (départ, arrivée ou autre) se recolle plus facilement sur le sentier, surtout au doigt.
   rev726     2026-12-19  Suivi des sentiers : un tracé ouvert d'une fiche (« Mesurer ce sentier ») ou d'un dossier se recalcule aussi quand on glisse son départ ou son arrivée.
   rev727     2026-12-19  « Afficher les points » décochée : seule la distance totale est montrée (bulle de mesure sans le nombre de points; étiquette « Arrivée · distance » sur la carte, la Carte dynamique et la vue 3D).
+  rev728     2026-12-19  Suivi des sentiers : un point glissé recalcule toujours le tracé, peu importe comment le tracé a été fait (clics, vue 3D, fiche « Mesurer ce sentier », dossier); message après le calcul (tracé recalculé, ou point trop loin d'un sentier : segment droit).
 -->
 <html lang="fr-CA">
 <head>
@@ -3787,7 +3788,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const p = { lat: latlng.lat, lng: latlng.lng };
     const mk = L.marker([p.lat, p.lng], { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp);
     mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); });
-    mk.on("dragend", () => schedule());
+    mk.on("dragend", () => { if (!autoDragEnd(mk)) schedule(); });
     mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); });
     M.pts.splice(i, 0, p); M.marks.splice(i, 0, mk); draw(); summary(); schedule();
   }
@@ -4510,7 +4511,7 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     const ll = tr.pts.map(q => L.latLng(q[0], q[1]));
     try { map.fitBounds(L.latLngBounds(ll), { maxZoom: 18, padding: [60, 60] }); } catch (e) { /* rien */ }
     if (mode === "lot") setLot(tr.pts.map(q => ({ lat: q[0], lng: q[1] })));
-    else { M.pts = []; ll.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); const mk = L.marker(q, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp); mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); }); mk.on("dragend", () => schedule()); mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); }); M.marks.push(mk); }); draw(); summary(); schedule(); }
+    else { M.pts = []; ll.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); const mk = L.marker(q, { draggable: true, icon: L.divIcon({ className: "", html: '<div class="measpt"></div>', iconSize: [12, 12], iconAnchor: [6, 6] }), zIndexOffset: 1000 }).addTo(grp); mk.on("drag", e => { p.lat = e.latlng.lat; p.lng = e.latlng.lng; draw(); summary(); }); mk.on("dragend", () => { if (!autoDragEnd(mk)) schedule(); }); mk.on("click", e => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); }); M.marks.push(mk); }); draw(); summary(); schedule(); }
     applyLock();
   };
   // barre de la mesure enregistrée : nom, dossier, « Modifier » (lecture seule) ou « Annuler les modifications » (en modification)
@@ -4598,7 +4599,8 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   const autoOk = () => { if (M.auto && M.mode === "line" && !window.MEAS_RO && !M.chunks.length && M.pts.length >= 2) M.chunks = [1, M.pts.length - 1];
     return M.auto && M.mode === "line" && !window.MEAS_RO && M.chunks.length && M.chunks.reduce((a, b) => a + b, 0) === M.pts.length; };
   function autoDragEnd(mk) {
-    if (!autoOk() || !trailOn()) return false;
+    if (!(M.auto && M.mode === "line" && !window.MEAS_RO && M.pts.length >= 2)) return false;
+    if (!autoOk()) M.chunks = M.pts.map(() => 1);
     M.autoQ = M.autoQ.then(() => autoReroute(mk)).catch(() => schedule());
     return true;
   }
@@ -4608,15 +4610,19 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
     let A = anc(), k = A.indexOf(i);
     if (k < 0) { const kk = A.findIndex(a => a > i), pa = kk > 0 ? A[kk - 1] : -1; M.chunks.splice(kk, 1, i - pa, A[kk] - i); A = anc(); k = A.indexOf(i); }
     $("measHint").textContent = LG("Calcul du tracé le long des sentiers…", "Computing the path along the trails…");
-    if (k < A.length - 1) await autoLeg(A[k], A[k + 1], k + 1);
+    let ok = true;
+    if (k < A.length - 1) ok = await autoLeg(A[k], A[k + 1], k + 1) && ok;
     A = anc(); i = M.marks.indexOf(mk); k = A.indexOf(i);
-    if (k > 0) await autoLeg(A[k - 1], A[k], k);
-    autoHint(); draw(); summary(); schedule();
+    if (k > 0) ok = await autoLeg(A[k - 1], A[k], k) && ok;
+    draw(); summary(); schedule();
+    const h = $("measHint"), t = ok ? LG("Tracé recalculé le long des sentiers, chemins et routes.", "Path recomputed along the trails, tracks and roads.")
+      : LG("Le point est trop loin d'un sentier, d'un chemin ou d'une route, ou ils ne sont pas reliés : segment droit.", "The point is too far from a trail, track or road, or they are not connected: straight segment.");
+    h.textContent = t; setTimeout(() => { if (h.textContent === t) autoHint(); }, 6000);
   }
   async function autoLeg(a, b, ck) {
     const P = M.pts[a], Q = M.pts[b]; if (!P || !Q) return;
     const A = L.latLng(P.lat, P.lng), B = L.latLng(Q.lat, Q.lng), span = A.distanceTo(B);
-    let mids = [];
+    let mids = [], routed = false;
     if (span <= 40000) {
       const z = map.getZoom(), mpp = 40075016.686 * Math.cos(B.lat * Math.PI / 180) / (256 * Math.pow(2, z)), tol = Math.max(10, (TAP_COARSE ? 56 : 40) * mpp);
       const m = Math.max(250, span * 0.35), dla = m / 110574, dlo = m / (111320 * Math.cos(B.lat * Math.PI / 180)), bb = L.latLngBounds([A, B]);
@@ -4624,13 +4630,14 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
       if (r && r.path && r.path.length >= 2) {
         const s0 = r.path[0], s1 = r.path[r.path.length - 1];
         P.lat = s0.lat; P.lng = s0.lng; M.marks[a].setLatLng(s0); Q.lat = s1.lat; Q.lng = s1.lng; M.marks[b].setLatLng(s1);
-        mids = r.path.slice(1, -1);
+        mids = r.path.slice(1, -1); routed = true;
       }
     }
     const n = b - a - 1; M.marks.splice(a + 1, n).forEach(m => grp.removeLayer(m)); M.pts.splice(a + 1, n);
     const ps = mids.map(q => ({ lat: q.lat, lng: q.lng }));
     M.pts.splice(a + 1, 0, ...ps); M.marks.splice(a + 1, 0, ...ps.map(mkAutoMark));
     M.chunks[ck] = ps.length + 1;
+    return routed;
   }
   function addMany(list) {
     list.forEach(q => { const p = { lat: q.lat, lng: q.lng }; M.pts.push(p); M.marks.push(mkAutoMark(p)); });
