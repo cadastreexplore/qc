@@ -715,6 +715,7 @@
   rev706     2026-12-19  48 couches de points du gouvernement (campings, plages, santé, sécurité, sports, plein air, agriculture, services, etc.) redessinées en vue rapprochée (niveau 10 et plus) avec des icônes modernes de Cadastre explore : symbole par thème, couleur par famille, nom au survol, fiche au clic (nom, adresse, téléphone, site Web, itinéraire); de loin, l'image du ministère. Données ouvertes (CC BY 4.0 Québec, Licence du gouvernement ouvert du Canada), source toujours citée. Non redessinées : Hydro-Québec, organismes privés ou à licence non précisée, couches mêlant points et surfaces, infrastructures sensibles. Outil de mesure : le × reste en haut à droite.
   rev707     2026-12-19  Outil de mesure : « Effacer » placé sous « Voir tracé / superficie / lot dynamique » (à droite) dès qu'il y a un résultat. Couches de points : CHSLD, CLSC, centres communautaires, arénas, stations de vidange, belvédères, bases de plein air, sites de pêche, grandes cultures, apiculture, gares et phares gardent l'image du ministère (leur service ne fournit pas les points).
   rev708     2026-12-19  Outil de mesure : « Effacer » sur la ligne de « Enregistrer dans un dossier », à droite sous « Voir … dynamique » (moins d'espace); téléphone : « Annuler le point », « Ajouter un point » et « Effacer » sur une ligne en bas, m / pi à côté du texte d'aide. La bulle de mesure passe devant la fenêtre Carte dynamique.
+  rev709     2026-12-19  Outil de mesure (ordinateur) : « Effacer » reste toujours au même endroit, en bas à droite de la bulle (sur la ligne de « Enregistrer dans un dossier » quand il est là).
 -->
 <html lang="fr-CA">
 <head>
@@ -1264,7 +1265,8 @@
   .measact{border:1px solid rgba(var(--fg,255,255,255),.35);background:none;color:var(--fgc,#fff);border-radius:16px;padding:4px 10px;font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
   .measact:hover{background:rgba(var(--fg,255,255,255),.12)}
   .measact.on{background:var(--acc2,#bfe6cc);border-color:transparent;color:#10201a}
-  .measrow.measclr{justify-content:flex-end;margin-top:6px}
+  .measrow.measclr{justify-content:flex-end;margin-top:8px}
+  .measrow.measclr:empty{display:none}
   .measbox .measclr #measClear{margin-top:0}
   .meassave.hasclr{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
   .meassave.hasclr #measSaveBtn{justify-self:start}
@@ -4410,11 +4412,13 @@ document.getElementById("locBtn").addEventListener("click", e => { e.stopPropaga
   $("measUndo").addEventListener("click", () => { if (M.mode === "lot") return; const m = M.marks.pop(); if (m) grp.removeLayer(m); M.pts.pop(); draw(); summary(); if (M.pts.length) schedule(); else clearAll(); });
   $("measIns").addEventListener("click", () => insSet(!M.ins));
   { const clr = $("measClear"), home = $("measFold"), res = $("measRes"), sv = $("measSave"), sb = $("measSaveBtn"), mq = window.matchMedia ? window.matchMedia("(max-width:760px)") : null;
-    const place = () => { const v = !(mq && mq.matches) && res.querySelector("#meas3d"), row = v && v.closest(".measrow"), old = res.querySelector(".measclr");
-      sv.classList.remove("hasclr");
-      if (row && !sv.hidden) { sv.classList.add("hasclr"); if (clr.previousElementSibling !== sb) sb.after(clr); if (old) old.remove(); }
-      else if (row) { let w = old; if (!w) { w = document.createElement("div"); w.className = "measrow measclr"; row.after(w); } if (clr.parentNode !== w) w.appendChild(clr); }
-      else { if (clr.parentNode !== home.parentNode) home.before(clr); if (old) old.remove(); } };
+    const foot = document.createElement("div"); foot.className = "measrow measclr"; sv.after(foot);
+    const place = () => { const pc = !(mq && mq.matches);
+      sv.classList.toggle("hasclr", pc && !sv.hidden);
+      if (!pc) { if (clr.parentNode !== home.parentNode) home.before(clr); }
+      else if (!sv.hidden) { if (clr.previousElementSibling !== sb) sb.after(clr); }
+      else if (clr.parentNode !== foot) foot.appendChild(clr); };
+    place();
     if (window.MutationObserver) { const mo = new MutationObserver(place); mo.observe(res, { childList: true, subtree: true }); mo.observe(sv, { attributes: true, attributeFilter: ["hidden"] }); }
     if (mq && mq.addEventListener) mq.addEventListener("change", place); }
   $("measClear").addEventListener("click", () => clearAll());
